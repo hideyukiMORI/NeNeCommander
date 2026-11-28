@@ -30,6 +30,8 @@ Number allocation includes these reservations as well as the records already in 
 
 ## Accepted decisions
 
+- [ADR-0096: Merge confirmed directory contents through the existing transfer gateway](0096-qualified-directory-merge.md)
+
 - [ADR-0090: Qualify pointer pane interaction through the existing owners](0090-pointer-pane-interaction.md)
 
 - [ADR-0088: Apply interface language through one live window resource context](0088-live-interface-language.md)
@@ -144,4 +146,4 @@ Number allocation includes these reservations as well as the records already in 
 
 - [ADR-0094: Filter loaded pane names through the existing visible-state owner](0094-pane-name-filter.md)
 
-- [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md) — accepted design; production implementation pending.
+- [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md) — file-overwrite implementation integrated by PR #591 and shipped in Preview beta.6; directory merge is specified separately in ADR-0096.

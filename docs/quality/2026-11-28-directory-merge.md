@@ -1,0 +1,90 @@
+# Directory-content merge: implementation and proof plan
+
+Issue: [#560](https://github.com/hideyukiMORI/NeNeCommander/issues/560).
+Decision: [ADR-0096](../adr/0096-qualified-directory-merge.md), accepted design; implementation pending.
+Base: main 75d22c9b102c36a75a905c8869e7d5bd6af24281 after beta.6 completion.
+
+## Current evidence
+
+Read-only inspection confirms three existing constraints: local preflight validates
+one root/direct target, tree copy rejects an existing target, and verification/deletion
+requires equal complete child sets and original child names. The folder-merge path is
+not implemented. No build, product test, coverage, mutation or CI has run for this
+documentation step. Prior beta.6 evidence proves its own unchanged behavior only.
+
+Worktree: D:/NeNeCommander/worktrees/issue-560-directory-merge.
+Evidence: D:/NeNeCommander/evidence/directory-merge-20261128.
+Disposable output, if needed: D:/NeNeCommander/outputs/directory-merge-20261128.
+Preserve unfinished work. After integration and permanent evidence collection, inspect
+exact paths, ignored/untracked files, running references and links before cleanup.
+
+## Owner and impact map
+
+| Change | Existing owner and required direct consumers |
+| --- | --- |
+| Original tree and qualified descendant decisions | FrozenTransfer, TransferContinuation, TransferResolution, TransferPlanEntry, TransferPreflightValidation, WindowsLocalTransferPreflight |
+| Exact conflict owner and capability presentation | DualPaneSession, TransferConflict/Target/Choice, existing conflict presenter and ConflictModalView |
+| One recursive copy/overwrite route | WindowsLocalOperationSteps, WindowsLocalTreeCopy, WindowsOverwriteCopy, existing I/O boundary |
+| Multiple child effects and recovery material | ProviderStepReceipt, OperationProviderStep, FileOperationEffectJournal, outcome/result projection |
+| Complete versus selected directory coverage | VerifiedCopyEntry, VerifiedCopyReceipt, WindowsLocalTreeCopy verifier, VerifiedTreeEvidence |
+| Recorded-only selective source deletion | VerifiedSourceDeletion, DeletionExecutionMode, TransferExecution; ordinary WSL and mixed-provider consumers share this contract |
+
+## Planned proof units
+
+| Unit | Positive and negative evidence required |
+| --- | --- |
+| Plan/collection boundary | Owned snapshot once; immutable direct/recursive mappings; exact root membership; duplicate source/target; foreign target binding; escaped parent; missing/extra child; KeepBoth path; repeated/changed input enumeration; SyncRoot; external record closure. |
+| Complete preflight/continuation | All selected roots and descendants checked before effects; recursive source frozen across modal answers; current/all scopes separated by capability; source/target rewrite/replacement; deterministic reservations; no late item inherits consent; cancellation during scan; deep/hostile enumeration stops safely. |
+| Native copy/receipt | Destination-only contents/identity retained; nested new and existing dirs; file conflict decisions; create-new race; unavailable/linked/case-sensitive directory; two overwritten children retain two artifact sets; exception/cancel after each owned creation/write/flush/cleanup; no path-existence ownership claim. |
+| Verification | Exact ordinary copy unchanged; merged source coverage plus retained target membership; correct KeepBoth mapping; skip never verified; forged subset rejected; full bytes/identity rechecked; strict overwrite requirement retained for each leaf; copy-time target container object/path/shape and planned children; full target capture bracketed by all child/membership evidence; fixed full target throughout deletion; immediate source-parent reanchor only after owned child removal. |
+| Selective Move | All selected bytes verified before deletion; skipped child and ancestors remain; mapped target changes stop deletion; unrecorded source child never swept up; nonrecursive empty-dir removal; successful partial move distinct from full root removal; earlier removal retained on later failure/cancel. |
+| Session/presentation/native host | Same conflict owner, Cancel default, repeat/stale callback refusal, complete three-language text, nested paths and retained/source-partial results, narrow widths and native synchronous reentry on an isolated non-input desktop. |
+| Shared-contract consumers | Direct ordinary local copy/move, existing overwrite, WSL same/cross-distribution and Windows/WSL transfer receipt/deletion consumers; unsupported UNC/WSL merge remains refused. No live provider success from fake-contract tests. |
+
+## Selection and reporting
+
+Run the smallest affected normal-build/test and adversarial units after each coherent
+implementation change. Record command, source/test/tool inputs, start/end, exit and
+original report for each. Reuse unchanged successes; do not restart a whole layer
+after every correction. Complete required coverage/mutation/security evidence at the
+original thresholds and identify any shared impact needing wider verification before
+starting it. Keep failed/interrupted reports. No estimated completion percentage from
+a live process alone.
+
+Read-only review and text/link checks are the only present proof. Fill actual result
+records below as each unit completes; do not premark planned cases successful.
+
+
+## Design review — November 28
+
+The independent read-only review identified a necessary distinction: overwrite performs
+its preparation creation/cleanup internally, so its caller cannot reanchor a target
+parent immediately after each effect. The corrected proposal introduces an explicit
+copy-time target-container observation contract and freezes its full metadata only
+through final child/membership verification. Source-deletion reanchoring remains the
+existing immediate rule. The extra target object-component reuse interval is disclosed.
+No product behavior has been enabled or verified by this document review.
+
+The corrected design was reread at 20:31 JST with no remaining required correction.
+Acceptance records a design choice for hide's requested continuation, not technical
+acceptance of an implementation or a new release.
+
+## Initial observation models — November 28, 20:50 JST
+
+Five Application types now own immutable directory observations, a complete source
+subtree and exact existing-directory target bindings. They reject duplicate/foreign
+membership, missing source directories, source/target aliases and incomplete nested
+bindings. Existing transfer execution and conflict capability remain unchanged.
+
+| Evidence unit | Command and result |
+| --- | --- |
+| Source tree and direct membership | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-initial-tree-03.ps1`: locked Release restore and targeted Application.Tests build passed, zero warnings/errors; 20 selected tests passed, zero skips. |
+| Exact merge directory bindings | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-merge-binding-04.ps1`: targeted Release build passed, zero warnings/errors; 30 selected tests passed, zero skips. The previous 20 unchanged cases were reused. |
+| Model source checks | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-initial-model-static-05.ps1`: production/test whitespace verification and conformance112 passed. Complexity Inspect retained only the existing KeyboardHelpPresenter nesting finding; no new finding. |
+
+Original scripts, logs, stage JSON and complexity output are retained under the
+permanent evidence root. Original TRX reports remain in the two numbered output
+subdirectories. These focused results establish construction boundaries only;
+descendant planning, native preflight/execution, receipts, selective deletion,
+presentation and feature acceptance are still pending. No full/deep gate, coverage,
+mutation, live UI acceptance, public source or new release is claimed.
