@@ -33,7 +33,7 @@ public sealed record TransferResolution
         IEnumerable<TransferConflict> selected = scope == TransferConflictScope.All
             ? conflicts.Conflicts
             : conflicts.Conflicts.Take(1);
-        if (decision == TransferConflictDecision.OverwriteContents && scope == TransferConflictScope.All)
+        if (scope == TransferConflictScope.All)
         {
             selected = selected.Where(conflict => conflict.AllowedDecisions.Contains(decision));
         }

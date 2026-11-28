@@ -94,10 +94,7 @@ public sealed class ConflictSubmissionOwnershipTests
         OperationAwaitingConflict first = await PrepareConflictAsync(fixture);
         UserIntent delayed = UserIntent.ResolveConflict(first, decision, TransferConflictScope.All);
         TransferConflict original = first.Conflicts.Conflicts[0];
-        TransferConflict repeated = TransferConflict.Create(
-            original.Source.WithConflictChoice(TransferConflictChoice.Create(original, TransferConflictDecision.KeepBoth)),
-            original.ExistingTarget,
-            DualPaneSessionTestContext.ParsePath("C:\\right\\a (3).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict repeated = TransferConflict.Create(original.Source.WithConflictChoice(TransferConflictChoice.Create(original, TransferConflictDecision.KeepBoth)), TransferConflictTarget.Create(original.ExistingTarget, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), DualPaneSessionTestContext.ParsePath("C:\\right\\a (3).txt"));
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([repeated]));
         DualPaneSnapshot current = await fixture.Panes.HandleAsync(
             UserIntent.ResolveConflict(first, TransferConflictDecision.KeepBoth, TransferConflictScope.Current),
@@ -126,9 +123,7 @@ public sealed class ConflictSubmissionOwnershipTests
         await fixture.ListBothAsync(left, right);
         FileInspectionSucceeded inspection = Assert.IsInstanceOfType<FileInspectionSucceeded>(
             DualPaneSessionTestContext.Inspection(left.Entries[0].Path));
-        TransferConflict conflict = TransferConflict.Create(
-            inspection.Snapshot, right.Entries[0].Path,
-            DualPaneSessionTestContext.ParsePath("C:\\right\\a (2).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, TransferConflictTarget.Create(right.Entries[0].Path, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), DualPaneSessionTestContext.ParsePath("C:\\right\\a (2).txt"));
         fixture.Port.EnqueueInspection(inspection);
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         DualPaneSnapshot snapshot = await fixture.Panes.HandleAsync(

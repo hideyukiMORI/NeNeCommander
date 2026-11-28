@@ -88,3 +88,22 @@ subdirectories. These focused results establish construction boundaries only;
 descendant planning, native preflight/execution, receipts, selective deletion,
 presentation and feature acceptance are still pending. No full/deep gate, coverage,
 mutation, live UI acceptance, public source or new release is claimed.
+## Qualified conflict model — November 28, 21:04 JST
+
+The existing conflict factory now consumes one typed target. MergeContents requires
+the exact original directory binding and cannot coexist with file-overwrite evidence
+or a contradictory refusal. All applies only to disclosed conflicts that permit the
+selected decision. Twenty-one existing consumer files use the same migrated factory;
+there is no compatibility route. Providers still do not advertise or execute merge.
+
+| Evidence unit | Command and result |
+| --- | --- |
+| Contract build and behavior | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-merge-conflict-09.ps1`: Release build, zero warnings/errors; 80 cases passed, zero skips. Original08 failed IDE0046 before testing and remains preserved; its conditional expression was corrected without suppression. |
+| Direct consumers | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-merge-consumers-10.ps1`: additional Application22, Presentation13 and Infrastructure18 cases passed, zero skips; both new consumer builds passed, zero warnings/errors, using locked Release restores. |
+| Static/adversarial | `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-conflict-static-11.ps1`: changed-file whitespace formatting and verification passed across all five touched projects; conformance112 passed; complexity retained only the existing Help nesting finding; seven new adversarial cases passed three times. |
+
+Original stage JSON, logs and numbered TRX remain at the listed evidence/output
+roots. Formatting did not alter behavior, so successful behavior proof is reused.
+The first initial-model commit attempt was stopped by its normal hook for a trailing
+ADR blank line; removal and the normal hook then passed for local b8a9a34.
+No threshold, exclusion, package input or CI workflow changed.

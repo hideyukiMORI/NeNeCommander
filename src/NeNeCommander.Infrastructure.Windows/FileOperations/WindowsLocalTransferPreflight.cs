@@ -156,7 +156,7 @@ internal sealed class WindowsLocalTransferPreflight
             : WindowsOverwriteEligibility.Inspect(source, ordinaryTarget, _driveBoundary);
         _ = _reservations.Add(ordinaryTarget.CanonicalText);
         _ = _reservations.Add(candidate.CanonicalText);
-        _conflicts.Add(TransferConflict.Create(source, ordinaryTarget, candidate, overwrite));
+        _conflicts.Add(TransferConflict.Create(source, TransferConflictTarget.Create(ordinaryTarget, overwrite, null), candidate));
     }
 
     private FileSystemPath? AllocateKeepBoth(FileSystemInfo entry)
