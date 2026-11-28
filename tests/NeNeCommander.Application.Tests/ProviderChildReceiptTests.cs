@@ -80,6 +80,22 @@ public sealed class ProviderChildReceiptTests
         Assert.AreSame(child, receipt.Children[0]);
     }
 
+    /// <summary>Uncertain new creation cannot be attached to a merged, retained or overwritten existing entry.</summary>
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(4)]
+    [DataRow(5)]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-006")]
+    public void CreateWhenCreationUncertaintyTargetsExistingEntryRejectsIt(int selection)
+    {
+        DirectoryMergePlanTestContext fixture = new();
+        TransferDirectoryPlanEntry entry = selection == 5 ? ProviderChildTestContext.Overwrite("a") : fixture.Nodes[selection];
+        ProviderStepOutcome outcome = ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.Copy),
+            ProviderStepReceipt.Create([ProviderStepEffectKind.CopyTargetCreationUncertain], null, []));
+        _ = Assert.Throws<ArgumentException>(() => ProviderChildReceipt.Create(entry, outcome));
+    }
+
     /// <summary>Current post-write full metadata may differ while the child still names its original exact target object.</summary>
     [TestMethod]
     public void CreateWhenTargetMetadataChangedRetainsExactObjectWithNewContentKnowledge()

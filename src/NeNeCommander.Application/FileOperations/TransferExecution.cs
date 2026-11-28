@@ -166,7 +166,7 @@ internal sealed class TransferExecution
         CancellationToken cancellationToken)
     {
         CopyVerificationOutcome verification = await _port.VerifyCopyAsync(snapshot, _transfer.Destination, cancellationToken);
-        if (cancellationToken.IsCancellationRequested)
+        if (cancellationToken.IsCancellationRequested && verification.Failure is not null)
         {
             return CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)));
         }
@@ -183,7 +183,9 @@ internal sealed class TransferExecution
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification));
         }
         AddTransferEffects(snapshot, FileOperationEffectKind.Verified);
-        return CopyExecution.Complete(receipt);
+        return cancellationToken.IsCancellationRequested
+            ? CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)))
+            : CopyExecution.Complete(receipt);
     }
 
     private void AddTransferEffects(FileEntrySnapshot snapshot, FileOperationEffectKind kind)

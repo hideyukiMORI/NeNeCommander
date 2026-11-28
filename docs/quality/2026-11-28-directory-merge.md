@@ -220,3 +220,76 @@ This unit revalidates every original bound target child, including currently und
 leaves, and fails if those observations change. The later native batch integration must
 reconcile that strict admission with any refreshed undecided-target disclosure; this
 unit does not claim that transition, complete-batch cross-root alias admission or effects.
+
+## Child receipts, verification and selective removal — November 28, 23:05 JST
+
+Local commits 04757f7 and 4e32d65 retain exact plan-owned child outcomes and migrate
+verification/deletion through the existing receipt and deletion engine. All child facts
+are journaled before admission of successful copy results; complete plan order, original
+source/target reservations and live artifact aliases are checked before verification.
+Directory coverage derives every mapped, retained-source and preserved-target member
+from the same immutable plan. Ordinary and WSL copies retain exact membership rules.
+
+The native verifier iterates the complete plan, compares selected file content, checks
+all original source identities and freezes full final target directory observations.
+The existing VerifiedSourceDeletion first validates the entire tree, then revalidates
+and nonrecursively removes only selected entries. Skipped sources and required ancestors
+remain. Reverse-plan-order child receipts identify exact confirmed removals; retained
+roots are never reported as SourceDeleted. Immediate direct-parent reanchoring remains
+limited to a confirmed owned source removal. Cancellation propagates through verification
+and deletion without granting a replacement baseline.
+
+Selected evidence: Application45=147,47=168,49=177,54=188 passing cases; native50=177
+passing/3 live-WSL skips,52=191 passing/0 skips,56=58 passing/0 skips after final splits.
+Static48/55 pass formatting/conformance112;48 repeats35 adversarial cases three times.
+Complexity53's two new findings were corrected;55 retains only the existing Help nesting
+finding. Original44/46/51/54 compiler or fixture failures remain. Independent read-only
+review found no remaining required correction in these owners. These are separate
+selected units, not a new full/deep gate or live-WSL acceptance.
+
+## Planned native copy — November 28, 23:32 JST
+
+WindowsLocalTreeCopy now consumes a resolved directory plan through the existing local
+operation step. WindowsDirectoryCopy retains every exact child outcome immediately,
+before later reobservation can fail. It admits original complete sources and targets
+before effects; during copying it compares original directory objects, exact expected
+membership, preserved entries and completed target observations. New directories are
+created exclusively, and existing directories enter only through their plan binding.
+The root receipt derives creation facts from the actual root child. Atomic moves reject
+directory work. The native preflight does not yet advertise/produce these plans.
+
+The initial buffered default-stream implementation was rejected during independent
+review because it would drop named streams. New files now use the existing exclusive
+File.Copy(overwrite:false) operation, preserving its native stream/metadata behavior.
+That call runs inside the existing local I/O boundary; cancellation is observed between
+exclusive native file calls, not promised in the middle of one File.Copy. Qualified
+overwrite retains its existing awaited held-handle content and recovery mechanism.
+Preparation candidates are checked against all original source/target members and
+reserved plan targets before creating any artifact.
+
+CopyTargetCreationUncertain is recorded before exclusive native file copy. A successful
+return establishes CopyTargetCreated. Exact already-exists errors clear creation facts;
+other failures retain uncertainty without inferring object ownership from an occupied
+path. Failed or falsely successful uncertain child receipts are preserved by the gateway
+and cannot authorize verification, deletion or an effects-empty conflict continuation.
+This does not expand ordinary default-stream verification into a claim of complete ADS,
+ACL or metadata verification. Native ADS preservation has its own concrete test below.
+
+Native64 builds with zero warnings/errors and passes54 cases without skips, including
+mixed merge/new/Skip/KeepBoth plans, two independent overwrites, failure preparing the
+second overwrite, all three reserved artifact-name collisions, late occupation, caller
+destination mismatch, selective source removal, object substitution, empty/nonempty ADS
+preservation through Move, root KeepBoth and native failure with/without a partial file.
+Application68 builds with zero warnings/errors and passes77 directly affected cases.
+This unit also fixes an earlier cancellation regression: a valid completed verification
+is recorded before cancellation stops deletion; interrupted failed verification is not
+reported as verified. Original66 exposed the lost Verified fact;67 exposed a test callback
+setup error. Both original failures remain. Original58 script-path,59/60/65 compiler,
+and69 boolean test-mode conformance failures are also retained, with corrected inputs.
+Static70 passes formatting, conformance112 and complexity with only the original Help nesting finding. Final71 builds both consumers with0warnings/errors and repeats46 Application plus21 native adversarial cases three times, all0skips.
+
+Independent read-only re-review confirms both initial findings (ADS loss and missing
+new-root creation effect) are corrected, with no additional required safety change.
+Native batch alias/admission, changed-undecided-target disclosure, result/conflict UI,
+full selected acceptance evidence and publication remain unfinished. No further Preview
+release is requested or claimed.

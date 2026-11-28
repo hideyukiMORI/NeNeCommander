@@ -31,7 +31,7 @@ public sealed record ProviderChildReceipt
         return receipt.Children.Count != 0 || !MatchesTarget(entry, receipt.Target) ||
             (entry is TransferDirectoryPlanEntry.RetainedEntry &&
                 (outcome.Completion != ProviderStepCompletion.Succeeded || receipt.HasReportedEffects || receipt.Target is not null)) ||
-            (entry is not TransferDirectoryPlanEntry.NewEntry && receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreated))
+            (entry is not TransferDirectoryPlanEntry.NewEntry && (receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreated) || receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreationUncertain)))
             ? throw new ArgumentException("A child receipt must retain its one exact planned action and flat outcome.", nameof(outcome))
             : new ProviderChildReceipt(entry, outcome);
     }

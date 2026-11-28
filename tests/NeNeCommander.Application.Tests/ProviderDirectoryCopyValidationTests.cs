@@ -86,6 +86,34 @@ public sealed class ProviderDirectoryCopyValidationTests
         Assert.IsTrue(ProviderDirectoryCopyValidation.Matches(fixture.Original.RootConflict.Source, ProviderStepReceipt.Empty));
     }
 
+    /// <summary>Uncertain exclusive creation is preserved, but never becomes a fresh conflict continuation or deletion authority.</summary>
+    [TestMethod]
+    [DataRow("success")]
+    [DataRow("failure")]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-007")]
+    public async Task ExecuteAsyncWhenNativeCreationIsUncertainRetainsItAndStops(string result)
+    {
+        VerifiedDirectoryTestContext fixture = new();
+        List<ProviderChildReceipt> children = [.. ProviderDirectoryReceiptTestContext.Success(fixture.Plan).Children];
+        int index = fixture.Plan.Entries.ToList().FindIndex(entry => entry is TransferDirectoryPlanEntry.NewEntry);
+        ProviderStepCompletion completion = result == "success" ? ProviderStepCompletion.Succeeded : ProviderStepCompletion.Failed(FileOperationFailureKind.Conflict);
+        children[index] = ProviderChildReceipt.Create(fixture.Plan.Entries[index], ProviderStepOutcome.Create(completion,
+            ProviderStepReceipt.Create([ProviderStepEffectKind.CopyTargetCreationUncertain], null, [])));
+        ProviderStepReceipt receipt = ProviderStepReceipt.Create([], null, [], children);
+        ScriptedFileOperationPort port = ScriptedFileOperationPort.Create(null, null);
+        TransferExecution execution = Execution(fixture, port);
+        port.EnqueueCopy(ProviderStepOutcome.Create(completion, receipt));
+        FileOperationOutcome outcome = await execution.ExecuteAsync(fixture.Original.Resolution,
+            RecordingFileOperationProgress.Create(), CancellationToken.None);
+        Assert.AreEqual(FileOperationCompletionKind.PartiallyCompleted, outcome.Completion);
+        Assert.IsNull(outcome.Continuation);
+        Assert.AreSame(receipt, outcome.ProviderSteps[0].Receipt);
+        Assert.IsEmpty(outcome.Effects);
+        Assert.IsFalse(port.Calls.Any(call => call.StartsWith("Verify:", System.StringComparison.Ordinal) ||
+            call.StartsWith("Delete:", System.StringComparison.Ordinal)));
+    }
+
     private static IReadOnlyList<ProviderChildReceipt> InvalidChildren(VerifiedDirectoryTestContext fixture, ProviderStepReceipt original, string defect)
     {
         return defect switch

@@ -43,9 +43,9 @@ internal sealed class WindowsTransferPathLease : IDisposable
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(access);
         ArgumentNullException.ThrowIfNull(driveBoundary);
-        if (path.Parent is null)
+        if (path.Parent is null && access != WindowsTransferLeaseAccess.Directory)
         {
-            throw new ArgumentException("A transfer lease requires a non-root entry.", nameof(path));
+            throw new ArgumentException("A file transfer lease requires a non-root entry.", nameof(path));
         }
         if (!driveBoundary.AdmitsLocal(path))
         {
@@ -87,6 +87,18 @@ internal sealed class WindowsTransferPathLease : IDisposable
         return observed;
     }
 
+    /// <summary>Observes one child after owned directory mutations, retaining exact current path and object checks without refreshing original metadata.</summary>
+    internal TransferDirectoryEntry ObserveCurrentChild(WindowsLocalPath path)
+    {
+        RevalidateObject();
+        _entries[^1].RequireMergeDirectory();
+        using WindowsTransferHeldEntry child = WindowsTransferHeldEntry.Take(path,
+            WindowsTransferEntryOpen.OpenEntryAttributes(Handle, Path, path));
+        TransferDirectoryEntry observed = child.ObserveOriginal();
+        RevalidateObject();
+        return observed;
+    }
+
     private void RevalidateChain(Action requireTerminal)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -109,6 +121,11 @@ internal sealed class WindowsTransferPathLease : IDisposable
 
     private void OpenEntries(WindowsLocalPath path)
     {
+        if (path.Parent is null)
+        {
+            AddEntry(path, () => WindowsTransferEntryOpen.OpenRoot(path));
+            return;
+        }
         Stack<WindowsLocalPath> ancestors = new();
         for (WindowsLocalPath? parent = path.Parent as WindowsLocalPath; parent is not null; parent = parent.Parent as WindowsLocalPath)
         {

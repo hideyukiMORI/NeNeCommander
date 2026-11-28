@@ -14,15 +14,17 @@ internal sealed class WindowsOverwriteAttempt : IDisposable
     private readonly WindowsOverwritePairLease _pair;
     private readonly TransferOverwriteEvidence _original;
     private readonly WindowsOverwriteDependencies _dependencies;
+    private readonly WindowsTransferArtifactReservations _reservations;
     private ProviderTargetObservation _target;
     private WindowsTransferPreparationArtifacts? _artifacts;
     private Lifetime _lifetime = new Ready();
 
-    private WindowsOverwriteAttempt(WindowsOverwritePairLease pair, TransferOverwriteEvidence original, WindowsOverwriteDependencies dependencies)
+    private WindowsOverwriteAttempt(WindowsOverwritePairLease pair, TransferOverwriteEvidence original, WindowsOverwriteDependencies dependencies, WindowsTransferArtifactReservations reservations)
     {
         _pair = pair;
         _original = original;
         _dependencies = dependencies;
+        _reservations = reservations;
         _target = ProviderTargetObservation.Untouched(ObservedTransferEntry.Create(original.Target.Observation.Entry, TransferPathObservation.LastKnownPath));
     }
 
@@ -30,12 +32,12 @@ internal sealed class WindowsOverwriteAttempt : IDisposable
     internal ProviderStepReceipt Receipt => _artifacts?.Snapshot(_target) ?? ProviderStepReceipt.Create([], _target, []);
 
     internal static WindowsOverwriteAttempt Create(WindowsOverwritePairLease pair, TransferOverwriteEvidence original,
-        WindowsOverwriteDependencies dependencies)
+        WindowsOverwriteDependencies dependencies, WindowsTransferArtifactReservations? reservations = null)
     {
         ArgumentNullException.ThrowIfNull(pair);
         ArgumentNullException.ThrowIfNull(original);
         ArgumentNullException.ThrowIfNull(dependencies);
-        return new WindowsOverwriteAttempt(pair, original, dependencies);
+        return new WindowsOverwriteAttempt(pair, original, dependencies, reservations ?? WindowsTransferArtifactReservations.Empty);
     }
 
     /// <summary>Returns the saved preparation mapping, not a completed copy outcome or permission to bypass final target admission.</summary>
@@ -52,6 +54,7 @@ internal sealed class WindowsOverwriteAttempt : IDisposable
         WindowsTransferArtifactNames.RequireCandidateShape(_pair.Target.Path);
         WindowsTransferArtifactNames names = WindowsTransferArtifactNames.Create(_pair.Target.Path, _dependencies.Identifiers.NextIdentifier());
         RequireSeparateSource(names);
+        _reservations.RequireSeparate(names);
         _artifacts = WindowsTransferPreparationArtifacts.Create(names, _pair.Target, _dependencies.Artifacts);
         using WindowsTransferSecurityDescriptor security = WindowsTransferSecurityDescriptor.CaptureCurrent();
         cancellationToken.ThrowIfCancellationRequested();

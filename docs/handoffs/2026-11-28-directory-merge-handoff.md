@@ -1,57 +1,37 @@
-# Directory merge handoff — 2026-11-28 22:05 JST
+# Directory merge handoff — 2026-11-28 23:32 JST
 
-Issue #560 continues after beta.6. hide explicitly selected moving verified selected
-children while leaving skipped children and their required source directories.
-ADR-0096 is accepted design after independent read-only review; merge is not enabled.
-No new release is requested.
+Ongoing work, not a stop request. hide asked continuation after beta.6 and explicitly
+selected moving verified selected entries while leaving skipped entries and required
+source directories. ADR-0096 is the accepted design. No new release is requested.
 
-Worktree: D:/NeNeCommander/worktrees/issue-560-directory-merge.
-Branch: feat/560-directory-merge. Base: main75d22c9.
-Local coherent commits: b8a9a34 observation models, b64b5f5 qualified conflicts,
-1e8cade closed descendant plans;24f28d0 original-tree continuation. The native
-observation unit is being saved through normal hooks. Evidence: D:/NeNeCommander/evidence/directory-merge-20261128.
-Output: D:/NeNeCommander/outputs/directory-merge-20261128.
+Worktree D:/NeNeCommander/worktrees/issue-560-directory-merge; branchfeat/560-directory-merge;
+base main75d22c9. Local commits through4e32d65 are coherent normal-hook checkpoints.
+Current uncommitted native copy has54 passing native cases in64 and77 passing Application
+cases in68, both0warnings/errors/0skips. Static70 passes formatting/conformance112/complexity with only the original Help finding;71 builds both consumers with0warnings/errors and passes46 Application plus21 native adversarial cases three times without skips. See the [quality record](../quality/2026-11-28-directory-merge.md) and
+[daily report](../reports/2026-11-28-directory-merge-daily-report.md).
 
-The current Application contract freezes initially disclosed complete source trees,
-retains unanswered roots and exact root/child choices, validates descendant conflicts,
-and admits one complete directory plan to the existing CopyAsync path. The same plan
-handles exclusive new trees/KeepBoth, merged directories, exact file overwrite and
-explicit skipped subtrees. It does not authorize atomic directory-merge moves.
-Native providers do not advertise/execute merge yet. Native directory/source-tree and
-relevant target-binding observation now shares the existing handle chain. The new
-observation owners are not yet connected to capability or effects. Child receipts,
-qualified verification/selective deletion, native preflight/copy and UI remain pending.
+The existing gateway, local I/O boundary, tree-copy owner, verifier and nonrecursive
+delete engine remain the sole path. Exact immutable source trees/child decisions,
+complete plan-owned child receipts, derived verification coverage and selective source
+removal are implemented. Native copy now preserves the existing exclusive File.Copy
+stream/metadata behavior, explicit unresolved creation and independent overwrite
+preparations. Cancellation is observed between native exclusive copies; no mid-call
+cancellation promise is made. The two independent-review findings were corrected.
 
-Final current proof: run-directory-continuation-24.ps1 builds with zero warnings/errors
-and passes196 directly affected cases. run-continuation-static-25.ps1 passes formatting,
-conformance112 and40 adversarial cases three times; complexity retains only the existing
-Help nesting finding. run-continuation-consumers-26.ps1 passes Presentation13 and
-Infrastructure18 plus zero-warning/error builds. Record closure reports174 abstract
-records,158 closed visible roots,0 failures. Prior stage proofs remain individually
-scoped; no full/deep gate, coverage/mutation, native feature or live UI success is claimed.
-Original failures remain, including23's two stale equal-valued choice references, fixed
-by reference-value dictionary comparison and a direct repeated-answer regression in24.
+Next: complete native batch preflight (currently still legacy; no production Merge
+capability), cross-root alias/reservation admission and changed-undecided-target
+redisclosure. Preserve original source trees and approved directory/overwrite authority.
+Then result/conflict UI and three locales, contract reconciliation, selected final
+coverage/mutation/CodeQL/native evidence, independent final review and integration.
+Do not treat the selected stage results as a full/deep gate or feature acceptance.
 
-The attempted push/draft PR was automatically rejected before execution because the
-review could not establish publication authority and remote ownership/privacy. No
-publication workaround was attempted. Local origin is the expected GitHub repository.
-Public source/PR remains held; complete local work and resolve publication authority
-before publishing. Do not infer a new release authorization from continuation.
+Publication remains held after an automatic review rejected the earlier push/draft PR
+before execution: publication authority and remote ownership/privacy were unestablished.
+No workaround was attempted. Finish the local concrete result before resolving that
+remaining approval. No PR exists for this branch yet. No further Preview is authorized.
 
-Read ADR-0096, the quality proof plan and the detailed
-D:/NeNeCommander/evidence/directory-merge-20261128/continuation-checkpoint-27.md before
-continuing. Preserve this unfinished worktree/output and unrelated unfinished work.
-
-Native observation29 passes build0warnings/errors and98cases; static30 passes format,
-conformance112 and19adversarial cases three times, with only the original Help complexity
-finding. Borrowed-handle31 adds2passing cases using the same build. Original28's IDE0046
-failure remains. Cancellation after the final native observation cannot publish success.
-Target-only directory descendants are not traversed. No new gate/coverage/mutation/native
-merge-effect success is claimed. Continue native preflight and the shared receipt path.
-
-Native planning34 builds0warnings/errors and passes18cases. Static35 passes conformance,
-format and8new adversarial cases three times with only the original complexity finding.
-The planner is not yet called by WindowsLocalTransferPreflight. It retains original
-source and target bindings, reserves ordinary names before alternates, and creates no
-effects. Cross-root batch checks and changed-undecided-target policy remain integration
-work. Native observation is locally saved as1e5cceb; the planning unit follows.
+D evidence/output roots are directory-merge-20261128 under their established project
+parents. Preserve original failures, unfinished worktree/output and unrelated work.
+Read continuation-checkpoint-57.md plus the latest checkpoint there for exact scripts
+and implementation state. No cleanup applies until this task is technically accepted,
+integrated and permanent artifacts are collected.

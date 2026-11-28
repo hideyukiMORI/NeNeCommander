@@ -20,7 +20,8 @@ internal sealed class DirectorySnapshotPort : IFileOperationPort
         _conflict = conflict;
     }
 
-    internal static async Task<FileEntrySnapshot> CaptureAsync(WindowsDirectoryPlanningFixture fixture, Func<TransferConflict, TransferConflictDecision> decision)
+    internal static async Task<FileEntrySnapshot> CaptureAsync(WindowsDirectoryPlanningFixture fixture, Func<TransferConflict, TransferConflictDecision> decision,
+        TransferConflictDecision? rootDecision = null)
     {
         FileEntrySnapshot source = fixture.Source;
         TransferConflict conflict = fixture.Conflict;
@@ -33,7 +34,7 @@ internal sealed class DirectorySnapshotPort : IFileOperationPort
         while (stopped.Continuation is TransferContinuation continuation)
         {
             TransferConflict shown = stopped.Conflicts!.Conflicts[0];
-            TransferConflictDecision selected = shown.Target.MergeEvidence is not null ? TransferConflictDecision.MergeContents : decision(shown);
+            TransferConflictDecision selected = shown.Target.MergeEvidence is not null ? rootDecision ?? TransferConflictDecision.MergeContents : decision(shown);
             stopped = await gateway.ResumeAsync(continuation,
                 TransferConflictResponse.Create(selected, TransferConflictScope.Current), IgnoredFileOperationProgress.Create(), CancellationToken.None);
         }
@@ -56,7 +57,9 @@ internal sealed class DirectorySnapshotPort : IFileOperationPort
             return Task.FromResult(TransferPreflightOutcome.Conflicted([_conflict]));
         }
         WindowsTransferDirectoryPlanning planner = new(original.Source, original.Resolution, new NeNeCommander.Infrastructure.Windows.Drives.WindowsDriveBoundary());
-        return Task.FromResult(planner.Plan(sources[0], (WindowsLocalPath)_conflict.ExistingTarget, cancellationToken));
+        TransferConflictChoice? rootChoice = original.Resolution.Find(sources[0].Path);
+        FileSystemPath target = rootChoice?.Decision == TransferConflictDecision.KeepBoth ? rootChoice.KeepBothCandidate : _conflict.ExistingTarget;
+        return Task.FromResult(planner.Plan(sources[0], (WindowsLocalPath)target, cancellationToken));
     }
 
     public Task<ProviderStepOutcome> CopyAsync(FileEntrySnapshot source, FileSystemPath destination, CancellationToken cancellationToken)

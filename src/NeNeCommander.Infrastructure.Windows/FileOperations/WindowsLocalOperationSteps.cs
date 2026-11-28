@@ -15,15 +15,17 @@ internal sealed class WindowsLocalOperationSteps
     private readonly IWslFileSystem _wslFileSystem;
     private readonly WindowsDriveBoundary _driveBoundary;
     private readonly WindowsOverwriteCopy _overwrite;
+    private readonly WindowsDirectoryCopyDependencies _directoryDependencies;
 
     internal WindowsLocalOperationSteps(IWslFileSystem wslFileSystem, WindowsDriveBoundary driveBoundary,
-        WindowsOverwriteDependencies overwrite)
+        WindowsOverwriteDependencies overwrite, WindowsExclusiveFileCopy? exclusiveCopy = null)
     {
         ArgumentNullException.ThrowIfNull(wslFileSystem);
         ArgumentNullException.ThrowIfNull(driveBoundary);
         _wslFileSystem = wslFileSystem;
         _driveBoundary = driveBoundary;
         _overwrite = new WindowsOverwriteCopy(overwrite, driveBoundary);
+        _directoryDependencies = new WindowsDirectoryCopyDependencies(overwrite, exclusiveCopy ?? WindowsExclusiveFileCopy.Native);
     }
 
     internal ProviderStepOutcome Rename(FileEntrySnapshot source, FileSystemPath target)
@@ -37,7 +39,7 @@ internal sealed class WindowsLocalOperationSteps
         FileEntrySnapshot source,
         FileSystemPath destination)
     {
-        if (source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents)
+        if (source.DirectoryWork is not null || source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents)
         {
             return AtomicMoveCapabilityOutcome.Unsupported;
         }
@@ -81,7 +83,7 @@ internal sealed class WindowsLocalOperationSteps
 
     internal ProviderStepOutcome Move(FileEntrySnapshot source, FileSystemPath destination)
     {
-        return source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents ||
+        return source.DirectoryWork is not null || source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents ||
             destination is not WindowsLocalPath localDestination || !_driveBoundary.AdmitsLocal(localDestination)
             ? ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty)
             : WindowsLocalFileOperationAdapter.WithRevalidatedEntry(source, _driveBoundary, entry => MoveEntry(entry, source, localDestination));
@@ -213,6 +215,10 @@ internal sealed class WindowsLocalOperationSteps
 
     internal Task<ProviderStepOutcome> CopyAsync(FileEntrySnapshot source, FileSystemPath destination, CancellationToken cancellationToken)
     {
+        if (source.DirectoryWork is not null)
+        {
+            return CopyDirectoryAsync(source, destination, cancellationToken);
+        }
         if (source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents)
         {
             TransferOverwriteEvidence? original = source.ConflictChoice.Target.OverwriteEvidence;
@@ -222,6 +228,16 @@ internal sealed class WindowsLocalOperationSteps
         }
         return Task.FromResult(WindowsLocalFileOperationAdapter.Guarded(
             () => Copy(source, destination), FileOperationFailureKind.Copy));
+    }
+
+    private Task<ProviderStepOutcome> CopyDirectoryAsync(FileEntrySnapshot source, FileSystemPath destination, CancellationToken cancellationToken)
+    {
+        return source.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved &&
+            source.Path is WindowsLocalPath && destination is WindowsLocalPath &&
+            FileSystemPathIdentityComparer.Instance.Equals(source.TransferTarget, resolved.Plan.Root.Target) &&
+            FileSystemPathIdentityComparer.Instance.Equals(resolved.Plan.Root.Target.Parent, destination)
+            ? WindowsLocalTreeCopy.CopyPlannedAsync(resolved.Plan, _driveBoundary, _directoryDependencies, cancellationToken)
+            : Task.FromResult(ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty));
     }
 
     private static bool MatchesOverwriteDestination(FileEntrySnapshot source, FileSystemPath destination, TransferOverwriteEvidence original)

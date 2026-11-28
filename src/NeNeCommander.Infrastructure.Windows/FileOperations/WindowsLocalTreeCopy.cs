@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.Drives;
@@ -109,6 +111,13 @@ public static partial class WindowsLocalTreeCopy
         };
     }
 
+    /// <summary>Consumes one admitted original directory plan through the same tree-copy owner and existing awaited overwrite mechanism.</summary>
+    internal static Task<ProviderStepOutcome> CopyPlannedAsync(TransferDirectoryPlan plan, WindowsDriveBoundary drives,
+        WindowsDirectoryCopyDependencies dependencies, CancellationToken cancellationToken)
+    {
+        return new WindowsDirectoryCopy(plan, drives, dependencies).CopyAsync(cancellationToken);
+    }
+
     /// <summary>Derives exactly one provider-valid child, including the Windows component limit.</summary>
     internal static FileSystemPath? DeriveChild(FileSystemPath parent, string name)
     {
@@ -165,6 +174,13 @@ public static partial class WindowsLocalTreeCopy
         {
             return ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty);
         }
+        ProviderStepOutcome creation = CreateDirectoryEntry(target, access);
+        return creation.Completion == ProviderStepCompletion.Succeeded ? CopyChildren(Children(source), target, access) : creation;
+    }
+
+    /// <summary>Creates exactly one absent directory through the existing exclusive native boundary without descending into it.</summary>
+    internal static ProviderStepOutcome CreateDirectoryEntry(FileSystemPath target, WindowsTreeCopyAccess access)
+    {
         string targetText = access.ResolveTarget(target);
         string nativeText = target is WindowsLocalPath ? @"\\?\" + targetText : targetText;
         if (!CreateDirectory(nativeText, IntPtr.Zero))
@@ -175,7 +191,7 @@ public static partial class WindowsLocalTreeCopy
                 : WindowsLocalFileOperationAdapter.Normalize(
                     unchecked((int)(0x80070000u | (uint)error)), FileOperationFailureKind.Copy)), ProviderStepReceipt.Empty);
         }
-        return CopyChildren(Children(source), target, access);
+        return ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Create([ProviderStepEffectKind.CopyTargetCreated], null, []));
     }
 
     /// <summary>Copies an enumeration into the newly owned target directory without merging children.</summary>
