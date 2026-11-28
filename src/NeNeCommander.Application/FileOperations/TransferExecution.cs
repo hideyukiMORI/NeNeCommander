@@ -148,6 +148,10 @@ internal sealed class TransferExecution
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), copy.Failure));
         }
+        if (!ProviderDirectoryCopyValidation.Matches(snapshot, copy.Receipt))
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
+        }
         _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.Copied));
 
         return cancellationToken.IsCancellationRequested
@@ -168,7 +172,7 @@ internal sealed class TransferExecution
         if (receipt.Source.Identity != snapshot.Identity ||
             !FileSystemPathIdentityComparer.Instance.Equals(receipt.Source.Path, snapshot.Path) ||
             !FileSystemPathIdentityComparer.Instance.Equals(receipt.Root.Target.Path, snapshot.TransferTarget) ||
-            !MatchesOverwriteVerification(snapshot.ConflictChoice, receipt.Root))
+            !MatchesOverwriteVerification(snapshot.ConflictChoice, receipt.Root) || !VerifiedCopyReceipt.MatchesDirectoryWork(snapshot, receipt.Root))
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification));
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace NeNeCommander.Application.FileOperations;
 
@@ -25,6 +26,9 @@ public sealed record ProviderStepOutcome
     {
         ArgumentNullException.ThrowIfNull(completion);
         ArgumentNullException.ThrowIfNull(receipt);
-        return new ProviderStepOutcome(completion, receipt);
+        return completion == ProviderStepCompletion.Succeeded &&
+            receipt.Children.Any(child => child.Outcome.Completion != ProviderStepCompletion.Succeeded)
+            ? throw new ArgumentException("A successful parent cannot replace a failed or cancelled descendant outcome.", nameof(completion))
+            : new ProviderStepOutcome(completion, receipt);
     }
 }
