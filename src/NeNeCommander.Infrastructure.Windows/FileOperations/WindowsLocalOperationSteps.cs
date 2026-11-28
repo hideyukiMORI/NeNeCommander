@@ -283,7 +283,7 @@ internal sealed class WindowsLocalOperationSteps
             : ProviderStepOutcome.Create(ProviderStepCompletion.Failed(failure), ProviderStepReceipt.Empty);
     }
 
-    internal CopyVerificationOutcome Verify(FileEntrySnapshot source, FileSystemPath destination)
+    internal CopyVerificationOutcome Verify(FileEntrySnapshot source, FileSystemPath destination, CancellationToken cancellationToken = default)
     {
         if (destination is not WindowsLocalPath local || !_driveBoundary.AdmitsLocal(local) ||
             WindowsLocalTransferDestination.Failure(local, _driveBoundary) is not null)
@@ -297,15 +297,15 @@ internal sealed class WindowsLocalOperationSteps
         }
         FileSystemInfo entry = ((EntryMatched)revalidation).Entry;
         return BuildTarget(source, local, entry) is WindowsLocalPath target && WindowsLocalTransferDestination.Exists(target.CanonicalText)
-            ? _wslFileSystem.VerifyCopy(source, target)
+            ? _wslFileSystem.VerifyCopy(source, target, cancellationToken)
             : CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
     }
 
-    internal ProviderStepOutcome Delete(FileEntrySnapshot source, DeletionExecutionMode mode)
+    internal ProviderStepOutcome Delete(FileEntrySnapshot source, DeletionExecutionMode mode, CancellationToken cancellationToken = default)
     {
         return mode is DeletionExecutionMode.VerifiedCopyMode verified
             ? source.Path is WindowsLocalPath
-                ? _wslFileSystem.DeleteVerifiedSource(source, verified.Receipt)
+                ? _wslFileSystem.DeleteVerifiedSource(source, verified.Receipt, cancellationToken)
                 : ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty)
             : mode != DeletionExecutionMode.Permanent
             ? ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty)

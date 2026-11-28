@@ -144,7 +144,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         return _executionBoundary.ExecuteAsync(
-            () => WslFileOperationAdapter.GuardedVerification(() => _steps.Verify(source, destination)));
+            () => WslFileOperationAdapter.GuardedVerification(() => _steps.Verify(source, destination, cancellationToken)));
     }
 
     /// <inheritdoc />
@@ -166,7 +166,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         return mode == DeletionExecutionMode.Recycle
             ? _executionBoundary.ExecuteShellAsync(() => Recycle(source, cancellationToken))
             : _executionBoundary.ExecuteAsync(
-                () => Guarded(() => _steps.Delete(source, mode), FileOperationFailureKind.Delete));
+                () => Guarded(() => _steps.Delete(source, mode, cancellationToken), FileOperationFailureKind.Delete));
     }
 
     private ProviderStepOutcome Recycle(FileEntrySnapshot source, CancellationToken cancellationToken)

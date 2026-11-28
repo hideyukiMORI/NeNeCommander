@@ -20,6 +20,9 @@ public abstract record ProviderStepEffectKind
     /// <summary>Gets confirmed descendant removal before verified source deletion stopped.</summary>
     public static ProviderStepEffectKind SourcePartiallyDeleted { get; } = new SourcePartiallyDeletedEffect();
 
+    /// <summary>Gets confirmed removal of the exact source entry named by one directory-child receipt.</summary>
+    public static ProviderStepEffectKind SourceEntryRemoved { get; } = new SourceEntryRemovedEffect();
+
     private ProviderStepEffectKind()
     {
     }
@@ -42,4 +45,11 @@ public abstract record ProviderStepEffectKind
         {
         }
     }
+    private sealed record SourceEntryRemovedEffect : ProviderStepEffectKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
 }

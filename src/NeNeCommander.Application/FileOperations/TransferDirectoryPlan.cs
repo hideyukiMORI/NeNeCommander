@@ -9,6 +9,7 @@ namespace NeNeCommander.Application.FileOperations;
 public sealed record TransferDirectoryPlan
 {
     private readonly ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> _bySource;
+    private readonly ImmutableHashSet<FileSystemPath> _retainedSources;
 
     private TransferDirectoryPlan(
         TransferSourceTree source,
@@ -20,6 +21,7 @@ public sealed record TransferDirectoryPlan
         RootChoice = rootChoice;
         Entries = entries;
         _bySource = bySource;
+        _retainedSources = RetainedSources(entries, bySource);
     }
 
     /// <summary>Gets the original complete source tree, including retained descendants.</summary>
@@ -38,6 +40,32 @@ public sealed record TransferDirectoryPlan
     {
         ArgumentNullException.ThrowIfNull(source);
         return _bySource.TryGetValue(source, out TransferDirectoryPlanEntry? entry) ? entry : null;
+    }
+
+    /// <summary>Reports whether a skipped original member requires this exact source node to remain after a selective move.</summary>
+    public bool RetainsSource(TransferDirectoryPlanEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return !ReferenceEquals(Find(entry.Source.Entry.Path), entry)
+            ? throw new ArgumentException("Source retention requires an exact node from this plan.", nameof(entry))
+            : _retainedSources.Contains(entry.Source.Entry.Path);
+    }
+
+    private static ImmutableHashSet<FileSystemPath> RetainedSources(
+        IReadOnlyList<TransferDirectoryPlanEntry> entries, ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> index)
+    {
+        ImmutableHashSet<FileSystemPath>.Builder retained = ImmutableHashSet.CreateBuilder(FileSystemPathIdentityComparer.Instance);
+        foreach (TransferDirectoryPlanEntry entry in entries)
+        {
+            if (entry is TransferDirectoryPlanEntry.RetainedEntry)
+            {
+                for (FileSystemPath? path = entry.Source.Entry.Path; path is not null && index.ContainsKey(path); path = path.Parent)
+                {
+                    _ = retained.Add(path);
+                }
+            }
+        }
+        return retained.ToImmutable();
     }
 
     /// <summary>Snapshots once and rejects incomplete coverage, foreign decisions, target collisions and unowned mappings.</summary>

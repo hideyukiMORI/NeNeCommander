@@ -98,6 +98,8 @@ internal sealed class TransferExecution
         if (entry.DirectoryPlan is TransferDirectoryPlan directoryPlan)
         {
             snapshot = snapshot.WithDirectoryWork(TransferDirectoryWork.Resolve(directoryPlan));
+            _notTransferred.AddRange(directoryPlan.Entries.OfType<TransferDirectoryPlanEntry.RetainedEntry>()
+                .Select(retained => retained.Source.Entry.Path));
         }
         return _transfer.Request is MoveRequest
             ? await MoveOneAsync(snapshot, capability, cancellationToken)
@@ -152,7 +154,7 @@ internal sealed class TransferExecution
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.Copied));
+        AddTransferEffects(snapshot, FileOperationEffectKind.Copied);
 
         return cancellationToken.IsCancellationRequested
             ? CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)))
@@ -164,6 +166,10 @@ internal sealed class TransferExecution
         CancellationToken cancellationToken)
     {
         CopyVerificationOutcome verification = await _port.VerifyCopyAsync(snapshot, _transfer.Destination, cancellationToken);
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)));
+        }
         if (verification.Failure is not null)
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), verification.Failure));
@@ -176,8 +182,26 @@ internal sealed class TransferExecution
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification));
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.Verified));
+        AddTransferEffects(snapshot, FileOperationEffectKind.Verified);
         return CopyExecution.Complete(receipt);
+    }
+
+    private void AddTransferEffects(FileEntrySnapshot snapshot, FileOperationEffectKind kind)
+    {
+        if (snapshot.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved)
+        {
+            foreach (TransferDirectoryPlanEntry entry in resolved.Plan.Entries)
+            {
+                if (entry is TransferDirectoryPlanEntry.NewEntry or TransferDirectoryPlanEntry.OverwriteEntry)
+                {
+                    _effects.Add(FileOperationEffect.Create(entry.Source.Entry.Path, kind));
+                }
+            }
+        }
+        else
+        {
+            _effects.Add(FileOperationEffect.Create(snapshot.Path, kind));
+        }
     }
 
     private static bool MatchesOverwriteVerification(TransferConflictChoice? choice, VerifiedCopyEntry root)
@@ -236,7 +260,14 @@ internal sealed class TransferExecution
         {
             return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), deletion.Failure);
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.SourceDeleted));
+        if (!ProviderDirectoryRemovalValidation.Matches(snapshot, deletion.Receipt))
+        {
+            return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification);
+        }
+        if (snapshot.DirectoryWork is not TransferDirectoryWork.ResolvedDirectory resolved || !resolved.Plan.RetainsSource(resolved.Plan.Root))
+        {
+            _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.SourceDeleted));
+        }
         return null;
     }
 

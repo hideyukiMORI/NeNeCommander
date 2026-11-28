@@ -12,6 +12,8 @@ internal sealed class VerifiedSourceDeletion
 {
     private readonly VerifiedTreeAccess _access;
     private readonly List<VerifiedCopyEntry> _entries = [];
+    private readonly List<VerifiedCopyEntry> _removedEntries = [];
+    private readonly TransferDirectoryPlan? _plan;
     private readonly HashSet<FileSystemPath> _deleted = new(FileSystemPathIdentityComparer.Instance);
     private readonly Dictionary<FileSystemPath, VerifiedEntrySnapshot> _expectedDirectories = new(FileSystemPathIdentityComparer.Instance);
     private readonly IReadOnlyList<VerifiedEntrySnapshot> _sourceAncestors;
@@ -20,7 +22,10 @@ internal sealed class VerifiedSourceDeletion
     private VerifiedSourceDeletion(VerifiedCopyReceipt receipt, VerifiedTreeAccess access)
     {
         _access = access;
+        _plan = receipt.Root is VerifiedCopyEntry.VerifiedDirectory { Coverage: VerifiedDirectoryCoverage.PlannedDirectory planned }
+            ? planned.Plan : null;
         Append(receipt.Root);
+        OrderPlannedEntries();
         _sourceAncestors = receipt.Boundary.SourceAncestors;
         _targetAncestors = receipt.Boundary.TargetAncestors;
     }
@@ -36,6 +41,10 @@ internal sealed class VerifiedSourceDeletion
             return !ValidStructure(receipt.Root, access)
                 ? ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.Verification), ProviderStepReceipt.Empty)
                 : new VerifiedSourceDeletion(receipt, access).Run(receipt.Root);
+        }
+        catch (OperationCanceledException)
+        {
+            return ProviderStepOutcome.Create(ProviderStepCompletion.Cancelled, ProviderStepReceipt.Empty);
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -57,33 +66,29 @@ internal sealed class VerifiedSourceDeletion
             FileSystemPathIdentityComparer.Instance.Equals(source.Path, receipt.Source.Path) &&
             source.TransferTarget is FileSystemPath target &&
             FileSystemPathIdentityComparer.Instance.Equals(target, receipt.Root.Target.Path) &&
-            TransferRoute.Derive(source.Path, target) is not TransferRoute.Unavailable;
+            TransferRoute.Derive(source.Path, target) is not TransferRoute.Unavailable && MatchesPlan(source, receipt.Root);
+    }
+
+    private static bool MatchesPlan(FileEntrySnapshot source, VerifiedCopyEntry root)
+    {
+        return source.DirectoryWork is null
+            ? root is not VerifiedCopyEntry.VerifiedDirectory directory || directory.Coverage is VerifiedDirectoryCoverage.ExactDirectory
+            : source.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved &&
+                root is VerifiedCopyEntry.VerifiedDirectory { Coverage: VerifiedDirectoryCoverage.PlannedDirectory planned } &&
+                ReferenceEquals(resolved.Plan, planned.Plan) && ReferenceEquals(planned.Directory, resolved.Plan.Root);
     }
 
     private ProviderStepOutcome Run(VerifiedCopyEntry root)
     {
         try
         {
-            if (!ValidAncestors(root.Source.Path, _sourceAncestors) ||
-                !ValidAncestors(root.Target.Path, _targetAncestors) ||
-                !VerifiedTreeEvidence.Matches(root, _access))
-            {
-                return Failure(FileOperationFailureKind.Verification);
-            }
-            foreach (VerifiedCopyEntry entry in _entries)
-            {
-                if (!Admit(entry))
-                {
-                    return Failure(FileOperationFailureKind.IdentityChanged);
-                }
-                _access.Delete(entry.Source.Path);
-                _ = _deleted.Add(entry.Source.Path);
-                if (!ReanchorParent(entry))
-                {
-                    return Failure(FileOperationFailureKind.IdentityChanged);
-                }
-            }
-            return ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty);
+            return !ValidAncestors(root.Source.Path, _sourceAncestors) ||
+                !ValidAncestors(root.Target.Path, _targetAncestors) || !VerifiedTreeEvidence.Matches(root, _access)
+                ? Failure(FileOperationFailureKind.Verification) : RemoveSelectedEntries();
+        }
+        catch (OperationCanceledException)
+        {
+            return Complete(ProviderStepCompletion.Cancelled);
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -97,6 +102,30 @@ internal sealed class VerifiedSourceDeletion
         {
             return Failure(WindowsLocalFileOperationAdapter.Normalize(exception.HResult, FileOperationFailureKind.Delete));
         }
+    }
+
+    private ProviderStepOutcome RemoveSelectedEntries()
+    {
+        foreach (VerifiedCopyEntry entry in _entries)
+        {
+            _access.CancellationToken.ThrowIfCancellationRequested();
+            if (_plan is not null && _plan.RetainsSource(_plan.Find(entry.Source.Path)!))
+            {
+                continue;
+            }
+            if (!Admit(entry))
+            {
+                return Failure(FileOperationFailureKind.IdentityChanged);
+            }
+            _access.Delete(entry.Source.Path);
+            _ = _deleted.Add(entry.Source.Path);
+            _removedEntries.Add(entry);
+            if (!ReanchorParent(entry))
+            {
+                return Failure(FileOperationFailureKind.IdentityChanged);
+            }
+        }
+        return Complete(ProviderStepCompletion.Succeeded);
     }
 
     private bool Admit(VerifiedCopyEntry entry)
@@ -116,10 +145,11 @@ internal sealed class VerifiedSourceDeletion
     private bool AdmitDirectory(VerifiedCopyEntry entry)
     {
         return entry is VerifiedCopyEntry.VerifiedDirectory directory &&
-            _access.Capture(directory.Source.Path) == _expectedDirectories[directory.Source.Path] &&
+            VerifiedTreeEvidence.CaptureDirectory(directory.Source.Path, directory.Coverage, _access) == _expectedDirectories[directory.Source.Path] &&
             VerifiedTreeEvidence.Membership(directory.Source.Path,
-                directory.Children.Where(child => !_deleted.Contains(child.Source.Path)).Select(child => child.Source.Path), _access) &&
-            VerifiedTreeEvidence.TargetMatches(directory, _access);
+                VerifiedTreeEvidence.SourceMembers(directory).Where(path => !_deleted.Contains(path)), _access) &&
+            directory.Coverage.RetainedSources.All(_access.MatchesRetained) && VerifiedTreeEvidence.TargetMatches(directory, _access) &&
+            VerifiedTreeEvidence.CaptureDirectory(directory.Source.Path, directory.Coverage, _access) == _expectedDirectories[directory.Source.Path];
     }
 
     private bool ReanchorParent(VerifiedCopyEntry deleted)
@@ -130,11 +160,12 @@ internal sealed class VerifiedSourceDeletion
         {
             return true;
         }
-        VerifiedEntrySnapshot before = _access.Capture(parent.Source.Path);
+        VerifiedEntrySnapshot before = VerifiedTreeEvidence.CaptureDirectory(parent.Source.Path, parent.Coverage, _access);
         if (before.ObjectIdentity != parent.Source.ObjectIdentity ||
             !VerifiedTreeEvidence.Membership(parent.Source.Path,
-                parent.Children.Where(child => !_deleted.Contains(child.Source.Path)).Select(child => child.Source.Path), _access) ||
-            _access.Capture(parent.Source.Path) != before)
+                VerifiedTreeEvidence.SourceMembers(parent).Where(path => !_deleted.Contains(path)), _access) ||
+            !parent.Coverage.RetainedSources.All(_access.MatchesRetained) ||
+            VerifiedTreeEvidence.CaptureDirectory(parent.Source.Path, parent.Coverage, _access) != before)
         {
             return false;
         }
@@ -156,6 +187,10 @@ internal sealed class VerifiedSourceDeletion
         {
             return entry is VerifiedCopyEntry.VerifiedFile;
         }
+        if (directory.Coverage is VerifiedDirectoryCoverage.PlannedDirectory)
+        {
+            return true;
+        }
         HashSet<FileSystemPath> sources = new(FileSystemPathIdentityComparer.Instance);
         HashSet<FileSystemPath> targets = new(FileSystemPathIdentityComparer.Instance);
         return directory.Children.All(child => sources.Add(child.Source.Path) && targets.Add(child.Target.Path) &&
@@ -166,22 +201,61 @@ internal sealed class VerifiedSourceDeletion
             ValidStructure(child, access));
     }
 
-    private void Append(VerifiedCopyEntry entry)
+    private void Append(VerifiedCopyEntry root)
     {
-        if (entry is VerifiedCopyEntry.VerifiedDirectory directory)
+        Stack<VerifiedCopyEntry> pending = new([root]);
+        Stack<VerifiedCopyEntry> ordered = new();
+        while (pending.TryPop(out VerifiedCopyEntry? entry))
         {
-            _expectedDirectories.Add(directory.Source.Path, directory.Source);
-            foreach (VerifiedCopyEntry child in directory.Children)
+            ordered.Push(entry);
+            if (entry is VerifiedCopyEntry.VerifiedDirectory directory)
             {
-                Append(child);
+                _expectedDirectories.Add(directory.Source.Path, directory.Source);
+                foreach (VerifiedCopyEntry child in directory.Children)
+                {
+                    pending.Push(child);
+                }
             }
         }
-        _entries.Add(entry);
+        _entries.AddRange(ordered);
+    }
+
+    private void OrderPlannedEntries()
+    {
+        if (_plan is null)
+        {
+            return;
+        }
+        Dictionary<FileSystemPath, VerifiedCopyEntry> indexed = _entries.ToDictionary(entry => entry.Source.Path, FileSystemPathIdentityComparer.Instance);
+        _entries.Clear();
+        for (int index = _plan.Entries.Count - 1; index >= 0; index--)
+        {
+            if (indexed.TryGetValue(_plan.Entries[index].Source.Entry.Path, out VerifiedCopyEntry? entry))
+            {
+                _entries.Add(entry);
+            }
+        }
     }
 
     private ProviderStepOutcome Failure(FileOperationFailureKind failure)
     {
-        return _deleted.Count == 0 ? ProviderStepOutcome.Create(ProviderStepCompletion.Failed(failure), ProviderStepReceipt.Empty)
-            : ProviderStepOutcome.Create(ProviderStepCompletion.Failed(failure), ProviderStepReceipt.Create([ProviderStepEffectKind.SourcePartiallyDeleted], null, []));
+        return Complete(ProviderStepCompletion.Failed(failure));
+    }
+
+    private ProviderStepOutcome Complete(ProviderStepCompletion completion)
+    {
+        IReadOnlyList<ProviderStepEffectKind> effects = _deleted.Count != 0 &&
+            (completion != ProviderStepCompletion.Succeeded || (_plan is not null && _plan.RetainsSource(_plan.Root)))
+            ? [ProviderStepEffectKind.SourcePartiallyDeleted] : [];
+        List<ProviderChildReceipt> children = [];
+        if (_plan is not null)
+        {
+            foreach (VerifiedCopyEntry entry in _removedEntries)
+            {
+                children.Add(ProviderChildReceipt.Create(_plan.Find(entry.Source.Path)!, ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded,
+                    ProviderStepReceipt.Create([ProviderStepEffectKind.SourceEntryRemoved], null, []))));
+            }
+        }
+        return ProviderStepOutcome.Create(completion, ProviderStepReceipt.Create(effects, null, [], children));
     }
 }

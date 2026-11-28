@@ -60,6 +60,40 @@ internal static class ProviderDirectoryReceiptTestContext
             TransferDirectoryPlanEntry.Overwrite(b.Source, resolution.Find(b.Source.Entry.Path)!)]);
     }
 
+    internal static ProviderStepReceipt Removed(TransferDirectoryPlan plan)
+    {
+        List<ProviderChildReceipt> children = [];
+        for (int index = plan.Entries.Count - 1; index >= 0; index--)
+        {
+            TransferDirectoryPlanEntry node = plan.Entries[index];
+            if (!plan.RetainsSource(node))
+            {
+                children.Add(ProviderChildReceipt.Create(node, ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded,
+                    ProviderStepReceipt.Create([ProviderStepEffectKind.SourceEntryRemoved], null, []))));
+            }
+        }
+        IReadOnlyList<ProviderStepEffectKind> effects = plan.RetainsSource(plan.Root) && children.Count != 0
+            ? [ProviderStepEffectKind.SourcePartiallyDeleted] : [];
+        return ProviderStepReceipt.Create(effects, null, [], children);
+    }
+
+    internal static TransferDirectoryPlan AllSkipped()
+    {
+        TransferDirectorySnapshot original = DirectoryMergeTestContext.Contents("C:/source", DirectoryMergeTestContext.File("C:/source/a"));
+        TransferSourceTree tree = TransferSourceTree.Create([original]);
+        TransferDirectorySnapshot target = DirectoryMergeTestContext.Contents("D:/target", DirectoryMergeTestContext.File("D:/target/a"));
+        TransferMergeDirectory binding = TransferMergeDirectory.Create(original, target);
+        TransferDirectoryMergeEvidence evidence = TransferDirectoryMergeEvidence.Create(tree, [binding]);
+        TransferDirectoryEntry root = tree.Find(original.Entry.Path)!;
+        TransferConflict rootConflict = DirectoryMergePlanTestContext.Conflict(root, TransferConflictTarget.Create(target.Entry.Path,
+            TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Folder), evidence), "D:/target (2)");
+        TransferConflict childConflict = DirectoryMergePlanTestContext.Conflict(original.Children[0], DirectoryMergePlanTestContext.Target("D:/target/a"), "D:/target/a (2)");
+        TransferResolution resolution = DirectoryMergePlanTestContext.Add(TransferResolution.None, rootConflict, TransferConflictDecision.MergeContents);
+        resolution = DirectoryMergePlanTestContext.Add(resolution, childConflict, TransferConflictDecision.Skip);
+        return TransferDirectoryPlan.Create(tree, resolution, [TransferDirectoryPlanEntry.Merge(root, binding),
+            TransferDirectoryPlanEntry.Skip(original.Children[0], resolution.Find(original.Children[0].Entry.Path)!)]);
+    }
+
     private static TransferResolution AddOverwrite(TransferResolution resolution, TransferDirectoryPlanEntry entry)
     {
         TransferConflictChoice choice = Assert.IsInstanceOfType<TransferConflictChoice>(entry.Choice);

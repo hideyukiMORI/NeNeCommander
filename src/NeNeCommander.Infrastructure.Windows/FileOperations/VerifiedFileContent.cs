@@ -14,7 +14,7 @@ internal static class VerifiedFileContent
 {
     private const int BufferSize = 65536;
 
-    internal static FileContentHash Compare(string source, string target)
+    internal static FileContentHash Compare(string source, string target, CancellationToken cancellationToken = default)
     {
         using FileStream sourceStream = Open(source);
         using FileStream targetStream = Open(target);
@@ -24,6 +24,7 @@ internal static class VerifiedFileContent
         int count;
         do
         {
+            cancellationToken.ThrowIfCancellationRequested();
             count = sourceStream.ReadAtLeast(sourceBuffer, BufferSize, throwOnEndOfStream: false);
             int targetCount = targetStream.ReadAtLeast(targetBuffer, BufferSize, throwOnEndOfStream: false);
             if (count != targetCount || !sourceBuffer.AsSpan(0, count).SequenceEqual(targetBuffer.AsSpan(0, targetCount)))
@@ -88,10 +89,20 @@ internal static class VerifiedFileContent
         return FileContentEvidence.Create(size, FileContentHash.Create(Convert.ToHexString(hash.GetHashAndReset())));
     }
 
-    internal static FileContentHash Read(string path)
+    internal static FileContentHash Read(string path, CancellationToken cancellationToken = default)
     {
         using FileStream stream = Open(path);
-        return FileContentHash.Create(Convert.ToHexString(SHA256.HashData(stream)));
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = new byte[BufferSize];
+        int count;
+        do
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            count = stream.Read(buffer);
+            hash.AppendData(buffer, 0, count);
+        }
+        while (count != 0);
+        return FileContentHash.Create(Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     private static FileStream Open(string path)

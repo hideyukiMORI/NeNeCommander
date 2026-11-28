@@ -252,8 +252,8 @@ public static partial class WindowsLocalTreeCopy
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(access);
-        if (source.TransferTarget is FileSystemPath expected &&
-            !FileSystemPathIdentityComparer.Instance.Equals(expected, target))
+        if (source.DirectoryWork is TransferDirectoryWork.ObservedDirectory ||
+            (source.TransferTarget is FileSystemPath expected && !FileSystemPathIdentityComparer.Instance.Equals(expected, target)))
         {
             return CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
         }
@@ -261,15 +261,17 @@ public static partial class WindowsLocalTreeCopy
         {
             IReadOnlyList<VerifiedEntrySnapshot> sourceAncestors = access.Ancestors(source.Path);
             IReadOnlyList<VerifiedEntrySnapshot> targetAncestors = access.Ancestors(target);
-            FileVerificationRequirements requirements = source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents
-                ? FileVerificationRequirements.OverwriteContents : FileVerificationRequirements.DefaultStream;
-            VerifiedCopyEntry root = VerifyEntry(source.Path, target, access, requirements);
+            VerifiedCopyEntry root = VerifyRoot(source, target, access);
             return source.Identity == root.Source.Identity && MatchesOverwriteTarget(source, root) &&
                 access.MatchesAncestors(sourceAncestors) && access.MatchesAncestors(targetAncestors) &&
                 VerifiedTreeEvidence.Matches(root, access)
                 ? CopyVerificationOutcome.Succeeded(VerifiedCopyReceipt.Create(source, root,
                     VerifiedTreeBoundary.Create(sourceAncestors, targetAncestors)))
                 : CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
+        }
+        catch (OperationCanceledException)
+        {
+            return CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -287,6 +289,14 @@ public static partial class WindowsLocalTreeCopy
         }
     }
 
+    private static VerifiedCopyEntry VerifyRoot(FileEntrySnapshot source, FileSystemPath target, VerifiedTreeAccess access)
+    {
+        FileVerificationRequirements requirements = source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents
+            ? FileVerificationRequirements.OverwriteContents : FileVerificationRequirements.DefaultStream;
+        return source.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved
+            ? WindowsDirectoryVerification.Execute(resolved.Plan, access) : VerifyEntry(source.Path, target, access, requirements);
+    }
+
     private static bool MatchesOverwriteTarget(FileEntrySnapshot source, VerifiedCopyEntry root)
     {
         return source.ConflictChoice?.Decision != TransferConflictDecision.OverwriteContents ||
@@ -296,7 +306,7 @@ public static partial class WindowsLocalTreeCopy
                 FileSystemPathIdentityComparer.Instance.Equals(root.Target.Path, original.Target.Observation.Entry.Path));
     }
 
-    private static VerifiedCopyEntry VerifyEntry(FileSystemPath source, FileSystemPath target, VerifiedTreeAccess access,
+    internal static VerifiedCopyEntry VerifyEntry(FileSystemPath source, FileSystemPath target, VerifiedTreeAccess access,
         FileVerificationRequirements requirements)
     {
         VerifiedEntrySnapshot sourceBefore = access.Capture(source);
@@ -310,7 +320,7 @@ public static partial class WindowsLocalTreeCopy
             ? VerifyDirectory(sourceBefore, targetBefore, access)
             : access.Find(target) is FileInfo
                 ? VerifiedCopyEntry.File(sourceBefore, targetBefore,
-                    VerifiedFileContent.Compare(access.Resolve(source), access.Resolve(target)), requirements)
+                    VerifiedFileContent.Compare(access.Resolve(source), access.Resolve(target), access.CancellationToken), requirements)
                 : throw new IOException("The copied entry kind differs.");
         return access.Capture(source) != sourceBefore || access.Capture(target) != targetBefore
             ? throw new IOException("An entry changed during verification.") : result;

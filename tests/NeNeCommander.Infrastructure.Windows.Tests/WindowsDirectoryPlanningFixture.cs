@@ -26,20 +26,20 @@ internal sealed class WindowsDirectoryPlanningFixture : IDisposable
     internal TransferConflict Conflict { get; }
     internal WindowsLocalPath Target => (WindowsLocalPath)Conflict.ExistingTarget;
 
-    internal static WindowsDirectoryPlanningFixture Create(Action<TestOwnedTemporaryRoot> arrange)
+    internal static WindowsDirectoryPlanningFixture Create(Action<TestOwnedTemporaryRoot> arrange, string targetPath = "target")
     {
         TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
         try
         {
             string sourcePath = root.CreateDirectory("source");
-            WindowsLocalPath target = PathOf(root.CreateDirectory("target"));
+            WindowsLocalPath target = PathOf(root.CreateDirectory(targetPath));
             arrange(root);
             FileEntrySnapshot source = WindowsLocalOperationTestContext.LocalSnapshot(sourcePath);
             WindowsTransferTreeObservation observer = new(new WindowsDriveBoundary());
             TransferSourceTree tree = observer.CaptureSource(source, CancellationToken.None);
             TransferDirectoryMergeEvidence evidence = observer.CaptureMerge(tree, target, CancellationToken.None);
             TransferConflict conflict = TransferConflict.Create(source, TransferConflictTarget.Create(target,
-                TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Folder), evidence), PathOf(root.Resolve("alternate")));
+                TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Folder), evidence), Assert.IsInstanceOfType<PathParseSuccess>(target.Parent!.Child("alternate")).Path);
             return new WindowsDirectoryPlanningFixture(root, source, tree, conflict);
         }
         catch
