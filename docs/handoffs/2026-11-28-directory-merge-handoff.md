@@ -48,3 +48,10 @@ finding. Borrowed-handle31 adds2passing cases using the same build. Original28's
 failure remains. Cancellation after the final native observation cannot publish success.
 Target-only directory descendants are not traversed. No new gate/coverage/mutation/native
 merge-effect success is claimed. Continue native preflight and the shared receipt path.
+
+Native planning34 builds0warnings/errors and passes18cases. Static35 passes conformance,
+format and8new adversarial cases three times with only the original complexity finding.
+The planner is not yet called by WindowsLocalTransferPreflight. It retains original
+source and target bindings, reserves ordinary names before alternates, and creates no
+effects. Cross-root batch checks and changed-undecided-target policy remain integration
+work. Native observation is locally saved as1e5cceb; the planning unit follows.

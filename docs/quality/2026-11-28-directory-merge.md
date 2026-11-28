@@ -199,3 +199,24 @@ roots, and test temporary roots are isolated on D.
 These owners are not yet connected to merge capability or effects. Complete native
 batch planning, child receipts, verification/selective removal, UI and final technical
 acceptance remain pending. Existing focused proof is reused only for unchanged inputs.
+
+## Native descendant planning — November 28, 22:13 JST
+
+WindowsTransferDirectoryPlanning now consumes the original source tree and exact
+resolution through the existing TransferPreflightOutcome/TransferDirectoryPlan models.
+It builds complete new subtrees, implicit nested merge bindings, independently qualified
+overwrite leaves, exact KeepBoth mappings and skipped subtrees with no executable
+children. All ordinary source names and original target members are reserved before
+alternate allocation. A previous exact overwrite still passes the original native pair
+admission; a new hardlink cannot downgrade it to an ordinary copy. The planner performs
+no filesystem mutation and remains disconnected from capability activation.
+
+`run-native-planning-34.ps1` passes Release build0warnings/errors and18selected cases.
+`run-native-planning-static-35.ps1` passes changed-file formatting/verification,
+conformance112 and8new adversarial cases three times. Complexity retains only the
+original Help nesting finding. Original32/33 compiler failures (unused imports and the
+MSTest void-return assertion) remain preserved; no test failure was reclassified.
+This unit revalidates every original bound target child, including currently undecided
+leaves, and fails if those observations change. The later native batch integration must
+reconcile that strict admission with any refreshed undecided-target disclosure; this
+unit does not claim that transition, complete-batch cross-root alias admission or effects.
