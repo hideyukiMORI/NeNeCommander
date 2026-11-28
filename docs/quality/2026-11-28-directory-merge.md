@@ -132,3 +132,40 @@ established by that review. No draft PR or source publication occurred. Local or
 reads `https://github.com/hideyukiMORI/NeNeCommander.git`; no alternate publication
 mechanism was attempted. Continue local implementation and retain the publication
 hold until the required evidence or explicit approval resolves it.
+
+## Frozen continuation and resolved-plan ownership — November 28, 21:47 JST
+
+The same directory plan now also covers exclusive new trees and whole-root KeepBoth.
+Its Source is the immutable original tree; merge Evidence is present only through the
+actual root choice. TransferDirectoryWork closes observed continuation state versus
+resolved execution state. FileEntrySnapshot preserves it through target/choice changes.
+FrozenTransfer captures every initially disclosed merge tree, including unanswered
+roots, and retains that exact tree across subsequent provider attempts. Descendant
+conflicts must bind original source facts, a selected merge ancestor and the exact
+ordinary target/alternate parent. A newly qualified tree cannot appear after earlier
+answers if it was not originally frozen. No descendant is re-inspected as a new source.
+
+TransferPlanEntry transports the same directory plan through its single factory.
+TransferPreflightValidation rejects missing/foreign plans and substituted root/child
+choices. TransferExecution attaches the admitted resolved plan to the existing
+CopyAsync call and excludes it from atomic-move selection. Native providers still do
+not advertise or execute merge; receipt/verification/deletion and presentation remain
+pending, so this is not feature activation or native success.
+
+| Evidence unit | Command and result |
+| --- | --- |
+| Original/resolved work and generalized plan | `run-directory-work-17.ps1`: Release build with zero warnings/errors;68 cases pass. |
+| Continuation and direct transfer contracts | `run-directory-continuation-24.ps1`: final Release build with zero warnings/errors;196 selected cases pass, zero skips. This includes unanswered-root preservation, repeated descendant input, plan/decision ownership and existing Copy/Move/atomic/overwrite contracts. |
+| Static and adversarial | `run-continuation-static-25.ps1`: changed-file formatting/verification and conformance112 pass;40 directly affected adversarial cases pass three times; complexity retains only the original Help nesting finding. |
+| Shared consumers and record closure | `run-continuation-consumers-26.ps1`: Presentation13 and Infrastructure18 cases pass, both builds zero warnings/errors. `pwsh -NoProfile -File ./eng/verify-record-closure.ps1` reports174 abstract records,158 closed visible roots and0 failures. |
+
+All scripts are under D:/NeNeCommander/evidence/directory-merge-20261128. The original
+logs, stage JSON and numbered TRX reports remain. Original18/19/22 compiler findings
+were normal expression/method-group corrections. Original21 stopped before dotnet at
+an incorrectly substituted output date; its script/failure record remain, and the
+mistaken output directory was verified empty and removed nonrecursively. Original23
+passed193 cases but failed2 exact-choice ownership cases. The new immutable lookup
+had retained an old equal-valued record; a reference-value comparer now preserves the
+last actually issued choice, with a direct repeated-equal-answer regression in24.
+No failure was suppressed or reclassified as a successful gate. No coverage, mutation,
+CodeQL, live UI or final feature acceptance is claimed by these units.

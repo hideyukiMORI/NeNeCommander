@@ -28,8 +28,7 @@ internal sealed class TransferExecution
         IFileOperationProgressObserver progress,
         CancellationToken cancellationToken)
     {
-        ImmutableList<FileEntrySnapshot> preflightSources = [.. _transfer.Sources
-            .Select(snapshot => snapshot.WithConflictChoice(resolution.Find(snapshot.Path)))];
+        ImmutableList<FileEntrySnapshot> preflightSources = _transfer.PrepareSources(resolution);
         TransferPreflightOutcome preflight = await _port.PreflightTransferAsync(
             preflightSources,
             _transfer.Destination,
@@ -44,10 +43,10 @@ internal sealed class TransferExecution
         }
         if (preflight is ConflictSet conflicts)
         {
-            return TransferPreflightValidation.IsValidConflictSet(conflicts, preflightSources, _transfer.Destination)
+            return TransferPreflightValidation.IsValidConflictSet(conflicts, preflightSources, _transfer.Destination, resolution)
                 ? FileOperationOutcome.AwaitingConflict(
                     conflicts,
-                    TransferContinuation.Create(_transfer, resolution, conflicts, _continuationOwner))
+                    TransferContinuation.Create(_transfer.CaptureOriginalTrees(conflicts), resolution, conflicts, _continuationOwner))
                 : FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable);
         }
         IReadOnlyList<TransferPlanEntry> plan = ((TransferPreflightSucceeded)preflight).Plan;
@@ -96,6 +95,10 @@ internal sealed class TransferExecution
             return null;
         }
         FileEntrySnapshot snapshot = entry.Source.WithTransferTarget(entry.Target);
+        if (entry.DirectoryPlan is TransferDirectoryPlan directoryPlan)
+        {
+            snapshot = snapshot.WithDirectoryWork(TransferDirectoryWork.Resolve(directoryPlan));
+        }
         return _transfer.Request is MoveRequest
             ? await MoveOneAsync(snapshot, capability, cancellationToken)
             : (await CopyOneAsync(snapshot, cancellationToken)).Stopped;
@@ -115,7 +118,7 @@ internal sealed class TransferExecution
             }
             AtomicMoveCapabilityOutcome capability = _transfer.Request is MoveRequest &&
                 entry.Disposition == TransferDisposition.Transfer &&
-                entry.Source.ConflictChoice is null
+                entry.Source.ConflictChoice is null && entry.DirectoryPlan is null
                 ? await _port.GetAtomicMoveCapabilityAsync(
                     entry.Source.WithTransferTarget(entry.Target),
                     _transfer.Destination,

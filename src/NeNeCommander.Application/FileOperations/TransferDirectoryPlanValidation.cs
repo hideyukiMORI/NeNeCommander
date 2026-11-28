@@ -9,26 +9,26 @@ namespace NeNeCommander.Application.FileOperations;
 /// <summary>Validates complete original membership and decision ownership at the single directory-plan factory.</summary>
 internal sealed class TransferDirectoryPlanValidation
 {
-    private readonly TransferDirectoryMergeEvidence _evidence;
+    private readonly TransferSourceTree _source;
     private readonly TransferResolution _resolution;
     private readonly Dictionary<FileSystemPath, TransferDirectoryPlanEntry> _index;
 
     private TransferDirectoryPlanValidation(
-        TransferDirectoryMergeEvidence evidence,
+        TransferSourceTree source,
         TransferResolution resolution,
         Dictionary<FileSystemPath, TransferDirectoryPlanEntry> index)
     {
-        _evidence = evidence;
+        _source = source;
         _resolution = resolution;
         _index = index;
     }
     internal static void Validate(
-        TransferDirectoryMergeEvidence evidence,
+        TransferSourceTree source,
         TransferResolution resolution,
         ImmutableList<TransferDirectoryPlanEntry> entries,
         Dictionary<FileSystemPath, TransferDirectoryPlanEntry> index)
     {
-        new TransferDirectoryPlanValidation(evidence, resolution, index).ValidateEntries(entries);
+        new TransferDirectoryPlanValidation(source, resolution, index).ValidateEntries(entries);
     }
 
     private void ValidateEntries(ImmutableList<TransferDirectoryPlanEntry> entries)
@@ -49,10 +49,8 @@ internal sealed class TransferDirectoryPlanValidation
         bool valid = root switch
         {
             TransferDirectoryPlanEntry.MergedEntry merged => choice?.Decision == TransferConflictDecision.MergeContents &&
-                ReferenceEquals(merged.Binding, _evidence.Root),
-            TransferDirectoryPlanEntry.NewEntry copied => choice?.Decision == TransferConflictDecision.KeepBoth &&
-                ReferenceEquals(copied.Choice, choice) && SameParent(copied.Target, _evidence.Root.Target.Entry.Path) &&
-                !FileSystemPathIdentityComparer.Instance.Equals(copied.Target, _evidence.Root.Target.Entry.Path),
+                ReferenceEquals(merged.Binding, choice.Target.MergeEvidence?.Root),
+            TransferDirectoryPlanEntry.NewEntry copied => MatchesNewRoot(copied, choice),
             TransferDirectoryPlanEntry.RetainedEntry retained => choice?.Decision == TransferConflictDecision.Skip &&
                 ReferenceEquals(retained.Choice, choice),
             _ => false,
@@ -63,9 +61,17 @@ internal sealed class TransferDirectoryPlanValidation
         }
     }
 
+    private static bool MatchesNewRoot(TransferDirectoryPlanEntry.NewEntry root, TransferConflictChoice? choice)
+    {
+        return choice is null
+            ? root.Choice is null
+            : choice.Decision == TransferConflictDecision.KeepBoth && ReferenceEquals(root.Choice, choice) &&
+                SameParent(root.Target, choice.Target.Path) && !FileSystemPathIdentityComparer.Instance.Equals(root.Target, choice.Target.Path);
+    }
+
     private void ValidateChildren(TransferDirectoryPlanEntry parent)
     {
-        TransferDirectorySnapshot source = _evidence.Source.FindDirectory(parent.Source.Entry.Path) ??
+        TransferDirectorySnapshot source = _source.FindDirectory(parent.Source.Entry.Path) ??
             throw new ArgumentException("A planned directory requires complete original membership.", nameof(parent));
         Dictionary<FileSystemPath, TransferDirectoryEntry> targets = TargetChildren(parent);
         foreach (TransferDirectoryEntry child in source.Children)
@@ -103,7 +109,7 @@ internal sealed class TransferDirectoryPlanValidation
             ? child is TransferDirectoryPlanEntry.NewEntry && child.Choice is null && choice is null &&
                 FileSystemPathIdentityComparer.Instance.Equals(child.Target, ordinary)
             : child is TransferDirectoryPlanEntry.MergedEntry merged
-                ? choice is null && existing.Kind == DirectoryEntryKind.Directory && ReferenceEquals(merged.Binding, _evidence.Find(child.Source.Entry.Path))
+                ? choice is null && existing.Kind == DirectoryEntryKind.Directory && ReferenceEquals(merged.Binding, _resolution.Find(_source.Root.Entry.Path)?.Target.MergeEvidence?.Find(child.Source.Entry.Path))
                 : MatchesConflict(child, choice, ordinary) && MatchesExistingChild(child, existing, targets);
         if (!valid)
         {

@@ -11,21 +11,23 @@ public sealed record TransferDirectoryPlan
     private readonly ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> _bySource;
 
     private TransferDirectoryPlan(
-        TransferDirectoryMergeEvidence evidence,
-        TransferConflictChoice rootChoice,
+        TransferSourceTree source,
+        TransferConflictChoice? rootChoice,
         ImmutableList<TransferDirectoryPlanEntry> entries,
         ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> bySource)
     {
-        Evidence = evidence;
+        Source = source;
         RootChoice = rootChoice;
         Entries = entries;
         _bySource = bySource;
     }
 
-    /// <summary>Gets the original complete source tree and the disclosed existing target directories.</summary>
-    public TransferDirectoryMergeEvidence Evidence { get; }
-    /// <summary>Gets the exact root decision that authorizes this plan.</summary>
-    public TransferConflictChoice RootChoice { get; }
+    /// <summary>Gets the original complete source tree, including retained descendants.</summary>
+    public TransferSourceTree Source { get; }
+    /// <summary>Gets original merge target bindings, or absence for an exclusive new-tree transfer.</summary>
+    public TransferDirectoryMergeEvidence? Evidence => RootChoice?.Target.MergeEvidence;
+    /// <summary>Gets the exact root decision, or absence when the entire target is new and unconflicted.</summary>
+    public TransferConflictChoice? RootChoice { get; }
     /// <summary>Gets owned entries in parent-before-child execution order with the root first.</summary>
     public IReadOnlyList<TransferDirectoryPlanEntry> Entries { get; }
     /// <summary>Gets the root mapping, including a whole-root KeepBoth or Skip decision.</summary>
@@ -40,22 +42,23 @@ public sealed record TransferDirectoryPlan
 
     /// <summary>Snapshots once and rejects incomplete coverage, foreign decisions, target collisions and unowned mappings.</summary>
     public static TransferDirectoryPlan Create(
-        TransferDirectoryMergeEvidence evidence,
+        TransferSourceTree source,
         TransferResolution resolution,
         IReadOnlyList<TransferDirectoryPlanEntry> entries)
     {
-        ArgumentNullException.ThrowIfNull(evidence);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentNullException.ThrowIfNull(entries);
         ImmutableList<TransferDirectoryPlanEntry> snapshot = [.. entries];
-        if (snapshot.Count == 0 || resolution.Find(evidence.Source.Root.Entry.Path) is not TransferConflictChoice rootChoice ||
-            !ReferenceEquals(rootChoice.Target.MergeEvidence, evidence))
+        TransferConflictChoice? rootChoice = resolution.Find(source.Root.Entry.Path);
+        if (snapshot.Count == 0 ||
+            (rootChoice?.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence && !ReferenceEquals(evidence.Source, source)))
         {
             throw new ArgumentException("A directory plan requires its exact original root decision and mapping.", nameof(entries));
         }
-        Dictionary<FileSystemPath, TransferDirectoryPlanEntry> index = Index(evidence.Source, snapshot);
-        TransferDirectoryPlanValidation.Validate(evidence, resolution, snapshot, index);
-        return new TransferDirectoryPlan(evidence, rootChoice, snapshot,
+        Dictionary<FileSystemPath, TransferDirectoryPlanEntry> index = Index(source, snapshot);
+        TransferDirectoryPlanValidation.Validate(source, resolution, snapshot, index);
+        return new TransferDirectoryPlan(source, rootChoice, snapshot,
             index.ToImmutableDictionary(FileSystemPathIdentityComparer.Instance));
     }
 

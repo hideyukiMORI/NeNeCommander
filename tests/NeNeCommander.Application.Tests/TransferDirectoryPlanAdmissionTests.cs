@@ -27,7 +27,7 @@ public sealed class TransferDirectoryPlanAdmissionTests
         DirectoryMergePlanTestContext fixture = new();
         IReadOnlyList<TransferDirectoryPlanEntry> nodes = DefectiveNodes(fixture, defect);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, nodes));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, nodes));
     }
 
     /// <summary>Equal decision values from a different conflict never replace the exact accepted choice.</summary>
@@ -41,7 +41,7 @@ public sealed class TransferDirectoryPlanAdmissionTests
         TransferDirectoryPlanEntry[] nodes = [.. fixture.Nodes];
         nodes[2] = TransferDirectoryPlanEntry.Copy(nodes[2].Source, foreign.KeepBothCandidate, foreign);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, nodes));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, nodes));
     }
 
     /// <summary>An alternate target cannot occupy an original retained destination-only entry.</summary>
@@ -58,21 +58,21 @@ public sealed class TransferDirectoryPlanAdmissionTests
         TransferDirectoryPlanEntry[] nodes = [.. fixture.Nodes];
         nodes[2] = TransferDirectoryPlanEntry.Copy(nodes[2].Source, choice.KeepBothCandidate, choice);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence, resolution, nodes));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, resolution, nodes));
     }
 
     /// <summary>Root consent cannot be omitted, changed to a different action or moved to another evidence owner.</summary>
     [TestMethod]
     [DataRow("unresolved")]
     [DataRow("other-decision")]
-    [DataRow("foreign-evidence")]
+    [DataRow("foreign-tree")]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-006")]
     public void CreateWhenRootAuthorityDoesNotMatchRejectsIt(string defect)
     {
         DirectoryMergePlanTestContext fixture = new();
-        TransferDirectoryMergeEvidence evidence = defect == "foreign-evidence"
-            ? TransferDirectoryMergeEvidence.Create(fixture.Evidence.Source, fixture.Evidence.Directories) : fixture.Evidence;
+        TransferSourceTree source = defect == "foreign-tree"
+            ? TransferSourceTree.Create(fixture.Evidence.Source.Directories) : fixture.Evidence.Source;
         TransferResolution resolution = defect switch
         {
             "unresolved" => TransferResolution.None,
@@ -80,7 +80,7 @@ public sealed class TransferDirectoryPlanAdmissionTests
             _ => fixture.Resolution,
         };
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(evidence, resolution, fixture.Nodes));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(source, resolution, fixture.Nodes));
     }
 
     /// <summary>Explicitly skipped root descendants can never be executable nodes.</summary>
@@ -95,7 +95,7 @@ public sealed class TransferDirectoryPlanAdmissionTests
         TransferDirectoryPlanEntry[] nodes = [.. fixture.Nodes];
         nodes[0] = TransferDirectoryPlanEntry.Skip(nodes[0].Source, choice);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence, resolution, nodes));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, resolution, nodes));
     }
 
     /// <summary>A whole-root alternate cannot escape the original target's direct parent.</summary>
@@ -112,7 +112,7 @@ public sealed class TransferDirectoryPlanAdmissionTests
         TransferDirectoryEntry source = Assert.IsInstanceOfType<TransferDirectoryEntry>(evidence.Source.Find(original.Source.Path));
         TransferDirectoryPlanEntry root = TransferDirectoryPlanEntry.Copy(source, escaped.KeepBothCandidate, choice);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(evidence, resolution, [root]));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(evidence.Source, resolution, [root]));
     }
 
     private static IReadOnlyList<TransferDirectoryPlanEntry> DefectiveNodes(DirectoryMergePlanTestContext fixture, string defect)

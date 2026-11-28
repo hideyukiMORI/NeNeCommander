@@ -9,30 +9,10 @@ internal static class TransferPreflightValidation
     internal static bool IsValidConflictSet(
         ConflictSet conflicts,
         IReadOnlyList<FileEntrySnapshot> sources,
-        FileSystemPath destination)
+        FileSystemPath destination,
+        TransferResolution resolution)
     {
-        Dictionary<FileSystemPath, int> sourceIndexes = new(FileSystemPathIdentityComparer.Instance);
-        for (int sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
-        {
-            sourceIndexes.Add(sources[sourceIndex].Path, sourceIndex);
-        }
-        int previousSourceIndex = -1;
-        foreach (TransferConflict conflict in conflicts.Conflicts)
-        {
-            if (!sourceIndexes.TryGetValue(conflict.Source.Path, out int sourceIndex) ||
-                sourceIndex <= previousSourceIndex ||
-                !MatchesSnapshot(sources[sourceIndex], conflict.Source) ||
-                !IsDirectChild(conflict.ExistingTarget, destination) ||
-                !IsDirectChild(conflict.KeepBothCandidate, destination) ||
-                FileSystemPathIdentityComparer.Instance.Equals(
-                    conflict.ExistingTarget,
-                    conflict.KeepBothCandidate))
-            {
-                return false;
-            }
-            previousSourceIndex = sourceIndex;
-        }
-        return true;
+        return TransferConflictSetValidation.IsValid(conflicts, sources, destination, resolution);
     }
 
     internal static bool IsValidPlan(
@@ -50,7 +30,7 @@ internal static class TransferPreflightValidation
             FileEntrySnapshot expected = sources[index];
             if (!MatchesSnapshot(expected, entry.Source) ||
                 !IsDirectChild(entry.Target, destination) ||
-                !MatchesDisposition(expected.ConflictChoice, entry))
+                !MatchesDisposition(expected.ConflictChoice, entry) || !TransferDirectoryPlanOwnership.Matches(expected, entry))
             {
                 return false;
             }
@@ -58,12 +38,12 @@ internal static class TransferPreflightValidation
         return true;
     }
 
-    private static bool MatchesSnapshot(FileEntrySnapshot expected, FileEntrySnapshot actual)
+    internal static bool MatchesSnapshot(FileEntrySnapshot expected, FileEntrySnapshot actual)
     {
         return FileSystemPathIdentityComparer.Instance.Equals(expected.Path, actual.Path) &&
             expected.Identity == actual.Identity &&
             expected.DeletionCapability == actual.DeletionCapability &&
-            actual.TransferTarget is null &&
+            actual.TransferTarget is null && ReferenceEquals(expected.DirectoryWork, actual.DirectoryWork) &&
             MatchesChoice(expected.ConflictChoice, actual.ConflictChoice);
     }
 
@@ -97,7 +77,7 @@ internal static class TransferPreflightValidation
     {
         return choice.Decision == TransferConflictDecision.KeepBoth
             ? FileSystemPathIdentityComparer.Instance.Equals(choice.KeepBothCandidate, target)
-            : choice.Decision == TransferConflictDecision.OverwriteContents &&
+            : (choice.Decision == TransferConflictDecision.OverwriteContents || choice.Decision == TransferConflictDecision.MergeContents) &&
                 FileSystemPathIdentityComparer.Instance.Equals(choice.Target.Path, target);
     }
 

@@ -18,7 +18,7 @@ public sealed class TransferDirectoryPlanTests
         DirectoryMergePlanTestContext fixture = new();
         TransferDirectoryPlanEntry[] supplied = [.. fixture.Nodes];
 
-        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, supplied);
+        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, supplied);
         supplied[0] = fixture.Nodes[1];
 
         Assert.AreSame(fixture.Evidence, plan.Evidence);
@@ -28,7 +28,7 @@ public sealed class TransferDirectoryPlanTests
         Assert.AreSame(fixture.Nodes[2], plan.Find(GatewayTestContext.ParsePath(@"c:\SOURCE\NEW")));
         Assert.AreSame(fixture.NewConflict.KeepBothCandidate, plan.Entries[2].Target);
         _ = Assert.IsInstanceOfType<TransferDirectoryPlanEntry.RetainedEntry>(plan.Entries[4]);
-        Assert.AreEqual(@"D:\destination\source\keep.txt", plan.Evidence.Root.Target.Children[1].Entry.Path.CanonicalText);
+        Assert.AreEqual(@"D:\destination\source\keep.txt", Assert.IsInstanceOfType<TransferDirectoryMergeEvidence>(plan.Evidence).Root.Target.Children[1].Entry.Path.CanonicalText);
         Assert.IsNull(plan.Find(GatewayTestContext.ParsePath(@"C:\source\later.txt")));
         IList storage = Assert.IsInstanceOfType<IList>(Assert.IsInstanceOfType<ICollection>(plan.Entries).SyncRoot);
         _ = Assert.ThrowsExactly<NotSupportedException>(storage.Clear);
@@ -45,12 +45,12 @@ public sealed class TransferDirectoryPlanTests
         TransferConflictChoice choice = Assert.IsInstanceOfType<TransferConflictChoice>(resolution.Find(conflict.Source.Path));
         TransferDirectoryPlanEntry skipped = TransferDirectoryPlanEntry.Skip(fixture.Source(@"C:\source\child"), choice);
 
-        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence, resolution,
+        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence.Source, resolution,
             [fixture.Nodes[0], skipped, fixture.Nodes[2], fixture.Nodes[3]]);
 
         Assert.HasCount(4, plan.Entries);
         Assert.IsNull(plan.Find(fixture.NestedConflict.Source.Path));
-        Assert.AreSame(fixture.Evidence.Source.Find(fixture.NestedConflict.Source.Path), plan.Evidence.Source.Find(fixture.NestedConflict.Source.Path));
+        Assert.AreSame(fixture.Evidence.Source.Find(fixture.NestedConflict.Source.Path), plan.Source.Find(fixture.NestedConflict.Source.Path));
         Assert.AreSame(choice, plan.Entries[1].Choice);
     }
 
@@ -68,7 +68,7 @@ public sealed class TransferDirectoryPlanTests
             NewChild(fixture.Nodes[3].Source, @"D:\destination\source (2)\file.txt"),
             NewChild(fixture.Nodes[4].Source, @"D:\destination\source (2)\child\nested.txt")];
 
-        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence, resolution, nodes);
+        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence.Source, resolution, nodes);
 
         Assert.AreSame(choice, plan.RootChoice);
         Assert.IsTrue(plan.Entries.All(entry => entry is TransferDirectoryPlanEntry.NewEntry));
@@ -90,7 +90,7 @@ public sealed class TransferDirectoryPlanTests
         TransferDirectoryPlanEntry skipped = TransferDirectoryPlanEntry.Skip(source, choice);
         ChangingReceiptCollection<TransferDirectoryPlanEntry> supplied = new(skipped, null!);
 
-        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(evidence, resolution, supplied);
+        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(evidence.Source, resolution, supplied);
 
         Assert.AreSame(skipped, plan.Root);
         Assert.HasCount(1, plan.Entries);
@@ -102,13 +102,13 @@ public sealed class TransferDirectoryPlanTests
     public void CreateWhenRequiredFactsAreAbsentRejectsThem()
     {
         DirectoryMergePlanTestContext fixture = new();
-        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, fixture.Nodes);
+        TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, fixture.Nodes);
 
-        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(null!, fixture.Resolution, fixture.Nodes), "evidence");
-        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence, null!, fixture.Nodes), "resolution");
-        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, null!), "entries");
-        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, [null!]), "entry");
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence, fixture.Resolution, []));
+        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(null!, fixture.Resolution, fixture.Nodes), "source");
+        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, null!, fixture.Nodes), "resolution");
+        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, null!), "entries");
+        TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, [null!]), "entry");
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, []));
         TransferConflictTestContext.AssertNullParameter(() => plan.Find(null!), "source");
     }
 
