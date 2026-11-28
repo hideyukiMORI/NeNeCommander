@@ -107,3 +107,28 @@ roots. Formatting did not alter behavior, so successful behavior proof is reused
 The first initial-model commit attempt was stopped by its normal hook for a trailing
 ADR blank line; removal and the normal hook then passed for local b8a9a34.
 No threshold, exclusion, package input or CI workflow changed.
+
+## Initial complete directory plan — November 28, 21:20 JST
+
+Closed descendant cases now distinguish new copy, exact file overwrite, qualified
+existing-directory merge and explicit subtree retention. One owned plan validates
+original source references, complete selected membership, parent-before-child order,
+unique targets, original target membership, exact KeepBoth candidates and decision
+reference ownership. A skipped directory carries no executable descendants.
+TransferConflictChoice additionally retains its original immutable source snapshot.
+
+`pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261128/run-directory-plan-15.ps1`
+passes a zero-warning/error Release build and51 selected cases, including the original
+conflict contracts. Original13/14 analyzer failures remain preserved; their expression
+style, unused import and ignored assertion-return findings were corrected normally.
+`run-plan-static-16.ps1` passes changed-file formatting/verification, conformance112
+and26 new adversarial cases three times. Complexity retains only the existing Help
+nesting finding. No provider executes this model yet; frozen continuation transport
+and native integration remain pending.
+
+The attempted branch push/draft-PR creation was rejected by automatic approval before
+execution: external publication authority and remote ownership/privacy were not
+established by that review. No draft PR or source publication occurred. Local origin
+reads `https://github.com/hideyukiMORI/NeNeCommander.git`; no alternate publication
+mechanism was attempted. Continue local implementation and retain the publication
+hold until the required evidence or explicit approval resolves it.
