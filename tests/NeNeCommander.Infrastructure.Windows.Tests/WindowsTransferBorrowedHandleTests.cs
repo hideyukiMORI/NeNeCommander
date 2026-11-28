@@ -33,7 +33,7 @@ public sealed class WindowsTransferBorrowedHandleTests
         _ = Assert.ThrowsExactly<ObjectDisposedException>(() =>
         {
             using SafeFileHandle refused = kind == "directory"
-                ? WindowsTransferEntryOpen.OpenDirectory(parent, parentPath, child)
+                ? WindowsTransferEntryOpen.OpenEntryAttributes(parent, parentPath, child)
                 : WindowsTransferEntryOpen.OpenFile(parent, parentPath, child, FileAccess.Read);
         });
 

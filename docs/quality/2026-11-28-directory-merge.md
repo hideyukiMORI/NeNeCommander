@@ -169,3 +169,33 @@ had retained an old equal-valued record; a reference-value comparer now preserve
 last actually issued choice, with a direct repeated-equal-answer regression in24.
 No failure was suppressed or reclassified as a successful gate. No coverage, mutation,
 CodeQL, live UI or final feature acceptance is claimed by these units.
+
+## Native directory observations — November 28, 22:05 JST
+
+The existing WindowsTransferPathLease now closes file-read, file-write and directory
+terminal access over the same native ancestry traversal. Original directory observation
+requires case-insensitive NTFS, exact path/object and full metadata. Copy-time container
+observation keeps the object/path/shape check without refreshing the original baseline.
+The relative attribute opener is named for its actual metadata-only rights; all direct
+consumers migrated together, with no duplicate native traversal.
+
+WindowsTransferDirectoryObservation brackets one complete direct enumeration with the
+held directory's original identity and reads each child through that parent handle.
+WindowsTransferTreeObservation uses iterative complete source traversal and observes
+only matching target directories. It preserves the exact original source tree object;
+revalidation independently checks child identities, kinds and exact membership. It
+rejects incomplete reads, links and changed child files even if parent timestamps are
+restored. The target-only descendant tree is not traversed or claimed copied.
+
+`run-native-observation-29.ps1` passes Release build with zero warnings/errors and98
+selected native/consumer cases, including20 new observation cases. Original28 stopped
+at IDE0046 before testing and remains preserved; its expression form was corrected.
+`run-native-observation-static-30.ps1` passes formatting/verification, conformance112
+and19 related adversarial cases three times; complexity retains only the original
+Help nesting finding. Additional borrowed-handle consumer31 passes2 cases using the
+same build. All scripts/logs/stage JSON/TRX remain under the existing evidence/output
+roots, and test temporary roots are isolated on D.
+
+These owners are not yet connected to merge capability or effects. Complete native
+batch planning, child receipts, verification/selective removal, UI and final technical
+acceptance remain pending. Existing focused proof is reused only for unchanged inputs.

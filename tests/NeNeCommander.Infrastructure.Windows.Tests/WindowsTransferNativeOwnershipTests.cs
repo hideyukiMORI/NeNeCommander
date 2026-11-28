@@ -26,7 +26,7 @@ public sealed class WindowsTransferNativeOwnershipTests
         SafeFileHandle borrowed = parent.ParentHandle;
         if (child == "existing")
         {
-            using SafeFileHandle result = WindowsTransferEntryOpen.OpenDirectory(borrowed, parent.ParentPath, path);
+            using SafeFileHandle result = WindowsTransferEntryOpen.OpenEntryAttributes(borrowed, parent.ParentPath, path);
             Assert.IsFalse(result.IsInvalid);
             WindowsTransferPathObservation.Require(result, path);
         }
@@ -34,7 +34,7 @@ public sealed class WindowsTransferNativeOwnershipTests
         {
             _ = Assert.ThrowsExactly<IOException>(() =>
             {
-                using SafeFileHandle result = WindowsTransferEntryOpen.OpenDirectory(borrowed, parent.ParentPath, path);
+                using SafeFileHandle result = WindowsTransferEntryOpen.OpenEntryAttributes(borrowed, parent.ParentPath, path);
             });
         }
         parent.Dispose();

@@ -8,16 +8,18 @@ using NeNeCommander.Infrastructure.Windows.Drives;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
-/// <summary>Owns an existing transfer file and its entire non-link directory chain until the attempt ends.</summary>
+/// <summary>Owns an existing transfer entry and its entire non-link directory chain until the attempt ends.</summary>
 internal sealed class WindowsTransferPathLease : IDisposable
 {
     private readonly List<WindowsTransferHeldEntry> _entries = [];
     private readonly WindowsDriveBoundary _driveBoundary;
+    private readonly WindowsTransferLeaseAccess _access;
     private bool _disposed;
 
-    private WindowsTransferPathLease(WindowsDriveBoundary driveBoundary)
+    private WindowsTransferPathLease(WindowsDriveBoundary driveBoundary, WindowsTransferLeaseAccess access)
     {
         _driveBoundary = driveBoundary;
+        _access = access;
     }
 
     internal SafeFileHandle Handle => _entries[^1].Handle;
@@ -30,18 +32,29 @@ internal sealed class WindowsTransferPathLease : IDisposable
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(driveBoundary);
-        if (path.Parent is null || access is not (FileAccess.Read or FileAccess.ReadWrite))
+        return path.Parent is null || access is not (FileAccess.Read or FileAccess.ReadWrite)
+            ? throw new ArgumentException("A transfer lease requires a file path and read or read-write access.", nameof(path))
+            : Open(path, access == FileAccess.Read ? WindowsTransferLeaseAccess.ReadFile : WindowsTransferLeaseAccess.WriteFile, driveBoundary);
+    }
+
+    internal static WindowsTransferPathLease Open(
+        WindowsLocalPath path, WindowsTransferLeaseAccess access, WindowsDriveBoundary driveBoundary)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(access);
+        ArgumentNullException.ThrowIfNull(driveBoundary);
+        if (path.Parent is null)
         {
-            throw new ArgumentException("A transfer lease requires a file path and read or read-write access.", nameof(path));
+            throw new ArgumentException("A transfer lease requires a non-root entry.", nameof(path));
         }
         if (!driveBoundary.AdmitsLocal(path))
         {
             throw new WindowsDriveBoundaryRejectedException();
         }
-        WindowsTransferPathLease lease = new(driveBoundary);
+        WindowsTransferPathLease lease = new(driveBoundary, access);
         try
         {
-            lease.OpenEntries(path, access);
+            lease.OpenEntries(path);
             lease.Revalidate();
             return lease;
         }
@@ -54,16 +67,27 @@ internal sealed class WindowsTransferPathLease : IDisposable
 
     internal void Revalidate()
     {
-        RevalidateChain(_entries[^1].RequireOriginalFile);
+        RevalidateChain(() => _access.RequireOriginal(_entries[^1]));
     }
 
     /// <summary>Revalidates the SAME root, ancestors, path and stable object after content effects; it grants no original-content or shape admission.</summary>
     internal void RevalidateObject()
     {
-        RevalidateChain(_entries[^1].RequireFileObject);
+        RevalidateChain(() => _access.RequireObject(_entries[^1]));
     }
 
-    private void RevalidateChain(Action requireFile)
+    internal TransferDirectoryEntry ObserveChild(WindowsLocalPath path)
+    {
+        Revalidate();
+        _entries[^1].RequireOriginalDirectory();
+        using WindowsTransferHeldEntry child = WindowsTransferHeldEntry.Take(path,
+            WindowsTransferEntryOpen.OpenEntryAttributes(Handle, Path, path));
+        TransferDirectoryEntry observed = child.ObserveOriginal();
+        Revalidate();
+        return observed;
+    }
+
+    private void RevalidateChain(Action requireTerminal)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!_driveBoundary.AdmitsLocal(_entries[^1].Path))
@@ -74,7 +98,7 @@ internal sealed class WindowsTransferPathLease : IDisposable
         {
             _entries[index].RequireDirectory();
         }
-        requireFile();
+        requireTerminal();
         using SafeFileHandle root = WindowsTransferEntryOpen.OpenRoot(_entries[0].Path);
         if (WindowsFileIdentifier.ReadLocalFacts(root).ObjectIdentity != _entries[0].Baseline.ObjectIdentity)
         {
@@ -83,7 +107,7 @@ internal sealed class WindowsTransferPathLease : IDisposable
         WindowsTransferPathObservation.Require(root, _entries[0].Path);
     }
 
-    private void OpenEntries(WindowsLocalPath path, FileAccess access)
+    private void OpenEntries(WindowsLocalPath path)
     {
         Stack<WindowsLocalPath> ancestors = new();
         for (WindowsLocalPath? parent = path.Parent as WindowsLocalPath; parent is not null; parent = parent.Parent as WindowsLocalPath)
@@ -96,11 +120,11 @@ internal sealed class WindowsTransferPathLease : IDisposable
         {
             WindowsTransferHeldEntry parent = _entries[^1];
             parent.RequireDirectory();
-            AddEntry(next, () => WindowsTransferEntryOpen.OpenDirectory(parent.Handle, parent.Path, next));
+            AddEntry(next, () => WindowsTransferEntryOpen.OpenEntryAttributes(parent.Handle, parent.Path, next));
         }
         WindowsTransferHeldEntry directory = _entries[^1];
         directory.RequireDirectory();
-        AddEntry(path, () => WindowsTransferEntryOpen.OpenFile(directory.Handle, directory.Path, path, access));
+        AddEntry(path, () => _access.Open(directory, path));
     }
 
     private void AddEntry(WindowsLocalPath path, Func<SafeFileHandle> open)

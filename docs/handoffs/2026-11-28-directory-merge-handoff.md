@@ -1,4 +1,4 @@
-# Directory merge handoff — 2026-11-28 21:47 JST
+# Directory merge handoff — 2026-11-28 22:05 JST
 
 Issue #560 continues after beta.6. hide explicitly selected moving verified selected
 children while leaving skipped children and their required source directories.
@@ -8,8 +8,8 @@ No new release is requested.
 Worktree: D:/NeNeCommander/worktrees/issue-560-directory-merge.
 Branch: feat/560-directory-merge. Base: main75d22c9.
 Local coherent commits: b8a9a34 observation models, b64b5f5 qualified conflicts,
-1e8cade closed descendant plans; the continuation unit is being saved through normal
-hooks. Evidence: D:/NeNeCommander/evidence/directory-merge-20261128.
+1e8cade closed descendant plans;24f28d0 original-tree continuation. The native
+observation unit is being saved through normal hooks. Evidence: D:/NeNeCommander/evidence/directory-merge-20261128.
 Output: D:/NeNeCommander/outputs/directory-merge-20261128.
 
 The current Application contract freezes initially disclosed complete source trees,
@@ -17,8 +17,10 @@ retains unanswered roots and exact root/child choices, validates descendant conf
 and admits one complete directory plan to the existing CopyAsync path. The same plan
 handles exclusive new trees/KeepBoth, merged directories, exact file overwrite and
 explicit skipped subtrees. It does not authorize atomic directory-merge moves.
-Native providers do not advertise/execute merge yet. Child receipts, qualified
-verification/selective deletion, native preflight/copy and UI remain pending.
+Native providers do not advertise/execute merge yet. Native directory/source-tree and
+relevant target-binding observation now shares the existing handle chain. The new
+observation owners are not yet connected to capability or effects. Child receipts,
+qualified verification/selective deletion, native preflight/copy and UI remain pending.
 
 Final current proof: run-directory-continuation-24.ps1 builds with zero warnings/errors
 and passes196 directly affected cases. run-continuation-static-25.ps1 passes formatting,
@@ -39,3 +41,10 @@ before publishing. Do not infer a new release authorization from continuation.
 Read ADR-0096, the quality proof plan and the detailed
 D:/NeNeCommander/evidence/directory-merge-20261128/continuation-checkpoint-27.md before
 continuing. Preserve this unfinished worktree/output and unrelated unfinished work.
+
+Native observation29 passes build0warnings/errors and98cases; static30 passes format,
+conformance112 and19adversarial cases three times, with only the original Help complexity
+finding. Borrowed-handle31 adds2passing cases using the same build. Original28's IDE0046
+failure remains. Cancellation after the final native observation cannot publish success.
+Target-only directory descendants are not traversed. No new gate/coverage/mutation/native
+merge-effect success is claimed. Continue native preflight and the shared receipt path.
