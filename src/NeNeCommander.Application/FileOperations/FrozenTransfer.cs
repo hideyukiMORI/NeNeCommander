@@ -42,11 +42,11 @@ internal sealed record FrozenTransfer
     internal FrozenTransfer CaptureOriginalTrees(ConflictSet conflicts)
     {
         ImmutableDictionary<FileSystemPath, TransferSourceTree>.Builder trees = _sourceTrees.ToBuilder();
-        foreach (TransferConflict conflict in conflicts.Conflicts)
+        foreach (TransferSourceTree source in conflicts.SourceTrees)
         {
-            if (conflict.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence && !trees.ContainsKey(conflict.Source.Path))
+            if (!trees.ContainsKey(source.Root.Entry.Path))
             {
-                trees.Add(conflict.Source.Path, evidence.Source);
+                trees.Add(source.Root.Entry.Path, source);
             }
         }
         return new FrozenTransfer(Request, _sources, Destination, trees.ToImmutable());

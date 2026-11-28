@@ -30,7 +30,7 @@ internal sealed class TransferConflictSetValidation
 
     private bool Matches(ConflictSet conflicts)
     {
-        if (!IndexSources())
+        if (!IndexSources() || !MatchesTrees(conflicts.SourceTrees))
         {
             return false;
         }
@@ -44,6 +44,25 @@ internal sealed class TransferConflictSetValidation
                 return false;
             }
             previousOwner = owner;
+        }
+        return true;
+    }
+
+    private bool MatchesTrees(IReadOnlyList<TransferSourceTree> trees)
+    {
+        foreach (TransferSourceTree tree in trees)
+        {
+            if (!_owners.TryGetValue(tree.Root.Entry.Path, out int owner))
+            {
+                return false;
+            }
+            FileEntrySnapshot root = _sources[owner];
+            if (!FileSystemPathIdentityComparer.Instance.Equals(root.Path, tree.Root.Entry.Path) || root.Identity != tree.Root.Entry.Identity ||
+                (root.DirectoryWork is TransferDirectoryWork.ObservedDirectory original
+                    ? !ReferenceEquals(original.Source, tree) : root.DirectoryWork is not null || _resolution.Choices.Count != 0))
+            {
+                return false;
+            }
         }
         return true;
     }

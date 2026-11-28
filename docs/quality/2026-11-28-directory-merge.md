@@ -321,3 +321,33 @@ changed confirmed target refusal, target-only member refusal and repeat change b
 copy. Application construction and direct-consumer proof passes83 cases with zero skips and a zero-warning/error build. Static75 passes changed-file formatting and conformance112; complexity retains only the original Help nesting finding. Original73's IDE0046 compiler
 failure remains with its script/log; the normal conditional expression was corrected.
 This is a focused unit, not feature activation or overall technical acceptance.
+
+## Closing complete-batch checkpoint — November 29, 00:04 JST stop request
+
+hide requests stopping at a good boundary and writing the daily report/handoff. No new
+feature work begins after this checkpoint; resume only on hide's instruction.
+
+ConflictSet now owns all initially observed selected source trees, including unconflicted
+roots. FrozenTransfer retains those exact objects, and conflict admission rejects foreign,
+late or substituted trees. WindowsLocalTransferPreflight now connects the existing native
+planner, reserves all ordinary root names before alternates and carries cancellation.
+WindowsTransferBatchObservation/Identity enforce complete observed sources and reject
+contained/aliased source/target roots before effects. The local branch now advertises
+MergeContents; UI and final safety/technical acceptance are unfinished, so this is not
+accepted feature activation and changes neither main nor the published beta.6.
+
+| Exact script under the existing evidence root | Result |
+| --- | --- |
+| run-batch-source-trees-76.ps1 | Application Release build passes, 0 warnings/errors; 34 focused cases pass, 0 skips. |
+| run-native-batch-77.ps1 | Original compiler style failure: IDE0046 and two IDE0047 findings; preserved and corrected normally. |
+| run-native-batch-78.ps1 | Native consumer build passes, 0 warnings/errors; 18 existing affected cases pass, 8 new cases fail at missing fixture parent directories before reaching product code. Original failure remains. |
+| run-native-batch-79.ps1 | Only fixture parent creation is corrected. Build passes, 0 warnings/errors; only those 8 cases run and all pass, 0 skips. Reuse the unchanged 18 successes from78. |
+| run-closing-batch-static-80.ps1 | Changed-file formatting succeeds. Complexity Inspect exits1 with new cognitive11/10 findings in WindowsLocalTransferPreflight.PlanTarget and WindowsTransferBatchObservation.RequireSelectedTargets, plus the original Help nesting4/3 finding. New findings remain pending at the requested stop. |
+
+All invocation prefixes are `pwsh -NoProfile -File`. Exact command arguments, start/end,
+duration, exit/log and TRX remain in numbered files. There is no product retry after79;
+static80 delegates conformance to the closing normal commit hook to avoid duplicating it.
+The[closing handoff](../handoffs/2026-11-29-directory-merge-handoff.md) records source files,
+remaining complete-batch artifact reservations, UI/locales, normative reconciliation,
+selected final acceptance and publication hold. No full/deep, coverage/mutation, CodeQL,
+final review, new release, main integration or cleanup is claimed.

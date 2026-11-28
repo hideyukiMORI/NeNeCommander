@@ -98,7 +98,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(destination);
         return _executionBoundary.ExecuteAsync(
-            () => GuardedPreflight(() => WindowsLocalTransferPreflight.Inspect(sources, destination, _driveBoundary)));
+            () => GuardedPreflight(() => WindowsLocalTransferPreflight.Inspect(sources, destination, _driveBoundary, cancellationToken)));
     }
 
     /// <inheritdoc />
@@ -305,6 +305,10 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         try
         {
             return step();
+        }
+        catch (OperationCanceledException)
+        {
+            return TransferPreflightOutcome.Rejected(FileOperationFailureKind.Inspection);
         }
         catch (UnauthorizedAccessException exception)
         {

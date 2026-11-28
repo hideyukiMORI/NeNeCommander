@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
+using System.Threading;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.Drives;
-using NeNeCommander.Infrastructure.Windows.Paths;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
@@ -16,11 +16,19 @@ internal sealed class WindowsLocalTransferPreflight
     private readonly WindowsLocalPath _destination;
     private readonly WindowsDriveBoundary _driveBoundary;
     private readonly HashSet<string> _reservations = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _ordinaryTargets = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IReadOnlyList<FileEntrySnapshot> _sources;
+    private readonly WindowsTransferBatchObservation _batch;
+    private readonly CancellationToken _cancellationToken;
     private readonly List<TransferPlanEntry> _plan = [];
     private readonly List<TransferConflict> _conflicts = [];
 
-    private WindowsLocalTransferPreflight(WindowsLocalPath destination, WindowsDriveBoundary driveBoundary)
+    private WindowsLocalTransferPreflight(IReadOnlyList<FileEntrySnapshot> sources, WindowsLocalPath destination,
+        WindowsDriveBoundary driveBoundary, CancellationToken cancellationToken)
     {
+        _sources = sources;
+        _batch = new WindowsTransferBatchObservation(sources, destination, driveBoundary);
+        _cancellationToken = cancellationToken;
         _destination = destination;
         _driveBoundary = driveBoundary;
     }
@@ -28,8 +36,9 @@ internal sealed class WindowsLocalTransferPreflight
     internal static TransferPreflightOutcome Inspect(
         IReadOnlyList<FileEntrySnapshot> sources,
         FileSystemPath destination,
-        WindowsDriveBoundary driveBoundary)
+        WindowsDriveBoundary driveBoundary, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (destination is not WindowsLocalPath localDestination || !driveBoundary.AdmitsLocal(localDestination))
         {
             return TransferPreflightOutcome.Rejected(FileOperationFailureKind.ProviderUnavailable);
@@ -40,42 +49,40 @@ internal sealed class WindowsLocalTransferPreflight
             _ when !destinationDirectory.Exists => TransferPreflightOutcome.Rejected(FileOperationFailureKind.NotFound),
             _ when (destinationDirectory.Attributes & FileAttributes.ReparsePoint) != 0 =>
                 TransferPreflightOutcome.Rejected(FileOperationFailureKind.ProviderUnavailable),
-            _ => new WindowsLocalTransferPreflight(localDestination, driveBoundary).Plan(sources),
+            _ => new WindowsLocalTransferPreflight(sources, localDestination, driveBoundary, cancellationToken).Plan(),
         };
     }
 
-    private TransferPreflightOutcome Plan(IReadOnlyList<FileEntrySnapshot> sources)
+    private TransferPreflightOutcome Plan()
     {
-        foreach (FileEntrySnapshot source in sources)
+        if (_batch.Capture(_cancellationToken) is FileOperationFailureKind captureFailure)
         {
+            return TransferPreflightOutcome.Rejected(captureFailure);
+        }
+        foreach (FileEntrySnapshot source in _sources)
+        {
+            _ = _ordinaryTargets.Add(_batch.Target(source).CanonicalText);
+        }
+        foreach (FileEntrySnapshot source in _sources)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
             if (AdmitSource(source) is FileOperationFailureKind failure)
             {
                 return TransferPreflightOutcome.Rejected(failure);
             }
         }
+        _batch.RequireFinal(_plan, _conflicts, _cancellationToken);
         return _conflicts.Count > 0
-            ? TransferPreflightOutcome.Conflicted(_conflicts)
+            ? TransferPreflightOutcome.Conflicted(_conflicts, _batch.SourceTrees)
             : TransferPreflightOutcome.Succeeded(_plan);
     }
 
     private FileOperationFailureKind? AdmitSource(FileEntrySnapshot source)
     {
-        RevalidationOutcome revalidation = WindowsLocalFileOperationAdapter.RevalidateTransferSource(source, _driveBoundary);
-        if (revalidation is EntryRejected rejected)
-        {
-            return rejected.Failure;
-        }
-        FileSystemInfo entry = ((EntryMatched)revalidation).Entry;
-        if (ProviderPathContainment.Evaluate(source.Path, _destination) is ContainedPath)
-        {
-            return FileOperationFailureKind.Conflict;
-        }
-        FileSystemPath? ordinaryTarget = DirectChild(_destination, entry.Name);
-        return ordinaryTarget is null
-            ? FileOperationFailureKind.ProviderUnavailable
-            : PlanTarget(source, entry, ordinaryTarget);
+        return !_batch.HasCompleteSources &&
+            WindowsLocalFileOperationAdapter.RevalidateTransferSource(source, _driveBoundary) is EntryRejected rejected
+            ? rejected.Failure : PlanTarget(source, _batch.Entry(source), _batch.Target(source));
     }
-
     private FileOperationFailureKind? PlanTarget(FileEntrySnapshot source, FileSystemInfo entry, FileSystemPath ordinaryTarget)
     {
         TransferConflictChoice? choice = source.ConflictChoice;
@@ -84,13 +91,17 @@ internal sealed class WindowsLocalTransferPreflight
         if (!ordinaryUnavailable && choice is null)
         {
             _ = _reservations.Add(ordinaryTarget.CanonicalText);
-            _plan.Add(TransferPlanEntry.Transfer(source, ordinaryTarget));
-            return null;
+            return AddTransfer(source, ordinaryTarget);
         }
         if (choice?.Decision == TransferConflictDecision.Skip)
         {
             _plan.Add(TransferPlanEntry.Skip(source, ordinaryTarget));
             return null;
+        }
+        if (choice?.Decision == TransferConflictDecision.MergeContents)
+        {
+            return _batch.Merge(source) is null || !_reservations.Add(ordinaryTarget.CanonicalText)
+                ? FileOperationFailureKind.Conflict : AddTransfer(source, ordinaryTarget);
         }
         if (choice?.Decision == TransferConflictDecision.OverwriteContents)
         {
@@ -129,7 +140,7 @@ internal sealed class WindowsLocalTransferPreflight
             candidate.Parent is not FileSystemPath candidateParent ||
             !FileSystemPathIdentityComparer.Instance.Equals(candidateParent, _destination) ||
             WindowsLocalTransferDestination.Exists(candidate.CanonicalText) ||
-            _reservations.Contains(candidate.CanonicalText))
+            _reservations.Contains(candidate.CanonicalText) || _ordinaryTargets.Contains(candidate.CanonicalText))
         {
             FileSystemPath? replacement = AllocateKeepBoth(entry);
             if (replacement is null)
@@ -142,8 +153,7 @@ internal sealed class WindowsLocalTransferPreflight
         if (keepBothChoice is not null)
         {
             _ = _reservations.Add(candidate.CanonicalText);
-            _plan.Add(TransferPlanEntry.Transfer(source, candidate));
-            return null;
+            return AddTransfer(source, candidate);
         }
         RecordConflict(source, ordinaryTarget, candidate);
         return null;
@@ -151,12 +161,15 @@ internal sealed class WindowsLocalTransferPreflight
 
     private void RecordConflict(FileEntrySnapshot source, FileSystemPath ordinaryTarget, FileSystemPath candidate)
     {
-        TransferOverwriteCapability overwrite = _reservations.Contains(ordinaryTarget.CanonicalText)
+        TransferDirectoryMergeEvidence? merge = _reservations.Contains(ordinaryTarget.CanonicalText) ? null : _batch.Merge(source);
+        TransferOverwriteCapability overwrite = merge is not null
+            ? TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Folder)
+            : _reservations.Contains(ordinaryTarget.CanonicalText)
             ? TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.ReservedTarget)
             : WindowsOverwriteEligibility.Inspect(source, ordinaryTarget, _driveBoundary);
         _ = _reservations.Add(ordinaryTarget.CanonicalText);
         _ = _reservations.Add(candidate.CanonicalText);
-        _conflicts.Add(TransferConflict.Create(source, TransferConflictTarget.Create(ordinaryTarget, overwrite, null), candidate));
+        _conflicts.Add(TransferConflict.Create(source, TransferConflictTarget.Create(ordinaryTarget, overwrite, merge), candidate));
     }
 
     private FileSystemPath? AllocateKeepBoth(FileSystemInfo entry)
@@ -165,17 +178,40 @@ internal sealed class WindowsLocalTransferPreflight
         string stem = extension.Length == 0 ? entry.Name : entry.Name[..^extension.Length];
         for (BigInteger suffix = 2; ; suffix++)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             string candidateName = stem + " (" + suffix.ToString(CultureInfo.InvariantCulture) + ")" + extension;
             FileSystemPath? candidate = DirectChild(_destination, candidateName);
             if (candidate is null)
             {
                 return null;
             }
-            if (!WindowsLocalTransferDestination.Exists(candidate.CanonicalText) && !_reservations.Contains(candidate.CanonicalText))
+            if (!WindowsLocalTransferDestination.Exists(candidate.CanonicalText) && !_reservations.Contains(candidate.CanonicalText) && !_ordinaryTargets.Contains(candidate.CanonicalText))
             {
                 return candidate;
             }
         }
+    }
+
+    private FileOperationFailureKind? AddTransfer(FileEntrySnapshot source, FileSystemPath target)
+    {
+        if (source.DirectoryWork is not TransferDirectoryWork.ObservedDirectory original)
+        {
+            _plan.Add(TransferPlanEntry.Transfer(source, target));
+            return null;
+        }
+        WindowsTransferDirectoryPlanning planner = new(original.Source, original.Resolution, _driveBoundary);
+        TransferPreflightOutcome outcome = planner.Plan(source, (WindowsLocalPath)target, _cancellationToken);
+        if (outcome is ConflictSet conflicts)
+        {
+            _conflicts.AddRange(conflicts.Conflicts);
+            return null;
+        }
+        if (outcome is TransferPreflightSucceeded completed)
+        {
+            _plan.AddRange(completed.Plan);
+            return null;
+        }
+        return outcome.Failure;
     }
 
     private static FileSystemPath? DirectChild(WindowsLocalPath destination, string name)
