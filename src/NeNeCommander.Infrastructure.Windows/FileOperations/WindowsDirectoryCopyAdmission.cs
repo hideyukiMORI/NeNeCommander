@@ -29,7 +29,7 @@ internal sealed class WindowsDirectoryCopyAdmission
             }
             if (node is TransferDirectoryPlanEntry.MergedEntry merged)
             {
-                _containers.Add(node.Target, merged.Binding.Target);
+                _containers.Add(node.Target, plan.TargetDirectory(merged));
             }
         }
     }
@@ -38,9 +38,10 @@ internal sealed class WindowsDirectoryCopyAdmission
     {
         WindowsTransferTreeObservation observer = new(_drives);
         observer.RevalidateSource(_plan.Source, cancellationToken);
-        if (_plan.Evidence is TransferDirectoryMergeEvidence evidence)
+        foreach (TransferDirectorySnapshot target in _containers.Values)
         {
-            observer.RevalidateTargets(evidence, cancellationToken);
+            WindowsTransferDirectoryObservation.RequireMatch(target,
+                WindowsTransferDirectoryObservation.Capture(Local(target.Entry.Path), _drives, cancellationToken));
         }
     }
 

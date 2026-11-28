@@ -20,6 +20,10 @@ internal sealed class ProviderDirectoryArtifactValidation
         foreach (TransferDirectoryPlanEntry node in plan.Entries)
         {
             _ = _reservedPaths.Add(node.Target);
+            if (node.Choice?.Target.ObservedTarget is TransferDirectoryEntry observed)
+            {
+                Reserve(observed.Entry);
+            }
         }
         if (plan.Evidence is TransferDirectoryMergeEvidence evidence)
         {

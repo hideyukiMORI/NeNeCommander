@@ -1,10 +1,10 @@
 # Directory-content merge: implementation and proof plan
 
 Issue: [#560](https://github.com/hideyukiMORI/NeNeCommander/issues/560).
-Decision: [ADR-0096](../adr/0096-qualified-directory-merge.md), accepted design; implementation pending.
+Decision: [ADR-0096](../adr/0096-qualified-directory-merge.md), accepted design; implementation in progress.
 Base: main 75d22c9b102c36a75a905c8869e7d5bd6af24281 after beta.6 completion.
 
-## Current evidence
+## Initial inspection before implementation
 
 Read-only inspection confirms three existing constraints: local preflight validates
 one root/direct target, tree copy rejects an existing target, and verification/deletion
@@ -293,3 +293,31 @@ new-root creation effect) are corrected, with no additional required safety chan
 Native batch alias/admission, changed-undecided-target disclosure, result/conflict UI,
 full selected acceptance evidence and publication remain unfinished. No further Preview
 release is requested or claimed.
+
+## Verification cadence correction — November 28, 23:37 JST
+
+hide requested an audit of redundant verification. The audit of stages through71 found
+63 test processes totaling299.8seconds,52 builds totaling276.1seconds and78 formatting
+calls totaling296.2seconds. Stage71's two additional unchanged adversarial rounds alone
+repeated134 cases for29.19seconds. Blanket triple repetition after each implementation
+unit was unnecessary; the formal deep-review repeat requirement does not apply to every
+focused stage. Subsequent units run changed behavior and directly affected boundaries
+once, reuse unchanged successful evidence and repeat only for a concrete instability or
+an applicable final acceptance requirement. Required safety cases and thresholds remain.
+
+## Changed undecided targets — November 28, 23:50 JST
+
+The existing conflict target now owns its exact disclosed child observation. Planning
+retains original full directory identities, names, kinds, target-only members and all
+approved overwrite/skip observations. Only undecided or newly redisclosed KeepBoth
+conflicting members may acquire a new displayed observation. The final plan derives
+its exact target child baseline from that issued choice, without replacing source trees
+or original merge containers. Native copy, retained-target verification and artifact
+alias admission consume this same baseline.
+
+`run-target-continuation-74.ps1` builds Infrastructure with zero warnings/errors and
+passes39 focused native cases with zero skips, including fresh overwrite/KeepBoth/Skip,
+changed confirmed target refusal, target-only member refusal and repeat change before
+copy. Application construction and direct-consumer proof passes83 cases with zero skips and a zero-warning/error build. Static75 passes changed-file formatting and conformance112; complexity retains only the original Help nesting finding. Original73's IDE0046 compiler
+failure remains with its script/log; the normal conditional expression was corrected.
+This is a focused unit, not feature activation or overall technical acceptance.

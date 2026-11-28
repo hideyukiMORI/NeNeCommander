@@ -15,6 +15,7 @@ internal sealed class WindowsTransferDirectoryPlanning
     private readonly TransferSourceTree _source;
     private readonly TransferResolution _resolution;
     private readonly WindowsDriveBoundary _driveBoundary;
+    private readonly WindowsDirectoryTargetContinuation _targets;
     private readonly WindowsTransferDirectoryReservations _reservations = new();
     private readonly List<TransferDirectoryPlanEntry> _entries = [];
     private readonly List<TransferConflict> _conflicts = [];
@@ -27,6 +28,7 @@ internal sealed class WindowsTransferDirectoryPlanning
         _source = source;
         _resolution = resolution;
         _driveBoundary = driveBoundary;
+        _targets = new WindowsDirectoryTargetContinuation(driveBoundary, resolution);
     }
 
     internal TransferPreflightOutcome Plan(FileEntrySnapshot source, WindowsLocalPath target, CancellationToken cancellationToken)
@@ -44,13 +46,14 @@ internal sealed class WindowsTransferDirectoryPlanning
         _entries.Add(root);
         if (root is TransferDirectoryPlanEntry.MergedEntry && _resolution.Find(source.Path)?.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence)
         {
-            observation.RevalidateTargets(evidence, cancellationToken);
+            _targets.Capture(evidence, cancellationToken);
         }
         for (int index = 0; index < _entries.Count; index++)
         {
             AppendChildren(_entries[index], cancellationToken);
         }
         observation.RevalidateSource(_source, cancellationToken);
+        _targets.RequireUnchanged(cancellationToken);
         return _conflicts.Count > 0 ? TransferPreflightOutcome.Conflicted(_conflicts)
             : root is TransferDirectoryPlanEntry.RetainedEntry ? TransferPreflightOutcome.Succeeded([TransferPlanEntry.Skip(source, target)])
                 : TransferPreflightOutcome.Succeeded([TransferPlanEntry.Transfer(source, target, TransferDirectoryPlan.Create(_source, _resolution, _entries))]);
@@ -105,7 +108,11 @@ internal sealed class WindowsTransferDirectoryPlanning
     {
         TransferConflictChoice? choice = _resolution.Find(source.Entry.Path);
         TransferDirectoryMergeEvidence? evidence = _resolution.Find(_source.Root.Entry.Path)?.Target.MergeEvidence;
-        if (source.Kind == DirectoryEntryKind.Directory && existing.Kind == DirectoryEntryKind.Directory && choice is null)
+        if (choice?.Decision == TransferConflictDecision.KeepBoth && choice.Target.ObservedTarget != existing)
+        {
+            RecordConflict(source, existing, cancellationToken);
+        }
+        else if (source.Kind == DirectoryEntryKind.Directory && existing.Kind == DirectoryEntryKind.Directory && choice is null)
         {
             _entries.Add(TransferDirectoryPlanEntry.Merge(source, evidence?.Find(source.Entry.Path) ?? throw new IOException("A nested merge binding is absent.")));
         }
@@ -125,7 +132,7 @@ internal sealed class WindowsTransferDirectoryPlanning
         }
         else
         {
-            RecordConflict(source, existing.Entry.Path, cancellationToken);
+            RecordConflict(source, existing, cancellationToken);
         }
     }
 
@@ -142,12 +149,13 @@ internal sealed class WindowsTransferDirectoryPlanning
         _entries.Add(TransferDirectoryPlanEntry.Overwrite(source, choice));
     }
 
-    private void RecordConflict(TransferDirectoryEntry source, FileSystemPath target, CancellationToken cancellationToken)
+    private void RecordConflict(TransferDirectoryEntry source, TransferDirectoryEntry existing, CancellationToken cancellationToken)
     {
+        FileSystemPath target = existing.Entry.Path;
         FileSystemPath candidate = _reservations.Allocate(source, target, cancellationToken);
         FileEntrySnapshot snapshot = Snapshot(source);
         TransferOverwriteCapability overwrite = WindowsOverwriteEligibility.Inspect(snapshot, target, _driveBoundary);
-        _conflicts.Add(TransferConflict.Create(snapshot, TransferConflictTarget.Create(target, overwrite, null), candidate));
+        _conflicts.Add(TransferConflict.Create(snapshot, TransferConflictTarget.Create(target, overwrite, null, existing), candidate));
     }
 
     private static FileEntrySnapshot Snapshot(TransferDirectoryEntry source)
@@ -155,12 +163,12 @@ internal sealed class WindowsTransferDirectoryPlanning
         return FileEntrySnapshot.Create(source.Entry.Path, source.Entry.Identity, DeletionCapability.NotRequested);
     }
 
-    private static Dictionary<FileSystemPath, TransferDirectoryEntry> IndexTargets(TransferDirectoryPlanEntry parent)
+    private Dictionary<FileSystemPath, TransferDirectoryEntry> IndexTargets(TransferDirectoryPlanEntry parent)
     {
         Dictionary<FileSystemPath, TransferDirectoryEntry> targets = new(FileSystemPathIdentityComparer.Instance);
         if (parent is TransferDirectoryPlanEntry.MergedEntry merged)
         {
-            foreach (TransferDirectoryEntry child in merged.Binding.Target.Children)
+            foreach (TransferDirectoryEntry child in _targets.For(merged).Children)
             {
                 targets.Add(child.Entry.Path, child);
             }

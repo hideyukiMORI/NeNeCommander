@@ -33,3 +33,12 @@ resolve publication authority. No new release authorization follows from continu
 All unfinished work and raw evidence remain on D. No cleanup has been attempted for this
 unfinished task. Evidence: D:/NeNeCommander/evidence/directory-merge-20261128; outputs:
 D:/NeNeCommander/outputs/directory-merge-20261128. See the [handoff](../handoffs/2026-11-28-directory-merge-handoff.md).
+
+### Verification cadence and continuing native preflight
+
+At hide's23:37 request, audited stages through71 and acknowledged unnecessary blanket
+triple adversarial repetitions. Subsequent focused units run changed behavior once and
+reuse unchanged proof; repeat only for a concrete instability or formal acceptance
+requirement. Preserve all existing safety cases and thresholds. The exact timing totals
+and current target-redisclosure work are in the quality record. No feature activation,
+publication, new release or cleanup is claimed by this continuation.

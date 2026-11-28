@@ -5,8 +5,8 @@ selected moving verified selected entries while leaving skipped entries and requ
 source directories. ADR-0096 is the accepted design. No new release is requested.
 
 Worktree D:/NeNeCommander/worktrees/issue-560-directory-merge; branchfeat/560-directory-merge;
-base main75d22c9. Local commits through4e32d65 are coherent normal-hook checkpoints.
-Current uncommitted native copy has54 passing native cases in64 and77 passing Application
+base main75d22c9. Local commits throughe7a8a12 are coherent normal-hook checkpoints.
+Saved native copy has54 passing native cases in64 and77 passing Application
 cases in68, both0warnings/errors/0skips. Static70 passes formatting/conformance112/complexity with only the original Help finding;71 builds both consumers with0warnings/errors and passes46 Application plus21 native adversarial cases three times without skips. See the [quality record](../quality/2026-11-28-directory-merge.md) and
 [daily report](../reports/2026-11-28-directory-merge-daily-report.md).
 
@@ -35,3 +35,8 @@ parents. Preserve original failures, unfinished worktree/output and unrelated wo
 Read continuation-checkpoint-57.md plus the latest checkpoint there for exact scripts
 and implementation state. No cleanup applies until this task is technically accepted,
 integrated and permanent artifacts are collected.
+
+At23:37 hide requested avoiding redundant tests. The audit and correction are recorded
+in quality/daily: focused changed behavior once and reuse unchanged evidence; no blanket
+three repeats per stage. Formal final acceptance and specific instability may justify
+repetition separately. Target-redisclosure work passes39 native and83 Application cases in74; both builds have zero warnings/errors and no skipped cases. Static75 passes formatting/conformance112 with only the original Help complexity finding. Batch preflight remains next.

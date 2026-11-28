@@ -64,7 +64,7 @@ public abstract record VerifiedDirectoryCoverage
             }
         }
         ImmutableList<TransferDirectoryEntry>.Builder preserved = ImmutableList.CreateBuilder<TransferDirectoryEntry>();
-        foreach (TransferDirectoryEntry child in merged.Binding.Target.Children)
+        foreach (TransferDirectoryEntry child in plan.TargetDirectory(merged).Children)
         {
             if (!selected.Contains(child.Entry.Path))
             {

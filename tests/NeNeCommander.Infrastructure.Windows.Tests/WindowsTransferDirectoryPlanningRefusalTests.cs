@@ -15,7 +15,7 @@ public sealed class WindowsTransferDirectoryPlanningRefusalTests
     /// <summary>A changed original source or target remains a rejection even when the planner is reconstructed for another answer.</summary>
     [TestMethod]
     [DataRow("source/file")]
-    [DataRow("target/file")]
+    [DataRow("target/new-member")]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-004")]
     public void PlanWhenOriginalChildChangesDoesNotRefreshEvidence(string changed)

@@ -10,6 +10,7 @@ public sealed record TransferDirectoryPlan
 {
     private readonly ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> _bySource;
     private readonly ImmutableHashSet<FileSystemPath> _retainedSources;
+    private readonly ImmutableDictionary<FileSystemPath, TransferDirectorySnapshot> _targets;
 
     private TransferDirectoryPlan(
         TransferSourceTree source,
@@ -22,6 +23,7 @@ public sealed record TransferDirectoryPlan
         Entries = entries;
         _bySource = bySource;
         _retainedSources = RetainedSources(entries, bySource);
+        _targets = TransferDirectoryTargetSnapshots.Create(entries, bySource);
     }
 
     /// <summary>Gets the original complete source tree, including retained descendants.</summary>
@@ -49,6 +51,15 @@ public sealed record TransferDirectoryPlan
         return !ReferenceEquals(Find(entry.Source.Entry.Path), entry)
             ? throw new ArgumentException("Source retention requires an exact node from this plan.", nameof(entry))
             : _retainedSources.Contains(entry.Source.Entry.Path);
+    }
+
+    /// <summary>Gets exact planned target membership while preserving the original full container identity.</summary>
+    public TransferDirectorySnapshot TargetDirectory(TransferDirectoryPlanEntry.MergedEntry directory)
+    {
+        ArgumentNullException.ThrowIfNull(directory);
+        return ReferenceEquals(Find(directory.Source.Entry.Path), directory)
+            ? _targets[directory.Source.Entry.Path]
+            : throw new ArgumentException("Target membership requires an exact merged node from this plan.", nameof(directory));
     }
 
     private static ImmutableHashSet<FileSystemPath> RetainedSources(
