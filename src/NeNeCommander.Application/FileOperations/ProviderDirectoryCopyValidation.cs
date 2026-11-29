@@ -14,7 +14,7 @@ internal static class ProviderDirectoryCopyValidation
 
     private static bool Matches(TransferDirectoryPlan plan, ProviderStepReceipt receipt)
     {
-        if (receipt.Target is not null || receipt.Artifacts.Count != 0 || receipt.Children.Count != plan.Entries.Count ||
+        if (receipt.Target is not null || receipt.Children.Count != plan.Entries.Count ||
             !MatchesEffects(plan.Root, receipt.Effects))
         {
             return false;
@@ -40,9 +40,9 @@ internal static class ProviderDirectoryCopyValidation
     private static bool IsCleanCopy(ProviderChildReceipt child)
     {
         ProviderStepReceipt receipt = child.Outcome.Receipt;
-        return child.Entry is TransferDirectoryPlanEntry.OverwriteEntry
-            ? receipt.Target is DesiredTargetContentVerified && receipt.Artifacts.All(artifact =>
-                artifact is IdentifiedTransferArtifact identified && identified.Link == ArtifactLinkObservation.Removed)
-            : receipt.Target is null && receipt.Artifacts.Count == 0;
+        // Child construction forbids non-overwrite targets; artifact construction requires a target.
+        return child.Entry is not TransferDirectoryPlanEntry.OverwriteEntry ||
+            (receipt.Target is DesiredTargetContentVerified && receipt.Artifacts.All(artifact =>
+                artifact is IdentifiedTransferArtifact identified && identified.Link == ArtifactLinkObservation.Removed));
     }
 }

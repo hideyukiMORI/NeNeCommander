@@ -47,7 +47,11 @@ public sealed class TransferDirectoryMergeEvidenceTests
 
         IReadOnlyList<TransferMergeDirectory> mappings = DefectiveMappings(defect, fixture);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, mappings));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, mappings));
+        string reason = defect == "wrong-root-order" ? "first binding"
+            : defect is "foreign-source" or "duplicate-source" or "duplicate-target" or "duplicate-target-object"
+                ? "unique exact source directories" : "Nested merge coverage";
+        StringAssert.Contains(rejected.Message, reason);
     }
 
     /// <summary>A destination-only directory cannot alias an original source child even though it is not traversed.</summary>
@@ -65,7 +69,8 @@ public sealed class TransferDirectoryMergeEvidenceTests
             [.. fixture.TargetRoot.Children, alias]);
         TransferMergeDirectory root = TransferMergeDirectory.Create(fixture.SourceRoot, target);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, [root, fixture.Child]));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, [root, fixture.Child]));
+        StringAssert.Contains(rejected.Message, "retained target directory");
     }
 
     /// <summary>A source directory alias cannot occur twice under different child paths.</summary>
@@ -83,7 +88,8 @@ public sealed class TransferDirectoryMergeEvidenceTests
             TransferDirectorySnapshot.Create(first.Entry, []), TransferDirectorySnapshot.Create(alias.Entry, [])]);
         TransferMergeDirectory pair = TransferMergeDirectory.Create(root, DirectoryMergeTestContext.Contents(@"D:\target"));
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(tree, [pair]));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(tree, [pair]));
+        StringAssert.Contains(rejected.Message, "repeat a directory object");
     }
 
     /// <summary>The stored mapping is the one validated enumeration and remains immutable through public reads.</summary>
@@ -116,7 +122,8 @@ public sealed class TransferDirectoryMergeEvidenceTests
         TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryMergeEvidence.Create(null!, []), "source");
         TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryMergeEvidence.Create(fixture.Source, null!), "directories");
         TransferConflictTestContext.AssertNullParameter(() => TransferDirectoryMergeEvidence.Create(fixture.Source, [null!]), "directory");
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, []));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryMergeEvidence.Create(fixture.Source, []));
+        StringAssert.Contains(rejected.Message, "original root binding");
         TransferConflictTestContext.AssertNullParameter(() => evidence.Find(null!), "source");
     }
 
@@ -129,7 +136,8 @@ public sealed class TransferDirectoryMergeEvidenceTests
             "foreign-source" => [TransferMergeDirectory.Create(
                 TransferDirectorySnapshot.Create(fixture.SourceRoot.Entry, fixture.SourceRoot.Children), fixture.TargetRoot), fixture.Child],
             "wrong-root-order" => [fixture.Child, fixture.Root],
-            "duplicate-source" => [fixture.Root, fixture.Child, fixture.Child],
+            "duplicate-source" => [fixture.Root, fixture.Child, TransferMergeDirectory.Create(fixture.SourceChild,
+                DirectoryMergeTestContext.Contents(@"D:\different"))],
             "duplicate-target" => [fixture.Root, TransferMergeDirectory.Create(fixture.SourceChild, fixture.TargetRoot)],
             "duplicate-target-object" => [fixture.Root, ChangedTarget(fixture, "object")],
             "wrong-target-path" => [fixture.Root, TransferMergeDirectory.Create(

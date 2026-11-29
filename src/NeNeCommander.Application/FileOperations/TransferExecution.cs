@@ -103,9 +103,13 @@ internal sealed class TransferExecution
             _notTransferred.AddRange(directoryPlan.Entries.OfType<TransferDirectoryPlanEntry.RetainedEntry>()
                 .Select(retained => retained.Source.Entry.Path));
         }
-        return _transfer.Request is MoveRequest
-            ? await MoveOneAsync(snapshot, capability, cancellationToken)
-            : (await CopyOneAsync(snapshot, cancellationToken)).Stopped;
+        if (_transfer.Request is MoveRequest)
+        {
+            return await MoveOneAsync(snapshot, capability, reservations, cancellationToken);
+        }
+        CopyExecution copied = await CopyOneAsync(snapshot, reservations, cancellationToken);
+        return copied.Stopped ?? (cancellationToken.IsCancellationRequested
+            ? FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)) : null);
     }
 
     private async Task<IReadOnlyList<AtomicMoveCapabilityOutcome>> GetAtomicMoveCapabilitiesAsync(
@@ -135,6 +139,7 @@ internal sealed class TransferExecution
 
     private async Task<CopyExecution> CopyOneAsync(
         FileEntrySnapshot snapshot,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -144,7 +149,7 @@ internal sealed class TransferExecution
         ProviderStepOutcome copy = await _port.CopyAsync(snapshot, _transfer.Destination, cancellationToken);
         _effects.RecordProvider(snapshot.Path, copy.Receipt);
         AddCopyProviderEffect(snapshot, copy);
-        if (!ProviderTransferArtifactValidation.Matches(snapshot.TransferReservations ?? TransferArtifactReservations.Empty, copy.Receipt))
+        if (!ProviderTransferArtifactValidation.Matches(reservations, copy.Receipt))
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
         }
@@ -188,21 +193,17 @@ internal sealed class TransferExecution
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification));
         }
         AddTransferEffects(snapshot, FileOperationEffectKind.Verified);
-        return cancellationToken.IsCancellationRequested
-            ? CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)))
-            : CopyExecution.Complete(receipt);
+        // Copy completion and the Move deletion boundary each check cancellation in their caller.
+        return CopyExecution.Complete(receipt);
     }
 
     private void AddTransferEffects(FileEntrySnapshot snapshot, FileOperationEffectKind kind)
     {
         if (snapshot.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved)
         {
-            foreach (TransferDirectoryPlanEntry entry in resolved.Plan.Entries)
+            foreach (TransferDirectoryPlanEntry entry in resolved.Plan.Entries.Where(entry => entry is TransferDirectoryPlanEntry.NewEntry or TransferDirectoryPlanEntry.OverwriteEntry))
             {
-                if (entry is TransferDirectoryPlanEntry.NewEntry or TransferDirectoryPlanEntry.OverwriteEntry)
-                {
-                    _effects.Add(FileOperationEffect.Create(entry.Source.Entry.Path, kind));
-                }
+                _effects.Add(FileOperationEffect.Create(entry.Source.Entry.Path, kind));
             }
         }
         else
@@ -234,13 +235,14 @@ internal sealed class TransferExecution
     private async Task<FileOperationOutcome?> MoveOneAsync(
         FileEntrySnapshot snapshot,
         AtomicMoveCapabilityOutcome capability,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (capability == AtomicMoveCapabilityOutcome.Supported)
         {
             return await MoveAtomicallyAsync(snapshot, cancellationToken);
         }
-        CopyExecution copy = await CopyOneAsync(snapshot, cancellationToken);
+        CopyExecution copy = await CopyOneAsync(snapshot, reservations, cancellationToken);
         if (copy.Stopped is not null)
         {
             return copy.Stopped;

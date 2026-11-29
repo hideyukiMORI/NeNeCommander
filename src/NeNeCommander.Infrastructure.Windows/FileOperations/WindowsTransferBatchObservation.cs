@@ -199,17 +199,14 @@ internal sealed class WindowsTransferBatchObservation
 
     private void RequireSelectedTargets(IReadOnlyList<TransferPlanEntry> plan, IReadOnlyList<TransferConflict> conflicts, CancellationToken cancellationToken)
     {
-        foreach (TransferPlanEntry entry in plan)
+        foreach (TransferDirectoryPlan directory in plan.Select(entry => entry.DirectoryPlan).OfType<TransferDirectoryPlan>())
         {
-            if (entry.DirectoryPlan is TransferDirectoryPlan directory)
+            foreach (TransferDirectoryPlanEntry.MergedEntry merged in directory.Entries.OfType<TransferDirectoryPlanEntry.MergedEntry>())
             {
-                foreach (TransferDirectoryPlanEntry.MergedEntry merged in directory.Entries.OfType<TransferDirectoryPlanEntry.MergedEntry>())
-                {
-                    TransferDirectorySnapshot target = directory.TargetDirectory(merged);
-                    WindowsTransferDirectoryObservation.RequireMatch(target,
-                        WindowsTransferDirectoryObservation.Capture((WindowsLocalPath)target.Entry.Path, _drives, cancellationToken));
-                    _identity.RequireTarget(target);
-                }
+                TransferDirectorySnapshot target = directory.TargetDirectory(merged);
+                WindowsTransferDirectoryObservation.RequireMatch(target,
+                    WindowsTransferDirectoryObservation.Capture((WindowsLocalPath)target.Entry.Path, _drives, cancellationToken));
+                _identity.RequireTarget(target);
             }
         }
         RequireDisclosedTargets(conflicts, cancellationToken);

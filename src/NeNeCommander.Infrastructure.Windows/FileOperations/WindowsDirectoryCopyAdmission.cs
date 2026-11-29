@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
@@ -112,12 +113,9 @@ internal sealed class WindowsDirectoryCopyAdmission
         {
             expected.Add(child.Entry.Path, child);
         }
-        foreach (TransferDirectoryEntry completed in _completed.Values)
+        foreach (TransferDirectoryEntry completed in _completed.Values.Where(completed => FileSystemPathIdentityComparer.Instance.Equals(completed.Entry.Path.Parent, original.Entry.Path)))
         {
-            if (FileSystemPathIdentityComparer.Instance.Equals(completed.Entry.Path.Parent, original.Entry.Path))
-            {
-                expected[completed.Entry.Path] = completed;
-            }
+            expected[completed.Entry.Path] = completed;
         }
         RequireMembership(current, expected);
     }

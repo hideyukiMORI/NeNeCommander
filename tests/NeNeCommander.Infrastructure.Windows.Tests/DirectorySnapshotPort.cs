@@ -58,7 +58,7 @@ internal sealed class DirectorySnapshotPort : IFileOperationPort
         }
         WindowsTransferDirectoryPlanning planner = new(original.Source, original.Resolution, new NeNeCommander.Infrastructure.Windows.Drives.WindowsDriveBoundary());
         TransferConflictChoice? rootChoice = original.Resolution.Find(sources[0].Path);
-        FileSystemPath target = rootChoice?.Decision == TransferConflictDecision.KeepBoth ? rootChoice.KeepBothCandidate : _conflict.ExistingTarget;
+        FileSystemPath target = rootChoice is not null && rootChoice.Decision == TransferConflictDecision.KeepBoth ? rootChoice.KeepBothCandidate : _conflict.ExistingTarget;
         return Task.FromResult(planner.Plan(sources[0], (WindowsLocalPath)target, cancellationToken));
     }
 

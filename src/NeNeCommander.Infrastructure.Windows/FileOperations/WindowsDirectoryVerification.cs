@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
@@ -56,12 +57,9 @@ internal sealed class WindowsDirectoryVerification
             throw new IOException("The admitted merge target directory was replaced.");
         }
         List<VerifiedCopyEntry> children = [];
-        foreach (TransferDirectoryEntry child in source.Children)
+        foreach (VerifiedCopyEntry selected in source.Children.Select(child => _verified.GetValueOrDefault(child.Entry.Path)).OfType<VerifiedCopyEntry>())
         {
-            if (_verified.TryGetValue(child.Entry.Path, out VerifiedCopyEntry? selected))
-            {
-                children.Add(selected);
-            }
+            children.Add(selected);
         }
         VerifiedDirectoryCoverage coverage = VerifiedDirectoryCoverage.FromPlan(_plan, node);
         RequireTargetMembership(target, children, coverage.PreservedTargets);

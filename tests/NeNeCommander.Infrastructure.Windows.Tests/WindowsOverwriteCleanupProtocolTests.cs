@@ -102,7 +102,8 @@ public sealed class WindowsOverwriteCleanupProtocolTests
             await attempt.OverwritePreparedAsync(CancellationToken.None);
         }
 
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.CleanupAsync(CancellationToken.None));
+        InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.CleanupAsync(CancellationToken.None));
+        Assert.AreEqual("Cleanup requires a successfully returned completion stage.", failure.Message);
         Assert.AreEqual(0, calls);
         Assert.AreEqual("source", files.Read(files.Pair.Source.Path));
         Assert.AreEqual(stage == 2 ? "source" : "target", files.Read(files.Pair.Target.Path));

@@ -44,7 +44,8 @@ public sealed class TransferDirectoryWorkTests
             ? Assert.IsInstanceOfType<FileIdentityAccepted>(FileIdentity.Parse("different")).Identity : fixture.RootConflict.Source.Identity;
         FileEntrySnapshot source = FileEntrySnapshot.Create(path, identity, DeletionCapability.NotRequested);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => source.WithDirectoryWork(work));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => source.WithDirectoryWork(work));
+        StringAssert.Contains(rejected.Message, "original source root");
     }
 
     /// <summary>Another selected root's decision must not enter this root's continuation.</summary>

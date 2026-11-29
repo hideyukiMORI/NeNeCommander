@@ -66,8 +66,10 @@ public sealed class TransferConflictSourceTreesTests
     {
         TransferConflict conflict = DirectoryMergeConflictTestContext.Conflict("root");
         TransferSourceTree tree = conflict.Target.MergeEvidence!.Source;
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferPreflightOutcome.Conflicted([conflict], []));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferPreflightOutcome.Conflicted([conflict], [tree, tree]));
+        ArgumentException missing = Assert.ThrowsExactly<ArgumentException>(() => TransferPreflightOutcome.Conflicted([conflict], []));
+        StringAssert.Contains(missing.Message, "same original tree");
+        ArgumentException duplicated = Assert.ThrowsExactly<ArgumentException>(() => TransferPreflightOutcome.Conflicted([conflict], [tree, tree]));
+        StringAssert.Contains(duplicated.Message, "two original trees for one root");
         _ = Assert.ThrowsExactly<ArgumentException>(() => TransferPreflightOutcome.Conflicted([conflict], [TransferSourceTree.Create(tree.Directories)]));
         TransferConflictTestContext.AssertNullParameter(() => TransferPreflightOutcome.Conflicted([conflict], [null!]), "source");
     }

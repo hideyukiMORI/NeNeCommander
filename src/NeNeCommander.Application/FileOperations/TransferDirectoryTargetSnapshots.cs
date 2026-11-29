@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.FileOperations;
@@ -13,12 +14,9 @@ internal static class TransferDirectoryTargetSnapshots
     {
         ImmutableDictionary<FileSystemPath, TransferDirectorySnapshot>.Builder targets =
             ImmutableDictionary.CreateBuilder<FileSystemPath, TransferDirectorySnapshot>(FileSystemPathIdentityComparer.Instance);
-        foreach (TransferDirectoryPlanEntry node in entries)
+        foreach (TransferDirectoryPlanEntry.MergedEntry merged in entries.OfType<TransferDirectoryPlanEntry.MergedEntry>())
         {
-            if (node is TransferDirectoryPlanEntry.MergedEntry merged)
-            {
-                targets.Add(node.Source.Entry.Path, FromBinding(merged.Binding, bySource));
-            }
+            targets.Add(merged.Source.Entry.Path, FromBinding(merged.Binding, bySource));
         }
         return targets.ToImmutable();
     }
@@ -31,17 +29,14 @@ internal static class TransferDirectoryTargetSnapshots
         {
             children.Add(child.Entry.Path, child);
         }
-        foreach (TransferDirectoryEntry source in binding.Source.Children)
+        foreach (TransferDirectoryEntry disclosed in binding.Source.Children.Select(source => bySource[source.Entry.Path].Choice?.Target.ObservedTarget)
+            .OfType<TransferDirectoryEntry>())
         {
-            TransferDirectoryPlanEntry node = bySource[source.Entry.Path];
-            if (node.Choice?.Target.ObservedTarget is TransferDirectoryEntry disclosed)
+            if (!children.TryGetValue(disclosed.Entry.Path, out TransferDirectoryEntry? original) || original.Kind != disclosed.Kind)
             {
-                if (!children.TryGetValue(disclosed.Entry.Path, out TransferDirectoryEntry? original) || original.Kind != disclosed.Kind)
-                {
-                    throw new ArgumentException("A child choice cannot replace original target membership or kind.", nameof(bySource));
-                }
-                children[disclosed.Entry.Path] = disclosed;
+                throw new ArgumentException("A child choice cannot replace original target membership or kind.", nameof(bySource));
             }
+            children[disclosed.Entry.Path] = disclosed;
         }
         return TransferDirectorySnapshot.Create(binding.Target.Entry, [.. children.Values]);
     }

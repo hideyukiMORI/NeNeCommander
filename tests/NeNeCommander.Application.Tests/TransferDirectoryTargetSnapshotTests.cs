@@ -36,7 +36,8 @@ public sealed class TransferDirectoryTargetSnapshotTests
     public void CreateWhenRedisclosedMemberHasDifferentKindRejectsPlan()
     {
         DirectoryMergePlanTestContext fixture = new();
-        _ = Assert.ThrowsExactly<ArgumentException>(() => WithNested(fixture, Refreshed(fixture, DirectoryEntryKind.Directory)));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => WithNested(fixture, Refreshed(fixture, DirectoryEntryKind.Directory)));
+        StringAssert.Contains(rejected.Message, "original target membership or kind");
     }
 
     /// <summary>A full target observation at another path cannot enter the conflict that authorizes a child decision.</summary>
@@ -45,9 +46,10 @@ public sealed class TransferDirectoryTargetSnapshotTests
     [TestProperty("ThreatId", "ADV-016")]
     public void CreateWhenObservationHasForeignPathRejectsConflictTarget()
     {
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferConflictTarget.Create(GatewayTestContext.ParsePath(@"D:\target\file"),
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferConflictTarget.Create(GatewayTestContext.ParsePath(@"D:\target\file"),
             TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null,
             DirectoryMergeTestContext.File(@"D:\target\other")));
+        StringAssert.Contains(rejected.Message, "same exact observation");
     }
 
     /// <summary>A qualified merge capability cannot be paired with another full observation or a file kind.</summary>
@@ -71,7 +73,8 @@ public sealed class TransferDirectoryTargetSnapshotTests
         DirectoryMergePlanTestContext fixture = new();
         TransferDirectoryPlan plan = TransferDirectoryPlan.Create(fixture.Evidence.Source, fixture.Resolution, fixture.Nodes);
         TransferDirectoryPlanEntry.MergedEntry root = Assert.IsInstanceOfType<TransferDirectoryPlanEntry.MergedEntry>(plan.Root);
-        _ = Assert.ThrowsExactly<ArgumentException>(() => plan.TargetDirectory(root with { }));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => plan.TargetDirectory(root with { }));
+        StringAssert.Contains(rejected.Message, "exact merged node from this plan");
         TransferConflictTestContext.AssertNullParameter(() => plan.TargetDirectory(null!), "directory");
     }
 

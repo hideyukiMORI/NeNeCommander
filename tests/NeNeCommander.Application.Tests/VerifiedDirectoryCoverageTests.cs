@@ -41,7 +41,8 @@ public sealed class VerifiedDirectoryCoverageTests
         VerifiedCopyReceipt receipt = VerifiedCopyReceipt.Create(fixture.Source, fixture.Root, boundary);
         Assert.AreSame(fixture.Root, receipt.Root);
         VerifiedDirectoryTestContext foreign = new();
-        _ = Assert.ThrowsExactly<ArgumentException>(() => VerifiedCopyReceipt.Create(fixture.Source, foreign.Root, boundary));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => VerifiedCopyReceipt.Create(fixture.Source, foreign.Root, boundary));
+        StringAssert.Contains(rejected.Message, "frozen source and target");
         _ = Assert.ThrowsExactly<ArgumentException>(() => VerifiedCopyReceipt.Create(fixture.Original.RootConflict.Source, fixture.Root, boundary));
     }
 
@@ -52,7 +53,8 @@ public sealed class VerifiedDirectoryCoverageTests
     public void FromPlanWhenNodeIsNotASelectedDirectoryRejectsIt(int node)
     {
         VerifiedDirectoryTestContext fixture = new();
-        _ = Assert.ThrowsExactly<ArgumentException>(() => fixture.Coverage(node));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => fixture.Coverage(node));
+        StringAssert.Contains(rejected.Message, "exact selected directory node");
     }
 
     /// <summary>Original node identity is required even for a structurally equal plan.</summary>
@@ -79,7 +81,8 @@ public sealed class VerifiedDirectoryCoverageTests
         VerifiedCopyEntry replacement = defect == "duplicate" ? fixture.Nested : new VerifiedDirectoryTestContext().Nested;
         IReadOnlyList<VerifiedCopyEntry> children = defect == "missing" ? [fixture.Nested, fixture.Renamed]
             : defect == "duplicate" ? [replacement, fixture.Nested, fixture.Copied] : [replacement, fixture.Renamed, fixture.Copied];
-        _ = Assert.ThrowsExactly<ArgumentException>(() => fixture.Directory(0, children));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => fixture.Directory(0, children));
+        StringAssert.Contains(rejected.Message, defect == "missing" ? "cover every original source child" : "complete exact plan mappings");
     }
 
     /// <summary>Retained source entries cannot be smuggled into copied-file evidence.</summary>
@@ -102,7 +105,8 @@ public sealed class VerifiedDirectoryCoverageTests
     public void DirectoryWhenOrdinaryParentContainsPlannedChildRejectsIt()
     {
         VerifiedDirectoryTestContext fixture = new();
-        _ = Assert.ThrowsExactly<ArgumentException>(() => VerifiedCopyEntry.Directory(fixture.Root.Source, fixture.Root.Target, [fixture.Nested]));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => VerifiedCopyEntry.Directory(fixture.Root.Source, fixture.Root.Target, [fixture.Nested]));
+        StringAssert.Contains(rejected.Message, "cannot contain qualified subset coverage");
     }
 
     /// <summary>The original source identity, admitted target object and selected exact target path are all required.</summary>

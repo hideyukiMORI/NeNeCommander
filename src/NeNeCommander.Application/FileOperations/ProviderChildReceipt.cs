@@ -29,11 +29,21 @@ public sealed record ProviderChildReceipt
         ArgumentNullException.ThrowIfNull(outcome);
         ProviderStepReceipt receipt = outcome.Receipt;
         return receipt.Children.Count != 0 || !MatchesTarget(entry, receipt.Target) ||
-            (entry is TransferDirectoryPlanEntry.RetainedEntry &&
-                (outcome.Completion != ProviderStepCompletion.Succeeded || receipt.HasReportedEffects || receipt.Target is not null)) ||
-            (entry is not TransferDirectoryPlanEntry.NewEntry && (receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreated) || receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreationUncertain)))
+            !MatchesRetention(entry, outcome) || !MatchesCreation(entry, receipt)
             ? throw new ArgumentException("A child receipt must retain its one exact planned action and flat outcome.", nameof(outcome))
             : new ProviderChildReceipt(entry, outcome);
+    }
+
+    private static bool MatchesRetention(TransferDirectoryPlanEntry entry, ProviderStepOutcome outcome)
+    {
+        return entry is not TransferDirectoryPlanEntry.RetainedEntry ||
+            (outcome.Completion == ProviderStepCompletion.Succeeded && !outcome.Receipt.HasReportedEffects && outcome.Receipt.Target is null);
+    }
+
+    private static bool MatchesCreation(TransferDirectoryPlanEntry entry, ProviderStepReceipt receipt)
+    {
+        return entry is TransferDirectoryPlanEntry.NewEntry ||
+            (!receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreated) && !receipt.Effects.Contains(ProviderStepEffectKind.CopyTargetCreationUncertain));
     }
 
     private static bool MatchesTarget(TransferDirectoryPlanEntry entry, ProviderTargetObservation? target)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.FileOperations;
@@ -66,14 +67,11 @@ public sealed record TransferDirectoryPlan
         IReadOnlyList<TransferDirectoryPlanEntry> entries, ImmutableDictionary<FileSystemPath, TransferDirectoryPlanEntry> index)
     {
         ImmutableHashSet<FileSystemPath>.Builder retained = ImmutableHashSet.CreateBuilder(FileSystemPathIdentityComparer.Instance);
-        foreach (TransferDirectoryPlanEntry entry in entries)
+        foreach (TransferDirectoryPlanEntry entry in entries.Where(entry => entry is TransferDirectoryPlanEntry.RetainedEntry))
         {
-            if (entry is TransferDirectoryPlanEntry.RetainedEntry)
+            for (FileSystemPath? path = entry.Source.Entry.Path; path is not null && index.ContainsKey(path); path = path.Parent)
             {
-                for (FileSystemPath? path = entry.Source.Entry.Path; path is not null && index.ContainsKey(path); path = path.Parent)
-                {
-                    _ = retained.Add(path);
-                }
+                _ = retained.Add(path);
             }
         }
         return retained.ToImmutable();

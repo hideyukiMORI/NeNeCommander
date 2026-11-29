@@ -63,11 +63,11 @@ internal sealed class WindowsTransferDirectoryPlanning
         cancellationToken.ThrowIfCancellationRequested();
         TransferDirectoryEntry source = _source.Find(_source.Root.Entry.Path) ?? throw new IOException("The original source root is absent.");
         TransferConflictChoice? choice = _resolution.Find(source.Entry.Path);
-        if (choice?.Decision == TransferConflictDecision.Skip)
+        if (choice is not null && choice.Decision == TransferConflictDecision.Skip)
         {
             return TransferDirectoryPlanEntry.Skip(source, choice);
         }
-        if (choice?.Decision == TransferConflictDecision.MergeContents)
+        if (choice is not null && choice.Decision == TransferConflictDecision.MergeContents)
         {
             TransferDirectoryMergeEvidence evidence = choice.Target.MergeEvidence ?? throw new IOException("The original merge observation is absent.");
             return ReferenceEquals(evidence.Source, _source) && FileSystemPathIdentityComparer.Instance.Equals(evidence.Root.Target.Entry.Path, target)
@@ -106,24 +106,36 @@ internal sealed class WindowsTransferDirectoryPlanning
     private void PlanExisting(TransferDirectoryEntry source, TransferDirectoryEntry existing, CancellationToken cancellationToken)
     {
         TransferConflictChoice? choice = _resolution.Find(source.Entry.Path);
-        TransferDirectoryMergeEvidence? evidence = _resolution.Find(_source.Root.Entry.Path)?.Target.MergeEvidence;
-        if (choice?.Decision == TransferConflictDecision.KeepBoth && choice.Target.ObservedTarget != existing)
+        if (choice is not null)
+        {
+            PlanSelected(source, existing, choice, cancellationToken);
+        }
+        else if (source.Kind == DirectoryEntryKind.Directory && existing.Kind == DirectoryEntryKind.Directory)
+        {
+            TransferDirectoryMergeEvidence? evidence = _resolution.Find(_source.Root.Entry.Path)?.Target.MergeEvidence;
+            _entries.Add(TransferDirectoryPlanEntry.Merge(source, evidence?.Find(source.Entry.Path) ?? throw new IOException("A nested merge binding is absent.")));
+        }
+        else
         {
             RecordConflict(source, existing, cancellationToken);
         }
-        else if (source.Kind == DirectoryEntryKind.Directory && existing.Kind == DirectoryEntryKind.Directory && choice is null)
+    }
+
+    private void PlanSelected(TransferDirectoryEntry source, TransferDirectoryEntry existing, TransferConflictChoice choice, CancellationToken cancellationToken)
+    {
+        if (choice.Decision == TransferConflictDecision.KeepBoth && choice.Target.ObservedTarget != existing)
         {
-            _entries.Add(TransferDirectoryPlanEntry.Merge(source, evidence?.Find(source.Entry.Path) ?? throw new IOException("A nested merge binding is absent.")));
+            RecordConflict(source, existing, cancellationToken);
         }
-        else if (choice?.Decision == TransferConflictDecision.Skip)
+        else if (choice.Decision == TransferConflictDecision.Skip)
         {
             _entries.Add(TransferDirectoryPlanEntry.Skip(source, choice));
         }
-        else if (choice?.Decision == TransferConflictDecision.OverwriteContents)
+        else if (choice.Decision == TransferConflictDecision.OverwriteContents)
         {
             PlanOverwrite(source, existing, choice);
         }
-        else if (choice?.Decision == TransferConflictDecision.KeepBoth &&
+        else if (choice.Decision == TransferConflictDecision.KeepBoth &&
             FileSystemPathIdentityComparer.Instance.Equals(choice.KeepBothCandidate.Parent, existing.Entry.Path.Parent) &&
             _reservations.ReserveAlternate(choice.KeepBothCandidate))
         {

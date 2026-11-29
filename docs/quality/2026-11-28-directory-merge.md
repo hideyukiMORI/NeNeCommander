@@ -443,3 +443,408 @@ Independent read-only UI/result review finds no additional required correction.
 Selected final coverage/mutation/CodeQL, integrated boundary review and technical
 acceptance remain pending. These units are not a full/deep or whole-layer result.
 The prior publication hold and no-new-release scope remain; unfinished paths are retained.
+
+## Selected acceptance checkpoint — November 29, 19:51 JST
+
+The feature remains unpublished and not technically accepted. All source work stays
+in D:/NeNeCommander/worktrees/issue-560-directory-merge. The separate publication
+hold and no-new-Preview scope remain. Evidence below is under
+D:/NeNeCommander/evidence/directory-merge-20261129; outputs use the matching dated
+D-side outputs root. Each runner invocation is `pwsh -NoProfile -File` followed by
+its exact absolute path. Numbered stage JSON preserves the actual dotnet commands.
+
+- Affected coverage24 passes485 Application and159 Presentation cases. Native24
+  has1022 successes,2 failures and7 opt-in live-WSL skips. Its two failures exposed
+  VerificationTestEvidence using a fabricated stable object instead of the source's
+  known object observation. The helper now retains that original object. Focused25
+  passes28 new Application boundary cases and50 affected transfer consumers, with
+  zero-warning/error builds. The original24 failures remain.
+- Complete Presentation mutation29 covers all seven changed owners at94.9367%,
+  exceeding the unchanged90% threshold. Normal consumers are restored and fixed
+  inputs match. Original27/28 runner argument-guard failures occurred before tests
+  and remain. This is selected-owner proof, not whole-layer/full/deep acceptance.
+- Record closure30 passes with176 abstract declarations,159 closed visible roots
+  and0 failures. Its exact normal assembly hashes are retained; subsequent internal
+  edits do not claim a fresh assembly scan.
+- Automatic review twice rejected the proposed eight-file invariant cleanup26.
+  Independent read-only review found no technical rejection. hide then explicitly
+  approved that exact proposal, and32 applied it after verifying the disk patch
+  hash. Readback31 clarifies that the original JSON recorded an in-memory LF hash;
+  the actual retained CRLF patch hash is c118b708b5fe02549f5298453ae93567f832d5d712b72fab5fb3fc3080b0ef38.
+  No rejected application was bypassed. Application33 passes513 cases and947/960
+  selected branches; the protected100% requirement remains unmet at that stage.
+- A later five-file proposal34 was separately rejected before application.
+  Independent read-only review found no required correction. hide explicitly
+  approved it, and36 applied the exact patch after checking each original file and
+  patch hash6b767939cdd9f2737b8ab86ee969b2909218f3f169c664ceee9c83bd27215133.
+  Exact parent/merge/closed-case validation is retained. Successful verification
+  records its effects before Copy completion or the existing Move pre-deletion
+  cancellation boundary. Baseline35 passes9 Application and11 native cases.
+- Application37 build has0 warnings/errors and519 selected cases pass with0 skips.
+  Changed-owner coverage is949/950 branches. The remaining root switch default is
+  under review; this is NOT100% acceptance. Existing Move-after-verification and
+  the added Copy-after-verification case preserve completed facts and prevent later
+  deletion/next-source execution.
+- Native38 build has0 warnings/errors. It measures1204/1316 selected-owner branches
+  (91.4894%,90% required), with1075 successful cases,1 fixture-setup failure and7
+  opt-in live-WSL skips. The added case omitted creation of its simulated completed
+  target directory. Only that fixture setup changes; native39 reruns that1 case,
+  which passes with0 skips and a zero-warning/error build. The1075 successes remain
+  reusable and are not repeated. Keep38's original failed result; do not rename
+  this reconciliation as a new single successful full run.
+
+The additional native consumers are limited to the changed local snapshot/step
+boundary (deletion/name-entry/mapped-drive) and shared tree-copy admission. No UI,
+settings or provider-discovery suites are added. The6 new copy-admission cases cover
+changed target kind/object, unplanned children, same-count membership changes and
+replacement containers. The11 exclusive-copy cases cover native occupied-name codes,
+creation uncertainty, wrong kinds and provider/drive/cancellation admission.
+
+Application's remaining branch, affected Application/native Complete mutation,
+final CodeQL/source reconciliation, static checks and final integrated review remain.
+The failed records, unfinished worktree and raw outputs are retained. No cleanup is due.
+
+## Assertion strength and CodeQL correction — November29,20:28JST
+
+Application44 finishes with exit2 and89.33%, below the protected95%. Its complete
+report remains at mutation-44/NeNeCommander.Application/reports/mutation-report.json.
+Normal Application consumers were restored with zero-warning/error build and all
+fixed inputs unchanged. This original failure is not relabelled by later units.
+
+CodeQL46 completes the canonical164-rule buildless security-and-quality analysis,
+with23 findings: one complex condition, four nullable-flow findings, seventeen LINQ
+suggestions and one loop concatenation. Its exact1734 inputs match. Results are
+not baselined or suppressed. Proposal49 (manifest SHA256
+243af2d5f868d494406c0725ea64e61c8395abdf6539c6b18fe5c6e86e69a993) separates selected
+from unanswered native decisions, names child retention/creation conditions and
+uses order-preserving filtering/mapping with reference-identity deduplication.
+Exact18-file application50 checks each before/after hash. The original consent,
+observation, receipt, verification and deletion conditions remain in place.
+
+- Proposal47 stops before writing sources because its script compared literal
+  newline escape sequences.48/49 retain the concrete replacement snapshots.
+- Build51 fails only IDE0304 collection-form diagnostics in VerifiedDirectoryCoverage.
+  Targeted formatter52 changes the two derived immutable collections to the required
+  expression form.52 then passes Application277/native127/Presentation29 cases,
+  zero skips, with all three builds at zero warnings/errors.
+- Added/updated proof53 covers receipt-local source/target reservations independently
+  from the batch, skipped-child non-effects, independent verified root facts, and
+  Copy cancellation after the last verified source without publishing completion
+  progress. The existing reflective FileEntrySnapshot null test supplies the newly
+  added optional fourth argument.54 passes all17 selected cases, no skips, build0/0.
+- Proof55 strengthens original-source object/full reservations for both an observed
+  skipped root and a bare planned root, root/descendant alternate names, and returned
+  copy failure precedence over simultaneous cancellation. Existing negative plan,
+  source-tree and coverage tests now assert the intended rejection reason, so a
+  later different refusal cannot accidentally establish the missing earlier check.
+-56 preserves one unused-using build failure; that line alone is removed.57 preserves
+  a runner path substitution failure before testing.58 uses bounded runner-number
+  replacement and passes74 affected cases, no skips, build0/0. The newly selected
+  receipt and VerificationTestEvidence consumers are direct shared-contract users
+  that were omitted by44's name filter; they are included in the next acceptance.
+- Application59 starts Complete mutation for all changed Application owners:
+  964 executable mutations, original95 threshold, VSTest and concurrency4. The filter
+  includes Receipt, VerificationTestEvidence and the directly affected null-guard
+  case. It is running; no final score is claimed.
+- CodeQL60 analyzes an independent exact current owned-source snapshot. Static61
+  measures current source. Their final results and the integrated independent
+  read-only review are pending at this checkpoint.
+
+Every command is recorded by its numbered runner/stage JSON under the same evidence
+root. Runners are invoked as pwsh -NoProfile -File followed by the absolute runner path.
+The previous successful unchanged units remain reusable only for their exact
+relevant inputs. Application coverage42 and Presentation mutation29 describe the
+earlier implementation; later source refactors still need their final applicable
+evidence. Native45 is prepared but has not run. No selected aggregate is claimed as
+a fresh whole-layer, full canonical or deep-review result. Publication remains held,
+no new Preview is requested, and unfinished worktree/raw evidence are retained.
+
+## Final source reconciliation — November29,20:47JST
+
+Application59 remains a failed94.29% Complete mutation result against95, completed
+in about5m40s with normal consumers restored and fixed inputs unchanged. CodeQL60
+completes164 rules with one remaining LINQ suggestion. Proposal65 and application66
+replace only that filtering loop in TransferDirectoryTargetSnapshots and strengthen
+13 existing rejection assertions in seven test files. Exact before/after hashes are
+retained. The final independent read-only review at20:45 finds no required correction
+and confirms source order, membership/kind admission, exception details and assertions.
+
+- Application63:559 cases pass,0 skips, build0 warnings/errors; changed-owner branch
+  coverage938/938,100%, with the complete XML total independently cross-checked.
+- Native64:1076 cases pass,7 explicitly opt-in live-WSL skips, build0/0;
+  changed-owner branch coverage1192/1306,91.27105666156202% against90%.
+  This fresh selected run follows the CodeQL refactor; original38 remains preserved.
+- Application68: Complete mutation of the39 changed Application owners passes
+  95.6476683937824% (923 detected/965 executable), unchanged95% threshold,
+  VSTest/concurrency4. Runtime329.2768706s; exit0, normal build0, original normal
+  consumer hash restored, and all1739 fixed inputs unchanged. Original44/59 remain
+  failures. This is selected-owner proof, not a whole-layer or full/deep gate score.
+- CodeQL67: canonical buildless security-and-quality analysis executes164 rules
+  with0 findings. Reconciliation73 matches all1739 current inputs and all1530 owned
+  C# source hashes inside the extraction archive. The create log retains six failed
+  dependency-restore commands and eight unresolved types;313 references resolve
+  with zero unresolved references, including seven independently hashed supplied
+  reference assemblies. These extraction limits remain explicit; compiler-traced,
+  remote, full/deep and release proof are not claimed.
+- Complexity61 retains only the pre-existing KeyboardHelpPresenter nesting4/3
+  finding. The last loop-form change is also covered by the zero-finding CodeQL67.
+
+Native45 Complete mutation started20:45JST for the changed native owners at the
+unchanged90% threshold; its result is pending. Result-facts69 remains prepared for
+the one Presentation owner changed after29, with the six other owners considered
+for exact-input reuse. Final normal composition/static/reuse reconciliation and local
+normal-hook save remain. No public source, PR, main integration or release occurs.
+Unfinished worktree and raw evidence are retained; cleanup is not due.
+
+Exact commands:
+- pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261129/run-application-mutation-68.ps1
+- pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261129/run-codeql-final-67.ps1
+- pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261129/reconcile-codeql-73.ps1
+- pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261129/run-native-mutation-45.ps1
+
+## Result-facts verification and pending native unit — November29,20:54JST
+
+Source-based test selection found that prepared-only69 omitted three direct-caller
+classes whose names do not contain TransferResult. It was never executed. Replacement75
+includes TransferChildResultFacts, TransferDirectoryResultFacts and ShippedTransferText
+alongside the three original classes; no product/test source was changed for this repair.
+
+Coverage76 passes43 cases,0 skips, build0warnings/errors. Parse77 verifies the whole
+XML count and selects73/76 branches in TransferResultFacts (96.05263157894737%,
+90 required). Complete mutation75 for that owner passes94.02985074626866%
+(63 detected/67 executable including3 uncovered) in42.7728904s at the original90
+threshold. The normal consumer is restored and all1739 fixed inputs match.
+Reuse80 verifies289 unchanged Presentation product/test inputs for the other six
+owners against29. Changed Application guard internals are separately proved by63/68
+and semantic review;75/76 freshly exercise all direct result-facts callers. No old
+whole-assembly hash match or synthetic combined mutation percentage is claimed.
+
+Format78 checks181 changed C# inputs and fails only five FINALNEWLINE diagnostics
+in new Application tests. Proposal79 records each exact before/after hash for appending
+CRLF only, with no syntax-token or assertion change. It is NOT yet applied, so native45
+retains its fixed inputs. Preserve the original78 failure. Apply the five suffix-only
+changes after45 finishes, verify formatting, and document exact proof-input mapping.
+No product test rerun is justified by this newline-only correction.
+
+Native45 remains running. Its selected29 native owners have1408 testable mutations
+and85 uncovered mutations; the final score is unknown. Current runner output exposes
+no intermediate completed count, so no percentage or ETA is inferred. Final normal
+App composition, static/reuse reconciliation and local normal-hook save remain.
+Publication/main/new Preview stays held; unfinished work/evidence must be retained.
+
+Exact runner commands are the absolute run-result-facts-coverage-76.ps1,
+run-result-facts-mutation-75.ps1 and run-final-format-78.ps1 paths under the current
+evidence root, each invoked with pwsh -NoProfile -File.75/76 are completed; do not
+restart them. Native45 is the only running product verification.
+
+CodeQL diagnostics review89 further bounds67: all1530 expected source files also
+have successful-extraction notifications, but115 compiler-error notices,18 file
+summaries and315 extraction messages remain in the original SARIF. The315 extraction
+messages target six unchanged tool/UI/test files. Four compiler notices target two
+changed native owners: three generated-partial PInvoke implementations are absent in
+buildless mode, with one related out-handle definite-assignment diagnostic. All three
+native-import declarations exactly match accepted main75d22c9. No extraction-message
+notification targets changed production source. This does not erase diagnostics or
+claim compiler-traced analysis; normal native build/runtime proof stays separate.
+
+## Native assertion-strength failure and focused correction — November29,22:34JST
+
+Native45 completes with exit2 after5687.995119s (about94m48s), scoring
+1146/1493 =76.7582049564635% against the unchanged90 threshold. Its full raw
+report has1130 killed,16 timed-out,262 survived and85 uncovered executable
+mutations, with381 compile errors and373 ignored out-of-selected-scope mutations
+reported separately by the original tool. No survivor is suppressed. The29-owner
+selection and original report remain intact. Normal consumers are restored by a
+zero-warning/error build; all1739 fixed inputs match. Technical acceptance fails.
+
+After45 completes,97 applies exactly the five final-CRLF suffixes from79, verifies
+every before/after hash and passes the changed-file whitespace check. Earlier
+Application/Presentation/CodeQL proof remains mapped to unchanged syntax and exact
+suffix-only differences; no product tests are repeated for those five suffixes.
+
+A direct-caller audit also finds existing tests omitted by45's name-only selection:
+InspectionPurposeBoundaryTests, InternalNullGuardTests, NullGuardTests,
+WindowsEmptyFileCreationTests, WindowsInspectionPurposeTests,
+WindowsLocalIoExecutionBoundaryTests, WindowsRecycleAdmissionTests and
+WslTrailingDotGatewayTests. They must be included where relevant in the final
+acceptance filter. LiveWslEmptyFileTests remains an explicit opt-in environment
+case; this audit does not enable live WSL or erase the original45 failure.
+
+Test-only correction98-102 adds36 direct boundary cases in five files and
+strengthens six existing assertion cases. It checks original/copy-time source
+facts, complete batch file roots, old conflict disclosure, late target aliases,
+recorded child identity, directory object versus full-identity admission, exact
+membership/name/kind refusal, and direct required-input validation. No product
+condition, threshold, source-deletion authority or execution path changes.
+
+-99 preserves a build failure from direct use of non-friend Application internals.
+ The tests now use explicit named-method reflection for the two constructed
+ preflight snapshots, matching the existing test boundary pattern. No friend
+ assembly or production visibility is added.
+-100 builds with0 warnings/errors, then passes22 of23 cases. The failed retained-
+ directory test had accidentally selected an implicit nested merge. Its fixture
+ is corrected to an actual directory-source/file-target Skip collision; assertions
+ remain strict. Original100 stays failed.
+-101 passes only the corrected case plus six existing refusal cases with strengthened
+ reason assertions:7 cases,0 skips, build0/0. Reuse100's unchanged22 successes.
+-102 passes the13 newly added exact-identity/membership/required-input cases,
+ 0 skips, build0/0. The resulting new set has36 passing cases.
+-104 starts a diagnostic Complete mutation of six directly affected native owners
+ using88 direct tests. It retains90/VSTest/concurrency4 and is not acceptance of
+ all29 native owners. Do not modify its fixed source/test inputs while it runs.
+
+Commands are pwsh -NoProfile -File followed by the absolute paths under
+D:/NeNeCommander/evidence/directory-merge-20261129:
+run-native-boundary-99.ps1, run-native-boundary-100.ps1,
+run-native-boundary-101.ps1, run-native-boundary-102.ps1, and
+run-native-diagnostic-104.ps1. Stage JSONs preserve every exact dotnet argument,
+result and input hash. native-proof-update-103.json indexes the change.
+
+Final native assertion strength, appropriate input/coverage/CodeQL reconciliation,
+normal App composition, static checks, final read-only review and local normal-hook
+save remain. Successful unaffected units stay reusable. Publication/main/release
+remain held; unfinished worktree and unique outputs remain and cleanup is not due.
+
+## Native boundary proof update — November29,23:00JST
+
+After104, source/test inputs are unfrozen only after successful normal-consumer
+restoration.104 completes304.6976249s with72.01% in its six-owner/direct-test scope;
+51 original45 residuals are newly detected. No aggregate acceptance is inferred.
+
+Further test-only additions prove planner required inputs/original merge binding,
+source and target-parent changes during exclusive copy, cancellation before directory
+creation, continuation merge eligibility, native255-character names, unreadable/link
+target refusal, source/target tree races and before/after held-parent observation.
+106 passes15 (12new plus3 strengthened result classifications),108 passes8,109 passes6,
+110 passes8, all0skips/0build warnings/errors.107 preserves a missing nullable factory
+argument and IDE0045 compile failure, both corrected without changing product code.
+Total since98 is70 new cases in10files and9 strengthened existing cases in2files.
+Static105/112 passes formatting; only original Help nesting4/3 remains. Independent
+read-only review at22:57 finds no required correction, including causal drive probes
+and exception-order assertions, with no execution or edit by the reviewer.
+
+111 diagnoses all347 original45 residual source spans, with204 focused new and
+previously omitted direct/transitive-caller tests. It completes173.5474561s at the
+unchanged90 threshold and reports38.63%; its422 selected executable mutants include
+incidental span-overlap mutants and165 not covered by this focused test set. It is a
+restricted failure, never a whole-layer or29-owner score. Exact comparison113 matches
+all347 originals by source path/location/replacement and confirms113 now detected.
+The original29-owner45 still fails. Normal DLL restoration and all fixed input hashes
+pass. No combined score is constructed and no failed report is suppressed.
+
+Exact commands are pwsh -NoProfile -File plus the absolute evidence-root runner paths:
+run-native-boundary-106.ps1,107.ps1,108.ps1,109.ps1,110.ps1 (each full basename retains
+run-native-boundary-), run-native-residual-diagnostic-111.ps1 and run-native-static-112.ps1.
+Every exact dotnet argument is in the corresponding stages/start/result JSON. All
+runners are complete. Remaining failures need focused correction before an expensive
+final acceptance run. Publication/main/release remain held; no cleanup is due.
+
+## Native residual follow-up — November29,23:15JST
+
+Product inputs remain unchanged since the original failed native45. Test-only
+correction now adds107 cases in16 new files and strengthens13 existing cases in4
+files since98.116 passes25 new retained-entry, cancellation, created-container and
+batch-object cases;117 passes7 new continuation cases and4 strengthened existing
+refusal cases;118 passes5 new reservation/name-limit cases. All0skips/build0warnings/
+0errors. Original114's FileIdentity factory compile error and115's unused-using
+compile error remain separately preserved and are corrected only in test code.
+
+The new proof rejects changed retained full identities, unrecorded new-container
+children, replacement mutable directory objects, a directory identity changed
+between parent observation and its own capture, source/target batch object aliases,
+container identity/membership changes across continuation, and cancelled verification.
+Mixed file/directory undecided targets can still be freshly disclosed. Original
+target names remain reserved even if removed after observation. The exact255-character
+alternate is accepted while256 is refused. Existing file-content, link and ancestor
+tests now assert the intended refusal reason without dropping any old assertion.
+
+Read-only independent review at23:11 finds no required correction in the first five
+new files and two strengthened files; the later reservation file has separate review.
+Static120 format passes; complexity has only original Help nesting4/3. Script119
+failed before invoking format because a literal index replacement accidentally
+changed its output-date path. Preserve the original script. Its empty owned
+D:/NeNeCommander/outputs/directory-merge-20261199/static-119/temp directory remains;
+it contains no product proof and requires final cleanup inspection with the task.
+Corrected120 uses the intended dated root; no failed product test is relabelled.
+
+121 starts23:13JST and selects ONLY234 still-unresolved original45 source locations,
+retaining113 previous exact-tuple detections. Enclosing spans may include incidental
+neighbors. The test filter includes the original directly affected consumers, omitted
+callers from111 and the new cases:1305 tests discovered. Complete mutation/original90/
+VSTest4 are unchanged. This is diagnostic, NOT all29-owner acceptance or a combined
+score. Fixed inputs must remain unchanged while it runs; the runner restores normal
+consumer DLLs and checks inputs afterward. Exact original failed reports remain.
+
+Commands are pwsh -NoProfile -File with absolute evidence-root runner basenames:
+run-native-boundary-114.ps1,115.ps1,116.ps1,117.ps1,118.ps1 (each retains the full
+run-native-boundary- prefix); run-native-static-119.ps1; run-native-static-120.ps1;
+run-native-residual-diagnostic-121.ps1. Each stages/start/result JSON records exact
+dotnet arguments, hashes and results. Evidence root remains
+D:/NeNeCommander/evidence/directory-merge-20261129.
+
+Final native acceptance, input/coverage/CodeQL reconciliation, App composition82,
+final review and normal-hook local save remain. Publication/main/release stays held.
+No cleanup of unfinished worktrees or evidence is due.
+
+## Current execution — November29,23:41JST
+
+121 is complete:1281.397287s, restricted32.29%, normal consumers restored and all
+fixed inputs unchanged.125 matches all347 original residuals:113previous plus39
+additional detections,195 still unresolved. These are exact detection records, not
+a combined acceptance score. Original29-owner45 still fails76.7582%; final scope
+remains29owners because review did not establish immutable successful reuse units.
+
+126 applies reviewed122's10 new tests and124's22 existing-case reason assertions.
+Build0warnings/errors and32cases/0skips pass. Total since98 is117newcases18files and
+35strengthened cases10files.127 format passes but finds two NEW test complexity
+violations: VerificationRace source-readback case cognitive11/10; PreparedIdentity
+metadata-change case42/40lines. Original Help4/3 remains separate. Preserve127 and
+fix only these two, rerunning their8affected rows after the structural correction.
+
+No verification remains running. Exact current recovery and next candidates are in
+evidence/directory-merge-20261129/continuation-128.txt. No product changes since45;
+no publication/main/release/cleanup. Final native acceptance, proof reconciliation,
+CodeQL/App82/finalreview and normal-hook save remain. Next free evidence129.
+
+## Closing at hide's stop request — November 29, 23:45 JST
+
+hide asked to stop at a good boundary and prepare the daily report/handoff while
+129 was already running. Only that eight-case check and final static 130 completed;
+no subsequent product test, mutation, correction or feature work starts.
+
+Exact commands: `pwsh -NoProfile -File` with the absolute evidence-root scripts
+`run-native-boundary-129.ps1` and `run-native-static-130.ps1`. 129 builds the native
+test project in Release without restore with zero warnings/errors, then passes
+all eight affected rows with zero skips. It extracts target-change setup from one
+race callback and expected identity-failure assertion into a named local owner;
+no product condition or test assertion is removed. `test-structure-changes-129.json`
+records exact before/after hashes; `native-stages-129.json` contains every expanded
+command and execution time. All fixed inputs are checked after execution.
+
+Static 130 passes formatting. Both new 127 test complexity findings are resolved.
+The underlying Inspect command still exits 1 for the original Help nesting 4/3
+finding, with no unexpected finding; the wrapper returns 0 for that separated
+result. This is not a global complexity success or a waiver. Original 127 remains.
+
+Native 45 remains failed at 76.7582049564635% against 90%. 121/125 are restricted
+diagnostic evidence: 152 exact original residual detections, 195 unresolved, not
+a reconstructed whole score. Test-only additions total 117 new cases in 18 files
+and 35 strengthened existing cases in ten files. 126/129 have no new mutation proof.
+Final 29-owner acceptance, current coverage/CodeQL/input reconciliation, normal App
+composition and integrated review remain. The final scope has not been narrowed
+because proposed immutable successful reuse units were not established.
+
+Closing manifests/read-back are `closing-inputs-134.json` and `closing-state-134.json`.
+The normal local save and Commit-mode hook result are `closing-save-135.log` and
+`closing-save-135.json`. The rewritten daily report/handoff supersede prior running
+statements; their pre-closing versions remain as `before-closing-131-*.md` evidence.
+Resume only on hide's instruction. Publication/main/release stays held and unfinished
+D work/evidence remains; no cleanup is due and no rejected cleanup action is pending.
+
+Closing save attempt 133 stopped at `git diff --cached --check` before any commit
+or hook because one added test file had an extra blank EOF line. Its original log
+and result remain. `closing-newline-134.json` records removal of exactly one CRLF
+suffix from WindowsDirectoryCopyAdmissionBoundaryTests.cs; all preceding bytes and
+syntax are unchanged. No behavior test is repeated. Final manifests/read-back use
+134 and the normal closing save uses 135. This is closing whitespace hygiene only;
+the stop and all unfinished technical acceptance remain in force.

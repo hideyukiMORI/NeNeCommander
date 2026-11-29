@@ -69,7 +69,8 @@ public sealed class ProviderChildReceiptRefusalTests
         ProviderStepCompletion state = completion == "failed" ? ProviderStepCompletion.Failed(FileOperationFailureKind.Copy) : ProviderStepCompletion.Cancelled;
         ProviderChildReceipt child = ProviderChildReceipt.Create(entry, ProviderStepOutcome.Create(state, ProviderStepReceipt.Empty));
         ProviderStepReceipt receipt = ProviderStepReceipt.Create([], null, [], [child]);
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, receipt));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, receipt));
+        StringAssert.Contains(rejected.Message, "failed or cancelled descendant");
         Assert.AreSame(receipt, ProviderStepOutcome.Create(state, receipt).Receipt);
     }
 
@@ -103,7 +104,8 @@ public sealed class ProviderChildReceiptRefusalTests
     {
         TransferDirectoryPlanEntry entry = ProviderChildTestContext.Overwrite("a");
         ProviderChildReceipt child = ProviderChildReceipt.Create(entry, ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], ProviderChildTestContext.Target(entry), [], [child]));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], ProviderChildTestContext.Target(entry), [], [child]));
+        StringAssert.Contains(rejected.Message, "cannot also own directory child receipts");
     }
 
     /// <summary>Missing child inputs cannot be used to erase part of a returned inventory.</summary>

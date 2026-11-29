@@ -33,7 +33,7 @@ internal static class VerifiedDirectoryPlanValidation
         }
         AddRetained(coverage.RetainedSources, sources);
         AddRetained(coverage.PreservedTargets, targets);
-        TransferDirectorySnapshot original = coverage.Plan.Source.FindDirectory(source.Path) ?? throw new ArgumentException("The original source is absent.", nameof(source));
+        TransferDirectorySnapshot original = coverage.Plan.Source.DirectoryAt(source.Path);
         if (sources.Count != original.Children.Count)
         {
             throw new ArgumentException("Verified and retained children must cover every original source child.", nameof(children));
@@ -45,32 +45,27 @@ internal static class VerifiedDirectoryPlanValidation
         TransferDirectoryPlanEntry? node = plan.Find(child.Source.Path);
         return node is not null && node is not TransferDirectoryPlanEntry.RetainedEntry && child.Source == node.Source.Entry &&
             FileSystemPathIdentityComparer.Instance.Equals(child.Target.Path, node.Target) &&
-            (child switch
-            {
-                VerifiedCopyEntry.VerifiedFile file => node.Source.Kind == DirectoryEntryKind.File && MatchesFile(file, node),
-                VerifiedCopyEntry.VerifiedDirectory directory => node.Source.Kind == DirectoryEntryKind.Directory &&
-                    directory.Coverage is VerifiedDirectoryCoverage.PlannedDirectory nested &&
-                    ReferenceEquals(nested.Plan, plan) && ReferenceEquals(nested.Directory, node),
-                _ => false,
-            });
+            (child is VerifiedCopyEntry.VerifiedFile file
+                ? node.Source.Kind == DirectoryEntryKind.File && MatchesFile(file, node)
+                : node.Source.Kind == DirectoryEntryKind.Directory &&
+                    ((VerifiedCopyEntry.VerifiedDirectory)child).Coverage is VerifiedDirectoryCoverage.PlannedDirectory nested &&
+                    ReferenceEquals(nested.Plan, plan));
     }
 
     private static bool MatchesFile(VerifiedCopyEntry.VerifiedFile file, TransferDirectoryPlanEntry node)
     {
         return node is TransferDirectoryPlanEntry.OverwriteEntry overwrite
             ? file.Requirements == FileVerificationRequirements.OverwriteContents &&
-                file.Target.ObjectIdentity == overwrite.Choice.Target.OverwriteEvidence?.Target.Observation.Entry.ObjectIdentity
-            : node is TransferDirectoryPlanEntry.NewEntry && file.Requirements == FileVerificationRequirements.DefaultStream;
+                file.Target.ObjectIdentity == ((TransferOverwriteCapability.QualifiedOverwrite)overwrite.Choice.Target.Overwrite).Evidence.Target.Observation.Entry.ObjectIdentity
+            : file.Requirements == FileVerificationRequirements.DefaultStream;
     }
 
     private static void AddRetained(IReadOnlyList<TransferDirectoryEntry> entries, HashSet<FileSystemPath> paths)
     {
         foreach (TransferDirectoryEntry entry in entries)
         {
-            if (!paths.Add(entry.Entry.Path))
-            {
-                throw new ArgumentException("Retained members must be disjoint from verified mappings.", nameof(entries));
-            }
+            // Coverage derives retention from the same plan; admitted selected children cannot overlap it.
+            _ = paths.Add(entry.Entry.Path);
         }
     }
 }

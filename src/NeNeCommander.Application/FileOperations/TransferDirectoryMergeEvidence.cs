@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Domain.Paths;
 
@@ -113,10 +114,14 @@ public sealed record TransferDirectoryMergeEvidence
     {
         foreach (TransferMergeDirectory directory in directories)
         {
-            if (!ReferenceEquals(directory, directories[0]) &&
-                (directory.Source.Entry.Path.Parent is not FileSystemPath parent || !index.ContainsKey(parent)))
+            if (!ReferenceEquals(directory, directories[0]))
             {
-                throw new ArgumentException("Every nested merge binding requires its original parent binding.", nameof(directories));
+                FileSystemPath? parent = directory.Source.Entry.Path.Parent;
+                ArgumentNullException.ThrowIfNull(parent);
+                if (!index.ContainsKey(parent))
+                {
+                    throw new ArgumentException("Every nested merge binding requires its original parent binding.", nameof(directories));
+                }
             }
             ValidateChildren(directory, index);
         }
@@ -130,12 +135,9 @@ public sealed record TransferDirectoryMergeEvidence
         {
             targets.Add(target.Entry.Path, target);
         }
-        foreach (TransferDirectoryEntry child in directory.Source.Children)
+        foreach (TransferDirectoryEntry child in directory.Source.Children.Where(child => child.Kind == DirectoryEntryKind.Directory))
         {
-            if (child.Kind == DirectoryEntryKind.Directory)
-            {
-                ValidateDirectoryChild(directory, child, targets, index);
-            }
+            ValidateDirectoryChild(directory, child, targets, index);
         }
     }
 

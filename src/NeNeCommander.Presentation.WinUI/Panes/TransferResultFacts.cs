@@ -54,12 +54,9 @@ public static class TransferResultFacts
             {
                 steps.Add(new DisplayedStep(step.Source, step.Receipt));
             }
-            foreach (ProviderChildReceipt child in step.Receipt.Children)
+            foreach (ProviderChildReceipt child in step.Receipt.Children.Where(child => child.Outcome.Receipt.Target is not null))
             {
-                if (child.Outcome.Receipt.Target is not null)
-                {
-                    steps.Add(new DisplayedStep(child.Source, child.Outcome.Receipt));
-                }
+                steps.Add(new DisplayedStep(child.Source, child.Outcome.Receipt));
             }
         }
         return steps;

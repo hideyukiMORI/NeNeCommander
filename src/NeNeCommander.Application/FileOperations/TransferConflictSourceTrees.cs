@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.FileOperations;
@@ -35,13 +36,9 @@ internal static class TransferConflictSourceTrees
     private static ImmutableList<TransferSourceTree> FromConflicts(ImmutableList<TransferConflict> conflicts)
     {
         ImmutableList<TransferSourceTree>.Builder sources = ImmutableList.CreateBuilder<TransferSourceTree>();
-        HashSet<TransferSourceTree> seen = new(ReferenceEqualityComparer.Instance);
-        foreach (TransferConflict conflict in conflicts)
+        foreach (TransferDirectoryMergeEvidence evidence in conflicts.Select(conflict => conflict.Target.MergeEvidence).OfType<TransferDirectoryMergeEvidence>().DistinctBy(evidence => evidence.Source, ReferenceEqualityComparer.Instance))
         {
-            if (conflict.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence && seen.Add(evidence.Source))
-            {
-                sources.Add(evidence.Source);
-            }
+            sources.Add(evidence.Source);
         }
         return sources.ToImmutable();
     }

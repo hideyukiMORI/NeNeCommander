@@ -45,7 +45,8 @@ public sealed class TransferDirectoryPlanEntryTests
             defect == "kind" ? DirectoryEntryKind.Directory : DirectoryEntryKind.File);
         TransferConflictChoice choice = TransferConflictChoice.Create(fixture.Conflict, TransferConflictDecision.OverwriteContents);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Overwrite(source, choice));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Overwrite(source, choice));
+        StringAssert.Contains(rejected.Message, defect == "identity" ? "original source" : "original qualified file object");
     }
 
     /// <summary>Merge nodes cannot substitute an equal-named different source observation or a file kind.</summary>
@@ -66,7 +67,8 @@ public sealed class TransferDirectoryPlanEntryTests
         TransferDirectoryEntry source = TransferDirectoryEntry.Create(VerifiedEntrySnapshot.Create(path, identity, objectIdentity),
             defect == "kind" ? DirectoryEntryKind.File : DirectoryEntryKind.Directory);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Merge(source, fixture.Root));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Merge(source, fixture.Root));
+        StringAssert.Contains(rejected.Message, "exact source-directory observation");
     }
 
     /// <summary>KeepBoth carries the exact accepted name, not permission to allocate another name at execution.</summary>
@@ -76,8 +78,9 @@ public sealed class TransferDirectoryPlanEntryTests
         DirectoryMergePlanTestContext fixture = new();
         TransferConflictChoice choice = Assert.IsInstanceOfType<TransferConflictChoice>(fixture.Nodes[2].Choice);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Copy(fixture.Nodes[2].Source,
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Copy(fixture.Nodes[2].Source,
             GatewayTestContext.ParsePath(@"D:\destination\source\new (3)"), choice));
+        StringAssert.Contains(rejected.Message, "exact confirmed alternate");
     }
 
     /// <summary>A different decision or original source cannot authorize an exclusive-copy node.</summary>
@@ -97,7 +100,8 @@ public sealed class TransferDirectoryPlanEntryTests
         TransferConflictChoice choice = TransferConflictChoice.Create(fixture.NewConflict,
             defect == "decision" ? TransferConflictDecision.Skip : TransferConflictDecision.KeepBoth);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Copy(source, fixture.NewConflict.KeepBothCandidate, choice));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferDirectoryPlanEntry.Copy(source, fixture.NewConflict.KeepBothCandidate, choice));
+        StringAssert.Contains(rejected.Message, "required decision");
     }
 
     /// <summary>Required source, target, binding and decision values cannot be absent.</summary>

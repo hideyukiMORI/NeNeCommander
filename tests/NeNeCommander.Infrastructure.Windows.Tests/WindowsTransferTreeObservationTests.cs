@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.FileOperations;
@@ -138,11 +139,7 @@ public sealed class WindowsTransferTreeObservationTests
     public void CaptureSourceWhenTreeHasManyLevelsPreservesCompleteCoverage()
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
-        string relative = "source";
-        for (int index = 0; index < 64; index++)
-        {
-            relative += "/d";
-        }
+        string relative = "source" + string.Concat(Enumerable.Repeat("/d", 64));
         _ = root.CreateDirectory(relative);
         _ = root.WriteFile(relative + "/leaf", "deep");
         WindowsTransferTreeObservation observer = new(new WindowsDriveBoundary());

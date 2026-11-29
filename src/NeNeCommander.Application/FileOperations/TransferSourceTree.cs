@@ -43,6 +43,12 @@ public sealed record TransferSourceTree
         return _directories.TryGetValue(path, out TransferDirectorySnapshot? directory) ? directory : null;
     }
 
+    /// <summary>Indexes complete membership for an already admitted directory node; absent paths still fail.</summary>
+    internal TransferDirectorySnapshot DirectoryAt(FileSystemPath path)
+    {
+        return _directories[path];
+    }
+
     /// <summary>Owns the snapshots and rejects missing, foreign, duplicated or contradictory descendants.</summary>
     public static TransferSourceTree Create(IReadOnlyList<TransferDirectorySnapshot> directories)
     {
@@ -86,10 +92,7 @@ public sealed record TransferSourceTree
         {
             foreach (TransferDirectoryEntry child in directory.Children)
             {
-                if (!entries.TryAdd(child.Entry.Path, child))
-                {
-                    throw new ArgumentException("A source entry cannot occur twice in the frozen tree.", nameof(directories));
-                }
+                entries.Add(child.Entry.Path, child);
             }
         }
         return entries;

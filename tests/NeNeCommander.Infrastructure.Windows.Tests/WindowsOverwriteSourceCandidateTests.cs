@@ -32,7 +32,8 @@ public sealed class WindowsOverwriteSourceCandidateTests
         DeterministicIdentifierSource identifiers = new();
         using WindowsOverwriteAttempt attempt = WindowsOverwriteAttempt.Create(pair, pair.Evidence, WindowsOverwriteDependencies.Native(identifiers));
 
-        _ = await Assert.ThrowsExactlyAsync<IOException>(() => attempt.PrepareAsync(CancellationToken.None));
+        IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => attempt.PrepareAsync(CancellationToken.None));
+        Assert.AreEqual("An artifact candidate collides with the admitted source.", failure.Message);
 
         Assert.AreEqual(1, identifiers.IssuedCount);
         Assert.HasCount(0, attempt.Receipt.Artifacts);

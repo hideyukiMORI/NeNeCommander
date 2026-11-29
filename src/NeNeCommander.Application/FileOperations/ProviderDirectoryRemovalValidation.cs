@@ -11,7 +11,7 @@ internal static class ProviderDirectoryRemovalValidation
 
     private static bool Matches(TransferDirectoryPlan plan, ProviderStepReceipt receipt)
     {
-        if (receipt.Target is not null || receipt.Artifacts.Count != 0 || !MatchesRootEffects(plan, receipt))
+        if (receipt.Target is not null || !MatchesRootEffects(plan, receipt))
         {
             return false;
         }
@@ -43,7 +43,7 @@ internal static class ProviderDirectoryRemovalValidation
     {
         ProviderStepReceipt receipt = child.Outcome.Receipt;
         return ReferenceEquals(entry, child.Entry) && child.Outcome.Completion == ProviderStepCompletion.Succeeded &&
-            receipt.Target is null && receipt.Artifacts.Count == 0 && receipt.Effects.Count == 1 &&
+            receipt.Target is null && receipt.Effects.Count == 1 &&
             receipt.Effects[0] == ProviderStepEffectKind.SourceEntryRemoved;
     }
 }

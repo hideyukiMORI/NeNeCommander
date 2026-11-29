@@ -105,7 +105,8 @@ public sealed class TransferDirectoryPlanOwnershipTests
         FileEntrySnapshot source = FileEntrySnapshot.Create(path, identity, DeletionCapability.NotRequested);
         FileSystemPath target = defect == "target" ? GatewayTestContext.ParsePath(@"D:\destination\other") : fixture.RootConflict.ExistingTarget;
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferPlanEntry.Transfer(source, target, plan));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferPlanEntry.Transfer(source, target, plan));
+        StringAssert.Contains(rejected.Message, "original directory source and exact planned target");
     }
 
     private static FileEntrySnapshot Source(DirectoryMergePlanTestContext fixture, TransferResolution resolution)

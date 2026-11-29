@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.FileOperations;
@@ -42,12 +43,9 @@ internal sealed record FrozenTransfer
     internal FrozenTransfer CaptureOriginalTrees(ConflictSet conflicts)
     {
         ImmutableDictionary<FileSystemPath, TransferSourceTree>.Builder trees = _sourceTrees.ToBuilder();
-        foreach (TransferSourceTree source in conflicts.SourceTrees)
+        foreach (TransferSourceTree source in conflicts.SourceTrees.Where(source => !trees.ContainsKey(source.Root.Entry.Path)))
         {
-            if (!trees.ContainsKey(source.Root.Entry.Path))
-            {
-                trees.Add(source.Root.Entry.Path, source);
-            }
+            trees.Add(source.Root.Entry.Path, source);
         }
         return new FrozenTransfer(Request, _sources, Destination, trees.ToImmutable());
     }

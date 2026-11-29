@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Domain.Paths;
 
@@ -34,27 +35,23 @@ internal sealed class TransferDirectoryPlanValidation
     private void ValidateEntries(ImmutableList<TransferDirectoryPlanEntry> entries)
     {
         ValidateRoot(entries[0]);
-        foreach (TransferDirectoryPlanEntry parent in entries)
+        foreach (TransferDirectoryPlanEntry parent in entries.Where(parent => parent.Source.Kind == DirectoryEntryKind.Directory && parent is not TransferDirectoryPlanEntry.RetainedEntry))
         {
-            if (parent.Source.Kind == DirectoryEntryKind.Directory && parent is not TransferDirectoryPlanEntry.RetainedEntry)
-            {
-                ValidateChildren(parent);
-            }
+            ValidateChildren(parent);
         }
     }
 
     private void ValidateRoot(TransferDirectoryPlanEntry root)
     {
         TransferConflictChoice? choice = _resolution.Find(root.Source.Entry.Path);
-        bool valid = root switch
-        {
-            TransferDirectoryPlanEntry.MergedEntry merged => choice?.Decision == TransferConflictDecision.MergeContents &&
-                ReferenceEquals(merged.Binding, choice.Target.MergeEvidence?.Root),
-            TransferDirectoryPlanEntry.NewEntry copied => MatchesNewRoot(copied, choice),
-            TransferDirectoryPlanEntry.RetainedEntry retained => choice?.Decision == TransferConflictDecision.Skip &&
-                ReferenceEquals(retained.Choice, choice),
-            _ => false,
-        };
+        // The original root is a directory; the file-only overwrite factory cannot produce this node.
+        bool valid = root is TransferDirectoryPlanEntry.MergedEntry merged
+            ? choice is not null && choice.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence &&
+                ReferenceEquals(merged.Binding, evidence.Root) && choice.Decision == TransferConflictDecision.MergeContents
+            : root is TransferDirectoryPlanEntry.NewEntry copied
+                ? MatchesNewRoot(copied, choice)
+                : choice?.Decision == TransferConflictDecision.Skip &&
+                    ReferenceEquals(((TransferDirectoryPlanEntry.RetainedEntry)root).Choice, choice);
         if (!valid)
         {
             throw new ArgumentException("The root plan does not implement its exact original directory decision.", nameof(root));
@@ -71,8 +68,7 @@ internal sealed class TransferDirectoryPlanValidation
 
     private void ValidateChildren(TransferDirectoryPlanEntry parent)
     {
-        TransferDirectorySnapshot source = _source.FindDirectory(parent.Source.Entry.Path) ??
-            throw new ArgumentException("A planned directory requires complete original membership.", nameof(parent));
+        TransferDirectorySnapshot source = _source.DirectoryAt(parent.Source.Entry.Path);
         Dictionary<FileSystemPath, TransferDirectoryEntry> targets = TargetChildren(parent);
         foreach (TransferDirectoryEntry child in source.Children)
         {
@@ -109,12 +105,22 @@ internal sealed class TransferDirectoryPlanValidation
             ? child is TransferDirectoryPlanEntry.NewEntry && child.Choice is null && choice is null &&
                 FileSystemPathIdentityComparer.Instance.Equals(child.Target, ordinary)
             : child is TransferDirectoryPlanEntry.MergedEntry merged
-                ? choice is null && existing.Kind == DirectoryEntryKind.Directory && ReferenceEquals(merged.Binding, _resolution.Find(_source.Root.Entry.Path)?.Target.MergeEvidence?.Find(child.Source.Entry.Path))
+                ? choice is null && existing.Kind == DirectoryEntryKind.Directory && MatchesMergeBinding(merged)
                 : MatchesConflict(child, choice, ordinary) && MatchesExistingChild(child, existing, targets);
         if (!valid)
         {
             throw new ArgumentException("A descendant mapping must retain its original parent, selected decision and exclusive target reservation.", nameof(child));
         }
+    }
+
+    private bool MatchesMergeBinding(TransferDirectoryPlanEntry.MergedEntry merged)
+    {
+        // Root admission has already established the exact merge capability.
+        TransferConflictChoice? root = _resolution.Find(_source.Root.Entry.Path);
+        ArgumentNullException.ThrowIfNull(root);
+        TransferDirectoryMergeEvidence? evidence = root.Target.MergeEvidence;
+        ArgumentNullException.ThrowIfNull(evidence);
+        return ReferenceEquals(merged.Binding, evidence.Find(merged.Source.Entry.Path));
     }
 
     private static bool MatchesConflict(
@@ -131,13 +137,10 @@ internal sealed class TransferDirectoryPlanValidation
         TransferDirectoryEntry existing,
         Dictionary<FileSystemPath, TransferDirectoryEntry> targets)
     {
-        return entry switch
-        {
-            TransferDirectoryPlanEntry.NewEntry => SameParent(entry.Target, existing.Entry.Path) && !targets.ContainsKey(entry.Target),
-            TransferDirectoryPlanEntry.OverwriteEntry => existing.Kind == DirectoryEntryKind.File,
-            TransferDirectoryPlanEntry.RetainedEntry => true,
-            _ => false,
-        };
+        // The closed merged case was handled by the caller; the remaining third case is retention.
+        return entry is TransferDirectoryPlanEntry.NewEntry
+            ? SameParent(entry.Target, existing.Entry.Path) && !targets.ContainsKey(entry.Target)
+            : entry is not TransferDirectoryPlanEntry.OverwriteEntry || existing.Kind == DirectoryEntryKind.File;
     }
 
     private static FileSystemPath OrdinaryTarget(TransferDirectoryPlanEntry parent, TransferDirectoryEntry child)

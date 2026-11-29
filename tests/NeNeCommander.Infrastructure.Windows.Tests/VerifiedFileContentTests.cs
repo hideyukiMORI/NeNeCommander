@@ -19,7 +19,8 @@ public sealed class VerifiedFileContentTests
         Assert.AreEqual(VerifiedFileContent.Read(source), VerifiedFileContent.Compare(source, target));
         _ = root.WriteFile("target", content[..^1] + "X");
 
-        _ = Assert.ThrowsExactly<IOException>(() => VerifiedFileContent.Compare(source, target));
+        IOException failure = Assert.ThrowsExactly<IOException>(() => VerifiedFileContent.Compare(source, target));
+        Assert.AreEqual("The copied file bytes differ.", failure.Message);
     }
 
     /// <summary>Proves zero bytes have the known SHA-256 evidence and unequal stream lengths are rejected.</summary>
@@ -33,6 +34,7 @@ public sealed class VerifiedFileContentTests
         Assert.AreEqual("E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
             VerifiedFileContent.Compare(source, target).Value);
         _ = root.WriteFile("target", "x");
-        _ = Assert.ThrowsExactly<IOException>(() => VerifiedFileContent.Compare(source, target));
+        IOException failure = Assert.ThrowsExactly<IOException>(() => VerifiedFileContent.Compare(source, target));
+        Assert.AreEqual("The copied file bytes differ.", failure.Message);
     }
 }

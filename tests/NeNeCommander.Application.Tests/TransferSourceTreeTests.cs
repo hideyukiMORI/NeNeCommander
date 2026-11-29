@@ -67,6 +67,9 @@ public sealed class TransferSourceTreeTests
         ArgumentException failure = Assert.ThrowsExactly<ArgumentException>(() => TransferSourceTree.Create(supplied));
 
         Assert.AreEqual("directories", failure.ParamName);
+        string reason = defect == "duplicate" ? "exactly one original snapshot"
+            : defect == "missing" ? "complete original membership" : "recorded parent membership";
+        StringAssert.Contains(failure.Message, reason);
     }
 
     /// <summary>A provider-equivalent path spelling does not replace the full/object identity checks.</summary>
@@ -111,7 +114,8 @@ public sealed class TransferSourceTreeTests
 
         TransferConflictTestContext.AssertNullParameter(() => TransferSourceTree.Create(null!), "directories");
         TransferConflictTestContext.AssertNullParameter(() => TransferSourceTree.Create([null!]), "directory");
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferSourceTree.Create([]));
+        ArgumentException rejected = Assert.ThrowsExactly<ArgumentException>(() => TransferSourceTree.Create([]));
+        StringAssert.Contains(rejected.Message, "root directory");
         TransferConflictTestContext.AssertNullParameter(() => tree.Find(null!), "path");
         TransferConflictTestContext.AssertNullParameter(() => tree.FindDirectory(null!), "path");
     }

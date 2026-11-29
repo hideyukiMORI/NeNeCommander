@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -103,18 +104,15 @@ public sealed class WindowsDirectoryVerificationTests
     internal static void Populate(FileEntrySnapshot source)
     {
         TransferDirectoryPlan plan = Assert.IsInstanceOfType<TransferDirectoryWork.ResolvedDirectory>(source.DirectoryWork).Plan;
-        foreach (TransferDirectoryPlanEntry entry in plan.Entries)
+        foreach (TransferDirectoryPlanEntry entry in plan.Entries.Where(entry => entry is TransferDirectoryPlanEntry.NewEntry))
         {
-            if (entry is TransferDirectoryPlanEntry.NewEntry)
+            if (entry.Source.Kind == DirectoryEntryKind.Directory)
             {
-                if (entry.Source.Kind == DirectoryEntryKind.Directory)
-                {
-                    _ = Directory.CreateDirectory(entry.Target.CanonicalText);
-                }
-                else
-                {
-                    File.Copy(entry.Source.Entry.Path.CanonicalText, entry.Target.CanonicalText, overwrite: false);
-                }
+                _ = Directory.CreateDirectory(entry.Target.CanonicalText);
+            }
+            else
+            {
+                File.Copy(entry.Source.Entry.Path.CanonicalText, entry.Target.CanonicalText, overwrite: false);
             }
         }
     }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NeNeCommander.Domain.Paths;
 
@@ -59,7 +60,7 @@ internal sealed class TransferConflictSetValidation
             FileEntrySnapshot root = _sources[owner];
             if (!root.MatchesObservation(tree.Root.Entry) ||
                 (root.DirectoryWork is TransferDirectoryWork.ObservedDirectory original
-                    ? !ReferenceEquals(original.Source, tree) : root.DirectoryWork is not null || _resolution.Choices.Count != 0))
+                    ? !ReferenceEquals(original.Source, tree) : _resolution.Choices.Count != 0))
             {
                 return false;
             }
@@ -148,18 +149,17 @@ internal sealed class TransferConflictSetValidation
         TransferDirectoryWork.ObservedDirectory original,
         TransferDirectoryMergeEvidence evidence)
     {
-        for (FileSystemPath? current = parent; current is not null; current = current.Parent)
+        // Source lookup already proved this is a descendant of the complete original tree.
+        for (FileSystemPath? current = parent;
+            !FileSystemPathIdentityComparer.Instance.Equals(current, original.Source.Root.Entry.Path); current = current.Parent)
         {
-            if (FileSystemPathIdentityComparer.Instance.Equals(current, original.Source.Root.Entry.Path))
-            {
-                return true;
-            }
+            ArgumentNullException.ThrowIfNull(current);
             if (evidence.Find(current) is null || original.Resolution.Find(current) is not null)
             {
                 return false;
             }
         }
-        return false;
+        return true;
     }
 
     private static bool MatchesMapping(

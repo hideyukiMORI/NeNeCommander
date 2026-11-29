@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Domain.Paths;
 
@@ -36,17 +37,8 @@ public abstract record VerifiedDirectoryCoverage
 
     private static ImmutableList<TransferDirectoryEntry> Retained(TransferDirectoryPlan plan, TransferDirectoryPlanEntry directory)
     {
-        TransferDirectorySnapshot source = plan.Source.FindDirectory(directory.Source.Entry.Path) ??
-            throw new ArgumentException("The original source directory is absent.", nameof(directory));
-        ImmutableList<TransferDirectoryEntry>.Builder retained = ImmutableList.CreateBuilder<TransferDirectoryEntry>();
-        foreach (TransferDirectoryEntry child in source.Children)
-        {
-            if (plan.Find(child.Entry.Path) is TransferDirectoryPlanEntry.RetainedEntry)
-            {
-                retained.Add(child);
-            }
-        }
-        return retained.ToImmutable();
+        TransferDirectorySnapshot source = plan.Source.DirectoryAt(directory.Source.Entry.Path);
+        return [.. source.Children.Where(child => plan.Find(child.Entry.Path) is TransferDirectoryPlanEntry.RetainedEntry)];
     }
 
     private static ImmutableList<TransferDirectoryEntry> Preserved(TransferDirectoryPlan plan, TransferDirectoryPlanEntry directory)
@@ -56,22 +48,13 @@ public abstract record VerifiedDirectoryCoverage
             return [];
         }
         HashSet<FileSystemPath> selected = new(FileSystemPathIdentityComparer.Instance);
-        foreach (TransferDirectoryEntry child in merged.Binding.Source.Children)
+        foreach (TransferDirectoryPlanEntry node in merged.Binding.Source.Children.Select(child => plan.Find(child.Entry.Path))
+            .OfType<TransferDirectoryPlanEntry>().Where(node => node is not TransferDirectoryPlanEntry.RetainedEntry))
         {
-            if (plan.Find(child.Entry.Path) is TransferDirectoryPlanEntry node && node is not TransferDirectoryPlanEntry.RetainedEntry)
-            {
-                _ = selected.Add(node.Target);
-            }
+            _ = selected.Add(node.Target);
         }
-        ImmutableList<TransferDirectoryEntry>.Builder preserved = ImmutableList.CreateBuilder<TransferDirectoryEntry>();
-        foreach (TransferDirectoryEntry child in plan.TargetDirectory(merged).Children)
-        {
-            if (!selected.Contains(child.Entry.Path))
-            {
-                preserved.Add(child);
-            }
-        }
-        return preserved.ToImmutable();
+
+        return [.. plan.TargetDirectory(merged).Children.Where(child => !selected.Contains(child.Entry.Path))];
     }
 
     /// <summary>Represents ordinary complete, name-preserving source/target membership.</summary>
