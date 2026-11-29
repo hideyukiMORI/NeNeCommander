@@ -1,5 +1,23 @@
 # Directory merge handoff — November 29, 2026
 
+## Active resumption — November 29, 18:39 JST
+
+hide resumed this task by asking to continue from the daily report and handoff. This
+active section supersedes the old stop below. Work continues in the same D-side checkout
+from257d07e. The [quality update](../quality/2026-11-28-directory-merge.md#resumed-batch-reservations-and-original-object-identity--november-29-1839-jst)
+records complete-batch reservations, source object identity and verification/deletion
+admission corrections, original failures and selected proof09/11/13. The two old native
+complexity findings and the new test-length finding are resolved; only the original Help
+nesting finding remains. Narrow review of the last correction finds no additional required change; normal local save follows.
+
+Next: existing conflict modal merge/recursive/retained wording and result child outcomes,
+three locales; normative reconciliation; final selected acceptance and independent review.
+Use unchanged successful units without repetition. Do not infer final feature acceptance
+from the focused results. The earlier publication hold remains; no new release is requested.
+Keep the unfinished worktree and both dated output/evidence roots. No cleanup is due.
+
+## Historical closing checkpoint
+
 Status: stopped at hide's00:04JST request to stop at a good boundary and write the daily
 report/handoff. Resume only on hide's instruction. The current focused test ended and
 the closing static inspection completed; no ongoing product test or feature work is

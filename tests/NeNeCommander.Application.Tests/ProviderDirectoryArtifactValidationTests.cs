@@ -17,7 +17,7 @@ public sealed class ProviderDirectoryArtifactValidationTests
         ProviderChildReceipt second = ProviderChildTestContext.Child(plan.Entries[2], attempted);
         ProviderStepReceipt receipt = ProviderStepReceipt.Create([], null, [], [first, second]);
         Assert.AreSame(attempted, receipt.Children[1].Outcome.Receipt.Artifacts[0]);
-        Assert.IsTrue(ProviderDirectoryArtifactValidation.HasIndependentLiveArtifacts(plan, receipt.Children));
+        Assert.IsTrue(ProviderTransferArtifactValidation.Matches(ProviderDirectoryReceiptTestContext.Reservations(plan), receipt));
         Assert.IsTrue(receipt.HasReportedEffects);
     }
 
@@ -36,7 +36,7 @@ public sealed class ProviderDirectoryArtifactValidationTests
         TransferArtifactReceipt retained = TransferArtifactReceipt.Identified(first.Role, secondEntry, first.Content, ArtifactLinkObservation.Retained);
         ProviderStepReceipt receipt = ProviderStepReceipt.Create([], null, [],
             [ProviderChildTestContext.Child(plan.Entries[1], removed), ProviderChildTestContext.Child(plan.Entries[2], retained)]);
-        Assert.IsTrue(ProviderDirectoryArtifactValidation.HasIndependentLiveArtifacts(plan, receipt.Children));
+        Assert.IsTrue(ProviderTransferArtifactValidation.Matches(ProviderDirectoryReceiptTestContext.Reservations(plan), receipt));
         Assert.AreSame(removed, receipt.Children[0].Outcome.Receipt.Artifacts[0]);
         Assert.AreSame(retained, receipt.Children[1].Outcome.Receipt.Artifacts[0]);
     }
@@ -69,7 +69,7 @@ public sealed class ProviderDirectoryArtifactValidationTests
         TransferArtifactReceipt artifact = TransferArtifactReceipt.Identified(TransferArtifactRole.OriginalBackup,
             aliased, ArtifactContentObservation.Unknown, ArtifactLinkObservation.Uncertain);
         ProviderStepReceipt receipt = ProviderStepReceipt.Create([], null, [], [ProviderChildTestContext.Child(ProviderChildTestContext.Overwrite("external"), artifact)]);
-        Assert.IsFalse(ProviderDirectoryArtifactValidation.HasIndependentLiveArtifacts(fixture.Plan, receipt.Children));
+        Assert.IsFalse(ProviderTransferArtifactValidation.Matches(ProviderDirectoryReceiptTestContext.Reservations(fixture.Plan), receipt));
         Assert.AreSame(artifact, receipt.Children[0].Outcome.Receipt.Artifacts[0]);
     }
 }

@@ -212,6 +212,11 @@ internal sealed class WindowsTransferBatchObservation
                 }
             }
         }
+        RequireDisclosedTargets(conflicts, cancellationToken);
+    }
+
+    private void RequireDisclosedTargets(IReadOnlyList<TransferConflict> conflicts, CancellationToken cancellationToken)
+    {
         foreach (TransferConflict conflict in conflicts)
         {
             if (conflict.Target.MergeEvidence is TransferDirectoryMergeEvidence evidence)

@@ -13,15 +13,15 @@ internal sealed class WindowsOverwriteCopy
 {
     private readonly WindowsOverwriteDependencies _dependencies;
     private readonly WindowsDriveBoundary _drives;
-    private readonly WindowsTransferArtifactReservations _reservations;
+    private readonly TransferArtifactReservations? _reservations;
 
-    internal WindowsOverwriteCopy(WindowsOverwriteDependencies dependencies, WindowsDriveBoundary drives, WindowsTransferArtifactReservations? reservations = null)
+    internal WindowsOverwriteCopy(WindowsOverwriteDependencies dependencies, WindowsDriveBoundary drives, TransferArtifactReservations? reservations = null)
     {
         ArgumentNullException.ThrowIfNull(dependencies);
         ArgumentNullException.ThrowIfNull(drives);
         _dependencies = dependencies;
         _drives = drives;
-        _reservations = reservations ?? WindowsTransferArtifactReservations.Empty;
+        _reservations = reservations;
     }
 
     internal async Task<ProviderStepOutcome> CopyAsync(FileEntrySnapshot source, TransferOverwriteEvidence original, CancellationToken cancellationToken)
@@ -37,7 +37,7 @@ internal sealed class WindowsOverwriteCopy
                 throw new IOException("Overwrite requires the exact original local target.");
             using WindowsOverwritePairLease pair = WindowsOverwritePairLease.Open(source, target, _drives);
             pair.Revalidate(original);
-            using (attempt = WindowsOverwriteAttempt.Create(pair, original, _dependencies, _reservations))
+            using (attempt = WindowsOverwriteAttempt.Create(pair, original, _dependencies, _reservations ?? source.TransferReservations ?? TransferArtifactReservations.Empty))
             {
                 _ = await attempt.PrepareAsync(cancellationToken).ConfigureAwait(false);
                 await attempt.OverwritePreparedAsync(cancellationToken).ConfigureAwait(false);

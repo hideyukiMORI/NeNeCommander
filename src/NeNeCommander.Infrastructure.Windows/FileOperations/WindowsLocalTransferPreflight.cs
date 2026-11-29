@@ -100,8 +100,7 @@ internal sealed class WindowsLocalTransferPreflight
         }
         if (choice?.Decision == TransferConflictDecision.MergeContents)
         {
-            return _batch.Merge(source) is null || !_reservations.Add(ordinaryTarget.CanonicalText)
-                ? FileOperationFailureKind.Conflict : AddTransfer(source, ordinaryTarget);
+            return ReserveMerge(source, ordinaryTarget);
         }
         if (choice?.Decision == TransferConflictDecision.OverwriteContents)
         {
@@ -110,6 +109,12 @@ internal sealed class WindowsLocalTransferPreflight
         TransferConflictChoice? keepBothChoice = choice is not null &&
             choice.Decision == TransferConflictDecision.KeepBoth ? choice : null;
         return ReserveCandidate(source, entry, ordinaryTarget, keepBothChoice);
+    }
+
+    private FileOperationFailureKind? ReserveMerge(FileEntrySnapshot source, FileSystemPath target)
+    {
+        return _batch.Merge(source) is null || !_reservations.Add(target.CanonicalText)
+            ? FileOperationFailureKind.Conflict : AddTransfer(source, target);
     }
 
     private FileOperationFailureKind? ReserveOverwrite(FileEntrySnapshot source, FileSystemPath ordinaryTarget, TransferConflictChoice choice)

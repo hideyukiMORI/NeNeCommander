@@ -18,13 +18,15 @@ internal sealed class WindowsDirectoryCopy
     private readonly WindowsOverwriteCopy _overwrite;
     private readonly List<ProviderChildReceipt> _children = [];
 
-    internal WindowsDirectoryCopy(TransferDirectoryPlan plan, WindowsDriveBoundary drives, WindowsDirectoryCopyDependencies dependencies)
+    internal WindowsDirectoryCopy(TransferDirectoryPlan plan, WindowsDriveBoundary drives, WindowsDirectoryCopyDependencies dependencies, TransferArtifactReservations? reservations = null)
     {
         _plan = plan;
         _drives = drives;
         _dependencies = dependencies;
         _admission = new WindowsDirectoryCopyAdmission(plan, drives);
-        _overwrite = new WindowsOverwriteCopy(dependencies.Overwrite, drives, WindowsTransferArtifactReservations.FromPlan(plan));
+        _overwrite = new WindowsOverwriteCopy(dependencies.Overwrite, drives, reservations ?? TransferArtifactReservations.Create(
+            [TransferPlanEntry.Transfer(FileEntrySnapshot.Create(plan.Source.Root.Entry.Path, plan.Source.Root.Entry.Identity,
+                DeletionCapability.NotRequested), plan.Root.Target, plan)]));
     }
 
     internal async Task<ProviderStepOutcome> CopyAsync(CancellationToken cancellationToken)

@@ -37,8 +37,7 @@ public sealed record TransferPlanEntry
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         return directoryPlan is not null &&
-            (directoryPlan.Root is TransferDirectoryPlanEntry.RetainedEntry || source.Identity != directoryPlan.Source.Root.Entry.Identity ||
-                !FileSystemPathIdentityComparer.Instance.Equals(source.Path, directoryPlan.Source.Root.Entry.Path) ||
+            (directoryPlan.Root is TransferDirectoryPlanEntry.RetainedEntry || !source.MatchesObservation(directoryPlan.Source.Root.Entry) ||
                 !FileSystemPathIdentityComparer.Instance.Equals(target, directoryPlan.Root.Target))
             ? throw new ArgumentException("A transfer must retain the original directory source and exact planned target.", nameof(directoryPlan))
             : new TransferPlanEntry(source, target, TransferDisposition.Transfer, directoryPlan);

@@ -15,8 +15,7 @@ internal static class ProviderDirectoryCopyValidation
     private static bool Matches(TransferDirectoryPlan plan, ProviderStepReceipt receipt)
     {
         if (receipt.Target is not null || receipt.Artifacts.Count != 0 || receipt.Children.Count != plan.Entries.Count ||
-            !MatchesEffects(plan.Root, receipt.Effects) ||
-            !ProviderDirectoryArtifactValidation.HasIndependentLiveArtifacts(plan, receipt.Children))
+            !MatchesEffects(plan.Root, receipt.Effects))
         {
             return false;
         }

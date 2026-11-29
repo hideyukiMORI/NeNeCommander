@@ -41,9 +41,9 @@ internal static class TransferPreflightValidation
     internal static bool MatchesSnapshot(FileEntrySnapshot expected, FileEntrySnapshot actual)
     {
         return FileSystemPathIdentityComparer.Instance.Equals(expected.Path, actual.Path) &&
-            expected.Identity == actual.Identity &&
+            expected.Identity == actual.Identity && expected.ObjectIdentity == actual.ObjectIdentity &&
             expected.DeletionCapability == actual.DeletionCapability &&
-            actual.TransferTarget is null && ReferenceEquals(expected.DirectoryWork, actual.DirectoryWork) &&
+            actual.TransferTarget is null && actual.TransferReservations is null && ReferenceEquals(expected.DirectoryWork, actual.DirectoryWork) &&
             MatchesChoice(expected.ConflictChoice, actual.ConflictChoice);
     }
 

@@ -236,14 +236,13 @@ internal sealed class WindowsLocalOperationSteps
             source.Path is WindowsLocalPath && destination is WindowsLocalPath &&
             FileSystemPathIdentityComparer.Instance.Equals(source.TransferTarget, resolved.Plan.Root.Target) &&
             FileSystemPathIdentityComparer.Instance.Equals(resolved.Plan.Root.Target.Parent, destination)
-            ? WindowsLocalTreeCopy.CopyPlannedAsync(resolved.Plan, _driveBoundary, _directoryDependencies, cancellationToken)
+            ? WindowsLocalTreeCopy.CopyPlannedAsync(source, _driveBoundary, _directoryDependencies, cancellationToken)
             : Task.FromResult(ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty));
     }
 
     private static bool MatchesOverwriteDestination(FileEntrySnapshot source, FileSystemPath destination, TransferOverwriteEvidence original)
     {
-        return FileSystemPathIdentityComparer.Instance.Equals(source.Path, original.Source.Observation.Entry.Path) &&
-            source.Identity == original.Source.Observation.Entry.Identity &&
+        return source.MatchesObservation(original.Source.Observation.Entry) &&
             FileSystemPathIdentityComparer.Instance.Equals(source.TransferTarget, original.Target.Observation.Entry.Path) &&
             FileSystemPathIdentityComparer.Instance.Equals(original.Target.Observation.Entry.Path.Parent, destination);
     }

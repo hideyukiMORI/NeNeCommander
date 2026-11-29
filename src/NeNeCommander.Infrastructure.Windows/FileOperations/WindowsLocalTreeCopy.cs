@@ -112,10 +112,12 @@ public static partial class WindowsLocalTreeCopy
     }
 
     /// <summary>Consumes one admitted original directory plan through the same tree-copy owner and existing awaited overwrite mechanism.</summary>
-    internal static Task<ProviderStepOutcome> CopyPlannedAsync(TransferDirectoryPlan plan, WindowsDriveBoundary drives,
+    internal static Task<ProviderStepOutcome> CopyPlannedAsync(FileEntrySnapshot source, WindowsDriveBoundary drives,
         WindowsDirectoryCopyDependencies dependencies, CancellationToken cancellationToken)
     {
-        return new WindowsDirectoryCopy(plan, drives, dependencies).CopyAsync(cancellationToken);
+        TransferDirectoryWork.ResolvedDirectory resolved = source.DirectoryWork as TransferDirectoryWork.ResolvedDirectory ??
+            throw new ArgumentException("Planned copy requires the admitted source mapping.", nameof(source));
+        return new WindowsDirectoryCopy(resolved.Plan, drives, dependencies, source.TransferReservations).CopyAsync(cancellationToken);
     }
 
     /// <summary>Derives exactly one provider-valid child, including the Windows component limit.</summary>
@@ -278,7 +280,7 @@ public static partial class WindowsLocalTreeCopy
             IReadOnlyList<VerifiedEntrySnapshot> sourceAncestors = access.Ancestors(source.Path);
             IReadOnlyList<VerifiedEntrySnapshot> targetAncestors = access.Ancestors(target);
             VerifiedCopyEntry root = VerifyRoot(source, target, access);
-            return source.Identity == root.Source.Identity && MatchesOverwriteTarget(source, root) &&
+            return source.MatchesObservation(root.Source) && MatchesOverwriteTarget(source, root) &&
                 access.MatchesAncestors(sourceAncestors) && access.MatchesAncestors(targetAncestors) &&
                 VerifiedTreeEvidence.Matches(root, access)
                 ? CopyVerificationOutcome.Succeeded(VerifiedCopyReceipt.Create(source, root,

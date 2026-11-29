@@ -8,6 +8,11 @@ namespace NeNeCommander.Application.Tests;
 /// <summary>Supplies complete successful child receipts and one fully consented two-leaf overwrite plan.</summary>
 internal static class ProviderDirectoryReceiptTestContext
 {
+    internal static TransferArtifactReservations Reservations(TransferDirectoryPlan plan)
+    {
+        return TransferArtifactReservations.Create([TransferPlanEntry.Transfer(Source(plan), plan.Root.Target, plan)]);
+    }
+
     internal static ProviderStepReceipt Success(TransferDirectoryPlan plan)
     {
         List<ProviderChildReceipt> children = [];

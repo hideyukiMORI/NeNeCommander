@@ -62,8 +62,7 @@ internal sealed class VerifiedSourceDeletion
 
     private static bool BindingMatches(FileEntrySnapshot source, VerifiedCopyReceipt receipt)
     {
-        return source.Identity == receipt.Source.Identity &&
-            FileSystemPathIdentityComparer.Instance.Equals(source.Path, receipt.Source.Path) &&
+        return source.ObjectIdentity == receipt.Source.ObjectIdentity && source.MatchesObservation(receipt.Root.Source) &&
             source.TransferTarget is FileSystemPath target &&
             FileSystemPathIdentityComparer.Instance.Equals(target, receipt.Root.Target.Path) &&
             TransferRoute.Derive(source.Path, target) is not TransferRoute.Unavailable && MatchesPlan(source, receipt.Root);

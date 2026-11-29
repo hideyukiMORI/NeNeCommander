@@ -43,7 +43,7 @@ public sealed record TransferConflict
         ArgumentNullException.ThrowIfNull(keepBothCandidate);
         VerifiedEntrySnapshot? original = target.OverwriteEvidence?.Source.Observation.Entry ?? target.MergeEvidence?.Root.Source.Entry;
         return original is not null &&
-            (source.Identity != original.Identity || !FileSystemPathIdentityComparer.Instance.Equals(source.Path, original.Path))
+            !source.MatchesObservation(original)
             ? throw new ArgumentException("The evidence does not describe the frozen source.", nameof(source))
             : new TransferConflict(source, target, keepBothCandidate);
     }

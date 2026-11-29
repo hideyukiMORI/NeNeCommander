@@ -225,14 +225,14 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         try
         {
             FileSystemInfo? entry = WindowsLocalEntryIdentity.Find(local);
-            return entry is null
-                ? FileInspectionOutcome.Failed(FileOperationFailureKind.NotFound)
-                : FileInspectionOutcome.Succeeded(FileEntrySnapshot.Create(
-                    path,
-                    WindowsLocalEntryIdentity.Describe(entry),
-                    purpose == FileInspectionPurpose.Deletion
-                        ? _recycleBin.GetCapability(local)
-                        : DeletionCapability.NotRequested));
+            if (entry is null)
+            {
+                return FileInspectionOutcome.Failed(FileOperationFailureKind.NotFound);
+            }
+            VerifiedEntrySnapshot observation = WindowsLocalEntryIdentity.Capture(local, entry);
+            return FileInspectionOutcome.Succeeded(FileEntrySnapshot.Create(path, observation.Identity,
+                purpose == FileInspectionPurpose.Deletion ? _recycleBin.GetCapability(local) : DeletionCapability.NotRequested,
+                observation.ObjectIdentity));
         }
         catch (UnauthorizedAccessException exception)
         {

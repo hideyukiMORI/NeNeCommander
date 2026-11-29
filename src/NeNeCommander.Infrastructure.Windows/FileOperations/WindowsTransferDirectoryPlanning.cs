@@ -35,8 +35,7 @@ internal sealed class WindowsTransferDirectoryPlanning
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
-        if (_entries.Count != 0 || source.Identity != _source.Root.Entry.Identity ||
-            !FileSystemPathIdentityComparer.Instance.Equals(source.Path, _source.Root.Entry.Path))
+        if (_entries.Count != 0 || !source.MatchesObservation(_source.Root.Entry))
         {
             throw new ArgumentException("Directory planning requires one attempt over its original source.", nameof(source));
         }
@@ -160,7 +159,7 @@ internal sealed class WindowsTransferDirectoryPlanning
 
     private static FileEntrySnapshot Snapshot(TransferDirectoryEntry source)
     {
-        return FileEntrySnapshot.Create(source.Entry.Path, source.Entry.Identity, DeletionCapability.NotRequested);
+        return FileEntrySnapshot.Create(source.Entry.Path, source.Entry.Identity, DeletionCapability.NotRequested, source.Entry.ObjectIdentity);
     }
 
     private Dictionary<FileSystemPath, TransferDirectoryEntry> IndexTargets(TransferDirectoryPlanEntry parent)

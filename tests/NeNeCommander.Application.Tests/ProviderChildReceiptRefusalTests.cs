@@ -41,7 +41,7 @@ public sealed class ProviderChildReceiptRefusalTests
         Assert.HasCount(2, receipt.Children);
         Assert.AreSame(firstArtifact, receipt.Children[0].Outcome.Receipt.Artifacts[0]);
         Assert.AreSame(secondArtifact, receipt.Children[1].Outcome.Receipt.Artifacts[0]);
-        Assert.IsFalse(ProviderDirectoryArtifactValidation.HasIndependentLiveArtifacts(new VerifiedDirectoryTestContext().Plan, receipt.Children));
+        Assert.IsFalse(ProviderTransferArtifactValidation.Matches(ProviderDirectoryReceiptTestContext.Reservations(new VerifiedDirectoryTestContext().Plan), receipt));
     }
 
     /// <summary>A child cannot switch its reported target to a different object's exact consent.</summary>

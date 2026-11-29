@@ -57,7 +57,7 @@ internal sealed class TransferConflictSetValidation
                 return false;
             }
             FileEntrySnapshot root = _sources[owner];
-            if (!FileSystemPathIdentityComparer.Instance.Equals(root.Path, tree.Root.Entry.Path) || root.Identity != tree.Root.Entry.Identity ||
+            if (!root.MatchesObservation(tree.Root.Entry) ||
                 (root.DirectoryWork is TransferDirectoryWork.ObservedDirectory original
                     ? !ReferenceEquals(original.Source, tree) : root.DirectoryWork is not null || _resolution.Choices.Count != 0))
             {
@@ -139,8 +139,8 @@ internal sealed class TransferConflictSetValidation
 
     private static bool MatchesOriginalEntry(TransferDirectoryEntry expected, FileEntrySnapshot actual)
     {
-        return expected.Entry.Identity == actual.Identity && actual.DeletionCapability == DeletionCapability.NotRequested &&
-            actual.TransferTarget is null && actual.ConflictChoice is null && actual.DirectoryWork is null;
+        return actual.MatchesObservation(expected.Entry) && actual.DeletionCapability == DeletionCapability.NotRequested &&
+            actual.TransferTarget is null && actual.ConflictChoice is null && actual.DirectoryWork is null && actual.TransferReservations is null;
     }
 
     private static bool HasSelectedAncestors(

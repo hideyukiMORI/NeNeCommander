@@ -70,10 +70,11 @@ internal sealed class TransferExecution
         {
             return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), capabilityFailure.Failure);
         }
+        TransferArtifactReservations reservations = TransferArtifactReservations.Create(plan);
         int completed = 0;
         for (int index = 0; index < plan.Count; index++)
         {
-            FileOperationOutcome? stopped = await ExecuteEntryAsync(plan[index], capabilities[index], cancellationToken);
+            FileOperationOutcome? stopped = await ExecuteEntryAsync(plan[index], capabilities[index], reservations, cancellationToken);
             if (stopped is not null)
             {
                 return stopped;
@@ -87,6 +88,7 @@ internal sealed class TransferExecution
     private async Task<FileOperationOutcome?> ExecuteEntryAsync(
         TransferPlanEntry entry,
         AtomicMoveCapabilityOutcome capability,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (entry.Disposition == TransferDisposition.Skip)
@@ -94,7 +96,7 @@ internal sealed class TransferExecution
             _notTransferred.Add(entry.Source.Path);
             return null;
         }
-        FileEntrySnapshot snapshot = entry.Source.WithTransferTarget(entry.Target);
+        FileEntrySnapshot snapshot = entry.Source.WithTransferTarget(entry.Target).WithTransferReservations(reservations);
         if (entry.DirectoryPlan is TransferDirectoryPlan directoryPlan)
         {
             snapshot = snapshot.WithDirectoryWork(TransferDirectoryWork.Resolve(directoryPlan));
@@ -142,6 +144,10 @@ internal sealed class TransferExecution
         ProviderStepOutcome copy = await _port.CopyAsync(snapshot, _transfer.Destination, cancellationToken);
         _effects.RecordProvider(snapshot.Path, copy.Receipt);
         AddCopyProviderEffect(snapshot, copy);
+        if (!ProviderTransferArtifactValidation.Matches(snapshot.TransferReservations ?? TransferArtifactReservations.Empty, copy.Receipt))
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
+        }
         if (copy.Completion == ProviderStepCompletion.Cancelled)
         {
             return CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)));
@@ -175,8 +181,7 @@ internal sealed class TransferExecution
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), verification.Failure));
         }
         VerifiedCopyReceipt receipt = ((CopyVerified)verification).Receipt;
-        if (receipt.Source.Identity != snapshot.Identity ||
-            !FileSystemPathIdentityComparer.Instance.Equals(receipt.Source.Path, snapshot.Path) ||
+        if (receipt.Source.ObjectIdentity != snapshot.ObjectIdentity || !snapshot.MatchesObservation(receipt.Root.Source) ||
             !FileSystemPathIdentityComparer.Instance.Equals(receipt.Root.Target.Path, snapshot.TransferTarget) ||
             !MatchesOverwriteVerification(snapshot.ConflictChoice, receipt.Root) || !VerifiedCopyReceipt.MatchesDirectoryWork(snapshot, receipt.Root))
         {

@@ -351,3 +351,58 @@ The[closing handoff](../handoffs/2026-11-29-directory-merge-handoff.md) records 
 remaining complete-batch artifact reservations, UI/locales, normative reconciliation,
 selected final acceptance and publication hold. No full/deep, coverage/mutation, CodeQL,
 final review, new release, main integration or cleanup is claimed.
+
+
+## Resumed batch reservations and original object identity — November 29, 18:39 JST
+
+hide resumed work from the daily report/handoff. The unpublished task remains at
+D:/NeNeCommander/worktrees/issue-560-directory-merge on feat/560-directory-merge,
+starting from 257d07e. The old stop applies only to the earlier closing checkpoint.
+Publication remains held after the earlier automatic rejection; no push/PR/release
+or cleanup is started. UI/locales and final feature acceptance remain unfinished.
+
+The one TransferExecution now freezes TransferArtifactReservations from the complete
+admitted plan and passes that immutable scope through the existing FileEntrySnapshot
+annotations. All source roots/trees, future targets, choices and preserved target
+members contribute exact paths and observed full/stable identities. Both ordinary
+root overwrite and planned directory overwrite use those reservations before creating
+preparations. ProviderTransferArtifactValidation replaces the old directory-only owner
+and admits reported artifacts against the complete batch and receipt observations.
+The journal records every reported effect/artifact before a refusal. No second execution,
+recovery journal or filesystem authority is introduced.
+
+Independent review found two missing boundaries: a descendant conflict could substitute
+its source snapshot, and ordinary selected file roots lacked stable object observations.
+Both were reproduced before correction. Conflict admission now binds the original plan
+source; FileEntrySnapshot retains the optional stable object together with full identity,
+and native inspection observes both at the existing handle boundary. Preflight, tree,
+conflict and annotation admission preserve that exact observation. A follow-up review
+found verification/deletion still compared only full identity/path. The existing
+MatchesObservation predicate now reaches receipt construction, gateway verification,
+native verification and source-deletion binding. Missing/substituted known receipt
+objects cannot authorize deletion; prior copied effects remain. Native verification
+returns the typed failure before attempting receipt construction. Providers that never
+supplied a stable inspection observation retain their existing contract.
+
+Evidence root: D:/NeNeCommander/evidence/directory-merge-20261129.
+Outputs: D:/NeNeCommander/outputs/directory-merge-20261129.
+Each script command starts with `pwsh -NoProfile -File` and the absolute evidence path.
+Numbered JSON records preserve exact dotnet arguments, starts/ends, seconds and exit codes;
+original logs and TRX remain. These are selected units, not whole-layer/full/deep acceptance.
+
+| Script or recorded stage | Result |
+| --- | --- |
+| run-reservations-02.ps1 / run-reservations-03.ps1 | Original IDE0305 collection style, then test CS0117/CA1861 failures; corrected without suppression and preserved. |
+| run-reservations-04.ps1 | Both consumer builds succeed with zero warnings/errors; Application47 and Infrastructure28 pass, zero skips. |
+| reservations-static-05.json | The two original native cognitive findings are resolved. Original Help nesting and a new test method-length finding remain at this intermediate point. |
+| run-reservation-review-red-06.ps1 / reservation-descendant-red-07.json | Native stable-object negative case fails as expected. Initial descendant display-name filter matches no tests; corrected method filter07 exposes the original descendant-source substitution failure. All original results remain. |
+| run-reservations-08.ps1 / run-reservations-09.ps1 | Original08 test type-name compile error corrected. Application119 and Infrastructure44 pass, zero skips; both builds have zero warnings/errors. |
+| run-source-verification-10.ps1 / run-source-verification-11.ps1 | Original10 unused test using corrected. Both builds have zero warnings/errors; Application29 and Infrastructure66 pass, zero skips, covering verification/deletion plus directly affected ordinary/overwrite/WSL/planned consumers. |
+| reservations-static-12.json / run-reservations-final-13.ps1 | Changed-file formatting passes. Test artifact construction is separated by responsibility to remove the remaining45/40 finding; its6 cases alone rerun and pass, zero skips. Build has zero warnings/errors. Final complexity13 retains only the pre-existing KeyboardHelpPresenter nesting4/3 finding. |
+
+Unchanged successes are reused between these units; there is no blanket triple adversarial
+execution. The normal local commit hook supplies conformance/security without a duplicate
+standalone run. The final narrow read-only review of the stable-identity correction finds no additional required change; this is not final feature acceptance.
+Complete UI/result projection, three locales, normative reconciliation and selected final
+shared-contract/native/coverage/mutation/CodeQL/host proof remain. No full/deep success,
+feature acceptance, public branch/main integration or new Preview is claimed.

@@ -17,6 +17,7 @@ public sealed class TransferDirectoryConflictAdmissionTests
     [DataRow("candidate-parent")]
     [DataRow("same-candidate")]
     [DataRow("source-target-annotation")]
+    [DataRow("source-reservations-annotation")]
     [DataRow("source-capability")]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-006")]
@@ -127,6 +128,7 @@ public sealed class TransferDirectoryConflictAdmissionTests
         FileEntrySnapshot source = FileEntrySnapshot.Create(path, identity,
             defect == "source-capability" ? DeletionCapability.PermanentOnly : DeletionCapability.NotRequested);
         source = defect == "source-target-annotation" ? source.WithTransferTarget(original.ExistingTarget) : source;
+        source = defect == "source-reservations-annotation" ? source.WithTransferReservations(TransferArtifactReservations.Empty) : source;
         FileSystemPath target = defect switch
         {
             "target-parent" => GatewayTestContext.ParsePath(@"D:\elsewhere\nested.txt"),
