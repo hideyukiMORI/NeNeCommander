@@ -10,8 +10,10 @@ admission corrections, original failures and selected proof09/11/13. The two old
 complexity findings and the new test-length finding are resolved; only the original Help
 nesting finding remains. Narrow review of the last correction finds no additional required change; normal local save follows.
 
-Next: existing conflict modal merge/recursive/retained wording and result child outcomes,
-three locales; normative reconciliation; final selected acceptance and independent review.
+UI/result projection, three locales and normative reconciliation are now implemented.
+Selected UI/result proof15-19 and isolated native host20/21 pass with the limits in the
+quality record. Next: final affected-owner coverage/mutation/CodeQL and integrated
+independent review; technical acceptance remains pending.
 Use unchanged successful units without repetition. Do not infer final feature acceptance
 from the focused results. The earlier publication hold remains; no new release is requested.
 Keep the unfinished worktree and both dated output/evidence roots. No cleanup is due.

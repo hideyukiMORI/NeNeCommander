@@ -10,16 +10,18 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Presentation.WinUI.Panes;
 
-/// <summary>Discloses overwrite target, source and artifact facts alongside the existing overall operation status.</summary>
+/// <summary>Discloses exact transfer target, source, child and artifact facts alongside the existing overall operation status.</summary>
 public static class TransferResultFacts
 {
-    /// <summary>Renders only retained overwrite evidence; successful content verification never hides an overall failure or uncertain cleanup.</summary>
+    /// <summary>Renders retained provider facts; completed children never hide an overall failure, creation uncertainty or incomplete source removal.</summary>
     public static IReadOnlyList<string> Compose(TransferResultDetail detail, Func<string, string> localize)
     {
         ArgumentNullException.ThrowIfNull(detail);
         ArgumentNullException.ThrowIfNull(localize);
         List<DisplayedStep> steps = ReadSteps(detail);
-        if (steps.Count == 0)
+        IReadOnlyList<string> directoryRows = TransferDirectoryResultFacts.Compose(detail,
+            steps.Select(step => step.Source), localize);
+        if (steps.Count == 0 && directoryRows.Count == 0)
         {
             ImmutableList<string> empty = [];
             return empty;
@@ -33,6 +35,7 @@ public static class TransferResultFacts
         {
             AddStep(rows, detail, step, localize);
         }
+        rows.AddRange(directoryRows);
         if (steps.Any(step => step.Receipt.Artifacts.Any(artifact =>
             artifact is not IdentifiedTransferArtifact identified || identified.Link != ArtifactLinkObservation.Removed)))
         {
@@ -75,15 +78,15 @@ public static class TransferResultFacts
         }
     }
 
-    private static string SourceKey(TransferResultDetail detail, FileSystemPath source)
+    internal static string SourceKey(TransferResultDetail detail, FileSystemPath source)
     {
         IEnumerable<FileOperationEffect> effects = detail.Outcome.Effects.Where(effect =>
             FileSystemPathIdentityComparer.Instance.Equals(effect.Source, source));
         return effects switch
         {
-            _ when effects.Any(effect => effect.Kind == FileOperationEffectKind.SourceDeleted) => "TransferOverwriteSourceRemoved",
+            _ when detail.HasRemovedEntry(source) || effects.Any(effect => effect.Kind == FileOperationEffectKind.SourceDeleted) => "TransferOverwriteSourceRemoved",
             _ when effects.Any(effect => effect.Kind == FileOperationEffectKind.SourcePartiallyDeleted) => "TransferOverwriteSourcePartlyRemoved",
-            _ when detail.Kind == OperationKind.Copy || !effects.Any(effect => effect.Kind == FileOperationEffectKind.Verified)
+            _ when detail.Kind == OperationKind.Copy || !detail.HasVerifiedEntry(source)
                 => "TransferOverwriteSourceRetained",
             _ => "TransferOverwriteSourceUnconfirmed",
         };

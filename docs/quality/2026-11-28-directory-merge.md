@@ -406,3 +406,40 @@ standalone run. The final narrow read-only review of the stable-identity correct
 Complete UI/result projection, three locales, normative reconciliation and selected final
 shared-contract/native/coverage/mutation/CodeQL/host proof remain. No full/deep success,
 feature acceptance, public branch/main integration or new Preview is claimed.
+
+## Merge consent, child results and normative reconciliation — November 29
+
+The existing conflict modal now projects exact root/nested directory pairs, retained
+destination-only entries and selective-Move wording. Separate unchecked merge-all
+and overwrite-all scopes retain exact owner/capability guards and Cancel focus.
+The existing result surface distinguishes confirmed child removal, uncertain target
+creation, verification, Skip and retained-root selective completion in all three locales.
+No second command, executor or result journal is introduced. FS-005/007, COMMAND_MODEL,
+SECURITY_MODEL, GLOSSARY and the older ADR-0039/0095 statements now point to the narrow
+ADR-0096 contract; historical checkpoints remain dated and do not claim current acceptance.
+
+| Script/stage under D:/NeNeCommander/evidence/directory-merge-20261129 | Result |
+| --- | --- |
+| run-merge-modal-15.ps1 | Presentation build succeeds with 0 warnings/errors and 26 selected cases pass. App build fails because its Release runtime assets were not yet restored; original failure remains. |
+| run-merge-modal-app-16.ps1 | Locked Release App restore and build pass, 0 warnings/errors. No repeat of the unchanged 26 successes. |
+| run-directory-result-17.ps1 | Build passes, 0 warnings/errors. 49 cases pass; one new selective-removal case fails because its expected text omitted the deliberately retained root fact. |
+| run-directory-result-final-18.ps1 | Only that method's three rows rerun after correcting the expected fact; all pass, 0 skips. Product behavior was unchanged. |
+| ui-static-18.json | Changed-file formatting passes; complexity retains only the original KeyboardHelpPresenter nesting finding. |
+| run-ui-app-19.ps1 | Final App consumer build passes, 0 warnings/errors. |
+| merge-controls-stages-20.json / merge-controls-stages-21.json | Isolated proof host builds successfully. Stage21 changes only its asynchronous screenshot wait; product inputs remain unchanged. |
+| run-merge-controls-20.ps1 -Locale en-US / ja-JP / zh-Hans -Attempt 1 | Each locale passes43 actual WinUI checks with 0 exit and unchanged ordinary settings/input desktop. Exact launch receipts and images are retained. |
+
+Every listed script invocation uses pwsh -NoProfile -File and its absolute path.
+The proof host uses the unchanged ConflictModalView, XAML, resources and exact normal
+layer DLLs. Actual native preflight discloses real root/nested merge bindings; captured
+callbacks prove same-owner refresh, detached/hidden-owner refusal and distinct consent.
+Wide/narrow renders and scrolling preserve Cancel visibility and wrapped long paths.
+The actual initial filesystem operation is cancelled without merge effects; callback
+captures use synthetic display states and establish no physical input route. All source,
+existing destination and destination-only fixture bytes stay unchanged. Visual review
+confirms Japanese narrow top/bottom, English narrow bottom and Chinese narrow top.
+
+Independent read-only UI/result review finds no additional required correction.
+Selected final coverage/mutation/CodeQL, integrated boundary review and technical
+acceptance remain pending. These units are not a full/deep or whole-layer result.
+The prior publication hold and no-new-release scope remain; unfinished paths are retained.

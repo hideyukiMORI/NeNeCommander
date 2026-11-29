@@ -18,6 +18,19 @@
         PreviewKeyDown="OnKeyDown">
         <Grid.Resources>
             <views:ViewTextResources x:Key="ViewTextResources" />
+            <DataTemplate x:Key="ConflictMergeRowTemplate" x:DataType="panes:ConflictMergeRow">
+                <StackPanel Margin="{StaticResource SpacingOperationBar}" Spacing="{StaticResource SpacingOperationDetailGap}">
+                    <TextBlock Text="{x:Bind SourceText}" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind TargetText}" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{x:Bind RetainedTargets}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DataTemplate>
             <DataTemplate x:Key="ConflictModalTemplate">
                 <Grid TabFocusNavigation="Cycle">
                     <Grid.RowDefinitions>
@@ -53,6 +66,20 @@
                                 </ScrollViewer>
                             </StackPanel>
                             <Button x:Name="ConflictOverwrite" AutomationProperties.AutomationId="ConflictOverwrite" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictOverwrite.Content" HorizontalAlignment="Right" />
+                        </StackPanel>
+                        <StackPanel x:Name="ConflictMergePanel" Spacing="{StaticResource SpacingOperationBarGap}" Visibility="Collapsed">
+                            <TextBlock x:Name="ConflictMergeDescription" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictMergeConsent" TextWrapping="Wrap" />
+                            <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictMergeFileNotice" TextWrapping="Wrap" />
+                            <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictMergeMoveNotice" TextWrapping="Wrap" />
+                            <ItemsControl x:Name="ConflictMergeRows" AutomationProperties.AutomationId="ConflictMergeRows" AutomationProperties.LabeledBy="{Binding ElementName=ConflictMergeDescription}" ItemTemplate="{StaticResource ConflictMergeRowTemplate}" />
+                            <StackPanel x:Name="ConflictMergeScopePanel" Spacing="{StaticResource SpacingOperationBarGap}" Visibility="Collapsed">
+                                <CheckBox x:Name="ConflictMergeAll" AutomationProperties.AutomationId="ConflictMergeAll" IsChecked="False" HorizontalContentAlignment="Stretch">
+                                    <TextBlock x:Name="ConflictMergeScope" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictMergeLaterNotice" TextWrapping="Wrap" />
+                                <ItemsControl x:Name="ConflictMergeOtherRows" AutomationProperties.AutomationId="ConflictMergeOtherRows" AutomationProperties.LabeledBy="{Binding ElementName=ConflictMergeScope}" ItemTemplate="{StaticResource ConflictMergeRowTemplate}" />
+                            </StackPanel>
+                            <Button x:Name="ConflictMerge" AutomationProperties.AutomationId="ConflictMerge" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictMerge.Content" HorizontalAlignment="Right" />
                         </StackPanel>
                         <TextBlock x:Name="ConflictKeepBothCandidate" AutomationProperties.AutomationId="ConflictKeepBothCandidate" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
                         <CheckBox x:Name="ConflictApplyToAll" AutomationProperties.AutomationId="ConflictApplyToAll" IsChecked="False" HorizontalContentAlignment="Stretch">

@@ -75,3 +75,15 @@ Focused suites, coverage/mutation proof, architecture/conformance checks, and
 the security-sensitive deep review are required before the dependent PR becomes
 Ready. Changing it to Ready requests the canonical gate; the final merge
 candidate must then retain fresh successful canonical-gate evidence.
+
+## Current amendments
+
+ADR-0061 supersedes the original Ready/full-gate cadence above: evidence is selected
+by actual impact and reused for unchanged inputs; Ready starts no full CI.
+ADR-0095 extends only qualified file conflicts with OverwriteContents. ADR-0096
+extends only qualified Windows-local NTFS directory pairs with MergeContents,
+complete frozen descendant plans, separate disclosed consent and selective verified
+source deletion. The original no-merge restriction remains for other routes. A late
+collision may redisclose only before effects; after any effect/preparation/uncertainty,
+the existing outcome retains that evidence and stops. These amendments add no second
+resolver, gateway or provider mutation path.

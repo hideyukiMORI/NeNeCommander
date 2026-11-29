@@ -11,6 +11,7 @@ internal sealed class QueuedFileOperationPort : IFileOperationPort
 {
     private readonly Queue<TaskCompletionSource<FileInspectionOutcome>> _inspections;
     private readonly Queue<ProviderStepOutcome> _steps;
+    private readonly Queue<Func<FileEntrySnapshot, CopyVerificationOutcome>> _verification = [];
     private readonly Queue<Func<IReadOnlyList<FileEntrySnapshot>, FileSystemPath, TransferPreflightOutcome>> _preflights;
 
     private QueuedFileOperationPort()
@@ -37,6 +38,11 @@ internal sealed class QueuedFileOperationPort : IFileOperationPort
         TaskCompletionSource<FileInspectionOutcome> pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _inspections.Enqueue(pending);
         return pending;
+    }
+
+    internal void EnqueueVerification(Func<FileEntrySnapshot, CopyVerificationOutcome> verification)
+    {
+        _verification.Enqueue(verification);
     }
 
     internal void EnqueueStep(ProviderStepOutcome outcome)
@@ -118,7 +124,8 @@ internal sealed class QueuedFileOperationPort : IFileOperationPort
         FileSystemPath destination,
         CancellationToken cancellationToken)
     {
-        return Task.FromResult(VerificationTestEvidence.FromStep(_steps.Dequeue(), source, destination));
+        return Task.FromResult(_verification.Count > 0 ? _verification.Dequeue()(source)
+            : VerificationTestEvidence.FromStep(_steps.Dequeue(), source, destination));
     }
 
     public Task<ProviderStepOutcome> CreateDirectoryAsync(

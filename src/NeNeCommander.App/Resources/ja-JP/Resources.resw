@@ -994,4 +994,46 @@
   <data name="TransferOverwriteSourcePartlyRemoved" xml:space="preserve"><value>コピー元の削除は未完了で、一部の項目を削除済みです。元のパス: {0}</value></data>
   <data name="TransferOverwriteSourceUnconfirmed" xml:space="preserve"><value>コピー元の削除完了は確認されていません。再試行する前にコピー元を確認してください。元のパス: {0}</value></data>
   <data name="TransferResultDetailsName" xml:space="preserve"><value>転送結果の詳細</value></data>
+  <data name="ConflictMerge.Content" xml:space="preserve">
+    <value>フォルダーの内容をマージ</value>
+  </data>
+  <data name="ConflictMergeActionName" xml:space="preserve">
+    <value>{0} へ内容をマージする</value>
+  </data>
+  <data name="ConflictMergeConsent" xml:space="preserve">
+    <value>下に表示したコピー元と既存の保存先フォルダーの内容を、表示した対応する子フォルダーも含めてまとめます。保存先だけにある項目はそのまま残します。</value>
+  </data>
+  <data name="ConflictMergeFileNotice" xml:space="preserve">
+    <value>この選択だけでファイルの内容は上書きされません。同名ファイルは、転送を始める前に別途選択します。</value>
+  </data>
+  <data name="ConflictMergeMoveNotice" xml:space="preserve">
+    <value>移動では、スキップしたコピー元の項目と、それを含むために必要なフォルダーがコピー元に残ります。</value>
+  </data>
+  <data name="ConflictMergeScope" xml:space="preserve">
+    <value>下に表示した他の対象フォルダー {0} 組もマージする</value>
+  </data>
+  <data name="ConflictMergeLaterNotice" xml:space="preserve">
+    <value>ここに表示したフォルダーの組だけに適用します。後で見つかった競合やファイルの上書きは別の選択です。</value>
+  </data>
+  <data name="ConflictMergeSource" xml:space="preserve">
+    <value>コピー元フォルダー: {0}</value>
+  </data>
+  <data name="ConflictMergeTarget" xml:space="preserve">
+    <value>既存の保存先フォルダー: {0}</value>
+  </data>
+  <data name="ConflictMergeRetainedTarget" xml:space="preserve">
+    <value>保存先だけにある項目を残す: {0}</value>
+  </data>
+  <data name="TransferChildCreationUncertain" xml:space="preserve">
+    <value>コピーを試みましたが、保存先の項目を作成できたかは未確認です。予定したパス: {0}</value>
+  </data>
+  <data name="TransferChildCreated" xml:space="preserve">
+    <value>保存先の項目を作成しましたが、内容の検証は完了していません。記録したパス: {0}</value>
+  </data>
+  <data name="TransferSkippedEntry" xml:space="preserve">
+    <value>スキップしました。この操作ではコピー元の項目と、それを含むために必要なフォルダーを削除していません。元のパス: {0}</value>
+  </data>
+  <data name="TransferChildVerified" xml:space="preserve">
+    <value>コピーした項目の検証が完了しました。記録した保存先のパス: {0}</value>
+  </data>
 </root>
