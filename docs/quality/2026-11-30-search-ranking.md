@@ -99,3 +99,14 @@ not mutation scores. The original helper03/07/11/13 and failures are retained.
 Directory-merge560 is separately accepted and clean at83eaaab. Its public push was
 rejected before execution; the explicit approval question remains pending. This
 investigation neither changes that payload nor bypasses the publication hold.
+
+## Subsequent directly related evidence
+
+The [scheduling/budget investigation](2026-11-30-search-scheduling.md) adds cursor44/45
+and total-work47/48 without changing these original runs. Their exact operation bounds,
+observed overhead and omitted preparation/UI stages remain distinct from ranking14.
+[Lossless UTF-16 label proof51/52](2026-11-30-search-highlights.md) revises the earlier
+prototype's blanket malformed-surrogate refusal, because the existing pure path parser
+can preserve those units. Valid scalar matching remains; isolated original units become
+opaque tokens without replacement. Earlier well-formed comparisons/performance are
+historical inputs, not a fresh measurement of this revised policy.

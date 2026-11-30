@@ -8,7 +8,7 @@ awaiting hide's explicit answer after automatic review rejected its public push.
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous save43ee530.
+- Branch: docs/536-search-design; base main75d22c9; previous save727325e.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
 - Read the dated proposal, both quality records and daily report before continuing.
 
@@ -31,6 +31,27 @@ External callback retention, bytes, actual dispatcher/thread/provider scheduling
 arbitrary reentry/cleanup failure and existing AsyncWorkOwner equivalence are not
 proved. The forced final Complete/Observe proves a drain postcondition, not delivery
 or time-bounded shutdown. Read the lifetime quality record for exact limits.
+
+Scheduling44/45 passes771346assertions:7905oracle pairs at four budgets,132Unicode
+pairs,72serialized cancellation points. Review49 finds no correction within scope.
+One tick has at most one comparison, with candidate/phase work counted. Observed
+slice timing is not a guarantee; preparation/sort/UI/concurrency remain outside.
+Job/result allocation is separate from0B Advance allocation. A Complete result still
+needs exact generation qualification; token cancellation alone does not revoke it.
+Total-work47/48 passes68222assertions, exact completion/one-short and cancellation
+precedence. WorkLimitReached exposes no incomplete ranking. All numbers are provisional.
+Its strict Unicode refusal is superseded as a product candidate by lossless51/52:
+valid scalars remain atomic, each unpaired original UTF16 unit is a literal opaque
+token, never replacement U+FFFD.65028assertions include11137raw-token oracle pairs,
+old44812direct highlight checks and6existing pure-parser cases. No native filename,
+renderer/IME, new product build or revised-policy performance is proved. Readback53
+matches five helper files, the normal Domain DLL and inspected/invoked parser sources.
+Review54 requires no correction in scope. Admit is independent of SliceJob construction;
+source admission/preparation must bind one immutable source. A call ending exactly at
+the total cap can remain Pending until the next Advance observes WorkLimitReached.
+Candidate UTF16 totals exclude query and are not byte/memory limits.48 and52 remain
+separate; a composed lossless/admission/budget/sorting pipeline is the next useful proof.
+Read the scheduling and updated highlight records before further changes.
 
 ## Next work and invariants
 
@@ -73,7 +94,7 @@ or retry push/draft PR/main integration without the pending answer. Clipboard561
 separate at a678ce4 with proposal/isolated diagnostics only. Main/Preview and unrelated
 unfinished worktrees remain untouched.
 
-Keep source03/07/11/13/18/23/28/33/39, all original results including failures, and output
-ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33 and wic-owner-39. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28/33/39/44/47/51, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47 and ranking-utf16-51. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.

@@ -207,3 +207,49 @@ inspection without changing global configuration. A large raw-result read was tr
 readback41 instead aggregates original JSON and hashes all inputs. No result was lost
 or rerun to hide the reporting issue. Main and accepted directory-merge payload83eaaab
 remain unchanged, with its previously rejected publication still awaiting the answer.
+
+## Bounded ranking and lossless labels — November 30, 11:14 JST
+
+[Scheduling44/45](../quality/2026-11-30-search-scheduling.md) completes771,346 assertions,
+including7,905 independent-oracle pairs at four slice sizes,132 Unicode pairs and72
+serialized cancellation positions. It preserves exact ranks/comparison counts. Readback46
+confirms six input hashes and the original13 baseline except two declaration edits.
+Independent review49 finds no required correction; completed jobs still need external
+current-generation qualification. In27 local rounds, Advance allocates0B, with job/result
+allocation measured separately. The detailed record retains the observed scheduling
+overhead and excludes preparation, sort, UI, concurrent cancellation and peak memory.
+
+Total-work47/48 then passes68,222 assertions:465 pairs,2,790 completed and2,790 limited
+combinations. It stops exactly at a positive total-tick cap and exposes no incomplete
+ranking. The10,000-tick batch stops after1,428 of10,000 candidates. Whole-source count,
+name/query length and cumulative units are checked before preparation; all values remain
+experimental. Readback50 preserves original results and six hashes. No accepted product
+limit, latency or memory claim follows. The ADR chooses a distinct work-limit outcome
+and completed-query publication, with numerical/host/UX work still pending.
+
+Inspection then finds that FileSystemPath has no blanket unpaired-surrogate rejection,
+while prototype47 rejects such labels. [Lossless51/52](../quality/2026-11-30-search-highlights.md)
+keeps each valid scalar intact and each unpaired original unit as an opaque exact token.
+It passes65,028 assertions: directly affected44,812 highlight checks,11,137 independent
+raw-token oracle pairs, nine explicit cases and six actual pure-parser cases. U+FFFD
+and isolated units stay distinct; an isolated query unit never splits a valid pair.
+Readback53 matches all five helper files, the existing normal Domain DLL, and matching
+FileSystemPath source across the two worktrees. No new product build or native file test
+was run. Original paths and product binaries remain unchanged. Content decoding stays
+strict and separate from filename matching. Numerical performance was not remeasured.
+
+All three standalone offline restore/build/run sequences exit0, each build0warnings/errors.
+Exact commands, input hashes, outputs, stage timestamps and limitations are in the linked
+records and original45/48/52 artifacts. No product dependency, UI/IME, native rendering,
+external publication, CI or cleanup occurred. The #560 public-push approval remains
+pending for unchanged83eaaab; this independent work does not change its payload.
+
+Independent review54 requires no correction in47/48 or51/52 within scope. The reports
+now explicitly preserve the next-Advance observation at an exact work cap, standalone
+Admit not being wired into SliceJob, candidate-only text totals, and the absence of
+a combined lossless/budget pipeline. These are remaining composition proof, not a
+claim that the independent experiments establish production admission.
+
+Final diff review initially reported extra blank lines at EOF in the highlight and
+daily report documents. Both are corrected before staging; the original check was not
+a product failure and no product verification was repeated.

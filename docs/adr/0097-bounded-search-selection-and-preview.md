@@ -71,9 +71,17 @@ exact candidate and source snapshot.
 
 ### Ranking and display
 
-Use scalar-position OrdinalIgnoreCase matching without accent normalization,
-transliteration, regex, wildcards or implicit whitespace tokenization. Preserve all
-query characters. Rank exact, prefix, contiguous and subsequence matches; a gapped
+Use OrdinalIgnoreCase over original-text tokens: each valid Unicode scalar is one
+token, and each unpaired UTF-16 unit is one opaque token preserving its exact slice.
+Do not replace it with U+FFFD, drop it or reject an otherwise admitted source solely
+because that label is not scalar-well-formed. Queries use the same rule; an isolated
+query half never matches inside a valid surrogate pair. Content byte decoding remains
+a separate strict boundary. Lossless51/52 and its limited pure-parser proof are in
+[highlight evidence](../quality/2026-11-30-search-highlights.md).
+
+Use no accent normalization, transliteration, regex, wildcards or implicit whitespace
+tokenization. Preserve all query characters. Rank exact, prefix, contiguous and
+subsequence matches; a gapped
 match uses minimum enclosing span, earliest start and then candidate length before
 the source tie order. The empty query is the explicit source-order case.
 
@@ -89,6 +97,20 @@ text, preparation/retained bytes, comparison work per scheduling slice, result c
 and clear over-limit/partial outcomes from complete-pipeline measurements. A list cap
 alone is insufficient. Never silently discard expensive candidates or label an
 unfinished ranking as a complete search. No product latency threshold is claimed.
+
+Choose complete-query publication with a distinct WorkLimitReached outcome. Admit the
+source count and cumulative original-text volume before preparation; keep preparation
+and retained storage budgets distinct from query comparisons. Advance ranking in bounded
+work slices and count phase/candidate transitions as well as comparisons. At the total
+work limit, stop that query and expose no partial ranking as complete or old query as
+current. Never silently discard an expensive candidate. Actual numerical limits and
+messages still require complete-pipeline measurements and design handoff.
+
+The synthetic44/45 cursor and47/48 budget cases support these work boundaries only;
+preparation, ordering/top results, UI scheduling and real concurrent cancellation remain
+unproved. A completed result still needs exact generation qualification after retirement;
+the calculation's cancellation token is not that authority. See
+[scheduling evidence](../quality/2026-11-30-search-scheduling.md).
 
 ### Owned work and shutdown
 
