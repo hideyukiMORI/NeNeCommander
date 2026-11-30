@@ -1,6 +1,6 @@
 # AsyncWorkOwner の開始中所有 — 2026-11-30
 
-Status: product integrated and original evidence preserved; completed product worktree removed. This completion-document update awaits explicit publication approval.
+Status: product integrated and original evidence preserved; completed product worktree removed. hide explicitly approved this four-document publication/normal integration at21:24JST; general development remains paused.
 
 [Issue #601](https://github.com/hideyukiMORI/NeNeCommander/issues/601) は検索536の
 実owner接続調査で見つかった共通ライフサイクルの欠陥を扱う。base は main
@@ -214,3 +214,25 @@ raw preservation/cleanup stay valid. Explicit publication approval for the four 
 completion documents remains unanswered; stopping is not approval. Original fcb5eb5
 is retained, with this four-document local stop annotation saved through normal hooks.
 No new Issue, push, PR or merge is attempted. Resume only on hide's instruction.
+
+## 完了4文書への明示承認 — 21:24 JST
+
+hideは、保存済みfc9c78fの4文書を公開repositoryへ通常push、DraftPR、確認後のmain統合まで
+進める具体的な質問に「承認」と回答した（explicit-completion-approval-46.json）。作業path、
+結果、時刻、コマンドを含むことを質問で明示済み。以前の拒否42と未回答の記述は時点付き履歴であり、
+この4文書の範囲では公開保留を解除する。新Issueを再送せず既存601を参照する。
+
+最新remote mainは6bcd619で、PR602の統合SHAと一致。source branchの差分は4文書だけ。
+一般開発は停止のまま、本文の承認状態更新、links/diff/通常hook、通常push/DraftPR/条件付き
+squash、main同期と文書worktree整理を実施する。実際のPR番号、最終head/main/tree、時刻と
+整理結果は同じ恒久evidence rootのcompletion-publication51/52とmain-cleanup53へ記録する。
+受理済み製品code/test/toolingは不変なので製品build/tests/CIを再実行しない。
+文書検査はcompletion-document-check-47.json、保存はcompletion-save-48.json/log、
+公開前prepared payloadはcompletion-pr-body-47.md。元拒否と原失敗を削除しない。
+
+初回47の文書checkerは、PROJECT_STATEへの2リンク追加後も旧期待件数558を残したため
+AssertionErrorで停止した。リンク切れはなく、独立した再集計47で560を確認した。
+元script/失敗記録を保持し、PR説明の件数だけを560へ訂正した。製品検証の失敗ではない。
+
+独立checkerの初回起動はWindows既定cp932でUTF-8承認JSONを読めず、編集前に停止した。
+同じ原scriptをpython -X utf8で実行して560リンク/diff確認を完了。encoding-failure47を保持。

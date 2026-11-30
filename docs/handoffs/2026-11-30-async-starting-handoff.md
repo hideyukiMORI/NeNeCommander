@@ -1,7 +1,8 @@
 # AsyncWorkOwner 開始中所有 — 2026-11-30 引き継ぎ
 
-Status: Issue601 product COMPLETED. The four-document completion update is local,
-awaiting explicit publication approval. Work is PAUSED at hide's November30,13:31JST request; resume only on instruction.
+Status: Issue601 product COMPLETED. hide explicitly approved the existing four-document
+publication/normal integration at21:24JST. General development remains PAUSED; this
+approval applies only to completion documentation and its post-integration cleanup.
 
 ## 完了した製品
 
@@ -47,7 +48,7 @@ plan38/inventory39/preservation40/cleanup41が原本。コピーbyte検証やpor
 branch `fix/601-async-starting-ownership`とcommit、他案件の未完了成果物は保持。
 製品cleanupにholdはない。
 
-## 未完了の文書公開
+## 文書公開の履歴と承認範囲
 
 新しい完了記録Issueの作成は13:16に自動承認レビューが拒否した（42）。具体的な作業・
 環境情報の公開承認不足、既存PR統合範囲外という理由。Issueは未作成で、別API/CLI再送は禁止。
@@ -56,15 +57,15 @@ branch `fix/601-async-starting-ownership`とcommit、他案件の未完了成果
 - worktree: `D:/NeNeCommander/worktrees/issue-601-completion`
 - branch: `docs/601-completion`、base main6bcd619
 - 公開予定: PROJECT_STATE、品質記録、同日日報、handoffの4文書のみ。
-- 通常push/Draft PR/条件を満たしたsquash統合は、具体的な4文書へのhideの承認を待つ。
+- 21:24JST、hideがこの具体的な4文書の通常push/Draft PR/条件付きsquash統合を承認した（46）。
 
-ここは未統合の文書成果物なので保持する。承認後も現在main・範囲を読み戻し、文書の
+統合完了までは文書成果物を保持する。現在main・範囲を読み戻し、文書の
 links/diff/通常hooksだけを確認する。製品build/testsやCIは起動しない。
 統合後にこの文書worktreeの未保存/ignored/参照/linksを検査して整理し、branch/commitは保持。
 
 ## 継続する別作業
 
-536は `D:/NeNeCommander/worktrees/issue-536-search-design` の834faa5、ADR0097はproposal。
+536は `D:/NeNeCommander/worktrees/issue-536-search-design` の90b9f62、ADR0097はproposal。
 次のactual-owner実験は今回の受理sourceと恒久DLLを参照し、旧74/75を上書きしない。
 601を閉じたことだけで検索のTCS gate/preview全体を受理しない。
 561はa678ce4。560/599はmain統合・保存・整理済み。他の未完了worktreeや試遊資料は保持。
@@ -78,3 +79,13 @@ hideが区切りで停止し日報/引き継ぎを書くよう指定。これは
 D:/NeNeCommander/worktrees/issue-536-search-design/docs/handoffs/2026-11-30-search-design-handoff.md
 および同日日報が持つ。終了時にbackground実験はなく、新Previewもない。
 この文書worktreeは未統合のため保持。製品601のcleanup完了は変更しない。
+
+## 21:24 JST 承認後の扱い
+
+hideの「承認」で、既存4文書の公開・通常PR統合の保留を解除した。46の明示承認が、上の
+13:16/13:31時点の保留より新しい。一般開発の再開や新Issue/新Previewへの承認ではない。
+既存branch docs/601-completionを通常pushし、DraftPRと受理確認を通したsquashだけを行う。
+main同期とこの文書worktreeの完了整理までが今回の範囲。実際の完了状態はPRと
+D:/NeNeCommander/evidence/async-starting-20261130 のcompletion-publication51/52、
+completion-main-cleanup53から読み戻す。文書worktreeが不在ならmain上の同名文書を読む。
+source branch/commitと恒久証拠を保持する。検索/clipboardなどの開発は再開指示まで停止。
