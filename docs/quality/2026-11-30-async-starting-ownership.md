@@ -1,6 +1,6 @@
 # AsyncWorkOwner の開始中所有 — 2026-11-30
 
-Status: selected technical evidence accepted; local save, publication/main integration and cleanup are separate pending operations.
+Status: product integrated and original evidence preserved; completed product worktree removed. hide explicitly approved this four-document publication/normal integration at21:24JST; general development remains paused.
 
 [Issue #601](https://github.com/hideyukiMORI/NeNeCommander/issues/601) は検索536の
 実owner接続調査で見つかった共通ライフサイクルの欠陥を扱う。base は main
@@ -148,3 +148,91 @@ App4層/受理Presentation hash、文書の環境限界を確認し、重要な�
 追加必須修正を認めなかった。レビューによる追加実行・編集はない。
 選択した技術受理を完了し、通常hook付きsaveとPR/main/cleanupへ進む。
 元の失敗・中断・未証明の実ホスト到達性はこの受理で消えない。
+
+## 公開・main統合・恒久保存・整理 — 13:15 JST
+
+通常hookのconformance112/security24とcommit-message規約を通して、16ファイルを
+`35373de315de163b3c225c4d49cac3d08a821f14`へ保存した（33）。所有者・origin・公開repo
+1354826314/owner14159242・push/admin権限・main/branch refsを31で読み戻し、通常push34。
+GitHub connectorのDraft作成は403 Resource not accessible by integrationとなり、
+同じprepared body32/title30を認証済み所有者CLIから作成した（35）。
+
+[PR #602](https://github.com/hideyukiMORI/NeNeCommander/pull/602) の受理head、元base、
+本文、依存差分なし、未解決reviewなし、CLEAN/MERGEABLEと適用checksを確認してReady、
+通常squashを実行した（36）。13:12:22 JSTにmain
+`6bcd61918b439439ff3a01e3a8c574b881b97204`へ統合され、Issue601は閉鎖。
+ローカルmainもclean fast-forward済み（37）。受理sourceとmainの完全treeはともに
+`3d319db306a849fe919ba33b19850723087f7b6f`。保護迂回、追加full/deep CI、変更のない
+製品試験の再実行、新Previewは行っていない。
+
+計画38・全件inventory39・保存40は、13個のworktree generated ownerと1個のoutput rootを
+同一D volumeの元NTFS directoryとして恒久保存した。14個のdirectory ID、2,868ファイル/
+389,067,574バイトと全相対metadataが前後一致。ignored1,619件を含み、linkは0件。
+これは元directory objectの保存であり、コピーしたbyte群のhash検証やportable archiveの
+主張ではない。原失敗/中断/partial TRXを含むすべての出力を保持した。
+
+恒久rootは `D:/NeNeCommander/evidence/async-starting-20261130/completed-async-starting-40/`。
+`worktree-ignored/<元相対path>`と`outputs/async-starting-20261130/<元相対path>`へ対応する。
+旧runner/manifest/TRX内の絶対pathは原本のままとし、再構成にはplan38の対応を使う。
+
+41で再びmain/source tree、source clean、未追跡/ignored0、稼働参照0、非link祖先、
+恒久14 directory IDを確認して、13:15:31 JSTに
+`D:/NeNeCommander/worktrees/issue-601-async-starting-ownership`を通常Git worktree removeで削除した。
+元`D:/NeNeCommander/outputs/async-starting-20261130`も不在。
+branch `fix/601-async-starting-ownership`とcommit、他案件の未完了worktree/outputは保持。
+Issue601の製品後片付けに保留はない。
+
+追加の正確な操作:
+
+```powershell
+git push -u origin 35373de315de163b3c225c4d49cac3d08a821f14:refs/heads/fix/601-async-starting-ownership
+gh pr create --repo hideyukiMORI/NeNeCommander --base main --head fix/601-async-starting-ownership --draft --title <pr-title-30.txt contents> --body-file D:/NeNeCommander/evidence/async-starting-20261130/pr-body-32.md
+gh pr ready 602 --repo hideyukiMORI/NeNeCommander
+gh pr merge 602 --repo hideyukiMORI/NeNeCommander --squash --match-head-commit 35373de315de163b3c225c4d49cac3d08a821f14 --subject <pr-title-30.txt contents> --body-file D:/NeNeCommander/evidence/async-starting-20261130/pr-body-32.md
+git fetch origin main
+git merge --ff-only origin/main
+C:/Users/info/AppData/Local/Programs/Python/Python312/python.exe D:/NeNeCommander/evidence/async-starting-20261130/inventory-preservation-39.py before
+pwsh -NoProfile -File D:/NeNeCommander/evidence/async-starting-20261130/preserve-original-trees-40.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/async-starting-20261130/cleanup-worktree-41.ps1
+```
+
+## 完了文書の公開保留 — 13:16 JST
+
+新しい完了記録Issueの作成は、自動承認レビューが作業・環境情報を含む具体的payloadへの
+承認不足、既存PR統合範囲外として実行前に拒否した（42）。Issueは作成されていない。
+別API/CLIで再送しない。既存Issue601に紐づけた4文書の修正を
+`D:/NeNeCommander/worktrees/issue-601-completion`、branch `docs/601-completion`で
+ローカルに準備し、具体的な公開内容へのhideの承認を待つ。
+これは製品の統合失敗やcleanup保留ではない。文書だけのlocal links/diff/通常hooksを
+確認し、製品build/tests/CIは起動しない。
+
+## Stop/report instruction — November30,13:31JST
+
+hide requested stopping at a good boundary and writing the daily report/handoff.
+No product change or new verification is started. The completed601 integration and
+raw preservation/cleanup stay valid. Explicit publication approval for the four local
+completion documents remains unanswered; stopping is not approval. Original fcb5eb5
+is retained, with this four-document local stop annotation saved through normal hooks.
+No new Issue, push, PR or merge is attempted. Resume only on hide's instruction.
+
+## 完了4文書への明示承認 — 21:24 JST
+
+hideは、保存済みfc9c78fの4文書を公開repositoryへ通常push、DraftPR、確認後のmain統合まで
+進める具体的な質問に「承認」と回答した（explicit-completion-approval-46.json）。作業path、
+結果、時刻、コマンドを含むことを質問で明示済み。以前の拒否42と未回答の記述は時点付き履歴であり、
+この4文書の範囲では公開保留を解除する。新Issueを再送せず既存601を参照する。
+
+最新remote mainは6bcd619で、PR602の統合SHAと一致。source branchの差分は4文書だけ。
+一般開発は停止のまま、本文の承認状態更新、links/diff/通常hook、通常push/DraftPR/条件付き
+squash、main同期と文書worktree整理を実施する。実際のPR番号、最終head/main/tree、時刻と
+整理結果は同じ恒久evidence rootのcompletion-publication51/52とmain-cleanup53へ記録する。
+受理済み製品code/test/toolingは不変なので製品build/tests/CIを再実行しない。
+文書検査はcompletion-document-check-47.json、保存はcompletion-save-48.json/log、
+公開前prepared payloadはcompletion-pr-body-47.md。元拒否と原失敗を削除しない。
+
+初回47の文書checkerは、PROJECT_STATEへの2リンク追加後も旧期待件数558を残したため
+AssertionErrorで停止した。リンク切れはなく、独立した再集計47で560を確認した。
+元script/失敗記録を保持し、PR説明の件数だけを560へ訂正した。製品検証の失敗ではない。
+
+独立checkerの初回起動はWindows既定cp932でUTF-8承認JSONを読めず、編集前に停止した。
+同じ原scriptをpython -X utf8で実行して560リンク/diff確認を完了。encoding-failure47を保持。
