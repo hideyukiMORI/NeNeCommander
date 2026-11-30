@@ -1,0 +1,144 @@
+# Search picker and shared preview engineering proposal
+
+Issue: [#536](https://github.com/hideyukiMORI/NeNeCommander/issues/536).
+Status: proposed, November 30, 2026. No accepted ADR, product implementation,
+visual handoff or new dependency. Base: main75d22c9.
+
+## Intended interaction
+
+Open one keyboard-first picker, type to narrow candidates, inspect the selected
+candidate beside the results and explicitly choose an action. A result is a
+candidate for the existing command/navigation route; it is never permission to
+mutate a file. Closing the picker preserves pane selection and location.
+
+The reference is [Telescope's official README](https://github.com/nvim-telescope/telescope.nvim):
+it presents fuzzy selection over lists, separate pickers/sorters/previewers,
+keyboard selection and file/command/history sources. This is an interaction
+reference, not a request to install its Neovim/Lua implementation or dependencies.
+The concrete NeNe proposal below is engineering inference, not upstream behavior.
+
+## Current owners and boundaries
+
+| Current mechanism | Consequence for the proposal |
+| --- | --- |
+| PaneNameFilterQuery / PaneReducer (ADR-0094) | `/` applies literal whitespace-separated ordinal-ignore-case AND terms to loaded eligible names. Keep that contract; opening a picker does not rewrite the pane filter. |
+| CommandPaletteSession / CommandCatalog / CommanderSession | Commands already capture both panes, validate exact current owner/context and close before dispatch. A search command tab must extend this validation route atomically, not directly invoke DispatchIdleIntentAsync or bypass palette ownership. |
+| CommandPaletteViewState | Current command filtering is title/shortcut substring matching in stable catalog order. Fuzzy ordering would be an explicit presentation/contract change with its own deterministic proof. |
+| PaneNavigationHistory / PaneSession | History is a bounded, immutable, per-pane sequence of at most100 successful locations. History search must expose a qualified read projection; it must not edit the history list or maintain a second history. |
+| CommanderBookmarkCommands / bookmark editor | Use the current settings snapshot and bookmark navigation coordination. Search is not a second editor or persistence path. |
+| IDirectoryReadPort (FS-011) | Reads one bounded directory, never recurses/follows links. Recursive discovery needs an explicit owner/ADR; do not quietly change this port into a tree scanner. |
+| IFileLauncher / PaneSession | File opening remains the existing capability-checked Shell handoff. Preview is a read query, never an implicit OpenFocused/launch. |
+| FileOperationGateway | Any later action that mutates selected files must enter the same exact-target operation route. Search score or preview bytes confer no overwrite/deletion authority. |
+
+No shared file-content preview owner is present in the inspected Application and
+Infrastructure sources. [Text preview #533](https://github.com/hideyukiMORI/NeNeCommander/issues/533),
+[image preview #534](https://github.com/hideyukiMORI/NeNeCommander/issues/534) and
+[details #538](https://github.com/hideyukiMORI/NeNeCommander/issues/538) require one
+shared lifetime and read boundary before either pane or picker enables content.
+
+## Proposed staging
+
+1. Define the shared candidate, ownership and preview contracts, with a local
+   deterministic prototype over synthetic candidates. No filesystem scan is needed
+   to evaluate ranking, selection, stale-result rejection and bounded work.
+2. Add an explicitly labelled loaded-items source plus command/bookmark/history
+   sources. Loaded-items reflects the captured eligible pane listing and its
+   completeness/omission status; it must never claim all matching files on disk.
+   Candidate information can initially use already observed metadata, explicitly
+   marked as observed. This stage alone does not complete the requested content preview.
+3. Integrate bounded text and image reads through the shared #533/#534 owner after
+   provider/encoding/decode/lifetime decisions and native proof. Unavailable preview
+   leaves selection and ordinary activation available when their own rules permit it.
+4. Add an explicit current-folder subtree source only after a traversal ADR and
+   bounded provider proof. No background all-drive scan, persistent index or full-text
+   content search is part of this proposal. Separate stages remain visible in #536;
+   a smaller first slice must not close its remaining requirements silently.
+
+## Exact ownership and asynchronous work
+
+Capture the chosen source, active pane context and immutable candidate set at open.
+Each query produces one owned result generation. Replacing the query, source,
+selected candidate or open state retires that generation, cancels its owned work,
+and rejects later callbacks unless every relevant owner still matches by identity.
+Do not qualify a callback solely by equal query/path text; A-to-B-to-A must reject
+A's earlier result. Rendered rows carry the exact admitted candidate, never a
+reparsed display path. Mouse, keyboard and repeated native callbacks share one
+submission; no close-then-reenter race may execute a candidate twice.
+
+A command source must keep the existing catalog/availability validation. A path
+source enters the existing navigation/activation owner only after a qualified
+accepted selection. A path observed in search is not a durable object identity;
+current admission and capability checks still apply. How loaded-file selection
+repairs focus before activation must be specified in the ADR, not implemented as
+an unqualified UI-level focus-then-launch sequence.
+
+Preview has one owner shared by pane and picker. A request binds the exact candidate
+and observed revision, declared provider capability and explicit read/decode bounds.
+Results distinguish loading, available/truncated, unsupported, missing/changed,
+denied, cancelled and failed states; empty data is not a generic error value.
+Closing/replacing the request observes completion and disposes streams/images once.
+A stale decoded image cannot attach to a new candidate. The UI never reads files,
+loads remote HTML/external image references or follows embedded links as a side effect.
+Identity/revalidation requirements for providers lacking stable identity remain an
+explicit design decision; cached display text cannot substitute for that evidence.
+
+Existing UNC enumeration may block inside an OS call before its next cancellation
+point. Generation retirement prevents stale publication; it does not promise to
+interrupt that call. A future traversal must bound active reads and retained retired
+work, report partial/denied/unavailable subtrees, and stop scheduling on cancellation.
+Do not create one abandoned worker per keystroke or inject a fabricated timeout success.
+
+## Ranking and boundedness to settle with the prototype
+
+Proposed ranking tiers are exact name, prefix, contiguous substring and subsequence,
+with deterministic gap/length costs and a stable tie-break independent of provider
+completion order. Keep original spelling, provider identity and path untouched.
+A display match never normalizes filesystem identity. Define Unicode comparison and
+highlight boundaries together; include surrogate pairs, combining marks, Japanese,
+Simplified Chinese and locale changes. Command captions are localized display data.
+No regex, wildcard syntax, culture-sensitive tie break or history-based learning is
+implicitly introduced.
+
+Measure before accepting limits. Candidate/query size, worst-case ranking work,
+retained results, simultaneous reads, preview bytes, decoded pixels and recursion
+entries/depth all need explicit bounded outcomes. Proposed limits are not defaults
+until measured and accepted. Partial results show their scope and omissions instead
+of a misleading global count. New dependencies or pooled ownership require their
+normal architecture approval, not an optimization exception.
+
+## Input, presentation and design handoff
+
+Keep `/`, Ctrl+P and Ctrl+B behavior. Ctrl+F is an unassigned candidate entry key
+in the inspected current key map, not an accepted binding. The picker needs a
+canonical context and complete IME/text-editor ownership: ordinary text editing,
+copy/paste, arrows and composition keep their native meaning. Escape closes the
+picker only after any active IME composition owns its event; do not copy Telescope's
+normal/insert modes into NeNe implicitly. Key hints come from the canonical mapper.
+
+The handoff brief must show query/source selection, candidate rows, selected preview,
+loading/empty/partial/denied/stale states, narrow width, long paths, three locales,
+light/dark/high contrast and100–300%DPI. Preview collapse/stacking and focus return
+must remain understandable without color. Existing semantic tokens apply; no final
+spacing, color or animation values are invented here. Ordinary input must remain
+responsive while a retired provider call completes.
+
+## Required focused proof and unresolved decisions
+
+- Pure ranking: deterministic ties, empty/no-match, Unicode boundaries, source
+  switching, limit disclosure and adversarial long-query/candidate cases.
+- Ownership: A/B/A queries, old pane/source/candidate, closing/reopening, duplicate
+  submit, late read/decode, failure while another request is current, and final drain.
+- Canonical behavior: command availability and one dispatch; bookmark/history/path
+  navigation through existing owners; query/preview causes zero mutation/launch.
+- Providers: bounded direct/recursive admission, links, cancellation, partial listing,
+  denial/removal/replacement, UNC blocking and WSL identity limitations as applicable.
+- Preview: byte/pixel limits, binary/invalid encoding, malformed images, changed source,
+  single resource release, no external content, and actual isolated native rendering.
+- Presentation: text ownership, IME, focus cycle/return, repeated input, narrow layout,
+  complete localized status and high contrast, without shared-desktop input injection.
+
+Before implementation, select the owner migration for command/search surfaces,
+first enabled source and providers, ranking/limits, file activation semantics,
+content-preview boundary and final entry key in an ADR. Obtain the design handoff
+for visual integration. The existing Claude service is usage-limited until
+December1,01:00JST; no new consultation or design approval is claimed here.

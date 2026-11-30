@@ -1,0 +1,27 @@
+# Search design handoff — November 30, 2026
+
+Status: proposed local engineering design; no product activation or accepted ADR.
+
+- Issue536: Telescope-style picker; related content preview533/534 and details538.
+- Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
+- Branch: docs/536-search-design; base main75d22c9.
+- Evidence: D:/NeNeCommander/evidence/search-design-20261130.
+- Read the dated design proposal and daily report before continuing.
+
+Next: review the proposed owner migration and first bounded slice; specify ranking,
+source/provider/read limits and activation semantics in an ADR. Share one preview
+owner with533/534. No automatic recursive scan, new mutation execution, clipboard
+interaction or host input is authorized by this document. Existing continuous work
+instructions govern execution; this proposal is not independent permission.
+
+The first synthetic prototype can measure ranking and stale-result ownership without
+filesystem reads. Actual content/provider/native proof remains unperformed. Claude
+consultation is unavailable untilDecember1,01:00JST due to the recorded service
+usage limit; no advice or visual acceptance exists. Final visual styling requires
+the established handoff, using existing semantic tokens.
+
+Directory merge remains the primary active work in its separate560worktree. Never
+edit/build/test its frozen inputs while native28 runs. Clipboard561 is separate.
+No cleanup is due: retain this unfinished worktree and evidence, including failures.
+At eventual completion follow the global exact-path/unique-evidence/link/reference
+checks and preserve branch/commits and unrelated work.
