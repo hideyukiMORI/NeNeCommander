@@ -150,3 +150,61 @@ logs and results remain. An isolated environment or a separately authorized cont
 clipboard acceptance will be needed for end-to-end proof; no such action is prepared
 or requested here. Protocol/parser design and memory-only experiments may continue,
 but the native/global clipboard and Explorer proof remain unexecuted.
+
+## Memory-only wire-format investigation — 09:03 JST
+
+Diagnostic12/13 uses only fixed synthetic bytes and a copied, hashed normal Domain
+assembly. The canonical FileSystemPath.Parse and identity comparer perform path
+validation once; all path-source hashes equal the current clipboard branch. No path
+is accessed. This does not add a production parser or a new dependency. Candidate
+limits are 1MiB allocation,4096items,32767UTF-16 code units per path; these are proposed
+resource bounds, not an accepted product limit. ANSI is explicitly unsupported and
+missing Preferred DropEffect means Copy; only exact1/2 select Copy/Move, with0/3/4/
+unknown values refused. Provider capability and source-root checks remain the gateway's
+responsibility, beyond wire decoding.
+
+Both offline Release builds pass with zero warnings/errors. The13 persistent log
+records38managed checks (including50000seeded corruptions), then6native comparison
+checks passing before one native count assertion fails. The managed cases cover
+header/size/offset/termination/count/path boundaries, all-or-none refusal, duplicate
+Windows/WSL identities, WSL case distinction, native allocation padding and ambiguous
+effects. Failed12/13 remain failed; they are not relabeled as complete passing runs.
+
+The separate native14 characterization uses21fresh, zeroed4096-byte HGLOBAL objects,
+verifies every input byte after copying, and calls DragQueryFileW only on fixed,
+documented Unicode structures with invented paths. No clipboard/OLE/window/file API
+is called. At pFiles20, fWide1/2/FFFFFFFF all return exactly2correct paths. At each
+pFiles21/22/24/32/40/64, all3fWide variants return20instead of2; those mismatched
+counts are not enumerated. Native14 exits0 as a completed characterization with18
+observed differences, not21successful compatibility cases. Underlying cause and
+behavior on other Windows builds are unproved. Runtime OS version reports10.0.26300.0;
+shell32 file version is10.0.26100.9949. A CIM OS-detail query was denied; no elevated
+query is required for this scoped conclusion.
+
+The [DROPFILES definition](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/ns-shlobj_core-dropfiles)
+specifies a byte offset and a nonzero Unicode flag. The measured difference means a
+future exporter should use the canonical20-byte header, and a bounded managed reader
+must not assume undocumented native behavior for unusual offsets. This is an
+engineering inference, not a claim that Windows' implementation was inspected.
+[GlobalSize](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-globalsize)
+may include allocation padding; the reader ends at the complete list terminator and
+never treats later bytes as another path. The native comparison follows
+[DragQueryFileW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragqueryfilew)
+count/length contracts on task-owned valid data only.
+
+Exact preparation hashes, restore/build/run arguments, exits,38managed cases,
+50000corruptions, native rows and failures are retained in codec-prepared12/13,
+codec-build12, codec-run12/13, codec-checks12/13, native-codec-run14,
+native-codec-checks14 and codec-findings15 in the dated evidence root. Source trees
+codec-source12/13/native-codec-source14 and D output trees remain unfinished evidence.
+No production input, native28 frozen input, public repository or design approval is
+changed by this investigation. No new native/global clipboard proof is claimed.
+
+The approval explanation to hide distinguishes the first rejected detailed export
+from the approved public-only brief and Claude's later usage-limit refusal. hide's
+acknowledgement is not treated as a new external-data permission. Unaffected technical
+work continues under the existing continuous-development instruction.
+
+Independent read-only review16 finds no required correction in codec13/native14 API
+widths, Unicode layout, HGLOBAL ownership or bounded claims. It performs no build,
+execution, edit or Clipboard access and does not add runtime compatibility evidence.

@@ -33,3 +33,16 @@ experiments only when useful. Resolve the transport, live proof environment and 
 advice without weakening the canonical gateway or making an external-delete callback.
 Document a proposed ADR and selected proof plan before implementation. No publication,
 merge or release has occurred for this investigation.
+
+## Latest memory-only findings — 09:03 JST
+
+Codec12/13 offline builds pass.13records38managed boundary checks including50000
+seeded corruptions,6native comparisons, then a preserved native-count failure.
+Native14characterizes21exact-input HGLOBAL cases: the3canonical pFiles20forms match;
+18noncanonical-offset forms return an unexpected20paths instead of2and are not
+enumerated. See codec-findings15 and the quality record; no overall clipboard or
+Explorer acceptance exists. Export should keep the20-byte header; managed decoding
+stays bounded and ends at the double-null list terminator despite allocation padding.
+The copied normal Domain parser/comparer and all path-source hashes are recorded.
+No production edit/build, global clipboard/OLE call or frozen native28 input changed.
+The three diagnostic source/output trees and failed12/13 remain unique evidence.
