@@ -22,11 +22,17 @@ consultation is unavailable untilDecember1,01:00JST due to the recorded service
 usage limit; no advice or visual acceptance exists. Final visual styling requires
 the established handoff, using existing semantic tokens.
 
-Directory merge remains the primary active work in its separate560worktree. Never
-edit/build/test its frozen inputs while native28 runs. Clipboard561 is separate.
+Directory merge560 is accepted and clean at83eaaab; publication is explicitly
+awaiting approval after an automatic rejection. Do not change that approval payload
+or retry publication without the answer. Clipboard561 is separate.
 No cleanup is due: retain this unfinished worktree and evidence, including failures.
 At eventual completion follow the global exact-path/unique-evidence/link/reference
 checks and preserve branch/commits and unrelated work.
 
 Retain D:/NeNeCommander/outputs/search-design-20261130/ranking-03 and the original
 failed preparation03 plus corrected04/run05. Product files remain unchanged.
+
+Latest14passes117,140synthetic checks. Read docs/quality/2026-11-30-search-ranking.md
+for09/12/14timing/allocation and Unicode tradeoffs. Prefer scalar offsets for further
+design; no ADR/product/UI/performance acceptance exists. Retain source03/07/11/13
+and output ranking-03/07/11/13. Next proof is bounded latest-query/candidate lifetime.

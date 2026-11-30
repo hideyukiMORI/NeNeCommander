@@ -181,3 +181,25 @@ D:/NeNeCommander/outputs/search-design-20261130/ranking-03. No product/package c
 filesystem or Clipboard read, host input or network dependency restore occurred.
 The primary native28 was still running, so elapsed helper time is not a representative
 performance measurement. No performance threshold/default is accepted.
+## Measured candidate comparison — November 30, 10:19 JST
+
+[The ranking investigation](../quality/2026-11-30-search-ranking.md) records the
+four immutable helper candidates, controlled/uncontrolled measurements, exact
+commands, all failures and limits. The latest scalar-offset/fast-path candidate14
+passes117,140 checks, including the7,905-pair brute oracle and22,800 mixed-Unicode
+BCL comparisons. Matching scalar spans preserves literal lookup inside combining
+sequences; final highlights remain a separate unimplemented grapheme-safe projection.
+
+For10,000 representative candidates, candidate/query preparation allocation falls
+from about25.4MB to4.6MB. The latest measured prefix/substring query medians are
+0.4614/1.3479ms with no query allocations. Genuine gapped matches retain cost:
+16.7072ms/0.8MB for the representative10,000 case and269.9859ms for100 maximum-length
+gapped candidates. These are local synthetic observations, not product responsiveness
+or memory acceptance. Counts/bytes/DP/fast comparisons and each original tradeoff
+remain visible. Provisional text bounds do not become product defaults here.
+
+Next, prove exact query/candidate generation retirement and bounded retained work,
+then choose the owner migration and shared preview boundary through the required ADR.
+No recursive scan, content read, production code, visual decision or publication
+occurred. Keep the original failed preparation and all output until eventual acceptance
+and integration; the independent560 publication question remains pending.
