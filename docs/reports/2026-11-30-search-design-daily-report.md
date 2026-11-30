@@ -40,3 +40,42 @@ and save-02.log. There is no publication or integration claim.
 Keep the unfinished worktree and unique evidence. Cleanup is not due. After eventual
 integration, inspect exact paths, ignored/untracked files, unique artifacts, links
 and running references, preserve branches/commits and unrelated work, then clean.
+## Synthetic ranking experiment — November 30, 09:52 JST
+
+The standalone BCL-only helper03/05 passes15,837 checks, including7,905 exhaustive
+pairs of binary-alphabet candidates up to7 characters and queries up to4. The
+independent oracle enumerates every increasing matching position sequence; the
+candidate algorithm instead keeps the latest prefix start in a descending dynamic
+programming row. This checks the minimum enclosing span and earliest-start tie,
+including a later compact occurrence that a first-match greedy scan would miss.
+
+Hand cases cover exact/prefix/substring/subsequence priority, repeated characters,
+empty/no-match, Japanese/Chinese, supplementary scalars, combining text elements,
+invalid UTF-16, explicit bounds, ordinal ID tie ordering and four current cultures.
+The prototype compares Unicode text elements using OrdinalIgnoreCase without
+normalization: decomposed/precomposed accents and an unaccented component inside
+a combining sequence deliberately differ. These are documented candidate semantics,
+not an accepted UX or filesystem-identity rule.
+
+The provisional per-name4096 and query128 UTF-16-unit limits reject oversized text
+before tokenization. The maximum admitted example performs524,288 DP cells, equal
+to4096*128. This proves a per-candidate computation bound for the helper, not a safe
+whole-list size, real UI latency or production memory budget. Its returned start/gap
+describes an enclosing window, not individual highlight alignment. Candidate ID
+uniqueness is assumed. Full Unicode exhaustive proof, filesystem/provider work,
+query-generation cancellation and preview lifecycle are outside this experiment.
+
+Preparation03 initially failed to hash its file list because a PowerShell pipeline
+received a hashtable instead of a scriptblock. The original incomplete artifact is
+retained; explicit foreach04 records all4 actual source/config inputs. Source did
+not change for that correction. Offline restore05 and Release build05 then pass
+with0warnings/errors; execution05 exits0. All four source hashes remain identical.
+
+Exact entry: `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-ranking-05.ps1`.
+Expanded restore/build/run arguments, timestamps and exits are in ranking-stages05;
+original stdout/error and input hashes are retained. Sources remain in the evidence
+ranking-source03 directory; binaries/intermediates/temp are in
+D:/NeNeCommander/outputs/search-design-20261130/ranking-03. No product/package change,
+filesystem or Clipboard read, host input or network dependency restore occurred.
+The primary native28 was still running, so elapsed helper time is not a representative
+performance measurement. No performance threshold/default is accepted.

@@ -14,8 +14,10 @@ owner with533/534. No automatic recursive scan, new mutation execution, clipboar
 interaction or host input is authorized by this document. Existing continuous work
 instructions govern execution; this proposal is not independent permission.
 
-The first synthetic prototype can measure ranking and stale-result ownership without
-filesystem reads. Actual content/provider/native proof remains unperformed. Claude
+Synthetic ranking03/05 now passes15,837 checks including7,905 exhaustive short
+pairs and explicit Unicode/boundary cases. Read the proposal for exact semantics
+and limits: no highlight alignment, generation ownership or performance acceptance.
+Actual content/provider/native proof remains unperformed. Claude
 consultation is unavailable untilDecember1,01:00JST due to the recorded service
 usage limit; no advice or visual acceptance exists. Final visual styling requires
 the established handoff, using existing semantic tokens.
@@ -25,3 +27,6 @@ edit/build/test its frozen inputs while native28 runs. Clipboard561 is separate.
 No cleanup is due: retain this unfinished worktree and evidence, including failures.
 At eventual completion follow the global exact-path/unique-evidence/link/reference
 checks and preserve branch/commits and unrelated work.
+
+Retain D:/NeNeCommander/outputs/search-design-20261130/ranking-03 and the original
+failed preparation03 plus corrected04/run05. Product files remain unchanged.
