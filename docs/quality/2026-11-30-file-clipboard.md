@@ -208,3 +208,21 @@ work continues under the existing continuous-development instruction.
 Independent read-only review16 finds no required correction in codec13/native14 API
 widths, Unicode layout, HGLOBAL ownership or bounded claims. It performs no build,
 execution, edit or Clipboard access and does not add runtime compatibility evidence.
+
+## Proposed capture/completion contract — 09:11 JST
+
+The [boundary proposal](../design/2026-11-30-file-clipboard-contract.md) records exact
+active-destination capture before await, one operation/continuation owner, bounded
+all-or-none import and source-qualified notification. It explicitly distinguishes
+Succeeded with Skip or SourcePartiallyDeleted from whole-offer Move completion.
+Notification failure cannot retry file effects or authorize source deletion. Transport,
+STA/lifetime/shutdown races, live Explorer and final visuals remain unresolved; this
+is not an accepted ADR or product implementation. Independent read-only review19
+finds no required correction, without execution or edits.
+
+Command reconciliation20 preserves original13/14 metadata where PowerShell joined
+three display-command strings into one array element, and records their exact three
+structured command/argument arrays separately. Actual executions, logs and exits are
+unchanged, so no diagnostic is rerun. Text review17 first found one trailing blank
+line; CRLF/EOF-only normalization then passes diff-check. Local documentation commit
+eab9fd6 passes normal commit hooks (112rules/security24), without product tests or CI.

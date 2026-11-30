@@ -46,3 +46,11 @@ stays bounded and ends at the double-null list terminator despite allocation pad
 The copied normal Domain parser/comparer and all path-source hashes are recorded.
 No production edit/build, global clipboard/OLE call or frozen native28 input changed.
 The three diagnostic source/output trees and failed12/13 remain unique evidence.
+
+Boundary proposal docs/design/2026-11-30-file-clipboard-contract.md is now prepared
+and independently read-only reviewed19with no required correction. It is not an
+accepted ADR. Source-qualified full-Move notification must exclude Skip/partial
+source retention; transport/apartment/stop/live Explorer proof remains unresolved.
+Reconciliation20corrects only joined display-command metadata for13/14by supplying
+structured arguments. Original results remain. Local docs checkpoint eab9fd6 uses
+normal hooks; later proposal/record additions await the next documentation commit.
