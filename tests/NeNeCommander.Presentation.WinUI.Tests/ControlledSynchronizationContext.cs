@@ -11,7 +11,20 @@ internal sealed class ControlledSynchronizationContext : SynchronizationContext
     private readonly Lock _sync = new();
     private readonly TaskCompletionSource _posted = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    private TaskCompletionSource _nextPost = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     internal Task Posted => _posted.Task;
+
+    internal Task NextPosted
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _nextPost.Task;
+            }
+        }
+    }
 
     public override void Post(SendOrPostCallback callback, object? state)
     {
@@ -19,6 +32,7 @@ internal sealed class ControlledSynchronizationContext : SynchronizationContext
         {
             _pending.Enqueue((callback, state));
             _ = _posted.TrySetResult();
+            _ = _nextPost.TrySetResult();
         }
     }
 
@@ -28,6 +42,10 @@ internal sealed class ControlledSynchronizationContext : SynchronizationContext
         lock (_sync)
         {
             work = _pending.Dequeue();
+            if (_pending.Count == 0)
+            {
+                _nextPost = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
         }
         work.Callback(work.State);
     }

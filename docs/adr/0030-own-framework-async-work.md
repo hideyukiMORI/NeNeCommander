@@ -34,6 +34,28 @@ The App composition root supplies one defect callback that rethrows the preserve
 - ADR-0058 adds one exception to the overlap rejection: while work runs, `TryStartIntent` admits a single `Escape` interrupt beside it, with its own token, and rejects every other overlap; `StopAsync` cancels and awaits both, and a defect in either blocks every later start.
 - ADR-0071 makes Stop terminal and corrects the host lifetime assumption above: ordinary `AppWindow.Closing` is synchronously cancelled, one `WindowShutdownOwner` uses this same ownership mechanism to drain, and the final `Window.Close` runs only afterwards. Starting the drain from the final window's `Closed` event did not guarantee message-loop survival.
 
+## Starting ownership clarification — November 30, 2026 (Issue 601)
+
+The existing owner reserves each ordinary or Escape run before calling its cancellation
+source factory or work factory. Its existing completion barrier includes that starting
+phase. Stop during cancellation allocation prevents unstarted work from being invoked;
+Stop reentered by an already invoked work factory retains and drains the actual returned
+task. Synchronous throw/null rejection stays with the synchronous caller while releasing
+the reservation and any allocated resource. No proxy task delays actual completion or
+fault observation, and no caller-specific gate or second ownership route is introduced.
+
+Completion already claimed by the owner is not pending work: cleanup reentry cannot
+cancel a disposed source or use the completing ordinary run to admit a new Escape.
+Both admission routes recheck terminal Stop after prior completion callbacks. The same
+Completion is released only after observation/disposal and reference release. This
+clarifies the guarantees above and ADR-0071 without changing their public signatures.
+
+The [focused evidence](../quality/2026-11-30-async-starting-ownership.md) records original
+negative regressions, failed intermediate cleanup cases, actual-task/context compatibility,
+and directly affected consumers. Execution cadence follows ADR-0061; the historical
+full-gate sentence below does not require unrelated tests for this bounded correction.
+Actual current-host reachability and physical system-close behavior are separate evidence.
+
 ## Rejected alternatives
 
 - Retain raw task fields and inspect them only at process shutdown: defects could remain unobserved for the entire session.
