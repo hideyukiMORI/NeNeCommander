@@ -99,3 +99,47 @@ CsWinRT-cache path did not exist; the framework reference restored offline from 
 existing Windows SDK package instead. No package install or product files changed.
 There is still no large-image/header-bomb, EXIF/color/alpha matrix, real file/provider,
 cancellation/shutdown, process-memory or native on-screen display proof.
+## Explicit WIC reference ownership — November 30, 11:00 JST
+
+A separate immutable source39/run40 probe uses the existing repository pattern of
+GeneratedComInterface, UniqueComInterfaceMarshaller and ComObject.FinalRelease with
+explicit PNG1 and PNG2 classes. It replaces no production API. Microsoft documents
+that the unique marshaller requests a unique wrapper and FinalRelease releases that
+wrapper's owned references; the call has no effect for a non-unique wrapper.
+Sources: [unique marshaller](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshalling.uniquecominterfacemarshaller-1?view=net-10.0),
+[FinalRelease](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshalling.comobject.finalrelease?view=net-10.0),
+[WIC decoder interface](https://learn.microsoft.com/en-us/windows/win32/api/wincodec/nn-wincodec-iwicbitmapdecoder).
+Installed SDK wincodec.h GUIDs, slot order and widths, including frame inheritance,
+are retained by header hash and independently reviewed. Unused COM members are not
+validated by execution.
+
+All 202 attempts finish with 1,174 asserted conditions. There are 514 wrapper
+acquisitions and 514 completed FinalRelease calls; frame, decoder and stream unwind
+in reverse order. Each of the two classes has six controlled managed exception points
+after acquisition/processing. These prove that particular finally path, not native
+API failure injection, marshaller/OOM failure, FinalRelease failure or real cancellation.
+Native malformed-prefix rejections also unwind. These counters are not native reference
+counts or measurements of internal retained/peak allocation and do not prove no leak.
+
+Both classes decode the three complete tiny fixtures exactly. For each 91-byte PNG,
+42 prefixes reject, 28 decode different pixels and 21 decode exact pixels; altered
+IHDR CRC also decodes exact pixels. The caller limits allocation to the expected tiny
+width/height and at most 16 pixels. No arbitrary-image, transparency/color/orientation,
+large header, multi-frame, multithread, provider, native display or shutdown proof is
+claimed. Empty stderr in this probe does not erase the earlier wrong-codec diagnostic
+or establish a general diagnostic/privacy contract.
+
+Restore/build/run each exit 0; build has 0 warnings/errors. Exact command:
+`pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-wic-owner-40.ps1`.
+Original source39/prepared39/stages40/result40/stderr40 remain immutable. Readback41
+matches all six source/config hashes and independently aggregates the original result.
+Review42 requires no correction within these explicit limits. Output is retained at
+D:/NeNeCommander/outputs/search-design-20261130/wic-owner-39. No product build/test,
+package addition or remote write occurred.
+
+Engineering inference: explicit WIC unique-reference ownership is a feasible candidate
+for a deterministic caller lifetime and should be considered before relying on opaque
+WinRT decoder collection. It does not yet select the production codec, prove native
+memory limits or provide image integrity validation. The proposed ADR still requires
+one selected production mechanism, supported formats/recovery policy, bounds and native
+lifecycle/fault/provider acceptance; these experiments are alternatives, not two routes.

@@ -201,6 +201,11 @@ verdict. Reject reader byte-cap truncation before image decode. Choose and prove
 stricter format validation or qualified recovery policy before activation. Projected
 decoder/provider objects lack IDisposable, and invalid-codec diagnostics reached stderr;
 native lifetime/memory and diagnostic/privacy behavior remain explicit acceptance gaps.
+The separate WIC39/40 experiment uses the existing unique COM wrapper mechanism and
+completes every caller FinalRelease with reverse managed-exception unwind. This is a
+candidate for explicit reference ownership, not native memory/leak proof or an accepted
+production API. Select one mechanism after fault/lifetime/bounds proof; retain the
+partial-image recovery finding for either candidate.
 See the [API feasibility record](../quality/2026-11-30-shared-preview-api.md).
 
 ### Input and design handoff

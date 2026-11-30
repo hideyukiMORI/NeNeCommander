@@ -183,3 +183,27 @@ privacy/diagnostic acceptance gap. No filesystem image, URI, UI input/rendering 
 product test/build/dependency change ran. Unchanged earlier proof is not rerun.
 The original missing optional cache-path read is recorded; offline framework restore
 used the existing SDK cache. All generated artifacts stay under the known D roots.
+
+## Explicit native image reference ownership — November 30, 11:00 JST
+
+[WIC source39/run40/readback41/review42](../quality/2026-11-30-shared-preview-api.md)
+adds an isolated comparison using the repository's existing unique COM wrapper pattern.
+The 202 attempts pass 1,174 conditions, with 514 acquired wrappers and 514 completed
+FinalRelease calls. Six managed exception points for each fixed codec unwind acquired
+references in reverse order. ABI/source review requires no correction within the tiny
+single-threaded fixture scope. All six immutable input hashes match; restore/build/run
+exit 0 and build is warning/error-free. Original stages, source and stderr are retained.
+
+These are wrapper-call counts, not native memory/refcount/leak observations. Injection
+occurs after acquisition/processing, not within the native call or cleanup. Both codecs
+retain the original partial-input recovery behavior; decoded does not mean valid PNG.
+No product/API selection, content-provider/desktop access, image integrity validation,
+native memory acceptance, external write or redundant product verification occurred.
+The exact command and primary API sources are in the linked quality record.
+
+A read-only shell probe initially encountered Git's owner mismatch under the restricted
+identity; per-command safe.directory for the already-known owned worktree resolved the
+inspection without changing global configuration. A large raw-result read was truncated;
+readback41 instead aggregates original JSON and hashes all inputs. No result was lost
+or rerun to hide the reporting issue. Main and accepted directory-merge payload83eaaab
+remain unchanged, with its previously rejected publication still awaiting the answer.
