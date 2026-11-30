@@ -253,3 +253,30 @@ claim that the independent experiments establish production admission.
 Final diff review initially reported extra blank lines at EOF in the highlight and
 daily report documents. Both are corrected before staging; the original check was not
 a product failure and no product verification was repeated.
+
+## Same-source ranking composition — November 30, 11:31 JST
+
+[Pipeline59/60](../quality/2026-11-30-search-scheduling.md) now connects admission,
+lossless preparation, query plan, ranking, full stable sort and exact-generation
+installation over one immutable candidate capture. It passes409,821 assertions,
+430 complete oracle runs and110 cancellation positions spanning all17 phases.
+Total-work limits cover16 post-start phases and exact/one-short completion. Original
+candidate identity and all matches survive ordering; stale A/B/A, equal-label new
+sources, retired generations and duplicates cannot install results.
+
+Three cold pipeline datasets produce27 measurement rows. At2,048 ticks per slice,
+10,000 representative prefix/gapped medians are5.5635/49.3911ms, and100 maximum-length
+gapped names take624.1213ms. Source capture and UI remain excluded. Largest observed
+slice across all rounds is2.5072ms, not a time guarantee; array initialization, GC and
+scheduling remain. Allocation is cumulative, not peak memory. All numeric limits are
+experimental, and4096 label units must be reconciled with long history paths before
+product use. No source-cache/performance acceptance is implied.
+
+Initial57/58 failed compilation with CS9124 before execution. Original failure61 and
+all inputs remain;59 changes one Count property reference only. Offline restore/build/run60
+then pass, build0warnings/errors. Readback62 matches all ten inputs and exact correction;
+independent review63 requires no correction within scope. Exact commands, timing and
+limits are in the linked record. No product code/build/test, native UI/provider access,
+dependency, CI, public push or cleanup occurred. Existing AsyncWorkOwner source/tests
+have been inspected for the next actual async composition proof; no such success is
+claimed yet. #560 publication remains pending for unchanged83eaaab.

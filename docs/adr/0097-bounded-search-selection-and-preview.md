@@ -106,10 +106,14 @@ work limit, stop that query and expose no partial ranking as complete or old que
 current. Never silently discard an expensive candidate. Actual numerical limits and
 messages still require complete-pipeline measurements and design handoff.
 
-The synthetic44/45 cursor and47/48 budget cases support these work boundaries only;
-preparation, ordering/top results, UI scheduling and real concurrent cancellation remain
-unproved. A completed result still needs exact generation qualification after retirement;
-the calculation's cancellation token is not that authority. See
+The earlier44/45 cursor and47/48 budget cases cover their isolated work boundaries.
+A completed result still needs exact generation qualification after retirement;
+the calculation's cancellation token is not that authority. Subsequent59/60 composes
+same-source admission, lossless preparation, query planning, ranking and full sorting
+with an exact-generation publication owner in a synchronous helper. It supports the
+proposed ownership split but does not establish actual AsyncWorkOwner/host integration,
+memory/real-time guarantees or product numerical defaults. Reconcile the helper label
+limit with canonical history paths up to32767 units before accepting all source kinds. See
 [scheduling evidence](../quality/2026-11-30-search-scheduling.md).
 
 ### Owned work and shutdown

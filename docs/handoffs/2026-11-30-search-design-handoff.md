@@ -8,7 +8,7 @@ awaiting hide's explicit answer after automatic review rejected its public push.
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous save727325e.
+- Branch: docs/536-search-design; base main75d22c9; previous savef6fcd95.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
 - Read the dated proposal, both quality records and daily report before continuing.
 
@@ -50,7 +50,20 @@ Review54 requires no correction in scope. Admit is independent of SliceJob const
 source admission/preparation must bind one immutable source. A call ending exactly at
 the total cap can remain Pending until the next Advance observes WorkLimitReached.
 Candidate UTF16 totals exclude query and are not byte/memory limits.48 and52 remain
-separate; a composed lossless/admission/budget/sorting pipeline is the next useful proof.
+separate; their missing lossless/admission/budget/sorting composition is addressed by
+subsequent59/60 below within its stated synchronous scope.
+Subsequent59/60 now composes the same actual immutable candidate capture through
+admission, lossless token preparation, KMP plan, unchanged44cursor, full stable merge
+sort and exact QueryRequest installation.409821assertions,430complete runs,110cancel
+positions/all17phases,16post-start work-limit phases and27cold measurements pass.
+Capture remains preexisting, UI/provider/real concurrent cancellation/peak memory absent.
+At2048ticks, representative10kprefix/gapped medians5.5635/49.3911ms; maxgapped100
+624.1213ms. Largest observed slice2.5072ms across27; allocation1tick is not time bound.
+Initial57/58CS9124buildfailure retained;59one Count property reference correction.
+Readback62teninputs/source delta/cursor parity; review63no correction in scope.
+No source cache or accepted limits. Reconcile4096helperlabel with32767canonicalhistory
+paths before product use. Next meaningful proof is actual AsyncWorkOwner composition,
+not another claim that the synchronous helper establishes host behavior.
 Read the scheduling and updated highlight records before further changes.
 
 ## Next work and invariants
@@ -94,7 +107,7 @@ or retry push/draft PR/main integration without the pending answer. Clipboard561
 separate at a678ce4 with proposal/isolated diagnostics only. Main/Preview and unrelated
 unfinished worktrees remain untouched.
 
-Keep source03/07/11/13/18/23/28/33/39/44/47/51, all original results including failures, and output
-ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47 and ranking-utf16-51. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28/33/39/44/47/51/57/59, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47, ranking-utf16-51 and ranking-pipeline-57/59. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.

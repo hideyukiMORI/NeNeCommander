@@ -101,3 +101,93 @@ the same immutable source; this composition is still unproved. Cumulative text c
 candidate UTF-16 units only, with the query bound separate. Experiments48 and52 are
 separate: no combined lossless-tokenizer/budget pipeline or real provider/WinUI proof
 is implied. The same review confirms the exact-limit-next-call observation noted above.
+
+## Composed immutable-source pipeline57/59 /60 — November 30, 11:31 JST
+
+This subsequent standalone experiment closes the earlier gap between independent
+admission, lossless tokenization and query budget experiments. One existing immutable
+CapturedSource supplies stable candidate objects to its QueryRequest. The pipeline
+checks count, each label length and cumulative UTF-16 units before preparing any
+candidate. It reads that exact same source throughout preparation, ranking and result
+construction; an external mutable source array cannot rewrite this capture afterward.
+
+All17 phases share one total-tick counter and bounded Advance calls: admission, bounded
+array allocations, lossless label/query token preparation, incremental KMP table,
+unchanged cursor44 ranking, bottom-up merge ordering and final publication. Each tick
+has at most one tokenization, scalar comparison or rank comparison; a rank comparison
+uses a fixed five-key tuple (tier,gaps,start,length,captured ordinal). Candidate/phase
+transitions and output assignments count too. Every matched candidate is sorted and
+retained; there is no top-K omission or partial order labelled complete. Results retain
+the exact captured candidate objects. Count-bounded access never exposes unused array
+capacity, and no mutable result array is returned.
+
+PreparedText now has an explicit logical token count: its allocated offset array may
+have capacity for every UTF-16 unit, while valid surrogate pairs occupy one token.
+An unpaired unit stays literal. Query construction can leave its KMP table unbuilt so
+the same bounded pipeline fills it incrementally. The original cursor44 bytes match
+exactly; baseline comparison/reference code remains separate from the new pipeline.
+
+The actual result binds the exact QueryRequest. A serialized PublicationOwner accepts
+it once only while that request is current. A/B/A text, a new source with equal labels,
+retirement and duplicate installation refuse the old result. This proves these concrete
+synthetic objects, not equivalence to CommanderSession or native callback delivery.
+Source capture is a preexisting fixture operation outside the measured pipeline; it
+models an immutable application snapshot rather than an atomic copy of mutable provider
+state. Production source capture and action qualification still need their own proof.
+
+Original60 passes409,821 assertion evaluations. Its correctness block has430 complete
+pipeline runs, binary brute and independent raw-token oracles, every permutation of a
+four-item set, duplicate labels, empty/malformed/Unicode cases and four typed source/query
+admission failures. One110-tick sequence checks cancellation before every tick over all
+17 phases. Positive total caps cover the16 phases after the first tick, exact completion
+and one-short boundaries; observed cancellation takes precedence at an exact cap.
+Finished/limited/cancelled states expose no further mutable work. Negative result indexes
+and unused capacity are refused. The same snapshot's recorded operation counts agree
+with the independent baseline's token/query-plan/scalar-comparison counts.
+
+## Cold pipeline observations
+
+Source capture and reference oracle construction occur before timing. Unlike45,60
+includes cold per-query preparation, query plan, all ranking, full sort, job/result
+allocations and publication. Three rounds per dataset/slice, child tiering/PGO controls,
+ordinary contention and GC remain. These are not native UI or accepted performance
+budgets. Original27 rows and62 aggregates retain all256/2048/8192-slice results.
+
+| Dataset, at2,048 ticks/slice | Total median | Largest observed slice | Pipeline allocation | Total ticks |
+| --- | ---: | ---: | ---: | ---: |
+|10,000 representative prefix |5.5635ms |1.4793ms |2,960,736B |690,050 |
+|10,000 representative gapped |49.3911ms |2.1837ms |2,960,720B |3,830,048 |
+|100 maximum-length gapped |624.1213ms |0.5196ms |1,653,384B |53,685,205 |
+
+Across all27 rounds the largest observed slice is2.5072ms. The slice's recorded starting
+phase is not attribution of the time to that phase: a call can cross phases, allocate
+or encounter a GC/scheduling pause. An array allocation consumes one tick but its zeroing
+cost scales with its separately bounded length. The work-unit proof is not a real-time
+or peak/live-memory guarantee. This candidate prepares from scratch for each query;
+source-level reuse/caching and its lifetime are not implemented or measured here.
+No prior warm-query timing is relabelled as this cold complete pipeline.
+
+## Original failure, correction and review
+
+Initial57/run58 restores successfully but fails compilation with CS9124: CompletedRanking
+captures primary constructor count while also initializing Count. No correctness or
+measurement run occurs in58. Immutable59 changes only At's count reference to Count.
+Original57, stage/build58 and failure61 remain. Run60 restore/build/run exit0 with
+0warnings/errors;62 matches all ten inputs, the one-only correction from57 and the
+unchanged original44 cursor. Independent read-only review63 finds no required correction
+within this declared scope. Exact commands:
+
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-ranking-pipeline-58.ps1` — original build failure.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-ranking-pipeline-60.ps1` — corrected standalone proof.
+
+Outputs ranking-pipeline-57/59 and all original source/evidence are retained. No product
+build/test, dependency, native provider, desktop operation, external write or cleanup
+occurred. Existing AsyncWorkOwner was located in Presentation/Lifecycle after an initial
+App/Composition path lookup; its actual source/tests are the basis for the next owner
+composition investigation, not evidence established by this synchronous pipeline.
+
+Before product acceptance, reconcile helper4096 label units with all declared sources,
+including canonical history paths up to32767 units, rather than adopting the helper cap
+as a silent compatibility reduction. Numerical source/query/work/storage limits,
+existing AsyncWorkOwner composition, actual scheduling, shutdown/fault/reentry, display
+and content preview remain. ADR0097 remains proposed and the full536 scope is open.
