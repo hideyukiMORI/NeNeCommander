@@ -280,3 +280,35 @@ limits are in the linked record. No product code/build/test, native UI/provider 
 dependency, CI, public push or cleanup occurred. Existing AsyncWorkOwner source/tests
 have been inspected for the next actual async composition proof; no such success is
 claimed yet. #560 publication remains pending for unchanged83eaaab.
+
+## Actual owner corrections and canonical reproduction — November 30, 12:16 JST
+
+Original66/67 added actual AsyncWorkOwner composition and passed its 10 cases /
+104 assertions. Independent review68 nevertheless found early preview eligibility
+with pane Escape still active and lost individual failures from direct Window Stop.
+Both originals remain. Immutable70/71 corrects these in the experimental coordinator,
+passing 13 cases / 135 assertions with clean builds. Three added cases isolate held
+and faulted interrupts plus all three Stop callback failures. Control72/73 reinstates
+the exact original coordinator and detects both intended defects with expected exit1.
+Read-only review78 finds both corrections closed within this limited scope.
+
+Direct canonical-owner experiment74/75 separately reproduces starting ownership gaps:
+Stop inside ordinary factory, nested ordinary TryStart, and Stop inside Escape factory.
+Three findings / 14 assertions demonstrate the defects; all held work is subsequently
+released and token disposal verified. Main d6ab04a's owner matches the experiment bytes.
+This is no host reachability or product acceptance claim. Issue601 records the required
+common-owner correction; external admission TCS gates remain experimental only.
+
+The scheduling quality section records all exact runner names, outcomes, negative
+controls, original failures, input hashes and remaining acceptance. Readback77 verifies
+15/16/17/9 input sets for66/70/72/74. Original66's two DLL references use the permanent
+relocation map after560 cleanup; new experiments reference those exact preserved DLLs.
+No product build/test, UI/provider, dependency, accepted ADR or visual change occurred.
+Issue601 creation is the only external write in this search segment. Search docs remain
+local; normal hooks and document checks are the only repository verification.
+
+Separately, hide approved560 publication. PR598 merged the exact accepted83eaaab into
+main1d24810; PR600 records completion as main d6ab04a. The560/599 worktrees and original
+560 output paths are removed after permanent raw preservation; no cleanup hold remains.
+All search536 and clipboard561 unfinished artifacts remain. The main handoff records
+that completed task and must supersede earlier pending-publication statements here.

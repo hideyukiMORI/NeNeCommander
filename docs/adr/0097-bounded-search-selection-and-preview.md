@@ -120,6 +120,10 @@ limit with canonical history paths up to32767 units before accepting all source 
 
 Reuse the existing AsyncWorkOwner mechanism for owned asynchronous pumps; do not
 replace its ordinary-command/Escape contract with a general overlap permission.
+Before product integration, correct its starting-ownership gap through Issue601:
+register ownership before external factory execution, and include starting work in
+Stop's await/observation/disposal contract. Reproduction74/75 establishes the gap;
+the helper's external admission TCS is not a permanent caller-side workaround.
 Declare one ranking lane and one shared content-preview lane, each with at most one
 active request and one replaceable latest pending request. Query/selection edits are
 qualified synchronous scope transitions, analogous to existing declared synchronous
@@ -139,7 +143,9 @@ Ranking may progress while a cancelled preview read is blocked. At normal window
 close, first set one common stopping phase that closes all host/scope/lane admission
 and invalidates every pending action. Then start Stop for pane work and both lane
 pumps before awaiting any one of them; observe all outcomes even if cancellation
-callbacks or a stop fail. Only after all are observed run existing settings finalization
+callbacks or a stop fail. Preserve each independent failure in recorded/returned
+outcomes; a single exception propagated from await WhenAll is not all-outcome evidence.
+Only after all are observed run existing settings finalization
 in the required finally path. Final close remains behind successful complete drain. No
 physical thread abortion, forced timeout success or dropped old task is permitted.
 Actual callback delivery, cancellation/observer/disposal failures and arbitrary
@@ -189,12 +195,17 @@ only then can a later admitted preview/query lifetime create fresh instances of 
 same mechanism. Do not restart a stopped/faulted owner or keep a per-query owner list.
 The shared preview admission stays suspended through dispatch/action completion, or
 through cancelled/invalidated-action cleanup. Only after that terminal result and all
-old pumps have drained may the current pane request a fresh preview. Merely hiding the
+old pumps and pane ordinary/interrupt work have actually drained, with no observed
+owner fault, may the current pane request a fresh preview. Merely hiding the
 picker is never a preview-resume trigger.
 
 This is the proposed atomic integration contract, not something lifetime19 proved.
 Its PendingSelectionAction, common phase guard, lane start/stop and final-qualified
 handoff require direct race/reentry/fault tests before acceptance or production use.
+Experimental70/71 now exercises actual owner tasks in a synthetic coordinator and
+passes13 cases/135 assertions; controls72/73 detect the two corrected68 defects.
+This does not establish real host integration or solve canonical starting ownership.
+See the scheduling record and independent review78 for the exact scope and limits.
 ### Shared preview boundary
 
 One Application preview owner serves both pane and picker. The active picker owns

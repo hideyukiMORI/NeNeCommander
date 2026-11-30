@@ -191,3 +191,107 @@ including canonical history paths up to32767 units, rather than adopting the hel
 as a silent compatibility reduction. Numerical source/query/work/storage limits,
 existing AsyncWorkOwner composition, actual scheduling, shutdown/fault/reentry, display
 and content preview remain. ADR0097 remains proposed and the full536 scope is open.
+
+## Actual owner composition66/70 and canonical starting gap74 — November 30, 12:16 JST
+
+Original66 compiles the byte-identical current Presentation/Lifecycle/AsyncWorkOwner
+with the already-built normal Application/Domain assemblies and unchanged pipeline59.
+The synthetic coordinator owns pane ordinary/interrupt work plus ranking and preview
+lanes. A common phase closes admission before lane cancellation; the pending action
+waits for both lane completions, then revalidates exact fixture context and dispatches
+once. Window Stop closes all admission and runs settings finalization after drain.
+
+Original67 builds with zero warnings/errors and passes 10 cases / 104 assertions:
+success/reentrant admission/action Escape, pending Escape, changed context, Window
+Stop from a cancellation callback, two worker failures, two cancellation-callback
+failures, ordinary-owner occupation, and actual pipeline complete/cancel/stale results.
+These results remain valid for those cases only. Independent review68 requires two
+corrections: preview eligibility ignores remaining pane work/faults, and direct Stop
+loses individual failures through its one `await Task.WhenAll` exception path. Original
+66/67 is retained and is not relabelled as accepted after the later correction.
+
+Immutable70 fixes the experimental coordinator. Fresh preview eligibility now checks
+terminal phase, all three owners' actual work completion and every owner fault. Direct
+Window Stop starts all three Stop tasks, observes each outcome independently, retains
+all failures and returns an AggregateException only after all three outcomes complete.
+The settings-finally path remains after that observation. No product source changes.
+
+New cases isolate action completion while Escape remains held, a faulting Escape
+following successful action completion, and three independent cancellation-callback
+failures during direct Window Stop. The latter confirms Stop/finalization cannot finish
+while the last lane is held, and checks exact exception identities in both returned
+task and records. Existing test assertions now wait for actual pane observation/disposal
+rather than equating the submission-body finally signal with owner completion.
+The fixture polls an actual predicate with a failure-only diagnostic limit; no elapsed
+wait is treated as successful product completion.
+
+Run71 passes 13 cases / 135 assertions, restore/build/run exit0, zero build warnings
+or errors. Separate immutable control72 restores the exact original66 coordinator and
+retains the new tests. Both focused runs73 fail at the intended assertions: held Escape
+incorrectly permits resume, and direct Stop omits other exact errors. Expected exit1
+and exact error messages are retained; the diagnostic wrapper catches and records
+those exceptions without an uncontrolled process crash. Controls are sensitivity
+proof, not passing product tests. Independent read-only review78 confirms both review68
+findings are closed in the limited experiment, with no additional required correction.
+
+### Canonical owner finding, still uncorrected
+
+The actual owner invokes a work factory before assigning `_run` or `_interrupt`.
+The experimental coordinator's asynchronous admission signals defer external work
+until TryStart returns, so this helper does not prove that canonical starting gap safe.
+Do not distribute caller-specific gates as a permanent product workaround or replace
+UI execution with Task.Run. Common ownership must be established before external
+factory execution, preserving ordinary/Escape admission, synchronous throw/null
+semantics, synchronization context, observation and disposal.
+
+Standalone74 uses the byte-identical owner from both search's source and current
+main d6ab04a, directly through its public factories without coordinator gates. Original
+run75 reproduces three concrete contract gaps with 14 assertions:
+
+- Stop inside an ordinary factory completes successfully before the subsequently
+  registered work finishes; its token was not cancelled.
+- Nested TryStart accepts both ordinary factories. The outer assignment overwrites
+  the inner ownership; Stop finishes with the inner admitted task still held.
+- Stop inside an Escape factory captures ordinary work only. After ordinary completion,
+  Stop finishes while the accepted Escape task remains held and uncancelled.
+
+All held diagnostic tasks are then released and exact token disposal counts verified.
+The successful diagnostic exit means the defects reproduced, not that owner behavior
+passed. Current CommanderWindow/Session reachability and real-world frequency remain
+unproved. [Issue #601](https://github.com/hideyukiMORI/NeNeCommander/issues/601) records
+these findings and requires focused product regressions/caller review before a separate
+canonical correction. No product fix is included in this search-design checkpoint.
+
+### Inputs, relocation and scope
+
+Readback77 matches original66's 15 inputs (two through an explicit relocation),
+corrected70's 16, control72's 17 and canonical74's nine inputs. The actual owner bytes
+and pipeline input copies remain unchanged. Original66 source/result/manifests remain
+immutable. During560 completion, its normal DLLs moved with their original directory
+objects to `D:/NeNeCommander/evidence/directory-merge-20261130/completed-directory-merge-64/worktree-ignored/src/`.
+Record `search-dependency-relocation-66.json` in that evidence root provides both full
+old/new paths and original hashes. New70/72/74 use those permanent paths; no product
+rebuild was needed. Original old paths require that map for later reconstruction.
+
+Exact execution entries, under D:/NeNeCommander/evidence/search-design-20261130:
+
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-async-67.ps1`: original limited 10-case result.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-async-71.ps1`: corrected 13-case result.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-async-control-73.ps1`: two expected failures.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-owner-starting-75.ps1`: three canonical defect reproductions.
+
+Each stages file preserves expanded dotnet arguments, start/end timestamps and exit
+codes; original stdout/stderr/build logs are retained. A shell wildcard path lookup
+for ADR0097 initially failed; `rg --files` located the exact paths before reading them.
+No product build/test, native provider, desktop/UI operation, dependency or visual
+change was made. Issue601 creation is the only external write in this search segment;
+search536 source/docs remain local. Folder merge598/600 publication and cleanup were
+separate explicitly approved work, completed at main d6ab04a.
+
+This remains a synthetic qualified-context coordinator over actual Task/CTS owners,
+with controlled interleavings. It does not establish CommanderSession availability,
+WinUI dispatch, all source/action routes, per-query coalescing pump, arbitrary concurrency,
+native payload lifetime or a live-memory bound. The ten-second diagnostic guard fails
+an unfinished run; it never converts incomplete drain into success. ADR0097 remains
+proposed, with limits, native preview, actual source/action migration and design handoff
+still required. Issue536's complete picker/source/preview scope remains open.

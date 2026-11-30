@@ -1,14 +1,14 @@
 # Search design handoff — November 30, 2026
 
 Status: proposed local engineering design; no product activation or accepted ADR.
-Continuous milestone work remains active. Directory-merge publication is separately
-awaiting hide's explicit answer after automatic review rejected its public push.
+Continuous milestone work remains active. Directory merge is integrated and cleaned
+through PR598/600; main is d6ab04a, with no further Preview and no cleanup hold.
 
 ## Current work
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous savef6fcd95.
+- Branch: docs/536-search-design; base main75d22c9; previous saved checkpoint98f9881.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
 - Read the dated proposal, both quality records and daily report before continuing.
 
@@ -62,9 +62,38 @@ At2048ticks, representative10kprefix/gapped medians5.5635/49.3911ms; maxgapped10
 Initial57/58CS9124buildfailure retained;59one Count property reference correction.
 Readback62teninputs/source delta/cursor parity; review63no correction in scope.
 No source cache or accepted limits. Reconcile4096helperlabel with32767canonicalhistory
-paths before product use. Next meaningful proof is actual AsyncWorkOwner composition,
-not another claim that the synchronous helper establishes host behavior.
+paths before product use. Subsequent actual-owner experiments below establish their
+limited Task/CTS cases, not production host behavior.
 Read the scheduling and updated highlight records before further changes.
+
+## Actual owner correction and immediate follow-up
+
+Original66/67 passes10 cases/104 assertions but review68 requires two corrections.
+Immutable70/71 closes them: preview eligibility checks all ordinary/interrupt owner
+completion and faults, and direct Window Stop individually retains all three errors
+before Aggregate/finally. It passes13 cases/135 assertions; original-coordinator72/73
+fails the two intended controls. Read-only review78 finds no additional correction.
+Readback77 matches all15/16/17 inputs, with original66's two DLL paths relocated.
+
+Canonical74/75 separately reproduces three starting gaps in the unchanged actual
+AsyncWorkOwner, byte-equal to current main: Stop from ordinary factory returns early,
+nested TryStart loses the inner run's ownership, and Stop from Escape factory omits
+that interrupt. All diagnostic tasks are released and token disposal verified.
+Three findings/14 assertions are defect reproductions, not a passing product verdict.
+Host reachability/frequency is not proved. Issue601 owns the separate product fix.
+
+Next: read current main's owner callers and normative lifetime contract, then implement
+Issue601 in its own D-side worktree from current main. First add focused negative
+regressions for these orders; establish starting ownership inside the single owner,
+not caller TCS gates or Task.Run. Preserve sync throw/null, UI SynchronizationContext,
+one Escape, stop observation and disposal. Select only affected owner/caller proof.
+Do not change536 production or accept ADR0097 merely because its helper passes.
+
+New70/72/74 reference the permanent original Application/Domain DLLs under
+D:/NeNeCommander/evidence/directory-merge-20261130/completed-directory-merge-64/worktree-ignored/src/.
+The exact old/new paths and hashes are in that root's search-dependency-relocation-66.json.
+Original66 remains immutable and needs that map for reconstruction. All source/results,
+including controls and failed expectations, remain. No probe process is pending.
 
 ## Next work and invariants
 
@@ -102,12 +131,13 @@ overage is authorized by that failure.
 
 ## Other work and retention
 
-Directory merge560 is accepted and clean at83eaaab. Do not modify that approval payload
-or retry push/draft PR/main integration without the pending answer. Clipboard561 is
-separate at a678ce4 with proposal/isolated diagnostics only. Main/Preview and unrelated
-unfinished worktrees remain untouched.
+Directory merge560 is integrated by PR598; completion PR600 leaves clean main d6ab04a.
+Its original worktree and four output roots are absent after permanent preservation.
+No cleanup hold remains. Clipboard561 is separate at a678ce4 with proposal/isolated
+diagnostics only. Current search branch remains local and all its unfinished artifacts
+are retained. The explicit560 approval does not authorize a new Preview.
 
-Keep source03/07/11/13/18/23/28/33/39/44/47/51/57/59, all original results including failures, and output
-ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47, ranking-utf16-51 and ranking-pipeline-57/59. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28/33/39/44/47/51/57/59/66/70/72/74, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47, ranking-utf16-51 and ranking-pipeline-57/59, search-async-66/70, search-async-control-72 and owner-starting-74. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.
