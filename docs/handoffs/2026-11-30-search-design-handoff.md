@@ -8,7 +8,7 @@ awaiting hide's explicit answer after automatic review rejected its public push.
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous save077711d.
+- Branch: docs/536-search-design; base main75d22c9; previous save2c230a6.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
 - Read the dated proposal, both quality records and daily report before continuing.
 
@@ -49,6 +49,11 @@ Read the ADR source/action table before further decisions. Actual total-work/num
 preview limits, encoding/format selection and implementation proof remain. Decoder28/29
 passes835 checks: completed=true is not proof of actual EOF. The shared-preview API
 quality record separates official facts, engineering inference and missing native proof.
+Native33/34 now checks tiny authored in-memory PNGs only: three full images match;
+of91 prefixes,42reject/28decode different pixels/21decode exact pixels; altered CRC
+also decodes. Reject byte-cap-truncated image input. Strict/recovery policy, non-IDisposable
+decoder/provider COM lifetime, memory and native stderr/privacy remain acceptance gaps.
+Stream97/97 and SoftwareBitmap3/3 disposal do not prove those missing guarantees.
 The entire536 scope still includes picker/sources/content preview; ranking alone
 must not silently close the issue. No implicit recursive scan or all-drive index.
 Final visual styling needs the established handoff and semantic resources. Claude
@@ -62,7 +67,7 @@ or retry push/draft PR/main integration without the pending answer. Clipboard561
 separate at a678ce4 with proposal/isolated diagnostics only. Main/Preview and unrelated
 unfinished worktrees remain untouched.
 
-Keep source03/07/11/13/18/23/28, all original results including failures, and output
-ranking-03/07/11/13, lifetime-18, highlight-23 and text-decoder-28. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28/33, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28 and image-api-33. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.

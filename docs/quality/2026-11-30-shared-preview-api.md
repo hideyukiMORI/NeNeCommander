@@ -1,7 +1,7 @@
 # Shared preview API feasibility — November 30, 2026
 
-Status: read-only primary-source research plus synthetic BCL behavior; no content
-provider, BOM detector, image decoder, native preview or production activation.
+Status: primary-source research, synthetic BCL behavior and a tiny in-memory native
+codec probe. No content provider, BOM detector, on-screen preview or production activation.
 Issue536 shares this boundary with533/534. Proposed ADR0097 remains unaccepted.
 
 ## Strict text decoding and truncation
@@ -51,8 +51,51 @@ raw dimensions for the final buffer. A transform is not a guaranteed peak alloca
 limit for the native codec. Sources: [pixel retrieval](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.imaging.bitmapdecoder.getpixeldataasync?view=winrt-26100),
 [EXIF orientation](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.imaging.exiforientationmode?view=winrt-26100).
 
-The repository Infrastructure/App target already names Windows SDK26100, but no new
-WinRT call, codec creation, image allocation or native rendering ran. Before accepting
-a format/API choice, measure bounded valid/malformed/oversized fixtures, resource
-release and actual supported-platform behavior. There is no third-party dependency,
-codec installation, external-content request, renderer or visual acceptance here.
+The initial API research executed no native calls. The repository Infrastructure/App
+target already names Windows SDK26100; the subsequent33/34 probe below uses the already
+cached10.0.26100.57 platform package and no new repository dependency. Before accepting
+a format/API choice, broader bounded malformed/oversized fixture, resource lifetime
+and supported-platform proof remain required. No codec installation, external-content
+request, on-screen renderer or visual acceptance is present.
+
+## Tiny native codec observation — November 30, 10:48 JST
+
+Immutable source33/run34 uses authored PNG bytes held in memory, with explicit built-in
+PNG decoder selection, no path/URI, and a pre-pixel check requiring the exact fixture
+dimensions and at most16 pixels. The valid1x1,2x3 and4x2 images reproduce their authored
+RGBA pixels exactly. The2x3 sample is91 bytes; its prefixes0through90 produce42 rejections
+and49 decoded results. The first accepted prefix is42 bytes. Prefixes42through69
+(28 cases) have pixels differing from the full fixture;70through90(21 cases) reproduce
+its pixels while still lacking the full encoded file. An altered IHDR CRC also decodes
+with exact pixels. Invalid signature and the explicit JPEG codec applied to PNG reject.
+
+These are retained observations of native recovery behavior, not a failing product
+suite concealed by a retry. The probe intentionally records outcomes for altered
+inputs and asserts exact bytes only for authored complete fixtures. All116 asserted
+conditions pass. Restore/build/run exit0, build0warnings/errors. Read-only35 independently
+aggregates the original JSON and records its hash and final probe DLL hash.
+
+Design consequence: never feed a byte-cap-truncated image to this decoder as a complete
+preview, and never equate decoder success with complete/valid source-image integrity.
+The accepted format contract must choose and prove any stricter container validation
+or explicitly qualified recovery behavior. No custom format validator or recovery
+policy is implemented by this probe; ordinary viewer behavior is not assumed.
+
+All97 created in-memory streams and3 SoftwareBitmap instances reach their explicit
+finally disposal. The actual projected BitmapDecoder and PixelDataProvider types do
+not implement IDisposable; SoftwareBitmap does. Counters therefore do not prove native
+COM release, peak/retained memory or absence of a decoder-resource leak. Native lifetime
+and bounded repeated-selection memory remain unaccepted. Wrong-codec rejection writes
+`Not a JPEG file: starts with 0x89 0x50` to stderr; production diagnostic/privacy behavior
+must be assessed with synthetic inputs before accepting the decoder. No private image
+or filename was present in the probe.
+
+Exact command:
+`pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-image-api-34.ps1`.
+Original source33/prepared hashes, stages34 arguments/times/exits, stdout/stderr and
+observations35 remain under that evidence root. Output remains at
+D:/NeNeCommander/outputs/search-design-20261130/image-api-33. The initial optional
+CsWinRT-cache path did not exist; the framework reference restored offline from the
+existing Windows SDK package instead. No package install or product files changed.
+There is still no large-image/header-bomb, EXIF/color/alpha matrix, real file/provider,
+cancellation/shutdown, process-memory or native on-screen display proof.

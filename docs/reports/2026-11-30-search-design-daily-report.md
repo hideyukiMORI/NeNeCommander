@@ -164,3 +164,22 @@ Original lookup errors are retained, including a guessed DualPaneSession locatio
 unsupported wildcard paths; inventories/source reads corrected them before writes.
 All unfinished worktrees/output/evidence remain; publication560 still awaits its
 explicit answer and no cleanup is due.
+
+## Native preview feasibility — November 30, 10:48 JST
+
+[Source33/run34 and readback35](../quality/2026-11-30-shared-preview-api.md) now exercise
+the built-in PNG codec on authored in-memory images only, at most16pixels. Complete
+1x1/2x3/4x2 fixtures reproduce their pixels; restore/build/run pass0warnings/errors.
+Of91 truncated prefixes of the91-byte2x3 fixture,42 reject,28 return different pixels
+and21 reproduce the full pixels. An altered header CRC is also accepted. These altered
+inputs are observation cases, not asserted malformed-file rejection tests. Original
+outcomes, native stderr and116 asserted-condition successes remain retained.
+
+The ADR adds no-byte-cap-truncated-image decoding and explicitly requires a recovery
+or validation contract before accepting native decoding. Stream/image counters97/97
+and3/3 prove only explicit disposal; projected decoder/provider types have no IDisposable.
+Whole native lifetime/memory is unproved. Wrong-codec stderr is recorded as a future
+privacy/diagnostic acceptance gap. No filesystem image, URI, UI input/rendering or
+product test/build/dependency change ran. Unchanged earlier proof is not rerun.
+The original missing optional cache-path read is recorded; offline framework restore
+used the existing SDK cache. All generated artifacts stay under the known D roots.

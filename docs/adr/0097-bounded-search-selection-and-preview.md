@@ -195,6 +195,13 @@ name supported formats and the selected built-in decoder, reject invalid/oversiz
 headers before avoidable allocation and perform no external-content fetch. Native
 codec internal allocation limits are not inferred from a requested thumbnail size.
 The exact encoding/format/bounds/native API decision remains an acceptance prerequisite.
+The tiny native33/34 experiment shows that explicit BitmapDecoder can return pixels
+from a truncated PNG or altered CRC; decoder success is not a whole-image integrity
+verdict. Reject reader byte-cap truncation before image decode. Choose and prove any
+stricter format validation or qualified recovery policy before activation. Projected
+decoder/provider objects lack IDisposable, and invalid-codec diagnostics reached stderr;
+native lifetime/memory and diagnostic/privacy behavior remain explicit acceptance gaps.
+See the [API feasibility record](../quality/2026-11-30-shared-preview-api.md).
 
 ### Input and design handoff
 
