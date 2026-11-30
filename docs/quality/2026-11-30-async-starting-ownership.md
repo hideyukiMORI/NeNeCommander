@@ -205,3 +205,12 @@ pwsh -NoProfile -File D:/NeNeCommander/evidence/async-starting-20261130/cleanup-
 ローカルに準備し、具体的な公開内容へのhideの承認を待つ。
 これは製品の統合失敗やcleanup保留ではない。文書だけのlocal links/diff/通常hooksを
 確認し、製品build/tests/CIは起動しない。
+
+## Stop/report instruction — November30,13:31JST
+
+hide requested stopping at a good boundary and writing the daily report/handoff.
+No product change or new verification is started. The completed601 integration and
+raw preservation/cleanup stay valid. Explicit publication approval for the four local
+completion documents remains unanswered; stopping is not approval. Original fcb5eb5
+is retained, with this four-document local stop annotation saved through normal hooks.
+No new Issue, push, PR or merge is attempted. Resume only on hide's instruction.

@@ -1,6 +1,6 @@
 # 非同期開始中の所有修正 — 2026年11月30日 日報
 
-Status: Issue601 product integrated and cleaned; completion documentation awaits explicit publication approval. hideの継続開発指定は有効。
+Status: Issue601 product integrated and cleaned; completion documentation awaits explicit publication approval. hideの13:31 JST停止指定により作業停止。再開は指示後。
 
 フォルダー統合560と完了記録599はPR598/600でmain d6ab04aへ反映・整理済み。
 検索536の実owner調査が、factory呼出し前に所有がない3順序を再現したため、
@@ -52,3 +52,12 @@ ConnectorのPR作成403は同じprepared内容を認証済みCLIで作成した�
 4文書の完了更新は既存Issue601に紐づけたD側docs/601-completionにローカル保存する。
 その通常push・Draft PR・条件を満たしたsquash統合は、具体的内容へのhideの承認待ち。
 製品統合と原本保存・整理の完了はこの文書公開保留とは分ける。
+
+## 13:31 JST 停止時
+
+hideの停止・日報・引き継ぎ指定を受け、実行済み記録と文書だけを締める。
+完了4文書の公開承認は未回答のまま。停止は承認ではなく、新Issue/push/PR/統合を実行しない。
+原fcb5eb5を保持し、停止状態を同じ4文書へ追記して通常hookでローカル保存する。
+検索536は修正済みownerの直接接続27ケース/216確認、対照の検出力訂正、独立reviewまで完了。
+詳細と残作業はD側search-design worktreeの同日日報/引き継ぎへ記録した。
+製品601の統合・原本保存・整理は完了済みで、後片付けの実行待ちはない。

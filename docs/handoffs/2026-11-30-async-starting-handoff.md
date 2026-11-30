@@ -1,7 +1,7 @@
 # AsyncWorkOwner 開始中所有 — 2026-11-30 引き継ぎ
 
 Status: Issue601 product COMPLETED. The four-document completion update is local,
-awaiting explicit publication approval. Continuous milestone work remains active.
+awaiting explicit publication approval. Work is PAUSED at hide's November30,13:31JST request; resume only on instruction.
 
 ## 完了した製品
 
@@ -68,3 +68,13 @@ links/diff/通常hooksだけを確認する。製品build/testsやCIは起動し
 次のactual-owner実験は今回の受理sourceと恒久DLLを参照し、旧74/75を上書きしない。
 601を閉じたことだけで検索のTCS gate/preview全体を受理しない。
 561はa678ce4。560/599はmain統合・保存・整理済み。他の未完了worktreeや試遊資料は保持。
+
+## 13:31 JST 停止指定
+
+hideが区切りで停止し日報/引き継ぎを書くよう指定。これは公開承認ではない。
+未回答の4文書公開は実行せず、停止状態だけを同じ4文書へ追記して通常hookでローカル保存する。
+原候補fcb5eb5は保持。新Issueを別経路で再試行しない。再開はhideの指示後。
+検索の最新27件/216確認・対照85の未検出と90の訂正・review92・次の未証明境界は、
+D:/NeNeCommander/worktrees/issue-536-search-design/docs/handoffs/2026-11-30-search-design-handoff.md
+および同日日報が持つ。終了時にbackground実験はなく、新Previewもない。
+この文書worktreeは未統合のため保持。製品601のcleanup完了は変更しない。
