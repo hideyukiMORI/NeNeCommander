@@ -1,5 +1,7 @@
 # Directory merge handoff — November 29, 2026
 
+Superseded on November 30 by hide's resumption instruction; see [the current handoff](2026-11-30-directory-merge-handoff.md). The stopped record below remains historical evidence.
+
 Status: STOPPED at hide's 23:45 JST request. The in-flight eight-case verification
 129 and closing static check 130 completed. No verification remains running. Do not
 resume implementation, testing, mutation, publication or cleanup automatically.

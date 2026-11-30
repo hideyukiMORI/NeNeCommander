@@ -275,6 +275,29 @@ public sealed class VerifiedSourceDeletionBoundaryTests
         Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows\\directory\\a.txt")));
     }
 
+    /// <summary>Cancellation during ordinary receipt structure admission returns Cancelled before any source removal or provider read.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-011")]
+    public async Task DeleteVerifiedSourceWhenAlreadyCancelledReturnsCancelledBeforeStructureObservationAsync()
+    {
+        using WslToWindowsTransferFixture fixture = Tree();
+        VerifiedCopyReceipt receipt = await ReceiptAsync(fixture);
+        using CancellationTokenSource cancellation = new();
+        cancellation.Cancel();
+        VerifiedTreeAccess access = new(fixture.FileSystem,
+            new WindowsDriveBoundary(_ => throw new AssertFailedException("Cancelled structure admission must not query a drive.")), cancellation.Token);
+
+        ProviderStepOutcome outcome = VerifiedSourceDeletion.Execute(receipt.Source, receipt, access);
+
+        Assert.AreEqual(ProviderStepCompletion.Cancelled, outcome.Completion);
+        Assert.IsEmpty(outcome.Receipt.Effects);
+        Assert.IsEmpty(outcome.Receipt.Children);
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("wsl/directory/a.txt")));
+        Assert.AreEqual("second", File.ReadAllText(fixture.Root.Resolve("wsl/directory/b.txt")));
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows/directory/a.txt")));
+    }
+
     private static WslHandleFacts ParentFacts(WslHandleFacts current, WslHandleFacts baseline, string change, int observations)
     {
         return change switch
