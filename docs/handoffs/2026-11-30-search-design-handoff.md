@@ -1,16 +1,17 @@
 # Search design handoff — November 30, 2026
 
-Status: proposed local engineering design; no product activation or accepted ADR.
-Continuous milestone work remains active. Directory merge is integrated and cleaned
-through PR598/600; main is d6ab04a, with no further Preview and no cleanup hold.
+Status: PAUSED at hide's November30,13:31JST stop/report/handoff request. Resume only
+on hide's instruction. No search product activation or accepted ADR. Directory merge
+PR598/600 and owner correction PR602 are integrated; current main is6bcd619, clean.
+Both product tasks have permanent evidence and completed cleanup; no further Preview.
 
 ## Current work
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous saved checkpoint98f9881.
+- Branch: docs/536-search-design; base main75d22c9; previous saved checkpoint834faa5.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
-- Read the dated proposal, both quality records and daily report before continuing.
+- Read the dated proposal, relevant quality records and daily report before continuing.
 
 ## Completed investigations
 
@@ -82,12 +83,17 @@ that interrupt. All diagnostic tasks are released and token disposal verified.
 Three findings/14 assertions are defect reproductions, not a passing product verdict.
 Host reachability/frequency is not proved. Issue601 owns the separate product fix.
 
-Next: read current main's owner callers and normative lifetime contract, then implement
-Issue601 in its own D-side worktree from current main. First add focused negative
-regressions for these orders; establish starting ownership inside the single owner,
-not caller TCS gates or Task.Run. Preserve sync throw/null, UI SynchronizationContext,
-one Escape, stop observation and disposal. Select only affected owner/caller proof.
-Do not change536 production or accept ADR0097 merely because its helper passes.
+Issue601 is now completed separately by PR602/main6bcd619. Its accepted source35373de
+and main share tree3d319db306a849fe919ba33b19850723087f7b6f. Original601 source/output
+paths have been removed after permanent preservation. Do not restart that correction.
+New87/88 copies the accepted main owner and preserved601 normal DLLs, rather than the
+old owner still present in this search branch. It removes TryStart/Submit/Escape outer
+gates and passes27cases216assertions. The coordinator Stop-task reservation remains.
+Original85 finds two intended failures but misses Escape; keep that failed control
+sequence. Causal token capture87/89 fixes the experiment, and90 detects old Escape.
+pendingAfterOrdinarySample is an observation only. Readback93 checks four17-input sets;
+independent read-only review92 requires no additional correction within declared scope.
+No probe process is pending. Do not accept ADR0097 or536 merely because these pass.
 
 New70/72/74 reference the permanent original Application/Domain DLLs under
 D:/NeNeCommander/evidence/directory-merge-20261130/completed-directory-merge-64/worktree-ignored/src/.
@@ -131,13 +137,38 @@ overage is authorized by that failure.
 
 ## Other work and retention
 
-Directory merge560 is integrated by PR598; completion PR600 leaves clean main d6ab04a.
+Directory merge560/599 and owner601 are integrated through PR598/600/602; clean main6bcd619.
 Its original worktree and four output roots are absent after permanent preservation.
 No cleanup hold remains. Clipboard561 is separate at a678ce4 with proposal/isolated
 diagnostics only. Current search branch remains local and all its unfinished artifacts
 are retained. The explicit560 approval does not authorize a new Preview.
 
-Keep source03/07/11/13/18/23/28/33/39/44/47/51/57/59/66/70/72/74, all original results including failures, and output
-ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47, ranking-utf16-51 and ranking-pipeline-57/59, search-async-66/70, search-async-control-72 and owner-starting-74. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28/33/39/44/47/51/57/59/66/70/72/74/82/84/87/89, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23, text-decoder-28, image-api-33, wic-owner-39, ranking-slices-44, ranking-budget-47, ranking-utf16-51 and ranking-pipeline-57/59, search-async-66/70, search-async-control-72, owner-starting-74, search-direct-82/87 and search-direct-control-84/89. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.
+
+## 停止時の再開手順と公開保留
+
+1. hideの再開指示を確認する。既存の停止前の自律指定を自動再開の許可にしない。
+2. このhandoffと同日日報の停止節、quality scheduling末尾、review92/readback93を読む。
+   最新のmain/Issue/PR・両worktreeのclean状態と実行中processを読み戻す。検索branchは
+   base75d22のままなので、将来統合では最新mainの601や完了記録を消さない。
+3. 検索の次の未証明境界はactual ownerでのone-active/latest-pending pump、two-lane
+   scope/host接続、実source/action validator、数値上限（4096helper対32767history）、
+   preview native/encoding/format/resource、input/focusと承認済みdesign handoff。
+   すでに成功した不変入力の検証は工程だけを理由に再実行しない。再開後に影響範囲を選ぶ。
+4. 601完了4文書の公開質問は未回答。worktree
+   D:/NeNeCommander/worktrees/issue-601-completion、branch docs/601-completionに保持。
+   原候補fcb5eb5と停止状態の追記がある。13:31停止は公開承認ではない。
+   自動承認レビューは新Issueへの詳細作業/環境payloadを具体的承認不足・既存PR範囲外として
+   拒否した（async-starting-20261130/completion-publication-hold-42.json）。別API/CLIで
+   新Issueを再送しない。公開承認が来た場合も最新4文書の具体的差分を確認し、通常push/
+   DraftPR/条件付きsquashだけを行う。今は公開/統合せずローカル停止する。
+
+601恒久原本はD:/NeNeCommander/evidence/async-starting-20261130、generatedはその下の
+completed-async-starting-40。検索87/89が参照するnormal Application/Domain DLLもそこにある。
+560恒久原本はD:/NeNeCommander/evidence/directory-merge-20261130/completed-directory-merge-64。
+どちらも元directoryID/相対metadata照合で保持した原本で、portable archiveの主張ではない。
+元製品worktree/outputは不在、branch/commitは保持。削除承認拒否やhide実行待ちの後片付けはない。
+検索/clipboard/601文書など未完了worktree、唯一の出力、他案件を削除しない。

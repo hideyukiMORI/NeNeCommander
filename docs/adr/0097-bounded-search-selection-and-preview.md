@@ -120,10 +120,12 @@ limit with canonical history paths up to32767 units before accepting all source 
 
 Reuse the existing AsyncWorkOwner mechanism for owned asynchronous pumps; do not
 replace its ordinary-command/Escape contract with a general overlap permission.
-Before product integration, correct its starting-ownership gap through Issue601:
-register ownership before external factory execution, and include starting work in
-Stop's await/observation/disposal contract. Reproduction74/75 establishes the gap;
-the helper's external admission TCS is not a permanent caller-side workaround.
+Issue601/PR602 has separately corrected starting ownership in main: registration now
+precedes external factories, and Stop includes starting work through cleanup. Original
+reproduction74/75 remains. Direct experiment87/88 uses that accepted owner and removes
+external TryStart/Submit/Escape gates; the coordinator's distinct single-Stop-task
+reservation remains. This closes the owner prerequisite only, not this ADR's host,
+coalescing, native, numerical or visual acceptance.
 Declare one ranking lane and one shared content-preview lane, each with at most one
 active request and one replaceable latest pending request. Query/selection edits are
 qualified synchronous scope transitions, analogous to existing declared synchronous
@@ -204,8 +206,11 @@ Its PendingSelectionAction, common phase guard, lane start/stop and final-qualif
 handoff require direct race/reentry/fault tests before acceptance or production use.
 Experimental70/71 now exercises actual owner tasks in a synthetic coordinator and
 passes13 cases/135 assertions; controls72/73 detect the two corrected68 defects.
-This does not establish real host integration or solve canonical starting ownership.
-See the scheduling record and independent review78 for the exact scope and limits.
+Later87/88 composes the separately accepted601 owner without external work gates and
+passes27 cases/216 assertions. Original-owner controls85/90 distinguish the direct
+starting orders;85's weak Escape assertion and unexpected pass remain recorded.
+Read-only review92 requires no correction in scope. Real host/coalescing/native
+integration remains unproved. See the scheduling record for all limits.
 ### Shared preview boundary
 
 One Application preview owner serves both pane and picker. The active picker owns

@@ -234,7 +234,7 @@ those exceptions without an uncontrolled process crash. Controls are sensitivity
 proof, not passing product tests. Independent read-only review78 confirms both review68
 findings are closed in the limited experiment, with no additional required correction.
 
-### Canonical owner finding, still uncorrected
+### Canonical owner finding at12:16; later corrected separately by PR602
 
 The actual owner invokes a work factory before assigning `_run` or `_interrupt`.
 The experimental coordinator's asynchronous admission signals defer external work
@@ -295,3 +295,90 @@ native payload lifetime or a live-memory bound. The ten-second diagnostic guard 
 an unfinished run; it never converts incomplete drain into success. ADR0097 remains
 proposed, with limits, native preview, actual source/action migration and design handoff
 still required. Issue536's complete picker/source/preview scope remains open.
+
+## Direct factories after accepted601 correction — November 30 closing checkpoint
+
+Issue601 was separately corrected and squash-integrated through
+[PR602](https://github.com/hideyukiMORI/NeNeCommander/pull/602) at main
+6bcd61918b439439ff3a01e3a8c574b881b97204. New source82/87 copies that accepted
+AsyncWorkOwner byte-for-byte (SHA-256
+EC890712FC23D9D8BB3BC7EDEABD165BFCE37FF5271C30E71FD6E80BB68E8036), rather than
+search's still-old checkout implementation. The normal Application/Domain DLLs come
+from permanent601 evidence, under completed-async-starting-40/worktree-ignored/src/.
+Their hashes are CE7F42B11A3B78164EEFC262002133625E132131B8D507121052CA326C97824D
+and25925F017D83CA9E1ECC4D2F05E44EA3F6A16761B74DC4A2BA7FCCEA45F68CF3.
+No search product source is changed or implicitly migrated to current main.
+
+Source82 removes the experimental TryStart, Submit and Escape admission TCS gates.
+The existing actual owner now reserves each run before the external factory. The
+separate coordinator StopAsync reservation remains: it publishes one shared terminal
+Stop task before callbacks can reenter. It is not a work-factory gate or a substitute
+for canonical work ownership. The common phase, exact context qualification, complete
+lane drain, single action dispatch and owner-fault preview eligibility remain.
+
+Run83 passes27 cases/216 assertions with zero build warnings/errors. It includes the
+13 prior cases and14 direct cases: each of the three lanes exercises factory Stop,
+nested same-lane start, synchronous throw and null; two further cases cover synchronous
+empty-lane action Stop/duplicate submission and direct Escape factory Stop. The actual
+pipeline59 complete/cancel/stale cases remain among the original13. No independent
+search result is relabelled as a full product test suite.
+
+### Retained weak negative control and causal correction
+
+Immutable control84 substitutes only the original pre601 owner, with a diagnostic
+entry wrapper. Run85's direct-stop and direct-nested cases exit1 at their intended
+assertions. Its direct-escape case unexpectedly exits0, so runner85 fails overall.
+The recorded disposal callback can occur before the owner's completion signal or
+Stop continuation; merely sampling a still-pending Stop after that callback cannot
+reliably distinguish the old defect. This is a weakness in the experiment's assertion,
+not a new accepted601 product defect. Original source82/84, result83, all85 logs and
+stages remain unchanged. The control's inherited current-owner summary text is stale;
+its actual original-owner bytes and manifest define what ran.
+
+Immutable87/89 instrument the fixture's existing CTS factory to capture the actual
+issued tokens. DirectEscapeStop now checks, inside the interrupt factory immediately
+after direct owner Stop returns, that both issued tokens already have cancellation.
+The later pendingAfterOrdinarySample remains a labelled observation only; it is not
+used as ordering-fixed await proof. Product source and coordinator implementation
+are unchanged from82. Because this fixture is shared by every case, run88 repeats the
+27 directly affected cases and passes216 assertions, build zero warnings/errors.
+Control90 runs only the changed direct-escape case against the original owner and
+exits1 at the exact causal assertion. The two unchanged successful controls in85 are
+reused, not rerun or combined into a product score.
+
+Readback93 matches all four17-input manifests82/84/87/89, retains expanded stage
+commands, start/end timestamps, exits and elapsed seconds. Original86 is also retained.
+Independent read-only review92 finds no additional required correction in the stated
+scope, verifies the direct admission distinction and evidence correspondence, and
+explicitly excludes the sampled pending state from a deterministic await claim.
+
+Exact runner commands, each with original restore/build/run logs:
+
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-direct-83.ps1` —27/216 pass.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-direct-control-85.ps1` —two intended failures, Escape unexpected pass; overall failure retained.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-direct-88.ps1` —shared-fixture correction,27/216 pass.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261130/run-search-direct-control-90.ps1` —changed Escape control detects original owner; harness succeeds while the controlled child exits1.
+
+Preparations are prepare-search-direct-82.py, prepare-direct-controls-84.py and
+prepare-direct-causal-control-87.py; reconciliation and closing documentation are
+write-direct-closing-docs-91.py. All sources, manifests and failures are retained.
+Initial read-only path guesses for the Presentation test directory were corrected
+with rg --files; no product files were modified. Git ownership checks use command-local
+safe.directory, without changing global configuration.
+
+### Closing scope and stop
+
+hide requested stopping at a good boundary and writing the daily report/handoff at
+13:31 JST. No new work begins after that instruction; this closes only existing proof,
+read-only review and documentation. No helper run remains in flight. Current27-case
+proof is synthetic coordinator/qualified fixture context over actual Tasks/CTS/owner,
+not CommanderSession/WinUI Dispatcher, arbitrary concurrent scheduling, the per-query
+one-active/latest-pending coalescing pump, every real source/action validator, native
+preview resource lifetime or a live-memory/latency/numerical-default guarantee.
+ADR0097 stays proposed and536 stays open. No new Preview, product build/test, CI,
+public push or search integration is claimed. Resume only on hide's instruction.
+
+Closing document verification is closing-document-check-94.json (547/558 relative
+links across the two branches and clean diff checks). The exact normal-hook save
+commands/results are retained in closing-save-95.ps1 and closing-save-95.json,
+with per-branch logs. No product suite or CI is part of this document-only closure.

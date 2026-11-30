@@ -1,6 +1,6 @@
 # Search design daily report — November 30, 2026
 
-Status: local engineering proposal only. Issue #536 remains open.
+Status: paused at hide's November30,13:31JST request. Local engineering proposal only; Issue536 remains open. Resume only on instruction.
 
 While directory-merge native28 was running on frozen inputs, read-only discovery
 checked current Issue536 and related533/534/538, the official Telescope README,
@@ -312,3 +312,44 @@ main1d24810; PR600 records completion as main d6ab04a. The560/599 worktrees and 
 560 output paths are removed after permanent raw preservation; no cleanup hold remains.
 All search536 and clipboard561 unfinished artifacts remain. The main handoff records
 that completed task and must supersede earlier pending-publication statements here.
+
+## 停止時の日報 — 2026-11-30 13:31 JST 指定
+
+hideの「区切りいいところで止めて日報と引き継ぎを書いて」に従い、新しい作業を止めた。
+実行済み証拠の照合・進行中の読取レビュー・この文書保存だけを締め、再開指示まで待つ。
+以下が停止時点の現在地であり、上の時刻付き履歴にある古い公開待ち・未修正記述を更新する。
+
+- フォルダー統合560はPR598、完了記録599はPR600でmainへ統合済み。44,079ファイル/
+  2,529,925,727バイトと22リンク定義を恒久保存し、対象worktreeと元4出力rootを整理済み。
+- 開始中の所有修正601はPR602でmain6bcd619へ統合済み。通常58件＋追加1件、owner88/88
+  branches、Complete mutation95/95（Killed85/Timeout10、別分類16/34は母数外）、正常Appの
+  build・4層consumer一致、独立reviewを受理。実UI到達性/頻度・OS closeは未証明のまま。
+  原本2,868ファイル/389,067,574バイトを14個の元directoryとして保存し、元worktree/output
+  を整理済み。製品のcleanup待ちはない。新Previewは作成していない。
+- 検索536は設計と隔離実験のみ。最新87/88は601の実ownerへ直接接続し、外側の作業gateを
+  外した27ケース/216確認が成功。対照85の2件は元不具合を検出し、Escape1件の未検出は原本
+  保存。実tokenの取消をfactory内で確認する試験へ訂正し、90で元ownerを検出した。
+  readback93で4組の各17入力一致、独立review92は限定範囲で追加必須訂正なし。
+- 早い検索実験の順位/Unicode/世代・寿命/予算/全体pipeline/PNG回復/WIC解放の成功と限界は
+  本文と各品質記録に保持。最新の成功で実host・coalescing pump・native・数値上限・visual
+  を受理しない。ADR0097はproposed、Issue536はopen。clipboard561はa678ce4から変更なし。
+
+### 保存場所と残作業
+
+検索の保存先はD:/NeNeCommander/worktrees/issue-536-search-design、branch docs/536-search-design。
+前保存834faa5から今回の5文書更新を通常hookで保存する。実験原本は
+D:/NeNeCommander/evidence/search-design-20261130、生成物は同outputs/search-design-20261130。
+原失敗、対照未検出、出力は未完了の固有証拠として保持する。未完了taskの削除は行わない。
+正確なコマンド・結果は[品質記録](../quality/2026-11-30-search-scheduling.md)、再開順序と全pathは
+[引き継ぎ](../handoffs/2026-11-30-search-design-handoff.md)に記録した。
+
+601の完了4文書はD:/NeNeCommander/worktrees/issue-601-completion、branch docs/601-completion。
+fcb5eb5の後に停止状態をローカル追記して保存する。新しい完了Issueへの詳細情報公開は
+自動承認レビューが13:16に拒否した。理由は具体的な公開先/payloadへの承認不足と既存PR
+統合範囲外。別経路再送はせず、具体的な4文書への公開・PR・条件付き統合の質問は未回答。
+13:31の停止指示は公開承認ではない。この文書worktreeは未統合なので保持する。
+
+Claude /designの相談は週次利用100%による429で助言を取得できず、記録上のresetは
+12月1日01:00 JST。超過利用やデザイン承認はない。次回も現在の利用状況と承認境界を確認する。
+通常文書checks/hooks以外の製品検証/CIや新しい開発は停止後に開始しない。
+後片付けの実行待ちはなく、保持するものは未完了成果物と恒久証拠である。
