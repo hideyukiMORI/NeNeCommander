@@ -203,3 +203,20 @@ then choose the owner migration and shared preview boundary through the required
 No recursive scan, content read, production code, visual decision or publication
 occurred. Keep the original failed preparation and all output until eventual acceptance
 and integration; the independent560 publication question remains pending.
+
+## Bounded generation lifetime — November 30, 10:29 JST
+
+The [synthetic lifetime investigation](../quality/2026-11-30-search-lifetime.md)
+passes 248,832 serialized length-five traces, seven named scenarios and four deliberate
+negative controls. One active worker drains before the single latest pending request
+starts; exact request/scope/candidate identity rejects stale and repeated callbacks.
+The 10,000-replacement case retains one active and one pending request. Bounds describe
+owner references only, not external callback retention, bytes or provider latency.
+
+The existing palette validator supplies the appropriate exact-owner/close-before-
+dispatch precedent. The host AsyncWorkOwner currently admits only Escape beside
+running work. A search integration must explicitly reconcile query editing and one
+owned computation/preview lifetime with that host's admission, fault observation and
+shutdown. Do not add a per-keystroke task or claim this serialized model is an actual
+UI/concurrent/provider proof. The proposal remains unaccepted and no production path
+has changed. Preserve all original source/result/output and the publication hold.

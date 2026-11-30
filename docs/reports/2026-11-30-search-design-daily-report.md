@@ -101,3 +101,25 @@ then choose the owner migration and shared preview boundary through the required
 No recursive scan, content read, production code, visual decision or publication
 occurred. Keep the original failed preparation and all output until eventual acceptance
 and integration; the independent560 publication question remains pending.
+
+## Bounded generation lifetime — November 30, 10:29 JST
+
+[Lifetime source18/run19](../quality/2026-11-30-search-lifetime.md) builds without
+warnings/errors and exits 0. It checks 248,832 serialized event traces (depth five),
+seven targeted scenarios including 10,000 replacements and four intentional defects.
+The documented bounds are one active worker, one latest pending request, at most two
+owner-reachable request/snapshot tokens and one live fake payload. Every actual worker
+completion is observed before token disposal or drain completion. Old generations and
+duplicate submissions are refused using exact object ownership.
+
+The result does not establish actual UI/thread scheduling, arbitrary cancellation or
+disposal failures, native preview, external callback memory bounds, provider latency
+or a product performance/default. Current host overlap admission and shared preview
+integration remain architectural decisions. No product changes or verification ran.
+Exact command and stage times are in the linked record and the original19 artifacts.
+Original ranking results are reused. Minor read-only path-discovery errors and their
+correction are recorded there. Independent read-only review21 finds no required code
+correction within the serialized scope. Its limits are incorporated in the quality
+record: post-event owner references only, externally supplied final completion,
+no-op traces, incomplete current-pane/membership integration and no equivalence to
+the existing production AsyncWorkOwner.
