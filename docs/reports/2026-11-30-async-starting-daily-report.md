@@ -1,6 +1,6 @@
 # 非同期開始中の所有修正 — 2026年11月30日 日報
 
-Status: in progress. hideの継続開発指定は有効であり、停止・完了宣言ではない。
+Status: Issue601 product integrated and cleaned; completion documentation awaits explicit publication approval. hideの継続開発指定は有効。
 
 フォルダー統合560と完了記録599はPR598/600でmain d6ab04aへ反映・整理済み。
 検索536の実owner調査が、factory呼出し前に所有がない3順序を再現したため、
@@ -31,3 +31,24 @@ SHA-256一致を確認した。最終読取review32も原本対応を確認し�
 入力対応、原失敗と限界を記載。[引き継ぎ](../handoffs/2026-11-30-async-starting-handoff.md)
 が作業場所と残作業を持つ。証拠はD:/NeNeCommander/evidence/async-starting-20261130、
 出力はD:/NeNeCommander/outputs/async-starting-20261130。未完了のため削除しない。
+
+## 統合・保存・整理の完了
+
+通常hook保存35373de、通常push、Draft PR602、Ready、通常squashを完了。
+PR602は13:12:22 JSTにmain6bcd619へ統合、Issue601閉鎖、local main clean同期済み。
+受理treeとmain treeは `3d319db306a849fe919ba33b19850723087f7b6f`で一致した。
+ConnectorのPR作成403は同じprepared内容を認証済みCLIで作成した。CI/testの不要な
+再実行や保護迂回、新Previewはない。
+
+原本2,868ファイル/389,067,574バイト、ignored1,619、link0を14個のNTFS directoryの
+まま恒久root `D:/NeNeCommander/evidence/async-starting-20261130/completed-async-starting-40/`
+へ移し、directory IDと全相対metadataを照合した。失敗/中断を含む原本を保持。
+13:15:31にclean・未追跡/ignored0・稼働参照0と統合状態を再検査し、元601worktreeを
+通常remove。元output rootも不在。branch/commit・他案件は保持し、製品cleanup待ちはない。
+正確な操作とscopeは品質記録の末尾、原本31〜41へ記録した。
+
+13:16、新しい完了記録Issueへの詳細payload公開を自動承認レビューが拒否した。
+理由は具体的公開内容の承認不足と既存PR統合範囲外。新Issueは未作成で、別経路再送はしない。
+4文書の完了更新は既存Issue601に紐づけたD側docs/601-completionにローカル保存する。
+その通常push・Draft PR・条件を満たしたsquash統合は、具体的内容へのhideの承認待ち。
+製品統合と原本保存・整理の完了はこの文書公開保留とは分ける。
