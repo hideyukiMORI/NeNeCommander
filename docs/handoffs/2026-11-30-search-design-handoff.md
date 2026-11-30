@@ -8,7 +8,7 @@ awaiting hide's explicit answer after automatic review rejected its public push.
 
 - Issue536: Telescope-style picker; related content preview533/534 and details538.
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
-- Branch: docs/536-search-design; base main75d22c9; previous save5f50946.
+- Branch: docs/536-search-design; base main75d22c9; previous save077711d.
 - Evidence/output: D:/NeNeCommander/{evidence,outputs}/search-design-20261130.
 - Read the dated proposal, both quality records and daily report before continuing.
 
@@ -18,8 +18,9 @@ Ranking source03/05 passes15,837 checks including7,905 exhaustive short pairs.
 Prepared07/09, scalar11/12 and fast-path13/14 comparisons are retained separately.
 Latest14passes117,140 checks and improves literal Unicode compatibility and repeated
 allocation/contiguous cost; genuine gapped cases retain documented CPU cost. Bounds
-4096name/128query UTF-16 units remain provisional. No highlighting, complete-pipeline
-latency or production performance acceptance exists. Ranking quality records the
+4096name/128query UTF-16 units remain provisional. Highlight23/24 now adds synthetic scalar alignment and grapheme ranges (7,905 oracle
+pairs,15 cases/two controls); no native highlighting, complete-pipeline latency or
+production performance acceptance exists. Ranking quality records the
 unchanged source hashes, measurements, all original tradeoffs and failed preparation.
 
 Lifetime18/19 passes248,832 serialized depth-five traces plus seven named scenarios
@@ -33,14 +34,21 @@ or time-bounded shutdown. Read the lifetime quality record for exact limits.
 
 ## Next work and invariants
 
-Reconcile actual host admission/shutdown with query and preview ownership in an ADR.
+Proposed ADR0097 now selects a single selection owner and two owned ranking/preview
+lanes. Review27 exposed an acceptance/drain/dispatch gap; the revision owns the pending
+action through ordinary work, quiesces both lanes, revalidates current context and
+admits the existing action once. Follow-up review30 finds the proposal gap resolved
+with no new required correction. Keep this proposed,
+not accepted; actual host/native/limits and design handoff remain prerequisites.
 Current CommandPaletteSession owns exact expected-state/catalog/context validation
 and close-before-dispatch. Current AsyncWorkOwner rejects ordinary overlapping work
 and permits one Escape interrupt. Do not introduce a second command/navigation route,
 per-keystroke unobserved tasks or a blanket overlap exception.
 
-Choose the first bounded sources, source-to-current-pane/candidate qualification,
-ranking/highlight/total-work limits, activation and shared533/534 preview boundary.
+Read the ADR source/action table before further decisions. Actual total-work/numerical
+preview limits, encoding/format selection and implementation proof remain. Decoder28/29
+passes835 checks: completed=true is not proof of actual EOF. The shared-preview API
+quality record separates official facts, engineering inference and missing native proof.
 The entire536 scope still includes picker/sources/content preview; ranking alone
 must not silently close the issue. No implicit recursive scan or all-drive index.
 Final visual styling needs the established handoff and semantic resources. Claude
@@ -54,7 +62,7 @@ or retry push/draft PR/main integration without the pending answer. Clipboard561
 separate at a678ce4 with proposal/isolated diagnostics only. Main/Preview and unrelated
 unfinished worktrees remain untouched.
 
-Keep source03/07/11/13/18, all original results including failures, and output
-ranking-03/07/11/13 plus lifetime-18. No cleanup is due while unfinished. At eventual
+Keep source03/07/11/13/18/23/28, all original results including failures, and output
+ranking-03/07/11/13, lifetime-18, highlight-23 and text-decoder-28. No cleanup is due while unfinished. At eventual
 acceptance/integration, inspect exact paths, ignored/untracked files, unique artifacts,
 links and running references before cleanup; preserve branch/commits and other work.

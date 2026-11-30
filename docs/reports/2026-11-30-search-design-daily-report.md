@@ -123,3 +123,44 @@ correction within the serialized scope. Its limits are incorporated in the quali
 record: post-event owner references only, externally supplied final completion,
 no-op traces, incomplete current-pane/membership integration and no equivalence to
 the existing production AsyncWorkOwner.
+
+## Proposed ADR and related display/preview proof — November 30, 10:43 JST
+
+Proposed [ADR0097](../adr/0097-bounded-search-selection-and-preview.md) consolidates
+source, ranking/highlight, action admission and shared preview ownership decisions.
+0096 remains reserved to local directory merge560. This is a proposed decision with
+explicit acceptance prerequisites; no product types, owner migration, new setting,
+provider/decoder or final key/visual values are activated.
+
+Independent read-only design review27 identifies a missing synchronization between
+candidate acceptance, preview drain, final dispatch and pane-preview resumption.
+The revision chooses drain-before-dispatch: the existing ordinary work owns one
+PendingSelectionAction, closes lane admission before starting both stops, observes all
+cleanup, rechecks current pane/source/settings/catalog ownership and synchronously
+enters the existing action owner once. Cancellation/Stop invalidate it. Pane preview
+resumes only after the terminal action/cleanup and actual drain. History Append's
+forward-branch truncation and same-location behavior are also explicit. Follow-up
+review30 finds the high-priority proposal gap resolved with no new required correction;
+no implemented race proof is implied.
+
+[Highlight23/24](../quality/2026-11-30-search-highlights.md) passes44,812 checks,
+including7,905 exhaustive binary alignment pairs,15 explicit Unicode/gap cases and
+two split-cluster negative controls. It uses the unchanged ranking logic; previous
+measurements are reused. Restore/build/run pass with0warnings/errors. This proves
+only the documented synthetic alignment/grapheme range behavior, not native display.
+
+[Preview API feasibility](../quality/2026-11-30-shared-preview-api.md) records official
+Microsoft source links and limited engineering inferences. Decoder28/29 passes835
+checks across236 split positions and11 invalid EOF cases, with all113 incomplete
+prefixes nevertheless reporting completed=true under flush=false. Actual reader EOF
+must therefore remain an independent typed fact. No file-content read or BOM/binary
+classifier, native image decode or product integration ran. Exact commands, hashes,
+stdout/stderr and stage times remain in the corresponding artifacts.
+
+Read-only GitHub readback26 confirms536,533,534 and538 are open;536 has no comments
+or milestone. It changes no Issue/PR. Source inspection confirms qualified row-open,
+bookmark direct versus manager-only navigation, and ordinary history Append semantics.
+Original lookup errors are retained, including a guessed DualPaneSession location and
+unsupported wildcard paths; inventories/source reads corrected them before writes.
+All unfinished worktrees/output/evidence remain; publication560 still awaits its
+explicit answer and no cleanup is due.

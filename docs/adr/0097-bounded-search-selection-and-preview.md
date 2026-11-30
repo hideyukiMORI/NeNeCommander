@@ -1,0 +1,255 @@
+# ADR-0097: Bound picker generations and share selection and preview ownership
+
+Status: proposed
+
+Date: 2026-11-30
+
+Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538.
+ADR-0096 is already allocated to the local directory-merge candidate for #560.
+This proposal enables no production behavior and does not accept a visual design.
+
+## Context
+
+The requested Telescope-style experience combines several candidate sources with
+query-time ranking and selected-content preview. Current CommandPaletteSession is
+the sole exact-context command-selection validator for palette and context menus.
+PaneNameFilterQuery separately filters loaded pane names and must retain its literal
+AND-term contract. No shared content-preview owner or recursive search port exists.
+
+The synthetic ranking, highlight and lifetime investigations show viable deterministic
+algorithms and bounded generation ownership. They do not establish UI response time,
+whole-process memory, actual concurrent callbacks or safe native decode. The current
+host AsyncWorkOwner admits only one Escape interrupt beside ordinary work; submitting
+each query as ordinary overlapping work would discard edits. A blocked preview must
+not prevent name ranking or create one abandoned read per selection.
+
+## Proposed decision
+
+### One selection admission owner; existing action owners
+
+Atomically extend and rename CommandPaletteSession's scope to SelectionSession,
+with a closed surface/source distinction. Preserve palette and context-menu behavior,
+catalog/availability checks, exact left/right/active capture and close-before-dispatch.
+The new picker is another surface of this owner, not a second command executor or
+an independently open overlapping transient scope. One captured command validation
+routine serves all command candidates. Existing palette substring order is preserved;
+the picker has its separately declared ranking projection.
+
+Application owns candidate snapshots, query/result generations and admission.
+Presentation projects labels/ranks/highlights; App adapts native input/rendering.
+A result carries the exact captured candidate and source owner. Query text, indexes,
+rendered paths, filesystem spelling or object hash values cannot replace ownership.
+Consume the open surface into the pending-action state below before returning a
+qualified pending action to CommanderSession. That coordinator invokes the existing
+action owner only after the specified drain and final validation; no view directly launches,
+navigates, edits settings or invokes FileOperationGateway.
+
+### Sources and acceptance semantics
+
+| Source | Captured candidates and search label | Accepted action |
+| --- | --- | --- |
+| Current visible pane items | Exact active PaneSnapshot and VisibleEntries, including its present hidden-item policy, applied name filter, ordering, retained/partial listing and omitted-count facts; search the entry name. Label the scope explicitly as current visible items. | Extend the semantic admission of the existing qualified PaneRowInteraction Open route to a picker selection. It checks the exact current pane and visible membership, then the sole reducer selects/focuses that entry and existing OpenFocused navigates or performs the capability-checked Shell handoff. Accepting an item has the existing singleton-selection/anchor consequence; cancelling changes none of them. No UI focus-then-launch sequence. |
+| Commands | The sole CommandCatalog over the same captured endpoints, localized title/shortcut and availability. | The same command-selection validator and CommanderSession dispatch used by palette/menu; no copied command list or bypass. |
+| Bookmarks | One immutable settings snapshot, entry key and exact entry; label and category remain visibly distinguished. | Qualify the current entry and reuse CommanderBookmarkCommands' direct-navigation latch/path. Do not fabricate a manager-open state or call the manager-only begin/finish contract. A stale settings snapshot invalidates the candidate. |
+| Recent locations | A read projection of the existing per-pane history snapshot, at most100 visits; preserve duplicate visits as separate snapshot-owned candidates and show location text. | Navigate to the chosen existing typed path through ordinary PaneSession navigation. A successful different location appends normally and cuts the old forward branch; the same current location does not append. This is not an arbitrary history-cursor rewrite. Failure leaves the old history intact. |
+
+The first connected slice is current visible items; the other sources follow through
+this same owner. A first slice does not close #536 or remove source/preview work.
+Opening and querying it perform no new filesystem read. It does not search a subtree,
+hidden/filter-excluded entries or other drives. A separate explicit traversal decision
+is required before a recursive source, with links, depth/entry bounds, partial outcomes
+and provider cancellation proof. Existing IDirectoryReadPort remains direct-only.
+
+Within one immutable source snapshot, candidate IDs are unique opaque objects bound
+to source kind and canonical captured ordinal. Query edits reuse those candidate
+objects; snapshot replacement creates new identities even for equal labels/paths.
+Empty query preserves captured order. Equal rank uses that captured canonical order,
+not provider completion order or a newly generated/random value. Files use existing
+pane ordering, commands catalog order, bookmarks configured order and history reverse
+visit order. Display ordinals are not input authority; admission still requires the
+exact candidate and source snapshot.
+
+### Ranking and display
+
+Use scalar-position OrdinalIgnoreCase matching without accent normalization,
+transliteration, regex, wildcards or implicit whitespace tokenization. Preserve all
+query characters. Rank exact, prefix, contiguous and subsequence matches; a gapped
+match uses minimum enclosing span, earliest start and then candidate length before
+the source tie order. The empty query is the explicit source-order case.
+
+Recover the lexicographically earliest matched positions within the chosen minimum
+window. Convert them to original UTF-16 offsets and expand display ranges to complete
+BCL grapheme boundaries; merge touching/overlapping ranges. A base letter or one scalar
+inside a joined emoji may match while the complete visual cluster is highlighted.
+Expansion changes no candidate eligibility, score, path or launch target. Native shaping,
+RTL, combining marks and accessibility require separate presentation proof.
+
+Helper limits4096name/128query units are provisional. Before acceptance, fix total
+text, preparation/retained bytes, comparison work per scheduling slice, result count
+and clear over-limit/partial outcomes from complete-pipeline measurements. A list cap
+alone is insufficient. Never silently discard expensive candidates or label an
+unfinished ranking as a complete search. No product latency threshold is claimed.
+
+### Owned work and shutdown
+
+Reuse the existing AsyncWorkOwner mechanism for owned asynchronous pumps; do not
+replace its ordinary-command/Escape contract with a general overlap permission.
+Declare one ranking lane and one shared content-preview lane, each with at most one
+active request and one replaceable latest pending request. Query/selection edits are
+qualified synchronous scope transitions, analogous to existing declared synchronous
+scope routes; they cannot execute actions or access providers. Each lane's pump is
+owned through AsyncWorkOwner and exposes completion to the window's existing drain.
+No per-keystroke fire-and-forget task or unbounded completion queue is allowed.
+
+Retire publication first, request cancellation once, observe completion, dispose owned
+resources and only then start the latest pending request in that lane. Exact generation,
+source, pane and selected candidate qualify result installation. A/B/A or close/reopen
+must not revive the previous owner. Unexpected faults are observed even when stale;
+expected stale failures are not displayed on the new candidate. Observer/cleanup
+completion belongs to drain. A second lane is an explicit composition to prove, not a
+consequence established by the single-lane synthetic model.
+
+Ranking may progress while a cancelled preview read is blocked. At normal window
+close, first set one common stopping phase that closes all host/scope/lane admission
+and invalidates every pending action. Then start Stop for pane work and both lane
+pumps before awaiting any one of them; observe all outcomes even if cancellation
+callbacks or a stop fail. Only after all are observed run existing settings finalization
+in the required finally path. Final close remains behind successful complete drain. No
+physical thread abortion, forced timeout success or dropped old task is permitted.
+Actual callback delivery, cancellation/observer/disposal failures and arbitrary
+reentry need focused tests before this architecture can be accepted.
+
+### Accepted action and preview quiescence
+
+Choose **drain before dispatch**, not concurrent preview access and file action.
+The original open-selection validation is not durable authorization across that wait.
+The submission enters the existing ordinary _paneWork admission before changing any
+selection state, and that same admitted work owns the entire following sequence:
+
+1. SelectionSession validates the exact open surface/source/candidate, consumes it
+   once into a closed-visible PendingSelectionAction, and freezes a fresh opaque
+   pending owner with the action kind, original candidate, both pane snapshots,
+   active side and any required settings/catalog/history observations. No launch,
+   navigation, reducer selection or mutation has happened yet.
+2. One synchronous quiescing transition closes query, preview and ordinary selection
+   admission for this pending owner. It clears queued requests/results and suppresses
+   return-to-pane preview. Start cancellation/stop on **both** owned lane pumps before
+   awaiting either. The common phase guard already rejects callback reentry.
+3. Await every started pump's completion, defect observation and resource/token
+   disposal. A lane/cleanup fault prevents dispatch; do not treat it as successful
+   cancellation. An uninterruptible read may keep this pending state until it really
+   finishes. Show that waiting state honestly without a fabricated timeout success.
+4. Immediately before dispatch, require the same unconsumed pending owner, no stop
+   or cancellation, unchanged exact pane/active/source ownership, and current action
+   availability. Commands recheck membership and availability through the one catalog
+   validator; bookmarks recheck the current settings entry; history rechecks its owner;
+   pane items recheck exact visible entry membership. Any change invalidates the action.
+5. Consume the pending owner and synchronously enter the existing action owner in the
+   same coordinator turn, with **no intervening await or reentrant external callback**
+   between final qualification and action admission. The existing action then owns
+   its normal asynchronous work and effect-boundary checks. A stale/duplicate callback
+   cannot execute the consumed action.
+
+During the drain, ordinary work is still owned by _paneWork; other submissions, source
+switches and reopen requests are refused. Escape uses its existing single interrupt
+route to mark the exact pending action cancelled before requesting lane cancellation.
+Window Stop similarly invalidates it before cancellation can reenter. Cancellation
+never dispatches the saved action and still observes all retired work. An Escape after
+handoff belongs to the existing file/navigation operation, not the retired selection.
+
+These scope-bounded lane-pump AsyncWorkOwner instances are stopped permanently at
+quiescence, using the existing Stop contract. Keep them until their actual drain ends;
+only then can a later admitted preview/query lifetime create fresh instances of that
+same mechanism. Do not restart a stopped/faulted owner or keep a per-query owner list.
+The shared preview admission stays suspended through dispatch/action completion, or
+through cancelled/invalidated-action cleanup. Only after that terminal result and all
+old pumps have drained may the current pane request a fresh preview. Merely hiding the
+picker is never a preview-resume trigger.
+
+This is the proposed atomic integration contract, not something lifetime19 proved.
+Its PendingSelectionAction, common phase guard, lane start/stop and final-qualified
+handoff require direct race/reentry/fault tests before acceptance or production use.
+### Shared preview boundary
+
+One Application preview owner serves both pane and picker. The active picker owns
+its selected request while open. Returning to pane preview follows the pending-action
+quiescence rule above and creates a fresh request for the then-current pane candidate.
+Never reattach a prior surface's payload.
+Visible states distinguish loading/waiting for retired work, available/truncated,
+unsupported, changed/missing, denied, cancelled and failed. Observed listing metadata
+is labelled as observed and cannot stand in for a fresh content observation.
+
+Introduce one declared read-only provider boundary for bounded content/metadata.
+The initial content provider is explicitly Windows local with fresh drive/no-follow
+admission; UNC, mapped-network and WSL content preview remain visibly unsupported
+until their own provider proof. Existing explicit navigation/activation capability is
+unchanged by preview availability. No preview Shell handoff or URI-based image load.
+
+The same owned read handle must supply the byte content and before/after observation;
+replaced/changed or ambiguous observations are not labelled as the captured file.
+This is a concurrent-change detection contract to prove, not a filesystem freeze.
+Define byte, text/line, image-dimension/pixel, decode-buffer and retained-payload limits
+before native activation. Text needs explicit strict encodings/BOM and truncation versus
+invalid/binary outcomes; no implicit current-code-page fallback. Image support must
+name supported formats and the selected built-in decoder, reject invalid/oversized
+headers before avoidable allocation and perform no external-content fetch. Native
+codec internal allocation limits are not inferred from a requested thumbnail size.
+The exact encoding/format/bounds/native API decision remains an acceptance prerequisite.
+
+### Input and design handoff
+
+Propose Ctrl+F as the picker entry in the canonical mapper. Keep '/', Ctrl+P and
+Ctrl+B behavior and native text/IME editing. Enter accepts the qualified selected
+result; Escape belongs to active IME composition first and otherwise cancels the
+picker. The held-Enter guard must cover the new surface and prevent subsequent file-list
+activation. Source switching/preview focus must use a complete canonical focus plan;
+no final binding beyond this proposal or visual token values are introduced.
+
+Obtain a handoff for source/query/list/preview/loading/partial/failure states, narrow
+layouts, long text, three locales, high contrast and100–300%DPI. Preserve semantic
+tokens and keyboard-derived hints. #538's optional loading animation may not resemble
+real metadata and requires its own reduced-motion/off behavior. No approval from the
+currently usage-limited design service is claimed.
+
+## Rejected alternatives
+
+- Rebuild command execution in the picker: duplicates target/availability/safety law.
+- Put every edit through ordinary TryStartIntent: drops edits while work is active.
+- Start a worker for each edit/selection: retains unbounded blocked provider work.
+- Use one lane for ranking and preview: a blocked content read delays name results.
+- Compare only query or path text: admits old A/B/A generations and replaced sources.
+- Search all loaded/hidden entries through the current visible-row admission: violates
+  actual membership; use a separately accepted source/activation change if later wanted.
+- Treat grapheme expansion as matching normalization: changes eligibility/identity.
+- Infer safe decode memory or timeout from cancellation/thumbnail request: unsupported.
+
+## Migration and removal
+
+Migrate CommandPaletteSession and its state references atomically to the one selection
+owner, including CommanderSession, transient snapshots, palette/menu presenters,
+input qualifications, composition and existing tests. Remove the old independent
+owner/types in that change; retain resource/automation names for unchanged surfaces.
+The internal/public typed-contract migration needs the repository's breaking-change
+notation where applicable. No compatibility wrapper or feature-flagged duplicate path.
+
+Use the existing row action/navigation/bookmark/command execution owners. Extend their
+qualified inputs only where required; do not add a path-string lookup or direct native
+action. Shared preview activates for pane and picker through one ownership boundary.
+No project graph or third-party dependency is proposed.
+
+## Executable proof and acceptance prerequisites
+
+Retained synthetic evidence: ranking14 (117,140 checks), lifetime19 (248,832 depth-five
+traces, seven named scenarios, four controls), highlight24 (7,905 binary oracle pairs,
+15 explicit cases, two controls). These are local experiments, not product acceptance.
+Review21 limits the lifetime result to serialized post-event owner references.
+
+Before accepting/implementing this ADR: resolve numerical work/byte/decode limits and
+encoding/format APIs with measured proof; review the actual two-lane host and shutdown
+migration; complete the design handoff and input/focus plan. Then test the owning
+Application/Presentation/Infrastructure/App units and affected boundaries under ADR-0061:
+exact current-pane/source membership; one dispatch; stale/duplicate/IME/repeat cases;
+query/preview cancellation, blocked reads, failure cleanup and final drain; bounded
+malformed text/images; no external-content access; actual isolated native rendering.
+Update threat/conformance mappings for changed trust boundaries. No threshold, waiver,
+new gate or CI trigger is changed by this proposed documentation.

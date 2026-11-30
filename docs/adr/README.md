@@ -16,11 +16,15 @@ An ADR is required for project-graph changes, a new dependency, a canonical-mech
 
 ## Reserved identifiers
 
+- **ADR-0096** is allocated to the locally saved Issue #560 directory-merge decision (83eaaab), pending publication/integration. Do not reuse this number.
+
 - **ADR-0080** is reserved for the bookmark manager decision in [PR402](https://github.com/hideyukiMORI/NeNeCommander/pull/402), corrected by Issue #445 / PR446. Its [accepted feature decision](https://github.com/hideyukiMORI/NeNeCommander/blob/8c1c551c8c3083fbc0267216c19390a27ba8f5bb/docs/adr/0080-bookmark-manager-keyboard.md) retains the 2026-11-16 acceptance date; the feature still awaits hide's screen confirmation before main integration. Do not allocate this number to another decision. Move this entry into the ordinary accepted list when PR402 is integrated.
 
 Number allocation includes these reservations as well as the records already in this directory.
 
 ## Proposed decisions
+
+- [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — proposed; no production activation or design acceptance.
 
 - [ADR-0091: Share command selection between the palette and context menu](0091-context-menu-through-command-selection.md)
 

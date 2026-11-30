@@ -3,6 +3,7 @@
 Issue: [#536](https://github.com/hideyukiMORI/NeNeCommander/issues/536).
 Status: proposed, November 30, 2026. No accepted ADR, product implementation,
 visual handoff or new dependency. Base: main75d22c9.
+Current architectural choices are consolidated in the proposed [ADR0097](../adr/0097-bounded-search-selection-and-preview.md). The earlier experiments below retain their original scope and chronological limits.
 
 ## Intended interaction
 
@@ -220,3 +221,22 @@ owned computation/preview lifetime with that host's admission, fault observation
 shutdown. Do not add a per-keystroke task or claim this serialized model is an actual
 UI/concurrent/provider proof. The proposal remains unaccepted and no production path
 has changed. Preserve all original source/result/output and the publication hold.
+
+## Proposed architecture and highlight evidence — November 30, 10:43 JST
+
+ADR0097 now specifies one selection owner, current-visible-items first, existing
+row/command/bookmark/history actions and separately bounded ranking/preview lanes.
+Independent review27 found a missing acceptance-to-dispatch ordering; the proposal
+now owns PendingSelectionAction through existing ordinary work, drains preview/query,
+revalidates the exact current context and enters the existing action owner once.
+Pane preview resumes only after the action/cleanup terminates and prior work drains.
+The proposal remains unaccepted; no real two-lane or pending-action proof is claimed.
+
+[Highlight23/24](../quality/2026-11-30-search-highlights.md) adds exact scalar alignment
+and grapheme-expanded ranges, passing7,905 binary oracle pairs plus15 cases/two controls.
+It preserves ranking and original text; native shaping/ellipsis/accessibility remain
+unproved. [Shared preview feasibility](../quality/2026-11-30-shared-preview-api.md)
+records primary API sources and decoder28/29's835 synthetic checks. Explicit actual
+EOF must come from the bounded reader, not Decoder.Convert's completed flag. Image
+codec/native bounds and final text/provider choices remain acceptance prerequisites.
+Readback26 confirms536/533/534/538 remain open with the originally documented scope.
