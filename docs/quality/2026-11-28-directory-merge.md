@@ -1,7 +1,7 @@
 # Directory-content merge: implementation and proof plan
 
 Issue: [#560](https://github.com/hideyukiMORI/NeNeCommander/issues/560).
-Decision: [ADR-0096](../adr/0096-qualified-directory-merge.md), accepted design; implementation in progress.
+Decision: [ADR-0096](../adr/0096-qualified-directory-merge.md), accepted design; implemented and integrated by PR #598. Historical stages below retain their original results.
 Base: main 75d22c9b102c36a75a905c8869e7d5bd6af24281 after beta.6 completion.
 
 ## Initial inspection before implementation
@@ -1198,3 +1198,79 @@ build, test, cleanup or remote action. PR55 supersedes53's pending review row;
 43's limits and original45/08/21failures remain visible. Selected technical acceptance
 is complete; normal-hook local save, public PR/main integration and cleanup follow
 as distinct facts. No further Preview is requested.
+
+## Publication, permanent evidence and cleanup — November 30, 12:03 JST
+
+hide explicitly approved publication of accepted `83eaaab`, Draft PR creation and
+normal squash integration into main, with no additional Preview. This new approval
+supersedes the historical automatic refusal 58 for that scope; the refusal and
+approval60 remain recorded. The public destination and authenticated owner were
+read back as `hideyukiMORI/NeNeCommander`, repository 1354826314, owner 14159242,
+with push/admin rights. Main was unchanged at 75d22c9 and no branch PR existed.
+
+The ordinary push succeeded. GitHub connector PR creation returned 403, Resource
+not accessible by integration; the authenticated GitHub CLI created the same
+prepared 55 body as Draft [PR #598](https://github.com/hideyukiMORI/NeNeCommander/pull/598).
+The correct head/base, CLEAN/MERGEABLE state, no unresolved review, unchanged
+dependency inputs and applicable checks were verified before Ready and squash.
+No protection was bypassed and no new full/deep CI or product test was requested.
+The selected final proof and independent review 55 were reused unchanged.
+
+PR 598 merged at 11:55:50 JST as `1d248109d0b23b93529301ebc1c203b3d087883b`;
+Issue 560 closed at 11:55:51. Local main was fast-forwarded and clean. Its complete
+tree `925c4cac7defe2a1ace24193efd4d326634a57cd` equals accepted 83eaaab exactly.
+Records 61 preserve the remote and local readbacks. No further Preview was created.
+
+The permanent collection is
+`D:/NeNeCommander/evidence/directory-merge-20261130/completed-directory-merge-64/`.
+Nineteen generated-output owners from the worktree and four output roots were moved
+as the original NTFS directory objects on D. The 23 directory IDs, complete relative
+metadata for 44,079 files / 2,529,925,727 bytes, and 22 link definitions matched before/after.
+All 4,878 ignored files were covered and there were no unsaved or untracked changes.
+No original failed/interrupted evidence was deleted or converted into a passing
+claim. This is original-object preservation, not a portable archive or copied-byte
+hash claim; retained absolute historical link targets can require the relocation map.
+
+The exact output roots were `D:/NeNeCommander/outputs/directory-merge-20261128`,
+`directory-merge-20261129`, `directory-merge-20261130` and the empty erroneous
+`directory-merge-20261199` under that same outputs parent. All four original paths
+are absent. The clean `D:/NeNeCommander/worktrees/issue-560-directory-merge` was
+removed at 12:03:17 after a fresh no-change/no-untracked/no-ignored check, no active
+process references, integrated-tree equality and permanent-directory ID checks.
+Branches/commits and every unrelated unfinished worktree/output remain.
+No cleanup hold remains for 560.
+
+The original search 536 experiment 66 referenced the normal Application and Domain
+DLLs in 560. Record 66 maps both to `completed-directory-merge-64/worktree-ignored/`
+with the same `src/.../bin/Release/net10.0/...dll` suffix. Their original SHA-256 values
+were verified again at the permanent destinations. The original experiment files
+remain immutable; the next experiment must use the mapped paths. No 536 process was
+running. Its failed review conditions are separate from 560 acceptance.
+
+Read-only cleanup review 67 found no important scope omission and verified all 23
+unit mappings and 22 link-target coverage. Its two follow-up conditions, final residual
+inspection and both 536 DLL destination hashes, were implemented in cleanup 67.
+
+Exact operations, all exit0 unless stated:
+
+- `git push -u origin 83eaaabd649737b85415206c62b71b988ba5df54:refs/heads/feat/560-directory-merge`
+- `gh pr create --repo hideyukiMORI/NeNeCommander --base main --head feat/560-directory-merge --draft --title <pr-title-53.txt contents> --body-file D:/NeNeCommander/evidence/directory-merge-20261130/pr-body-55.md`
+- `gh pr ready 598 --repo hideyukiMORI/NeNeCommander`
+- `gh pr merge 598 --repo hideyukiMORI/NeNeCommander --squash --match-head-commit 83eaaabd649737b85415206c62b71b988ba5df54 --subject <pr-title-53.txt contents> --body-file D:/NeNeCommander/evidence/directory-merge-20261130/pr-body-55.md`
+- `git fetch origin main` and `git merge --ff-only origin/main`, followed by full tree-hash and clean-status readback.
+- `C:/Users/info/AppData/Local/Programs/Python/Python312/python.exe D:/NeNeCommander/evidence/directory-merge-20261130/inventory-preservation-63.py before`
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261130/preserve-original-trees-64.ps1`; this invokes the same inventory63 with `after`.
+- `pwsh -NoProfile -File D:/NeNeCommander/evidence/directory-merge-20261130/cleanup-worktree-67.ps1`
+
+Read-only setup diagnostics included sandbox Git ownership/CIM access refusals,
+an incorrect `SearchAsyncProbe.csproj` lookup (the file is `SearchAsync.csproj`),
+and a nonexistent optional preview-evidence search path. The broad script search
+was interrupted after locating the exact prior scripts; bounded reads and the
+per-command Git safe-directory declaration corrected the reads. No source change,
+product failure, unsafe cleanup retry or test rerun followed those diagnostics.
+
+[Issue #599](https://github.com/hideyukiMORI/NeNeCommander/issues/599) owns this
+completion-document update. Its verification scope is text, local links, diff and
+normal commit hooks only. CodeQL buildless/extraction limitations, physical input,
+OS close and all-provider limits remain as stated above; no new environmental
+acceptance is inferred from publication or cleanup.

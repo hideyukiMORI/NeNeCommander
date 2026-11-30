@@ -1,115 +1,84 @@
 # Directory merge handoff — November 30, 2026
 
-Status: ACTIVE continuous milestone development. Final selected technical proof is
-complete with independent final review55; local save/publication/main remain.
-Continue until hide stops. No additional Preview is requested. This current handoff
-supersedes earlier running/stopped statements; quality/daily reports retain history.
+Status: COMPLETED for Issue 560. Continuous milestone development remains active
+until hide stops; this completion does not authorize another Preview.
 
-## Exact current state
+## Integrated result
 
-- Worktree: D:/NeNeCommander/worktrees/issue-560-directory-merge.
-- Branch: feat/560-directory-merge; prior saved HEAD d2c2b48.
-- Main: C:/Users/info/WORKS/NeNeCommander,75d22c9; remote comparison identical09:57JST.
-- Evidence/output: D:/NeNeCommander/{evidence,outputs}/directory-merge-20261130.
-- Retain November28/29 roots and all original failed/interrupted proof.
-- Current unsaved changes:36 native cases in10newfiles plus one existing-file
-  method, and documentation. Product949inputs remain unchanged since native45.
+- [PR #598](https://github.com/hideyukiMORI/NeNeCommander/pull/598) is squash-merged;
+  Issue 560 is closed. Product main is 1d248109d0b23b93529301ebc1c203b3d087883b.
+- Accepted source 83eaaabd649737b85415206c62b71b988ba5df54 and main have identical
+  tree 925c4cac7defe2a1ace24193efd4d326634a57cd. Local main was synchronized clean.
+- hide's explicit approval covered ordinary public push, Draft PR and conditional
+  squash/main, excluding a further Preview. Approval 60 supersedes refusal 58 within
+  that scope. Connector 403 required the same approved PR content through gh CLI.
+- Canonical owners remain FileOperationGateway/TransferExecution, native copy and
+  verification, and selective nonrecursive VerifiedSourceDeletion. Frozen sources,
+  batch reservations, exact child consent and qualified receipts remain mandatory.
 
-Read AGENTS.md, PROJECT_STATE, ADR-0096 and the quality record before editing.
-FileOperationGateway/TransferExecution, native copy/verification and nonrecursive
-VerifiedSourceDeletion remain sole owners. Preserve full-batch reservations, frozen
-original sources, exact child consent, receipts and selected-only source removal.
-No threshold, suppression, exclusion, dependency or provider mechanism was changed.
+## Accepted evidence and limits
 
-## Completed acceptance and reuse
+Final native 28/46 is 1346/1493 Complete mutations, 90.15405224380441% at 90;
+coverage 26/27 is 1344 passed, 7 explicit opt-in WSL skips and 1218/1306 branches.
+All 1767 inputs match. Application 63/68 is 559 cases, 100% branches and 923/965 mutations
+(95.6476683937824% at 95). Unchanged Presentation six-owner evidence 106/111 remains
+separate from TransferResultFacts 75/76 (63/67); do not combine scores.
+CodeQL 29/30/36 is 164 rules/zero findings with 1558 archive source matches and retained
+buildless extraction limits. App 37 passes with 0 warnings/errors and four-layer
+normal-consumer SHA-256 parity. UI 52 / closure 49 are bounded reuse evidence, not new
+UI execution or complete assembly-behavior equality. Independent final review 55
+requires no further correction. Original failures remain in permanent evidence.
 
-Native28 completes09:54:16 in6110.4677927seconds, exit0. Readback46 independently
-matches all29 source texts and1767 frozen inputs:1346/1493detected,
-90.15405224380441% at original90, Complete/VSTest/concurrency4. All147 executable
-residuals remain in the original report. Original failed45(76.7582%) and restricted
-08/21 failures remain; never add their scores into acceptance. Normal restoration
-build is warning/error-free and original/native consumer DLL hashes match.
+The [quality record](../quality/2026-11-28-directory-merge.md) and
+[daily report](../reports/2026-11-30-directory-merge-daily-report.md) contain exact
+commands, prior failures, scope, input bindings and environmental limits. No new
+physical input/IME, OS close, all-provider or full/deep-gate success is claimed.
+Successful unchanged proof was not rerun for publication or main integration.
 
-Coverage26/27 passes1344cases,7explicit opt-in liveWSL skips,1218/1306branches
-(93.26186830015314% at90). Current CodeQL29/30/36 has164rules/0findings and all1558
-owned C# archive bytes/1767current inputs match. The448 compiler/error extraction
-keys match67;384 warning differences are reviewed. Six restore failures/eight
-unresolved types and buildless diagnostic limits remain, not compiler-traced proof.
-Original reader33/35 errors remain; no analysis rerun was needed.
+## Permanent artifacts and cleanup
 
-Application63/68 remains559cases,938/938branches,923/965Complete mutations
-(95.6476683937824% at95). Reuse23 matches949product/289Presentation/32dependency
-inputs; five Application test suffix changes are exact CRLF-only. Presentation40
-corrects original29's narrative to169/178(94.9438202%). The unchanged six-owner
-projection of that single report is106/111(95.4954955%); changed TransferResultFacts
-separately passes75/76:43cases,73/76branches,63/67mutations(94.02985%). Do not combine
-these reports into a synthetic whole score.
+Evidence root: D:/NeNeCommander/evidence/directory-merge-20261130.
+Original generated trees are under `completed-directory-merge-64/`, with
+`worktree-ignored/<original-relative-path>` and `outputs/<original-root-name>`.
+All 23 directory IDs, 44,079 files / 2,529,925,727 bytes and 22 link definitions matched
+before/after same-volume NTFS renames. All 4,878 ignored files were included.
+Historical absolute link targets can require the mapping; no portable image is
+claimed. Raw before/after evidence and failed/interrupted results remain.
 
-App37 completes09:55:37, build0warnings/errors, four-layer normal/App consumer
-SHA-256 equality. It updates the normal Presentation DLL from42's319DD92C... to
-7C8B0252..., so read-only helper52 rechecks the actual final DLL:1258type-binding
-rows and six owners/136normalized methods match the retained original UI DLL,
-with only two known TransferResultFacts differences. Review43 limits still apply:
-IL literals only; field/parameter constants, FieldRVA, callees, complete metadata
-and transitive behavior are outside the comparison. This is no new UI/native run.
-Original controls20/21 retain three locales/43checks each,187App source inputs,
-unchanged settings/input desktop and their exact preflight/synthetic-callback scope.
+The clean D:/NeNeCommander/worktrees/issue-560-directory-merge was removed at
+12:03:17 after final source/no-ignored/no-active-reference and permanent-ID checks.
+The four original output roots directory-merge-20261128/20261129/20261130/20261199
+under D:/NeNeCommander/outputs are absent. Branch feat/560-directory-merge and its
+commits remain. Other unfinished work is retained. No cleanup hold remains for 560.
 
-Closure49 confirms930/949 product inputs unchanged since29, all19changed originals
-byte-equal to10688dc and their diff leaves closure declarations/constructors/
-RestrictDerivation/public abstract requirements unchanged. All30tool/project/lock
-inputs match. Original closure30 remains176abstract/159visible roots/zero failures;
-its raw result is preserved. Current assembly bytes/runtime behavior are not claimed
-identical. A workflow stage alone does not repeat successful unchanged proof.
+Records 61 establish publication and main; plan 62 / inventory 63 / preservation 64 establish
+the raw collection; review 67 / preflight 67 / completion 67 establish bounded cleanup.
+Issue 599 owns the documentation completion. No product build or CI is required
+for that documentation-only change.
 
-Static20 format and Commit19 conformance112/security24 pass. New adversarial19
-passes29rows three times with zero skips. Complexity retains only original Help
-nesting4/3, underlying exit1, not a global pass or waiver. All setup/analyzer/style
-failures and corrections remain in the daily report. Independent safety review10
-and added-test review47 require no correction, covering unchanged product and all36
-new cases. Final read-only evidence review55 finds no new required correction after independently
-checking the original result/source/input/coverage/CodeQL/reuse/App/UI evidence.
+## Active work outside 560
 
-## Immediate next steps
+Search 536 remains in D:/NeNeCommander/worktrees/issue-536-search-design,
+branch docs/536-search-design, latest saved 98f9881. Ranking pipeline 59/60 and its
+review 63 remain limited standalone evidence; proposal ADR-0097 is not accepted.
+Later actual-owner experiment 66/67 passes its original 10 cases / 104 assertions, but
+review 68 requires two corrections: preview resumption must await the ordinary pane
+and Escape interrupt and reject faults; direct Window Stop must preserve all stop
+failures individually. The common AsyncWorkOwner also invokes factories before
+establishing ownership, leaving a starting/reentrant-stop gap. Caller admission in
+the helper is experimental, not an approved permanent workaround. Preserve the
+original evidence and make corrected experiments in new immutable inputs. No
+production AsyncWorkOwner change is included in 560 publication or599 documentation.
 
-1. Preserve final review55 and all original evidence. Only a real relevant input
-   change invalidates affected proof; do not rerun for the next workflow stage.
-2. Finalize quality/report/PROJECT_STATE and local PR body55/title53. Review55 is complete;
-   publication remains a separate step. The final title has ! and the Japanese
-   BREAKING CHANGE footer for TransferConflict.Create's typed-target migration.
-3. Review exact staged files, normal hooks, input parity and save the checkpoint.
-4. Reconcile the historical publication rejection with current continuous integration
-   authorization, concrete accepted result and destination proof; draft PR/squash/main
-   only through the normal rules. Do not bypass an automatic approval refusal.
-5. After integration/permanent evidence collection, inspect exact paths, untracked/
-   ignored files, unique artifacts, links and running references before cleanup.
-   Retain branches/commits, raw failed/current evidence and unrelated unfinished work.
+Original search 66 references two normal DLLs formerly in 560. Evidence
+`search-dependency-relocation-66.json` maps them into the permanent
+`completed-directory-merge-64/worktree-ignored/src/.../bin/Release/net10.0/` paths,
+with original SHA-256 verified at destination. Use those paths in new experiments;
+never rewrite original 66. Search source/output/evidence remains unfinished and
+must not be cleaned with 560. Its own daily report/handoff still needs the 66/67/68
+findings appended before a corrected experiment is claimed complete.
 
-No mutation, CodeQL, helper or App37 runner is pending. Do not restart completed28.
-Exact commands/results are indexed in the dated quality/daily report and evidence
-run-native-acceptance28, reconcile-final-native46, run-final-composition37 and
-ui-method-run52. Original82 stays tied to failed45 and was never bypassed.
-
-## Publication and other work
-
-The historical public push/draft PR attempt was automatically rejected for missing
-authority and ownership/privacy evidence. No workaround occurred. Readback25 now
-confirms public repository hideyukiMORI/NeNeCommander,id1354826314, owner and connected
-user hideyukiMORI,id14159242, with admin/maintain/push rights. Issue560 is open and
-no branch PR existed in that readback. This is destination evidence, not a write.
-No public source/main/new release is claimed by the current local state.
-
-Clipboard561 remains separate at a678ce4 with proposal/diagnostics only. No product
-or shared Clipboard access exists; detailed export rejection and approved public-only
-Claude attempt remain distinct. Claude returned429weekly100%, resetDecember1,01:00JST.
-No advice/design output or usage overage is authorized by that failure.
-
-Search536 is separate at958f29e, worktree issue-536-search-design, branch
-docs/536-search-design. Dated proposal/report/handoff record all investigation and
-synthetic ranking03/05:15837checks/7905exhaustive short pairs, with provisional
-Unicode/bounds and no UI/performance/production claim. Both local saves use normal
-112-rule/security24 hooks. Evidence/output search-design-20261130 stays retained.
-
-No cleanup is due yet or rejected cleanup command awaits hide. Retain the erroneous
-empty D:/NeNeCommander/outputs/directory-merge-20261199/static-119/temp for later
-inspection. Preserve main/preview and all other unfinished tasks.
+Clipboard 561 remains separate at a678ce4 with proposal/diagnostics only, no shared
+Clipboard access or product implementation. The public-only Claude attempt returned
+429 at the weekly 100% limit, reset December 1, 01:00 JST. No design response or usage
+overage is authorized by that failure. Retain its evidence and current boundaries.
