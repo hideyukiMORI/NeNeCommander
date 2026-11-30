@@ -98,7 +98,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(destination);
         return _executionBoundary.ExecuteAsync(
-            () => GuardedPreflight(() => WindowsLocalTransferPreflight.Inspect(sources, destination, _driveBoundary)));
+            () => GuardedPreflight(() => WindowsLocalTransferPreflight.Inspect(sources, destination, _driveBoundary, cancellationToken)));
     }
 
     /// <inheritdoc />
@@ -144,7 +144,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         return _executionBoundary.ExecuteAsync(
-            () => WslFileOperationAdapter.GuardedVerification(() => _steps.Verify(source, destination)));
+            () => WslFileOperationAdapter.GuardedVerification(() => _steps.Verify(source, destination, cancellationToken)));
     }
 
     /// <inheritdoc />
@@ -166,7 +166,7 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         return mode == DeletionExecutionMode.Recycle
             ? _executionBoundary.ExecuteShellAsync(() => Recycle(source, cancellationToken))
             : _executionBoundary.ExecuteAsync(
-                () => Guarded(() => _steps.Delete(source, mode), FileOperationFailureKind.Delete));
+                () => Guarded(() => _steps.Delete(source, mode, cancellationToken), FileOperationFailureKind.Delete));
     }
 
     private ProviderStepOutcome Recycle(FileEntrySnapshot source, CancellationToken cancellationToken)
@@ -225,14 +225,14 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         try
         {
             FileSystemInfo? entry = WindowsLocalEntryIdentity.Find(local);
-            return entry is null
-                ? FileInspectionOutcome.Failed(FileOperationFailureKind.NotFound)
-                : FileInspectionOutcome.Succeeded(FileEntrySnapshot.Create(
-                    path,
-                    WindowsLocalEntryIdentity.Describe(entry),
-                    purpose == FileInspectionPurpose.Deletion
-                        ? _recycleBin.GetCapability(local)
-                        : DeletionCapability.NotRequested));
+            if (entry is null)
+            {
+                return FileInspectionOutcome.Failed(FileOperationFailureKind.NotFound);
+            }
+            VerifiedEntrySnapshot observation = WindowsLocalEntryIdentity.Capture(local, entry);
+            return FileInspectionOutcome.Succeeded(FileEntrySnapshot.Create(path, observation.Identity,
+                purpose == FileInspectionPurpose.Deletion ? _recycleBin.GetCapability(local) : DeletionCapability.NotRequested,
+                observation.ObjectIdentity));
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -305,6 +305,10 @@ public sealed class WindowsLocalFileOperationAdapter : IFileOperationPort
         try
         {
             return step();
+        }
+        catch (OperationCanceledException)
+        {
+            return TransferPreflightOutcome.Rejected(FileOperationFailureKind.Inspection);
         }
         catch (UnauthorizedAccessException exception)
         {

@@ -41,6 +41,29 @@ public sealed class GatewayProviderCancellationTests
         Assert.IsNull(outcome.Conflicts);
     }
 
+    /// <summary>Native verification interrupted by cancellation has no verified effect and starts no source deletion.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-011")]
+    public async Task ExecuteAsyncWhenVerificationFailsDuringCancellationRetainsOnlyCopy()
+    {
+        using CancellationTokenSource cancellation = new();
+        FileSystemPath source = GatewayTestContext.ParsePath("C:/source.txt");
+        ScriptedFileOperationPort port = ScriptedFileOperationPort.Create(ScriptedCallbackPoint.AfterVerification, cancellation.Cancel);
+        port.EnqueueInspection(GatewayTestContext.Inspection(source, DeletionCapability.PermanentOnly));
+        port.EnqueuePreflight(ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty));
+        port.EnqueueCopy(ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty));
+        port.EnqueueVerification(ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.Verification), ProviderStepReceipt.Empty));
+        using FileOperationGateway gateway = new(port);
+        FileOperationOutcome outcome = await gateway.ExecuteAsync(GatewayTestContext.CreateMove([source]),
+            RecordingFileOperationProgress.Create(), cancellation.Token);
+        Assert.AreEqual(FileOperationCompletionKind.Cancelled, outcome.Completion);
+        Assert.HasCount(1, outcome.Effects);
+        Assert.AreEqual(FileOperationEffectKind.Copied, outcome.Effects[0].Kind);
+        Assert.HasCount(4, port.Calls);
+        Assert.HasCount(1, outcome.ProviderSteps);
+    }
+
     /// <summary>Proves a partially overwritten target and its recovery artifacts survive cancellation before verification or source deletion.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

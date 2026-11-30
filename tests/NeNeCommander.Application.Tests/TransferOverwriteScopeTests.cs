@@ -88,8 +88,7 @@ public sealed class TransferOverwriteScopeTests
     {
         TransferOverwriteEvidence evidence = TransferOverwriteEvidence.Create(Observation(@"C:\" + name), Observation(@"D:\destination\" + name));
         FileEntrySnapshot source = FileEntrySnapshot.Create(evidence.Source.Observation.Entry.Path, evidence.Source.Observation.Entry.Identity, DeletionCapability.NotRequested);
-        return TransferConflict.Create(source, evidence.Target.Observation.Entry.Path, GatewayTestContext.ParsePath(@"D:\destination\" + name + " (2)"),
-            TransferOverwriteCapability.Available(evidence));
+        return TransferConflict.Create(source, TransferConflictTarget.Create(evidence.Target.Observation.Entry.Path, TransferOverwriteCapability.Available(evidence), null), GatewayTestContext.ParsePath(@"D:\destination\" + name + " (2)"));
     }
 
     private static TransferOverwriteFileObservation Observation(string path)

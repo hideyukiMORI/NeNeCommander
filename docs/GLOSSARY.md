@@ -122,7 +122,7 @@ Use these terms in code, documentation, tests, telemetry, and UI resources. Do n
 - **OverwriteContents**: ADR-0095's explicitly confirmed update of the same target file
   object's contents, with observed capability and exact target evidence. It is not an
   atomic pathname replacement; a newly created alias may see the same changed content.
-  The design is accepted while production implementation remains pending.
+  File overwrite is integrated by PR #591; directory merge has its separate ADR-0096 contract.
 - **Recovery mapping**: the bounded, append-only artifact record that relates a verified
   original-content backup and prepared content to the original target before mutation.
   It is evidence for manual inspection, not permission for automatic restoration.
@@ -175,3 +175,21 @@ Use these terms in code, documentation, tests, telemetry, and UI resources. Do n
   verification failure. It does not establish current equality or mutation/cleanup
   authority. The one-shot preparation refuses rewriting that verified baseline; fresh
   current admission must compare exact bytes against it (ADR-0095).
+
+- **MergeContents**: the ADR-0096 conflict choice joining qualified directory contents
+  through the existing transfer route, retaining destination-only entries and requiring
+  separate file-conflict consent. It does not replace either directory object.
+- **Transfer source tree**: the immutable complete original source observation retained
+  across every continuation, including initially unconflicted selected roots.
+- **Transfer directory plan**: the owned mapping of original source children to exact
+  new-copy, overwrite, merge or retained dispositions, with no executable skipped subtree.
+- **Transfer artifact reservations**: the immutable complete-batch source, future-target
+  and retained path/object scope checked before admitting overwrite preparations.
+- **Provider child receipt**: the plan-qualified source/target child observation in the
+  same ProviderStepReceipt, preserving earlier effects, uncertainty and artifacts.
+- **Planned directory coverage**: exact disjoint transferred and retained membership in
+  the existing verified-copy evidence; it is not generic subset or extra-child tolerance.
+- **SourceEntryRemoved**: a confirmed individual source removal. Successful selective
+  deletion can retain a root and differs from SourceDeleted for the whole requested root.
+- **CopyTargetCreationUncertain**: a native creation attempt whose target creation was
+  not confirmed; it never grants ownership or source-deletion permission.

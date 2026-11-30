@@ -1,3 +1,4 @@
+using System.Threading;
 using System;
 using System.IO;
 using NeNeCommander.Application.Directories;
@@ -90,16 +91,16 @@ internal sealed class WindowsWslFileSystem : IWslFileSystem
             FileObjectIdentity.Create(WindowsFileIdentifier.ComposeWslObjectToken(path.DistributionName, facts)));
     }
 
-    public CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target)
+    public CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
-        return WindowsLocalTreeCopy.Verify(source, target, new VerifiedTreeAccess(this, _driveBoundary));
+        return WindowsLocalTreeCopy.Verify(source, target, new VerifiedTreeAccess(this, _driveBoundary, cancellationToken));
     }
 
-    public ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt)
+    public ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt, CancellationToken cancellationToken = default)
     {
-        return VerifiedSourceDeletion.Execute(source, receipt, new VerifiedTreeAccess(this, _driveBoundary));
+        return VerifiedSourceDeletion.Execute(source, receipt, new VerifiedTreeAccess(this, _driveBoundary, cancellationToken));
     }
 
     public bool ContainsReparsePoint(WslFileSystemEntry source)

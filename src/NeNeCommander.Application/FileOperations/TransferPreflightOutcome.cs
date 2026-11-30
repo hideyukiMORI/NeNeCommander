@@ -37,7 +37,7 @@ public abstract record TransferPreflightOutcome
     }
 
     /// <summary>Creates a non-mutating conflict set.</summary>
-    public static TransferPreflightOutcome Conflicted(IReadOnlyList<TransferConflict> conflicts)
+    public static TransferPreflightOutcome Conflicted(IReadOnlyList<TransferConflict> conflicts, IReadOnlyList<TransferSourceTree>? sourceTrees = null)
     {
         ArgumentNullException.ThrowIfNull(conflicts);
         ImmutableList<TransferConflict> snapshot = [.. conflicts];
@@ -48,6 +48,6 @@ public abstract record TransferPreflightOutcome
         _ = snapshot.Count > 0
             ? snapshot
             : throw new ArgumentException("A conflict set requires at least one conflict.", nameof(conflicts));
-        return new ConflictSet(snapshot);
+        return new ConflictSet(snapshot, TransferConflictSourceTrees.Snapshot(snapshot, sourceTrees));
     }
 }

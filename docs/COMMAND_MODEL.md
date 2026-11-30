@@ -284,3 +284,28 @@ TransferConflictChoice's sole factory guarantees qualified evidence for any acce
 OverwriteContents decision. Plan validation retains decision and exact target checks
 without repeating that immutable construction invariant. Cancel choices cannot create
 Transfer or Skip plans. The existing receipt and native provider revalidation remain.
+
+## Qualified directory merge through the existing transfer — ADR-0096
+
+The earlier dated overwrite checkpoints describe their own stages; ADR-0095 file
+overwrite is integrated by PR #591. Directory merge follows ADR-0096 and its current
+acceptance state is recorded in PROJECT_STATE and the directory-merge quality record.
+
+Copy and Move keep FileOperationGateway, the one TransferExecution, the provider
+router and WindowsLocalIoExecutionBoundary. MergeContents is a conflict decision,
+not a new command or per-child gateway invocation. The exact continuation owns all
+original selected roots/trees, disclosed targets and decisions. Only a fully resolved
+batch reaches effects; its immutable reservations also bind overwrite preparations.
+
+The current conflict modal renders both paths, matching subdirectories, destination-
+only retained entries and selective-Move retention. Separate unchecked merge-all and
+overwrite-all controls act only on the displayed eligible scope. Ordinary all cannot
+widen either permission. Cancel is initially focused; native callbacks remain bound
+to the exact OperationAwaitingConflict and cannot act after owner/capability changes.
+
+The existing ProviderStepReceipt carries ordered qualified child receipts, including
+uncertain target creation and exact confirmed source removals. Result projection
+renders these once, preserves each target/artifact state, and never turns Skip,
+uncertainty or successful selective deletion into whole-root transfer/deletion.
+Progress still identifies the original requested root. No second executor, journal,
+verification path, deletion engine, operation scope or presentation decision is added.

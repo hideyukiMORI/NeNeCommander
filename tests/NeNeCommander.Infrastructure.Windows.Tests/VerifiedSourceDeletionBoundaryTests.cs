@@ -113,6 +113,53 @@ public sealed class VerifiedSourceDeletionBoundaryTests
         Assert.AreEqual("second", File.ReadAllText(fixture.Root.Resolve("wsl\\directory\\b.txt")));
     }
 
+    /// <summary>Absent or substituted stable receipt observations stop deletion even when path and full identity agree.</summary>
+    [TestMethod]
+    [DataRow("absent-receipt-object")]
+    [DataRow("substituted-object")]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-007")]
+    public async Task DeleteVerifiedSourceWhenStableBindingDiffersRetainsEverySourceAsync(string change)
+    {
+        using WslToWindowsTransferFixture fixture = Tree();
+        VerifiedCopyReceipt receipt = await ReceiptAsync(fixture);
+        Assert.IsNull(receipt.Source.ObjectIdentity);
+        FileObjectIdentity original = change == "substituted-object" ? FileObjectIdentity.Create("different-source") : receipt.Root.Source.ObjectIdentity;
+        FrozenSourcePort port = new(FileEntrySnapshot.Create(receipt.Source.Path, receipt.Source.Identity,
+            receipt.Source.DeletionCapability, original), receipt.Root.Target.Path);
+        using FileOperationGateway gateway = new(port);
+        _ = await gateway.ExecuteAsync(fixture.Copy(receipt.Source.Path), IgnoredFileOperationProgress.Create(), CancellationToken.None);
+        FileEntrySnapshot source = port.Frozen ?? throw new AssertFailedException("The gateway did not freeze the source.");
+        Assert.AreEqual(receipt.Source.Identity, source.Identity);
+        Assert.AreEqual(receipt.Source.TransferTarget, source.TransferTarget);
+
+        ProviderStepOutcome outcome = fixture.FileSystem.DeleteVerifiedSource(source, receipt);
+
+        Assert.AreSame(FileOperationFailureKind.Verification, outcome.Failure);
+        Assert.IsEmpty(outcome.Receipt.Effects);
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("wsl/directory/a.txt")));
+        Assert.AreEqual("second", File.ReadAllText(fixture.Root.Resolve("wsl/directory/b.txt")));
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows/directory/a.txt")));
+    }
+
+    /// <summary>A known stable object mismatch returns typed verification failure before receipt construction.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-007")]
+    public async Task VerifyCopyWhenOriginalStableObjectDiffersReturnsTypedFailureAsync()
+    {
+        using WslToWindowsTransferFixture fixture = Tree();
+        VerifiedCopyReceipt receipt = await ReceiptAsync(fixture);
+        FileEntrySnapshot source = FileEntrySnapshot.Create(receipt.Source.Path, receipt.Source.Identity,
+            receipt.Source.DeletionCapability, FileObjectIdentity.Create("different-source"));
+
+        CopyVerificationOutcome outcome = fixture.FileSystem.VerifyCopy(source, receipt.Root.Target.Path);
+
+        Assert.AreSame(FileOperationFailureKind.Verification, outcome.Failure);
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("wsl/directory/a.txt")));
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows/directory/a.txt")));
+    }
+
     /// <summary>Stops permanently after an observed parent inconsistency, retaining the first owned deletion effect.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
@@ -226,6 +273,29 @@ public sealed class VerifiedSourceDeletionBoundaryTests
         Assert.IsFalse(Directory.Exists(fixture.Root.Resolve("windows\\other")));
         Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("wsl\\directory\\a.txt")));
         Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows\\directory\\a.txt")));
+    }
+
+    /// <summary>Cancellation during ordinary receipt structure admission returns Cancelled before any source removal or provider read.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-011")]
+    public async Task DeleteVerifiedSourceWhenAlreadyCancelledReturnsCancelledBeforeStructureObservationAsync()
+    {
+        using WslToWindowsTransferFixture fixture = Tree();
+        VerifiedCopyReceipt receipt = await ReceiptAsync(fixture);
+        using CancellationTokenSource cancellation = new();
+        cancellation.Cancel();
+        VerifiedTreeAccess access = new(fixture.FileSystem,
+            new WindowsDriveBoundary(_ => throw new AssertFailedException("Cancelled structure admission must not query a drive.")), cancellation.Token);
+
+        ProviderStepOutcome outcome = VerifiedSourceDeletion.Execute(receipt.Source, receipt, access);
+
+        Assert.AreEqual(ProviderStepCompletion.Cancelled, outcome.Completion);
+        Assert.IsEmpty(outcome.Receipt.Effects);
+        Assert.IsEmpty(outcome.Receipt.Children);
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("wsl/directory/a.txt")));
+        Assert.AreEqual("second", File.ReadAllText(fixture.Root.Resolve("wsl/directory/b.txt")));
+        Assert.AreEqual("first", File.ReadAllText(fixture.Root.Resolve("windows/directory/a.txt")));
     }
 
     private static WslHandleFacts ParentFacts(WslHandleFacts current, WslHandleFacts baseline, string change, int observations)

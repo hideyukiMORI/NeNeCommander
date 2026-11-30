@@ -87,8 +87,8 @@ public sealed class TransferReceiptAdmissionTests
         TransferConflict conflict = fixture.Conflict;
         ConflictSet set = Assert.IsInstanceOfType<ConflictSet>(TransferPreflightOutcome.Conflicted([conflict]));
 
-        TransferConflictTestContext.AssertNullParameter(() => TransferConflict.Create(conflict.Source, null!, conflict.KeepBothCandidate, conflict.Target.Overwrite), "existingTarget");
-        TransferConflictTestContext.AssertNullParameter(() => TransferConflict.Create(conflict.Source, conflict.ExistingTarget, conflict.KeepBothCandidate, null!), "overwrite");
+        TransferConflictTestContext.AssertNullParameter(() => TransferConflict.Create(conflict.Source, TransferConflictTarget.Create(null!, conflict.Target.Overwrite, null), conflict.KeepBothCandidate), "path");
+        TransferConflictTestContext.AssertNullParameter(() => TransferConflict.Create(conflict.Source, TransferConflictTarget.Create(conflict.ExistingTarget, null!, null), conflict.KeepBothCandidate), "overwrite");
         TransferConflictTestContext.AssertNullParameter(() => TransferPreflightOutcome.Conflicted(null!), "conflicts");
         TransferConflictTestContext.AssertNullParameter(() => TransferResolution.None.Add(set, null!, TransferConflictScope.Current), "decision");
     }

@@ -1,3 +1,4 @@
+using System.Threading;
 using System.IO;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
@@ -11,9 +12,9 @@ internal interface IWslFileSystem
 
     internal VerifiedEntrySnapshot CaptureVerificationEntry(WslPath path);
 
-    internal CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target);
+    internal CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target, CancellationToken cancellationToken = default);
 
-    internal ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt);
+    internal ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt, CancellationToken cancellationToken = default);
 
     internal WslFileSystemEntry? Find(WslPath path);
 

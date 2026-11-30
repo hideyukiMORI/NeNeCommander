@@ -39,8 +39,7 @@ public sealed class PanePointerOperationTests
         DirectoryListing destination = DualPaneSessionTestContext.Listing("C:\\other", ("a.txt", DirectoryEntryKind.File), ("b.txt", DirectoryEntryKind.File));
         await fixture.ListBothAsync(listing, destination);
         FileInspectionSucceeded inspection = Assert.IsInstanceOfType<FileInspectionSucceeded>(DualPaneSessionTestContext.Inspection(listing.Entries[0].Path));
-        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, destination.Entries[0].Path,
-            DualPaneSessionTestContext.ParsePath("C:\\other\\a (2).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, TransferConflictTarget.Create(destination.Entries[0].Path, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), DualPaneSessionTestContext.ParsePath("C:\\other\\a (2).txt"));
         fixture.Port.EnqueueInspection(inspection);
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         DualPaneSnapshot before = await fixture.Panes.HandleAsync(UserIntent.Copy, RecordingDualPaneObserver.Create(), CancellationToken.None);

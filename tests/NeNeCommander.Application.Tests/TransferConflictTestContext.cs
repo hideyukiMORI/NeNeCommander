@@ -16,10 +16,7 @@ internal static class TransferConflictTestContext
         string candidateName)
     {
         string sourceName = source.CanonicalText[(source.CanonicalText.LastIndexOf('\\') + 1)..];
-        return TransferConflict.Create(
-            Inspection(source).Snapshot,
-            ((PathParseSuccess)destination.Child(sourceName)).Path,
-            ((PathParseSuccess)destination.Child(candidateName)).Path, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        return TransferConflict.Create(Inspection(source).Snapshot, TransferConflictTarget.Create(((PathParseSuccess)destination.Child(sourceName)).Path, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), ((PathParseSuccess)destination.Child(candidateName)).Path);
     }
 
     internal static FileInspectionSucceeded Inspection(FileSystemPath source)

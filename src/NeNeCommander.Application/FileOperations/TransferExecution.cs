@@ -28,8 +28,7 @@ internal sealed class TransferExecution
         IFileOperationProgressObserver progress,
         CancellationToken cancellationToken)
     {
-        ImmutableList<FileEntrySnapshot> preflightSources = [.. _transfer.Sources
-            .Select(snapshot => snapshot.WithConflictChoice(resolution.Find(snapshot.Path)))];
+        ImmutableList<FileEntrySnapshot> preflightSources = _transfer.PrepareSources(resolution);
         TransferPreflightOutcome preflight = await _port.PreflightTransferAsync(
             preflightSources,
             _transfer.Destination,
@@ -44,10 +43,10 @@ internal sealed class TransferExecution
         }
         if (preflight is ConflictSet conflicts)
         {
-            return TransferPreflightValidation.IsValidConflictSet(conflicts, preflightSources, _transfer.Destination)
+            return TransferPreflightValidation.IsValidConflictSet(conflicts, preflightSources, _transfer.Destination, resolution)
                 ? FileOperationOutcome.AwaitingConflict(
                     conflicts,
-                    TransferContinuation.Create(_transfer, resolution, conflicts, _continuationOwner))
+                    TransferContinuation.Create(_transfer.CaptureOriginalTrees(conflicts), resolution, conflicts, _continuationOwner))
                 : FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable);
         }
         IReadOnlyList<TransferPlanEntry> plan = ((TransferPreflightSucceeded)preflight).Plan;
@@ -71,10 +70,11 @@ internal sealed class TransferExecution
         {
             return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), capabilityFailure.Failure);
         }
+        TransferArtifactReservations reservations = TransferArtifactReservations.Create(plan);
         int completed = 0;
         for (int index = 0; index < plan.Count; index++)
         {
-            FileOperationOutcome? stopped = await ExecuteEntryAsync(plan[index], capabilities[index], cancellationToken);
+            FileOperationOutcome? stopped = await ExecuteEntryAsync(plan[index], capabilities[index], reservations, cancellationToken);
             if (stopped is not null)
             {
                 return stopped;
@@ -88,6 +88,7 @@ internal sealed class TransferExecution
     private async Task<FileOperationOutcome?> ExecuteEntryAsync(
         TransferPlanEntry entry,
         AtomicMoveCapabilityOutcome capability,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (entry.Disposition == TransferDisposition.Skip)
@@ -95,10 +96,20 @@ internal sealed class TransferExecution
             _notTransferred.Add(entry.Source.Path);
             return null;
         }
-        FileEntrySnapshot snapshot = entry.Source.WithTransferTarget(entry.Target);
-        return _transfer.Request is MoveRequest
-            ? await MoveOneAsync(snapshot, capability, cancellationToken)
-            : (await CopyOneAsync(snapshot, cancellationToken)).Stopped;
+        FileEntrySnapshot snapshot = entry.Source.WithTransferTarget(entry.Target).WithTransferReservations(reservations);
+        if (entry.DirectoryPlan is TransferDirectoryPlan directoryPlan)
+        {
+            snapshot = snapshot.WithDirectoryWork(TransferDirectoryWork.Resolve(directoryPlan));
+            _notTransferred.AddRange(directoryPlan.Entries.OfType<TransferDirectoryPlanEntry.RetainedEntry>()
+                .Select(retained => retained.Source.Entry.Path));
+        }
+        if (_transfer.Request is MoveRequest)
+        {
+            return await MoveOneAsync(snapshot, capability, reservations, cancellationToken);
+        }
+        CopyExecution copied = await CopyOneAsync(snapshot, reservations, cancellationToken);
+        return copied.Stopped ?? (cancellationToken.IsCancellationRequested
+            ? FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)) : null);
     }
 
     private async Task<IReadOnlyList<AtomicMoveCapabilityOutcome>> GetAtomicMoveCapabilitiesAsync(
@@ -115,7 +126,7 @@ internal sealed class TransferExecution
             }
             AtomicMoveCapabilityOutcome capability = _transfer.Request is MoveRequest &&
                 entry.Disposition == TransferDisposition.Transfer &&
-                entry.Source.ConflictChoice is null
+                entry.Source.ConflictChoice is null && entry.DirectoryPlan is null
                 ? await _port.GetAtomicMoveCapabilityAsync(
                     entry.Source.WithTransferTarget(entry.Target),
                     _transfer.Destination,
@@ -128,6 +139,7 @@ internal sealed class TransferExecution
 
     private async Task<CopyExecution> CopyOneAsync(
         FileEntrySnapshot snapshot,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -137,6 +149,10 @@ internal sealed class TransferExecution
         ProviderStepOutcome copy = await _port.CopyAsync(snapshot, _transfer.Destination, cancellationToken);
         _effects.RecordProvider(snapshot.Path, copy.Receipt);
         AddCopyProviderEffect(snapshot, copy);
+        if (!ProviderTransferArtifactValidation.Matches(reservations, copy.Receipt))
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
+        }
         if (copy.Completion == ProviderStepCompletion.Cancelled)
         {
             return CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)));
@@ -145,7 +161,11 @@ internal sealed class TransferExecution
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), copy.Failure));
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.Copied));
+        if (!ProviderDirectoryCopyValidation.Matches(snapshot, copy.Receipt))
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.ProviderUnavailable));
+        }
+        AddTransferEffects(snapshot, FileOperationEffectKind.Copied);
 
         return cancellationToken.IsCancellationRequested
             ? CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)))
@@ -157,20 +177,39 @@ internal sealed class TransferExecution
         CancellationToken cancellationToken)
     {
         CopyVerificationOutcome verification = await _port.VerifyCopyAsync(snapshot, _transfer.Destination, cancellationToken);
+        if (cancellationToken.IsCancellationRequested && verification.Failure is not null)
+        {
+            return CopyExecution.Stop(FileOperationOutcome.Cancelled(_effects.Snapshot(_notTransferred)));
+        }
         if (verification.Failure is not null)
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), verification.Failure));
         }
         VerifiedCopyReceipt receipt = ((CopyVerified)verification).Receipt;
-        if (receipt.Source.Identity != snapshot.Identity ||
-            !FileSystemPathIdentityComparer.Instance.Equals(receipt.Source.Path, snapshot.Path) ||
+        if (receipt.Source.ObjectIdentity != snapshot.ObjectIdentity || !snapshot.MatchesObservation(receipt.Root.Source) ||
             !FileSystemPathIdentityComparer.Instance.Equals(receipt.Root.Target.Path, snapshot.TransferTarget) ||
-            !MatchesOverwriteVerification(snapshot.ConflictChoice, receipt.Root))
+            !MatchesOverwriteVerification(snapshot.ConflictChoice, receipt.Root) || !VerifiedCopyReceipt.MatchesDirectoryWork(snapshot, receipt.Root))
         {
             return CopyExecution.Stop(FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification));
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.Verified));
+        AddTransferEffects(snapshot, FileOperationEffectKind.Verified);
+        // Copy completion and the Move deletion boundary each check cancellation in their caller.
         return CopyExecution.Complete(receipt);
+    }
+
+    private void AddTransferEffects(FileEntrySnapshot snapshot, FileOperationEffectKind kind)
+    {
+        if (snapshot.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved)
+        {
+            foreach (TransferDirectoryPlanEntry entry in resolved.Plan.Entries.Where(entry => entry is TransferDirectoryPlanEntry.NewEntry or TransferDirectoryPlanEntry.OverwriteEntry))
+            {
+                _effects.Add(FileOperationEffect.Create(entry.Source.Entry.Path, kind));
+            }
+        }
+        else
+        {
+            _effects.Add(FileOperationEffect.Create(snapshot.Path, kind));
+        }
     }
 
     private static bool MatchesOverwriteVerification(TransferConflictChoice? choice, VerifiedCopyEntry root)
@@ -196,13 +235,14 @@ internal sealed class TransferExecution
     private async Task<FileOperationOutcome?> MoveOneAsync(
         FileEntrySnapshot snapshot,
         AtomicMoveCapabilityOutcome capability,
+        TransferArtifactReservations reservations,
         CancellationToken cancellationToken)
     {
         if (capability == AtomicMoveCapabilityOutcome.Supported)
         {
             return await MoveAtomicallyAsync(snapshot, cancellationToken);
         }
-        CopyExecution copy = await CopyOneAsync(snapshot, cancellationToken);
+        CopyExecution copy = await CopyOneAsync(snapshot, reservations, cancellationToken);
         if (copy.Stopped is not null)
         {
             return copy.Stopped;
@@ -229,7 +269,14 @@ internal sealed class TransferExecution
         {
             return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), deletion.Failure);
         }
-        _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.SourceDeleted));
+        if (!ProviderDirectoryRemovalValidation.Matches(snapshot, deletion.Receipt))
+        {
+            return FileOperationOutcome.Failed(_effects.Snapshot(_notTransferred), FileOperationFailureKind.Verification);
+        }
+        if (snapshot.DirectoryWork is not TransferDirectoryWork.ResolvedDirectory resolved || !resolved.Plan.RetainsSource(resolved.Plan.Root))
+        {
+            _effects.Add(FileOperationEffect.Create(snapshot.Path, FileOperationEffectKind.SourceDeleted));
+        }
         return null;
     }
 

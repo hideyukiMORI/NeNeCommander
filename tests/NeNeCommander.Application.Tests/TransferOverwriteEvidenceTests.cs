@@ -81,8 +81,7 @@ public sealed class TransferOverwriteEvidenceTests
         FileSystemPath target = scenario == "targetPath"
             ? GatewayTestContext.ParsePath(@"D:\destination\different.txt") : evidence.Target.Observation.Entry.Path;
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferConflict.Create(source, target,
-            GatewayTestContext.ParsePath(@"D:\destination\target (2).txt"), TransferOverwriteCapability.Available(evidence)));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => TransferConflict.Create(source, TransferConflictTarget.Create(target, TransferOverwriteCapability.Available(evidence), null), GatewayTestContext.ParsePath(@"D:\destination\target (2).txt")));
     }
 
     /// <summary>Proves qualified evidence alone permits the explicit content-overwrite decision and retains the original binding.</summary>
@@ -92,8 +91,7 @@ public sealed class TransferOverwriteEvidenceTests
         TransferOverwriteEvidence evidence = TransferOverwriteEvidence.Create(FileObservation(@"C:\source.txt"), FileObservation(@"D:\destination\target.txt"));
         FileEntrySnapshot source = FileEntrySnapshot.Create(evidence.Source.Observation.Entry.Path,
             evidence.Source.Observation.Entry.Identity, DeletionCapability.NotRequested);
-        TransferConflict conflict = TransferConflict.Create(source, evidence.Target.Observation.Entry.Path,
-            GatewayTestContext.ParsePath(@"D:\destination\target (2).txt"), TransferOverwriteCapability.Available(evidence));
+        TransferConflict conflict = TransferConflict.Create(source, TransferConflictTarget.Create(evidence.Target.Observation.Entry.Path, TransferOverwriteCapability.Available(evidence), null), GatewayTestContext.ParsePath(@"D:\destination\target (2).txt"));
         TransferConflictChoice choice = TransferConflictChoice.Create(conflict, TransferConflictDecision.KeepBoth);
         TransferPlanEntry plan = TransferPlanEntry.Transfer(source.WithConflictChoice(choice), conflict.KeepBothCandidate);
 
@@ -136,7 +134,7 @@ public sealed class TransferOverwriteEvidenceTests
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferOverwriteFileObservation.Create(entry, DirectoryEntryKind.File, Size(), null!));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferOverwriteEvidence.Create(null!, source));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferOverwriteEvidence.Create(source, null!));
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflictTarget.Create(null!, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed)));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflictTarget.Create(null!, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null));
     }
 
     private static TransferOverwriteFileObservation FileObservation(string path)

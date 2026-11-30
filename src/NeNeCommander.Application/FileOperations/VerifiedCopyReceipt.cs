@@ -26,11 +26,20 @@ public sealed record VerifiedCopyReceipt
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(boundary);
-        return !FileSystemPathIdentityComparer.Instance.Equals(source.Path, root.Source.Path) ||
-            source.Identity != root.Source.Identity ||
+        return !source.MatchesObservation(root.Source) ||
             (source.TransferTarget is FileSystemPath target &&
-                !FileSystemPathIdentityComparer.Instance.Equals(target, root.Target.Path))
+                !FileSystemPathIdentityComparer.Instance.Equals(target, root.Target.Path)) || !MatchesDirectoryWork(source, root)
             ? throw new ArgumentException("The evidence does not match the frozen source and target.", nameof(root))
             : new VerifiedCopyReceipt(source, root, boundary);
     }
+
+    internal static bool MatchesDirectoryWork(FileEntrySnapshot source, VerifiedCopyEntry root)
+    {
+        return source.DirectoryWork is null
+            ? root is not VerifiedCopyEntry.VerifiedDirectory directory || directory.Coverage is VerifiedDirectoryCoverage.ExactDirectory
+            : source.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved &&
+                root is VerifiedCopyEntry.VerifiedDirectory { Coverage: VerifiedDirectoryCoverage.PlannedDirectory planned } &&
+                ReferenceEquals(planned.Plan, resolved.Plan) && ReferenceEquals(planned.Directory, resolved.Plan.Root);
+    }
+
 }
