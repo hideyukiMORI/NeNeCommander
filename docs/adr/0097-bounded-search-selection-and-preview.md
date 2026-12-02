@@ -691,3 +691,22 @@ Presentation/App migration. Test-supplied results and caller-driven completion r
 The next composition replaces the earlier host's experiment-only selection authority with
 this owner; no second dispatcher or independently open selection scope is permitted.
 Original native/resource/input/IME/design prerequisites remain. This ADR stays proposed.
+
+## December3 unified asynchronous selection host
+
+[Selection host249](../quality/2026-12-03-search-selection-host.md) replaces the experimental
+admission authority with the actual isolated Application SelectionSession. Existing pump/
+ranking/preparation/AsyncWorkOwner lifetimes compose around it. Four sources dispatch through
+the canonical coordinator only after real both-lane drain and final fresh qualification.
+Whole-query result status and cancellation occupancy belong to the same Application owner.
+
+24groups/151conditions and five causal controls support this bridge. Direct review reproduces
+and corrects three lifetime/focus defects and one rejected-input work-acquisition defect; all
+original failures remain. Exact inputs/binaries/current product equality are read back256.
+No independent review verdict is claimed for this unit. Numeric policy remains provisional.
+
+Content workers are controlled fixtures; native reader/pixels/renderer and localized command
+projection remain separate. This does not accept actual Presentation/App migration, ordinary
+pane preview, provider-thread progress, input/IME/design, native resource bounds or public APIs.
+The next composition must preserve this one Application owner and its query/result identities
+through native content preparation and final renderer attachment. This ADR stays proposed.

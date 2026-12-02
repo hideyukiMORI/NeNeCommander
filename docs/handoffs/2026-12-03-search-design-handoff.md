@@ -408,3 +408,31 @@ resource constraints remain. Keep this ADR proposed and536open; no product/CI/Pr
 
 All unfinished D artifacts and failure evidence remain; no approval/cleanup hold. Continue
 until hide says Stop. Record/save/compact at this completed unit, then continue integration.
+
+## 05:08 JST unified asynchronous selection host
+
+[Selection host249](../quality/2026-12-03-search-selection-host.md) connects the isolated single
+Application owner to existing actual AsyncWorkOwner/pump/ranking/preparation. Four source actions
+use canonical coordinator paths after actual both-lane drain. Whole-query limits remain distinct
+from zero matches and faults. Cancellation keeps scope ownership until drain; Stop and queued
+actual settings notifications preserve current authority. No second selection state is retained.
+
+Direct review reproduces stale-query lifetime loss, projection-reentry stranding and missing
+pending-cancel focus in244/245;246 corrects them.247/248 isolate rejected-input no-op work
+blocking reopen;249 uses one shared Application predicate for preflight and actual Begin.
+Final24groups/151conditions include12original owner cases within one group. Five omission
+controls fail exactly.256 binds5562inputs/12sets/11clean builds/22Domain consumers/11newApplication
+pairs;430of434Application files unchanged from230, current product unchanged, no owned process.
+No independent review verdict is claimed for this unit. All original failures remain.
+
+Current source: D:/NeNeCommander/evidence/search-preview-20261203/selection-host-source-249.
+Runner: run-selection-host.ps1. Readback: selection-host-readback-256.json. Native reader/PNG/
+pixel/WinUI payloads are not connected to this host; content workers are controlled fixtures.
+Command labels are ordinal fixtures, and progress-observer snapshot entry is manually invoked;
+actual queued settings are exercised. Original native191/command200 proofs remain separate.
+
+Next compose actual native content and renderer with this same Application query/result authority,
+without restoring the earlier experiment-only owner. Presentation/App type migration, ordinary
+pane preview, localized labels, input/IME/design and native resource limits remain.0097proposed/
+536open; no product/CI/Preview or cleanup eligibility. Continue until Stop; record/save/compact
+at completed units. All unfinished work and original failures remain; no cleanup hold.
