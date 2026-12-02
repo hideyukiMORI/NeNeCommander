@@ -112,3 +112,12 @@ source/text/work/retained limits, preview encoding/formats/native allocation/lif
 approved design handoff remain open. No memory/latency/native/product acceptance follows.
 Keep0097 proposed and536 open. Preserve unfinished worktree/output and every failure;
 no cleanup or permission hold is pending for this increment.
+
+## Later preview connection
+
+The [typed-preview increment](2026-12-02-search-preview-selection.md) supersedes the
+string-request limitation for picker requests only. It also exposes a previously untested
+deferred-Stop gap in this host shape: queued ranking can start after common stopping.
+Original72/73 retains that failure; source74 synchronously starts every lane Stop after
+reserving the whole task. Use latest source82 for current prototype work. This dated34-case
+record remains historical scoped evidence, not proof of that previously untested boundary.

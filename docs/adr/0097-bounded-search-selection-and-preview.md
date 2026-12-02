@@ -380,3 +380,18 @@ Final controls demonstrate view generation/membership and actual preview drain. 
 review requires no further correction in scope. Preview selected-candidate/view authority,
 real settings queue, actual atomic selection migration/private bookmark ownership and other
 source/native/numerical/input/design requirements remain. This ADR stays proposed.
+
+## December2 typed preview selection and synchronous stop
+
+The [picker-preview experiment](../quality/2026-12-02-search-preview-selection.md) replaces
+string-only preview offers with the same exact surface/view/candidate qualification used
+by submission. Fresh immutable selection objects carry the original typed entry; result
+installation matches current selection/view/source. Query updates revoke view and preview
+under the common phase before callbacks; A/B/A or reentry cannot restore an old selection.
+
+Original72/73 exposes queued work starting after common stopping because lane Stop was
+deferred. Reserve the full Stop task first, then synchronously initiate every owner/lane
+Stop before awaiting outcomes. Source74/82 passes26cases, including independent failures
+and held remaining drain; four controls detect the changed boundaries. Actual content
+read/native safety, shared pane-preview return, real settings queue and atomic product
+selection migration remain unproved alongside the other prerequisites.0097 stays proposed.

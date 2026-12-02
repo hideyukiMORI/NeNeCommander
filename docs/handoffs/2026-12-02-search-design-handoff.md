@@ -160,3 +160,21 @@ strings cannot authorize a real file read. Settings is still an injected callbac
 atomic SelectionSession migration/private bookmark latch, other sources/native/input/limits/
 design remain. No production activation/ADR acceptance/CI/Preview/publication/cleanup here.
 Current source60, runner49 and records49–68 remain at today's permanent evidence root.
+
+##23:08JST typed picker-preview selection
+
+Read [preview selection](../quality/2026-12-02-search-preview-selection.md). Source74/82
+qualifies preview by exact surface/view/candidate and fresh immutable selected-request
+owner, with the original typed entry preserved. Query changes revoke both view and preview
+under one common phase; latest reentrant selection wins and actual Open waits for cleanup.
+Original72/73 detects deferred lane Stop allowing one queued ranking to start after stopping.
+74 reserves Stop then synchronously closes all lanes before awaiting; queued starts become0.
+Four controls75–78 detect exact omissions.25cases/135assertions plus82's additional1case/
+11assertions pass on identical implementation. Review79 finds no implementation correction;
+the added case closes its multiple-failure/held-lane proof gap with three exact errors.
+
+Readbacks81/83 bind all eight28–30input sets and accepted DLL/owner/helper bytes. Reader80
+failure remains. No whole prior34case run is claimed current. No real content read/native,
+shared pane-preview return, actual settings queue, private bookmark/atomic product migration,
+other sources/IME/concurrency/limits/design acceptance. Next connect actual SettingsSession
+Stop/queue behavior. Source82 is latest prototype; all unfinished sources/output stay.

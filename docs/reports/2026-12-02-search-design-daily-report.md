@@ -100,3 +100,18 @@ routes remain unchanged; both active-side Open paths are proved with scripted po
 Preview selected-file authority, real settings finalization and actual selection migration
 remain unconnected, alongside native/numerical/design work. Continue with preview candidate/
 view binding. No product change, accepted ADR, unrelated tests, Preview or cleanup is claimed.
+
+##23:08JST typed preview and synchronous stopping
+
+Picker preview now requires the exact displayed view and source-owned candidate, and carries
+the typed original entry through a fresh request owner.26cases pass144case assertions plus
+2guards. Original72/73 shows a queued ranking starting after reentrant Stop; synchronously
+starting all lane stops after reserving the complete task fixes it. Controls75–78 detect
+candidate/retirement/target/Stop omissions. Review79 finds no further implementation issue;
+one test-only addition verifies three independent errors and settings waiting for the last
+held lane. Readbacks81/83 and original reader80 failure remain.
+
+See [quality](../quality/2026-12-02-search-preview-selection.md). Payloads are synthetic,
+not actual content or shared pane-preview activation. Actual settings queue, product owner
+migration, native/limits/design remain; next work connects SettingsSession.StopAsync.
+No product change, accepted ADR, publication, new Preview distribution or cleanup here.
