@@ -709,3 +709,19 @@ No source/result replacement or repeated343 test. See the current-painting quali
 The immediate-completion/Stop prerequisite is now covered within these finite injected
 callbacks. Actual picker view/input/IME, full progress-paint cost, native/numerical bounds and
 Claude /design Canvas handoff remain. Keep all unfinished artifacts;0097proposed/536open.
+
+## 08:38 JST Canvas consultation route
+
+[Access record](../quality/2026-12-03-search-design-access.md) and
+[prepared brief](../design/2026-12-03-search-picker-canvas-brief.md) retain the requested
+Claude /design Canvas work. Browser host is unavailable; desktop Claude is at sign-in,
+untouched. Automatic approval rejects reading the unrelated Chrome YouTube Studio window;
+no indirect retry or permission change follows. hide is asynchronously asked for the
+intended Claude project/thread URL; development continues independently.
+
+CLI351/352/354/356 inspect actual capabilities only. Restricted-list/narrative mistakes are
+recorded and corrected. Actual Skill(design) provides access management; actual DesignSync
+definition is design-system synchronization, not Canvas advice, and it is not executed.
+Official guidance confirms the conversation/Artifacts design route, but this account's
+Canvas endpoint is not verified. The brief is unsent and no visual handoff is accepted.
+Next continue neutral input/preview integration and measurements while awaiting the URL.
