@@ -478,3 +478,18 @@ identity, universal writer exclusion or an atomic content snapshot. The concrete
 lease is NTFS-only and can refuse busy/exact-path-ambiguous entries. Product provider outcomes,
 source-to-content binding, shared-host payload integration, native image and input/design
 remain prerequisites. This experiment does not accept the ADR or broaden provider support.
+
+## December3 actual text payload ownership
+
+[Connection evidence](../quality/2026-12-03-search-content-connection.md) now carries exact
+typed pane/picker selection into the actual bounded local reader and immutable result through
+the original shared lane.14cases/81assertions and six causal controls prove current-target/
+generation qualification, stale actual-byte disposal, pending action/Stop/settings ownership,
+pure movement, missing-state recovery and exact unexpected/cleanup errors. Existing owner,
+host behavior, reader and strict decoder remain unchanged.
+
+Only payload content ownership and the expected-I/O adapter are new prototype behavior.
+HoldRead gates before native invocation while a real lease is owned; this is not proof of
+cancelling an in-flight kernel read. Test retained observations do not establish a process
+memory bound. Scripted source/action/storage, product failure-state design, image integrity/
+native resource bounds, input/design and atomic product migration remain. This ADR stays proposed.

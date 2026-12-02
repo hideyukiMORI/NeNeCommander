@@ -41,3 +41,20 @@ not prior-listing identity, a content freeze or a general writer-exclusion guara
 No product/native renderer/UI/CI/Preview activation. Next connect the unchanged text reader
 and immutable result into the current shared preview request/lane drain. Keep all unfinished
 sources/output/worktrees; no cleanup or publication hold.
+
+##00:57JST real text payload through shared host
+
+[Connection35](../quality/2026-12-03-search-content-connection.md) passes14cases/81assertions
+on unchanged host109/reader19/text13 plus payload content ownership and expected-I/O state
+adapter. It connects exact typed current targets to real native reads and proves stale
+completed-byte A/B/A disposal, selected/ordinary/Stop/settings drain, movement, missing-file
+recovery and unexpected/release failures. Six controls36–41 fail their intended assertions.
+
+Readback43 binds seven source/reference sets, accepted consumer DLLs and exact original host/
+reader/decoder. Review44 finds no required correction. Held I/O gates precede the native call:
+actual lease await/close is proved, in-flight kernel cancellation is not. Test instrumentation
+retains observations and no whole-process memory/GC guarantee is made. Metadata refusal is
+conservatively unavailable; final product failure-state policy remains open.
+
+No product/UI/native-image/CI/Preview activation. Next investigate image integrity and native
+resource/allocation bounds while preserving earlier PNG recovery evidence and all raw results.

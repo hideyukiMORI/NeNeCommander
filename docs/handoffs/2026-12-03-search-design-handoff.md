@@ -59,3 +59,24 @@ Next compose this reader with shared host109's exact ContentSelection/PumpLane, 
 D fixtures and real actual reader tasks. Prove stale/queued content cannot publish, holds
 drain before Open/Stop/settings, failure propagation/return and payload limits, without
 changing product/activating0097. Native images and other original prerequisites still remain.
+
+##00:57JST actual text connection checkpoint
+
+Latest content-host-source35 composes original109 host, byte-identical reader19/text13 and
+accepted three native/Application/Domain DLLs. Only Payload adds an optional immutable content
+state and clears it before cleanup; ContentDriver adapts expected I/O through canonical
+normalization, and exact typed selection supplies the path.14cases/81assertions pass; six
+controls36–41 detect target/drain/generation/content-clear/fatal-swallow/NotFound omissions.
+Readback43 binds seven complete input sets and original/reconstructed109 files. Review44
+requires no correction. See [connection quality](../quality/2026-12-03-search-content-connection.md).
+
+The driver run/state lists are retained test instrumentation, not the host's memory policy.
+HoldRead is before Native.ReadAsync while a real lease is held; cancellation proof covers
+owned wait/close, not in-flight kernel interruption. Actual post-read result-delivery A/B/A
+does reject stale real bytes. Prior reader probe/NTFS/identity limits still hold. Metadata
+refusal currently maps conservatively to unavailable; product typed Changed/UI is unresolved.
+
+Next: image integrity/native allocation/lifetime contract from November30 original PNG/WIC
+observations. Do not equate decode success with complete source validation, select a product
+format/API, activate0097 or close536 prematurely. Other source/input/design/product migration
+prerequisites stay open. All unfinished work, original failures and unique output remain.
