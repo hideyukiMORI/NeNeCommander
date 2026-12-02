@@ -100,3 +100,48 @@ Then connect real source/action validators and qualified dispatch; resolve32767-
 history versus4096 helper labels, complete text/preparation/work/retained bounds, shared
 preview encoding/format/native lifetime/allocation, and input/focus/design handoff.
 Keep ADR0097 proposed and536 open. Preserve all unfinished work and unique raw evidence.
+
+##21:42JST local corrected-owner composition
+
+Issue604 technical proof is complete and saved locally as3ae2a0f. Its owner bytes are
+permanently bound to stop-faults-20261202/source-11; publication/main integration remains
+pending a separate explicit approval after automatic review rejected code/document push.
+Issue-body approval is resolved; publication-hold18 records this distinct new refusal.
+No alternate publication attempt was made. The corrected local source can be tested
+without claiming accepted-main integration.
+
+Source30 replaces only ActualAsyncWorkOwner and reinstates the exact original21 dual
+cancellation case in the fixture. Host/pump behavior is unchanged from source25. Run30
+passes42 cases/10,324 assertions, build zero warnings/errors. Run-pump30 binds the owner
+to permanent verified source11 rather than a changing working main. Existing pure
+ranking proof is not repeated outside the directly consuming host/pump selection.
+
+Source31 adds one common-shutdown case with no host/pump/owner behavior change. It holds
+ordinary, Escape, ranking and preview work; all four cancellation callbacks fail and
+attempt reopening/admission/Stop reentry. Settings waits for every actual drain, then
+fails independently. Run31 passes the new case with34 case assertions plus one runner
+selection guard. Exactly nine original exception objects survive once: two pane
+cancellations, two pane worker faults, two ranking faults, two preview faults and one
+settings fault. Failed close remains closed to admission and cannot succeed or reopen.
+The held Escape is deliberately injected through the canonical owner; this is not
+proof of production Escape/input mapping.
+
+Control32 differs from source31 only by restoring the old main owner. It builds clean,
+then fails at the exact nine-error assertion: only eight objects remain and the missing
+object is the ordinary cancellation failure. This is retained original-defect detection,
+not a passing product outcome or a mutation percentage. Readback33 verifies all three
+input sets and source deltas. Source30's42 cases plus the new source31 case are distinct
+units whose unchanged behavior dependencies justify reuse; no whole-suite rerun.
+
+Exact new commands:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261202/run-pump-30.ps1 -Attempt 30 -Source D:/NeNeCommander/evidence/search-design-20261202/host-source-30
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261202/run-pump-02.ps1 -Attempt 32 -Source D:/NeNeCommander/evidence/search-design-20261202/host-control-32 -SelectedCase host-nine-independent-failures -ExpectedExit 1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-design-20261202/run-pump-30.ps1 -Attempt 31 -Source D:/NeNeCommander/evidence/search-design-20261202/host-source-31 -SelectedCase host-nine-independent-failures
+```
+
+These extend controlled local composition only. Actual source/action validators,
+CommanderSession/settings, native preview, bounded allocations and design/input still
+remain. ADR0097 is proposed and536 stays open. No new independent review was needed
+for this test-only extension of the already reviewed implementation.

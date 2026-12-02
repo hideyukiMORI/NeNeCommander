@@ -86,3 +86,26 @@ search; there is no automatic-deletion rejection or hide cleanup command pending
 Do not remove unique failures/output, prior worktrees or permanent601/560 dependencies.
 At eventual acceptance/main integration, inspect exact paths, ignored/untracked files,
 links, running references and unique artifacts before cleanup; retain branches/commits.
+
+##21:42JST local owner reconciliation and publication hold
+
+604 is technically complete and cleanly saved3ae2a0f through normal hooks. One test EOF
+blank-line correction is the sole proof-input byte difference; source tokens are unchanged
+and original source11 is retained. Automatic review rejected its GitHub branch push for
+lack of explicit code/document payload-and-destination approval. hide was asked to approve
+the exact10-file commit and prepared PR body at21:38. No push occurred; publication-hold18
+in stop-faults evidence is pending, distinct from resolved Issue-body approval01. Do not
+retry publication until approval. No cleanup is allowed before integration/retention.
+
+Local search host now uses exact604 verified owner bytes from permanent source11.
+Source30/run30 passes42cases/10,324assertions. Source31/run31 adds one nine-error common
+shutdown case,34case assertions plus runner guard. Old-owner control32 loses exactly
+the ordinary cancellation error (8/9) at the intended assertion; all originals remain.
+Readback33 validates inputs/source deltas. Host/pump implementation is unchanged since25.
+The fixture directly admits a held Escape owner; it does not prove real input routing.
+
+Next independent work is exact current visible-pane membership and canonical action
+admission. Other sources, numerical limits, native preview and design remain proposed.
+After604 approval/integration, reconcile exact main tree/source, preserve raw outputs,
+clean completed604 paths, import main into this search branch and retain this unfinished
+search worktree. Do not rerun unchanged successful product/host tests merely for merge.

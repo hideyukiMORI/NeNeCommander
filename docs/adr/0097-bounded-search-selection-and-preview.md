@@ -334,3 +334,12 @@ Retain every original failure and the distinction between a last-fault latch and
 observer history. Worker expected cancellation must not cover payload cleanup; empty
 AggregateException still denotes failure. These results do not accept actual host,
 source/action, native, numerical or visual integration, and ADR0097 stays proposed.
+
+## December2 corrected-owner local composition
+
+The host record now includes source30's42passing cases and source31's focused nine-error
+common-shutdown case. Exact verified Issue604 owner bytes preserve both pane cancellation
+failures; reverting only that owner loses one of nine exact errors. All actual owner drains
+still precede settings finalization and failure prevents close. Product604 publication/main
+integration is pending a separate explicit approval. This local proof leaves this ADR
+proposed; actual source/action, input, native preview and numerical limits remain open.

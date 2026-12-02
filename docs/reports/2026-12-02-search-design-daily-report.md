@@ -51,3 +51,16 @@ The [host quality record](../quality/2026-12-02-search-host-shutdown.md) states 
 failures, exact runs, source reconciliation and remaining limits. Do not infer completed
 shutdown or product acceptance from source25. Real validators, native preview, numerical
 bounds and design/input handoff remain. All unfinished work/evidence remains retained.
+
+##21:42JST continuation
+
+604's corrected owner is locally saved and composed into the search host. The42direct
+host/pump cases pass10,324assertions. One additional common-stop case passes35assertions
+including its selection guard, retaining all nine independent original errors and waiting
+for every actual drain before settings. Restoring only the old owner detects the missing
+ordinary cancellation error (8/9); the original failing control is preserved. Readback33
+binds all inputs. This does not accept actual CommanderSession/input/native integration.
+
+604 code/document push was automatically rejected; explicit approval of exact3ae2a0f,
+10files and GitHub destination is pending. Existing Issue-body approval is separate.
+Local search work continues without publication. No cleanup is currently due or rejected.
