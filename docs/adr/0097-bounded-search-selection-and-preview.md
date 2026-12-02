@@ -611,3 +611,17 @@ source/work-limit outcomes with this same lane, preserving the distinction betwe
 bounded whole query, a complete empty result and an unexpected defect. Other source,
 preparation, atomic selection/private bookmark and actual input/IME/design work remains.
 This ADR stays proposed and Issue536 stays open.
+## December3 bounded outcomes through the existing ranking lane
+
+[Bounded outcome168](../quality/2026-12-03-search-bounded-outcomes.md) connects the measured
+candidate policy to the same Payload/PumpLane and qualified selection view. Five whole-query
+limits remain distinct from complete empty results, expected cancellation and worker defects.
+Exact pipeline-request identity guards every terminal outcome after a reproduced review
+finding.35selected cases/261conditions, three omission controls and final review support
+this isolated boundary; original failures and explicit partial-result reuse remain recorded.
+
+Numerical values and2048tick slices are provisional. Actual user-facing limit state design,
+source-preparation reuse/retirement and other source projections remain open. No production
+CommanderWindow, new selection owner, private-bookmark migration, input/IME or resource
+acceptance is implied. This ADR remains proposed; next examine preparation ownership and
+reuse within one exact source generation while retaining complete-source and drain rules.

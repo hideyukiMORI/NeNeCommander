@@ -216,3 +216,38 @@ Preview distribution or cleanup.536open/0097proposed. All original/unfinished D 
 Next compose the separate117numerical policy and explicit bounded ranking outcomes into
 this same owner, then continue source/preparation/private-bookmark/SelectionSession/input
 work. Save this completed unit and compact; continuous work remains active without Stop.
+##03:30JST bounded query outcomes checkpoint
+
+[Bounded outcomes168](../quality/2026-12-03-search-bounded-outcomes.md) connects the separately
+measured candidate policy to the existing ranking lane: complete/empty results, five limit
+reasons, expected cancellation and real failures remain distinct. No partial ranking or old
+query view can grant current action/preview authority. Numerical values and2048tick slices
+remain provisional; programmatic states are not accepted UI messages/design.
+
+162retains the old adapter's terminal failure for oversized queries. Review finds cross-query
+limit relabeling;166reproduces it and167guards exact pipeline request identity for every
+terminal result.168adds all-six-state/payload rejection and real pending-preparation cancel
+proof. Final read-only review175 finds no further correction. The large-label fixture uses
+actual typed Application entries with synthetic short paths, not huge real filenames.
+
+35selected cases/261conditions include163's14new cases,167's1reproduction,168's2additional,
+164's8individual successes before its later failure, and169's10remaining/corrected existing
+cases using the168binary.164overall remains failed.165reproduces its outdated preview-offer
+fixture order on unchanged145;168fixes only that order and asserts real admission. Three
+controls170–172fail as intended. All original source/log/failure records remain.
+
+Readback174binds563input observations,10clean builds,30accepted DLL consumers and450unchanged
+145source comparisons. Algorithm execution is unchanged; only the request projection and
+helper maximum differ. The real image case retires2prepared sources/6tracked wrappers with
+2native starts. Current product code is unchanged and no owned process remains.
+
+Next inspect preparation allocation and exact-source ownership before introducing any reuse.
+Final implementation is D:/NeNeCommander/evidence/search-preview-20261203/render-host-source-168;
+runner run-render-host.ps1; separate measured117source lives in search-design-20261202.
+Current rank adapter still prepares candidate text per query; do not mistake numerical
+composition for a retained-preparation policy. Preserve complete-source admission, request
+generation, latest-pending limits and genuine work/drain ownership. Other source adapters,
+private bookmark/atomic SelectionSession migration, path-depth/native resources and actual
+input/IME/design remain open.0097proposed/536open; no product/CI/Preview/publication/cleanup.
+Save this completed unit and compact periodically; continuous work remains active until Stop.
+All unfinished D sources/output and original failures stay. No approval or cleanup hold.

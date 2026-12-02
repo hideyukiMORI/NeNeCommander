@@ -2,6 +2,8 @@
 
 Status: normative
 
+- December3,03:30JST: isolated536 bounded-outcome host168 distinguishes complete zero results, five whole-query limits, cancellation and real worker defects through the existing lane.162original terminal-fault and166review-found generation forgery failures are preserved;167/168guard all outcome identities.35selected cases/261conditions include explicitly reused164partial successes;165proves the old fixture failure and169passes corrected/remaining10.Three controls and independent review pass;174binds563inputs/10clean builds/30DLL consumers. Numerical/scheduling values stay provisional, preparation still repeats, and no product/CI/Preview/API/design acceptance occurs. Next source-preparation ownership/reuse. See [quality](quality/2026-12-03-search-bounded-outcomes.md) and [handoff](handoffs/2026-12-03-search-design-handoff.md).
+
 - December3,03:13JST: isolated536 owned rendering145 connects existing Pane command admission with actual progress/settings callbacks. Original144reproduces review-found start-render ownership loss;145drains real command and retains both exact failures. Final71cases/621conditions,6omission controls and independent review pass. Readback157binds825inputs/14clean builds/42DLL consumers/3frames;123native starts/369wrapper releases/43retired sources. Original failures and unrun sources retained. Provider ports remain scripted; no production CommanderWindow/fatal-error/input/design acceptance. Next compose measured117source/work-limit states.0097proposed/536open, no product/CI/Preview/publication/cleanup. See [quality](quality/2026-12-03-search-owned-rendering.md) and [handoff](handoffs/2026-12-03-search-design-handoff.md).
 
 
