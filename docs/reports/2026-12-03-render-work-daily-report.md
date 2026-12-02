@@ -1,7 +1,7 @@
 # Render work ownership daily report — December 3, 2026
 
 Issue607 fixes a real original-host defect discovered during unfinished search536 design work.
-Technical proof is accepted and code d773d5c is published in DraftPR608. Paused at07:19JST on hide request; no integration/cleanup proceeds. Closing records save locally; no approval hold.
+Technical proof is accepted and code d773d5c is published in DraftPR608. Resumed by hide on December3; reviewed integration and cleanup may proceed. Earlier stop records remain historical; no approval hold.
 
 The existing CommanderWindow initial-load and ordinary-intent methods now join initial
 rendering with the exact started coordinator task under the same AsyncWorkOwner. Rendering
@@ -63,3 +63,25 @@ Keep D:/NeNeCommander/worktrees/issue-607-render-work and
 D:/NeNeCommander/outputs/render-work-20261203 because607is not integrated or cleaned;
 keep all permanent evidence and the separate unfinished536worktree/output. No user cleanup
 command is due. No new Preview or product search acceptance is claimed.
+## Resumed milestone work — December 3, 2026
+
+hide explicitly resumes development until stopped while away for the day. This supersedes
+only the earlier 07:19 pause; the same-repository standing publication authorization and
+all verification/input-isolation requirements remain. Design consultation must invoke
+Claude's /design skill using Canvas, rather than treating access-management output as advice.
+
+Resume-preflight29 confirms all 1,783 final-inputs23 hashes and eight normal/App consumer
+hash comparisons unchanged. No product build/test/CI is repeated for this resumption.
+PR608 is still Draft at d773d5c against main9ba16ec; local97cf010 adds only four closing
+documents. Root reviews source and evidence, with an additional independent read-only
+review pending. Normal save/publication, Ready/squash integration, raw retention and safe
+607 cleanup follow only after final acceptance. Search536 stays unfinished and separate.
+## Resumed source and evidence review
+
+Direct review30 finds no additional required correction in the exact-task join, synchronous
+rendering, complete fault observation, cancellation precedence, captured UI context or the
+actual two App consumers. The source/test/tool inputs remain unchanged from final-inputs23.
+PR608 readback is Draft/d773d5c against main9ba16ec, with no submitted reviews or inline
+threads. An additional read-only review was requested; no verdict is claimed before receipt.
+No product verification was repeated. Current search closing head is ad6ed2f; earlier
+56e40f9 references describe the pre-closing-document state only.

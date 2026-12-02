@@ -1,6 +1,6 @@
 # Initial-render work ownership — December 3, 2026
 
-Status: paused on hide request at07:19JST. Technical proof is complete; PR608 remains Draft and unmerged. Search536/ADR0097 remain separate/proposed.
+Status: resumed under hide's December3 continue-until-Stop instruction. Technical proof is complete; PR608 remains Draft and unmerged. Search536/ADR0097 remain separate/proposed.
 
 ## Invariant and canonical mechanism
 
@@ -186,3 +186,25 @@ Keep D:/NeNeCommander/worktrees/issue-607-render-work and
 D:/NeNeCommander/outputs/render-work-20261203 because607is not integrated or cleaned;
 keep all permanent evidence and the separate unfinished536worktree/output. No user cleanup
 command is due. No new Preview or product search acceptance is claimed.
+## Resumed milestone work — December 3, 2026
+
+hide explicitly resumes development until stopped while away for the day. This supersedes
+only the earlier 07:19 pause; the same-repository standing publication authorization and
+all verification/input-isolation requirements remain. Design consultation must invoke
+Claude's /design skill using Canvas, rather than treating access-management output as advice.
+
+Resume-preflight29 confirms all 1,783 final-inputs23 hashes and eight normal/App consumer
+hash comparisons unchanged. No product build/test/CI is repeated for this resumption.
+PR608 is still Draft at d773d5c against main9ba16ec; local97cf010 adds only four closing
+documents. Root reviews source and evidence, with an additional independent read-only
+review pending. Normal save/publication, Ready/squash integration, raw retention and safe
+607 cleanup follow only after final acceptance. Search536 stays unfinished and separate.
+## Resumed source and evidence review
+
+Direct review30 finds no additional required correction in the exact-task join, synchronous
+rendering, complete fault observation, cancellation precedence, captured UI context or the
+actual two App consumers. The source/test/tool inputs remain unchanged from final-inputs23.
+PR608 readback is Draft/d773d5c against main9ba16ec, with no submitted reviews or inline
+threads. An additional read-only review was requested; no verdict is claimed before receipt.
+No product verification was repeated. Current search closing head is ad6ed2f; earlier
+56e40f9 references describe the pre-closing-document state only.
