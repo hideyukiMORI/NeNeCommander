@@ -223,3 +223,37 @@ progress/settings callbacks. Original source/numeric/preparation/private bookmar
 SelectionSession migration and input/IME/design requirements remain.0097proposed/536open;
 no product change/CI/Preview/publication. Continuous work remains active; save/compact at
 this completed unit and continue. All unfinished artifacts remain; no cleanup hold.
+##03:13JST owned rendering checkpoint
+
+Read [owned rendering quality](../quality/2026-12-03-search-owned-rendering.md).
+Current render-host-source-145 connects all four existing host command paths to one wrapper
+using the same Pane AsyncWorkOwner and actual CommanderSession. Progress is actual gateway
+emission; settings completion is real and queues back to the actual UI context. Both use
+actual Current for authority. Post-Stop notification/render guards preserve closing state.
+
+Original132missing connection and144review-found start-render ownership failures remain.
+145keeps start-render failure, always awaits the actual command, then preserves both exact
+failures; an action failure without a render failure is rethrown unchanged. Three new fault
+cases and final read-only review confirm this correction. Diagnostic queued-error capture
+does not define production fatal-exception response.
+
+Final selected71cases/621conditions:145owned12/95,152prior30/291,153content29/235.152changes
+only the test-selector condition;153builds145directly. Six final controls146–150/155 fail as
+intended; original134/151compile failures and136watchdog-only control are retained. Unrun
+137–141sources stay excluded.157binds16input observationsets/825files,14clean builds,
+42accepted DLL consumers and3matching raw frames; current product inputs unchanged.
+No runner process remains. Source145has52files;46original126files unchanged.
+
+Real Application notifications do not make scripted provider I/O native. CopyHold is a
+fixture wait. The stale settings case changes actual state outside host solely to test late
+notification qualification. No actual CommanderWindow/input/IME/full native/GPU/resource
+or API/design acceptance.536open/0097proposed; no publication/cleanup hold or eligibility.
+
+Next inspect source-limits117 in D:/NeNeCommander/evidence/search-design-20261202 and
+docs/quality/2026-12-02-search-source-limits.md. Compose its measured candidate values and
+explicit whole-query bounded outcomes through this same ranking lane; current Ranked still
+throws when the pipeline is not Complete and uses old small fixture policy. A work limit
+must be distinct from zero results and worker failure; no partial result/old preview may
+become current. Keep numerical choices provisional. Preparation reuse, other source
+projections, private bookmark/atomic SelectionSession migration and actual input/design
+remain separate prerequisites. Keep all unfinished artifacts and original failures.

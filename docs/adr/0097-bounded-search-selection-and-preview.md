@@ -594,3 +594,20 @@ not integrate CommanderWindow _paneWork admission; progress/settings notificatio
 manually delivered. Actual owned-command/callback composition is the next boundary, not
 evidence already obtained. Native/GPU, source/numeric/preparation, atomic selection/private
 bookmark and actual input/IME/design prerequisites remain. This ADR stays proposed.
+## December3 owned command and actual callback composition
+
+[Owned rendering145](../quality/2026-12-03-search-owned-rendering.md) connects the existing
+prototype Pane owner to actual command start/completion, gateway progress and queued
+settings completion. Current-owner reconciliation and post-Stop guards preserve shared
+preview retirement. A review-found start-render exception path is reproduced and corrected:
+the actual already-started command remains owned through completion and both exact failures
+are returned.71selected cases/621conditions, six omission controls, current input/consumer/
+frame bindings and final read-only review support this isolated boundary.
+
+CommanderWindow is unchanged; scripted provider ports, explicit outside-host stale-state
+injection and diagnostic error collections remain limits. No production fatal-error,
+resource, numeric/default or design policy is accepted. Next compose the separate numerical
+source/work-limit outcomes with this same lane, preserving the distinction between a
+bounded whole query, a complete empty result and an unexpected defect. Other source,
+preparation, atomic selection/private bookmark and actual input/IME/design work remains.
+This ADR stays proposed and Issue536 stays open.

@@ -190,3 +190,29 @@ progress/settings callbacks. Original source/numeric/preparation/private bookmar
 SelectionSession migration and input/IME/design requirements remain.0097proposed/536open;
 no product change/CI/Preview/publication. Continuous work remains active; save/compact at
 this completed unit and continue. All unfinished artifacts remain; no cleanup hold.
+##03:13JST owned command and actual callback connection
+
+[Owned rendering145](../quality/2026-12-03-search-owned-rendering.md) connects the existing
+selected/ordinary/movement/Escape owner to real Application command start/completion,
+gateway progress and queued SettingsSession notifications. Current authority is reconciled
+before rendering; post-Stop notifications cannot rebuild content.132 preserves the initial
+missing connection. Independent review finds a start-render failure that abandons an
+already-started command;144 reproduces it and145 retains the full command drain and both
+original exceptions. Final read-only review reports no further required correction.
+
+145's12cases/95conditions plus152's30prior renderer cases/291 and153's29content cases/235
+give71selected cases/621conditions. Six omission controls detect their intended boundaries.
+Readback157 binds825input observations/14clean builds/42DLL consumers/3raw frames and no
+remaining owned process.123native starts acquire/release369wrappers;43prepared sources retire
+once after detachment. Original134/151compile failures and136watchdog remain;137–141were
+prepared but unrun and are excluded. Inherited content stdout scope is explicitly stale.
+
+Actual callbacks still use scripted provider ports in an isolated offscreen WinUI host.
+One stale-settings case deliberately changes the actual owner outside that host. Diagnostic
+collections/queued-error capture are not accepted product memory or fatal-error policy.
+CommanderWindow/product sources remain unchanged. No CI, product/API/design acceptance,
+Preview distribution or cleanup.536open/0097proposed. All original/unfinished D work remains.
+
+Next compose the separate117numerical policy and explicit bounded ranking outcomes into
+this same owner, then continue source/preparation/private-bookmark/SelectionSession/input
+work. Save this completed unit and compact; continuous work remains active without Stop.
