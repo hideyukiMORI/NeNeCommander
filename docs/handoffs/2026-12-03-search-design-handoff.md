@@ -136,3 +136,24 @@ subset limits.536open/0097proposed; no product/full CI/Preview/publication/clean
 Continuous work remains active; periodically record/save/compact at completed units.
 
 Independent read-only review72 confirms the bindings, controls and bounded claims with no additional required correction.
+
+##01:50JST measured image and path costs
+
+Read [measurement quality](../quality/2026-12-03-search-image-measurements.md). Sources75/76/78
+copy ten64files unchanged and add instrumentation only.9fresh processes/3clean builds;
+108reader samples+3diagnostic decodes give111native starts/333acquisitions/releases.
+216component samples isolate strict PNG versus actual accepted lease/facts/revalidation.
+Readback79 binds42inputs,all consumers/fixture/runtime hashes; preparation77newline failure
+and unmodified copiedsource77 stay. No behavioral proof rerun or product change.
+
+Tiny/compressible/incompressible reader medians3.3975/6.5842/181.14235ms; strict incompressible
+alone166.42295ms. Safety-path allocations grow4.4MBto21.5MB across32added ancestors, even for
+24-byte pixels.361.0882ms lease outlier remains; no hard bounds/native-only memory/leak/SLA.
+Actual-reader75 timing includes scheduler/IO/copies/checks; consumer copy/validation/retirement
+are outside reader time. Instrumentation/expected arrays/fixture warm cache remain limitations.
+
+Next inspect WinUI presentation APIs and explicit RGBA-to-premultiplied representation,
+color handling and renderer/caller buffer lifetime with synthetic data. Keep one preview
+payload/owner and reject any native memory/cancellation inference unsupported by evidence.
+Original source/numeric/preparation/input/IME/design/atomic selection/private bookmark
+requirements remain.0097proposed/536open; all unfinished work stays; no cleanup hold.

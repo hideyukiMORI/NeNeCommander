@@ -104,3 +104,23 @@ Next measure image-path allocation/latency, then continue remaining renderer/inp
 source migration work.536open/0097proposed; all unfinished artifacts stay and no cleanup hold.
 
 Independent read-only review72 confirms the bindings, controls and bounded claims with no additional required correction.
+
+##01:50JST image allocation/latency observations
+
+[Measurement evidence](../quality/2026-12-03-search-image-measurements.md) keeps the actual
+reader/PNG/pixel implementation unchanged and runs nine fresh processes.108 reader samples
+plus three diagnostic decodes match exact pixels;111native starts/333acquisitions/releases.
+216additional component samples isolate strict validation and accepted lease/facts costs.
+Readback79 binds42inputs,3clean builds, accepted consumers, all fixtures/runtime/raw results.
+Preparation77's newline-match failure remains;78 uses a new corrected fixture snapshot.
+
+Warm reader medians are3.3975/6.5842/181.14235ms for tiny/compressible/incompressible PNGs.
+The strict incompressible validator alone has166.42295ms median. Existing path safety checks
+allocate about4.4MB at fixture depth;32extra ancestors raise this to21.5MB for the same24-byte
+pixels. The original361.0882ms boundary outlier remains unexplained and retained. These are
+instrumented finite observations, not native-only memory/peak/leak or latency guarantees.
+
+No safety checks, product defaults or production behavior changed. Byte/pixel caps cannot
+stand for a whole-operation memory bound; path ancestry, native resources, temporary copies
+and consumer buffers remain explicit design work. Next inspect actual renderer/color/alpha/
+copy ownership before UI integration.0097proposed/536open; no cleanup/CI/Preview/publication.

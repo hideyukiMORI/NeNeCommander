@@ -531,3 +531,18 @@ peak/leak, GC or renderer memory. Holds are between native calls and format disp
 fixture-only. Temporary encoded/decoded copies remain explicit costs for next measurement.
 Provider/default/API/renderer/input/design/product acceptance still require their own proof;
 this ADR remains proposed and no product implementation is activated.
+
+## December3 measured resource costs
+
+[Finite measurements](../quality/2026-12-03-search-image-measurements.md) reuse unchanged64
+reader/PNG/pixel code. Three actual-reader processes and six component/depth processes retain
+all observations and exact source/consumer/runtime bindings. Reader medians are3.3975/6.5842/
+181.14235ms; strict incompressible PNG validation alone166.42295ms. One361.0882ms lease sample
+is retained without a cause claim. Existing no-follow path checks allocate about4.4MB at the
+fixture depth and21.5MB with32more ancestors, independent of the tiny24-byte pixel output.
+
+These observations explicitly prevent treating the1MiB pixel cap as a complete allocation
+bound or finite median as a latency guarantee. No integrity/identity check is removed and
+no product depth limit, codec/default, caching or pooling policy is accepted. Native-only
+memory/peak/leak, renderer/color/alpha/copy ownership and actual UI/input/design remain open.
+This ADR stays proposed; measurement instrumentation is outside product code.
