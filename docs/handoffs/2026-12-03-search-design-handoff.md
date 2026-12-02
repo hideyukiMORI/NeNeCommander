@@ -292,3 +292,33 @@ private bookmark/atomic SelectionSession migration, path-depth/native resources 
 input/IME/design remain open.0097proposed/536open; no product/CI/Preview/publication/cleanup.
 Save this completed unit and compact periodically; continuous work remains active until Stop.
 All unfinished D sources/output and original failures stay. No approval or cleanup hold.
+
+##03:52JST exact-source preparation checkpoint
+
+[Source preparation191](../quality/2026-12-03-search-source-preparation.md) retains one fully
+prepared exact source through the existing ranking lane. Query edits reuse it; replacement,
+invalidation and Stop clear its slot while real active work drains. Cold/warm queries retain
+the same logical work and terminal outcomes. Candidate numeric policy remains provisional.
+
+Independent review finds180's arbitrary construction and mutable arrays.187/188 reproduce
+wrong results;189 closes creation inside an exact-source Builder and removes writable aliases.
+190 rejects both original attack paths at compile time. Final review194 finds no further
+required correction.179's test await failure is retained separately.191 implementation is
+byte-identical to189 and adds only the warm cancellation/source-change case.
+
+27selected cases/15748conditions:189 nine/15582,191 one/11,192 existing bounded17/155 using
+191binary; three suite guards included. Four controls on180 detect their omissions, explicitly
+not final-source mutation coverage.193 binds616input observations,8clean builds,24accepted
+DLL consumers,520unchanged168comparisons and no live owned process/product delta.192's two
+actual image sources retire once after detachment with2native starts/6tracked releases.
+
+At4194304total UTF16 units, current-thread allocation is16794088bytes cold vs6896warm, with
+identical4196272logical ticks. This excludes source creation and is not peak/heap/native/GC
+free-time or UI latency proof. Slot retirement is reference removal, not deterministic GC.
+No production API/default/design/CI/Preview/publication/cleanup acceptance occurs.
+
+Final source: D:/NeNeCommander/evidence/search-preview-20261203/render-host-source-191.
+Next inspect command/bookmark/recent-location projections and exact original admission,
+then private bookmark/atomic SelectionSession migration. Native path-depth resources and
+actual input/IME/design remain open.536open/0097proposed. Save/compact at this boundary and
+continue until hide says Stop. All unfinished D sources/output and original failures stay.

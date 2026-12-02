@@ -625,3 +625,19 @@ source-preparation reuse/retirement and other source projections remain open. No
 CommanderWindow, new selection owner, private-bookmark migration, input/IME or resource
 acceptance is implied. This ADR remains proposed; next examine preparation ownership and
 reuse within one exact source generation while retaining complete-source and drain rules.
+
+## December3 exact-source preparation ownership
+
+[Preparation191](../quality/2026-12-03-search-source-preparation.md) retains one complete
+source in the existing ranking lane; source identity/limits and revoked tickets qualify
+reuse and late capture. A closed Builder derives data from actual source labels and removes
+write aliases before retention. Independent review's constructor/array holes are reproduced
+and corrected; original negative code is compiler-rejected. Logical cold/warm work outcomes
+remain equal.27selected cases and final review support this isolated connection.
+
+Measured total-text allocation falls from16794088bytes cold to6896warm; this is cumulative
+managed allocation excluding source capture, not a native/peak/GC or response-time promise.
+Slot invalidation removes ownership references while actual tasks still drain. No public
+composition API, numerical default or visual acceptance is implied. Next command/bookmark/
+recent source admission and atomic SelectionSession/private bookmark ownership. Actual
+input/IME and native path-depth resource decisions remain. This ADR stays proposed.
