@@ -36,3 +36,18 @@ No public push, new PR, main integration or Preview is performed. Search remains
 unfinished; preserve its worktree, original failures and unique outputs. No cleanup
 approval is pending. The [current handoff](../handoffs/2026-12-02-search-design-handoff.md)
 lists the next host/selection, native preview, limits and design work.
+
+## Continued common-host investigation
+
+hide's20:28JST instruction is to continue until Stop. The first pump increment above
+is complete as a dated investigation, not a terminal pause for search536.
+Common host12/13 and five causal controls14–18 are followed by independent review.
+Four identified gaps are reproduced in original19–24; source25 corrects the three
+experimental host/pump gaps and passes41cases/10,320assertions with follow-up read-only
+review. Canonical cancellation exception loss remains separate Issue604. The exact
+publication hold was explicitly approved by hide and the Issue was created; no approval
+is pending for that Issue. Product604 correction/acceptance proceeds in its own worktree.
+The [host quality record](../quality/2026-12-02-search-host-shutdown.md) states original
+failures, exact runs, source reconciliation and remaining limits. Do not infer completed
+shutdown or product acceptance from source25. Real validators, native preview, numerical
+bounds and design/input handoff remain. All unfinished work/evidence remains retained.

@@ -121,3 +121,12 @@ label bounds (4096 helper versus32767 canonical history), encoding/format/native
 and the design/input/focus handoff. Do not accept ADR0097 or close536 from this experiment.
 No product build/test, full/deep CI, public push, PR, new Preview or task cleanup runs.
 The unfinished search worktree and all unique experiment artifacts remain retained.
+
+## Later common-host correction
+
+[Host shutdown evidence](2026-12-02-search-host-shutdown.md) supersedes the original
+source02 success for payload-cleanup cancellation faults. Independent review reproduces
+that gap in24; source25 separates worker cancellation from cleanup and passes the18
+impacted pump cases with23host cases. All original results above remain unchanged.
+Canonical dual-cancellation exception loss is tracked separately by Issue604 and is
+not included in source25's success. Search remains unfinished/proposed.

@@ -323,3 +323,14 @@ successive requests so synchronous factory reentry cannot monopolize the host tu
 This is a candidate implementation shape, not an accepted product contract. Exact
 WinUI/common-phase integration, cross-lane callback refusal, actual action validators,
 native preview, numerical limits and visual/input handoff remain prerequisites.
+
+## December 2 common-host correction
+
+The [host experiment](../quality/2026-12-02-search-host-shutdown.md) composes both
+persistent pumps with a common pending-action/Stop phase. Read-only review exposes
+four failure-preservation gaps. Three experimental corrections pass41focused cases;
+the canonical ordinary/Escape cancellation exception loss remains separate Issue604.
+Retain every original failure and the distinction between a last-fault latch and full
+observer history. Worker expected cancellation must not cover payload cleanup; empty
+AggregateException still denotes failure. These results do not accept actual host,
+source/action, native, numerical or visual integration, and ADR0097 stays proposed.

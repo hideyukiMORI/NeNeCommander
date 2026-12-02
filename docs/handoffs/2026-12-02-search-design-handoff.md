@@ -1,6 +1,6 @@
 # Search design handoff — December 2, 2026
 
-Status: resumed by hide; this coalescing-pump investigation is complete. Issue536 and
+Status: hide requests continuous work until Stop. The initial coalescing-pump increment is complete; common-host correction now continues. Issue536 and
 ADR0097 remain open/proposed. No search feature activation or publication is claimed.
 
 ## Current location and accepted base
@@ -38,6 +38,19 @@ validation, common host stopping phase, native resources and bytes/latency are u
 The two-lane fixture cannot certify cross-lane reentry after host stopping. Its test
 instrumentation retains observations outside the lane; do not claim a process memory
 bound. This increment has source inspection/causal controls, no new independent review.
+
+## Common-host continuation
+
+Read the [host quality record](../quality/2026-12-02-search-host-shutdown.md) first.
+Independent review exposes four gaps. Immutable19-24 retains all original failures.
+Source25 fixes swallowed payload-cleanup cancellation, empty aggregates and missing
+pane observer history;41cases/10,320assertions pass and follow-up review has no further
+experimental correction. Actual canonical dual-cancellation failure21 is unresolved in
+source25 and belongs to Issue604. Its publication is explicitly approved and completed,
+so publication-hold26 is historical. Product worktree is
+D:/NeNeCommander/worktrees/issue-604-stop-faults; its evidence/output is stop-faults-20261202.
+Do not modify product code in this search branch or claim604 integrated prematurely.
+The next prerequisite is accepted604 owner reconciliation into the host experiment.
 
 ## Next work
 
