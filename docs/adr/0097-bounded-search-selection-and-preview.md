@@ -462,3 +462,19 @@ including an independent completion oracle over every last-byte value. Five exac
 controls and all original failures remain. Actual reader EOF/handle identity/no-follow,
 immutable payload ownership, shared-host/native composition and input/design still require
 proof; this ADR stays proposed and the decoder does not authorize a content read.
+
+## December3 bounded held-handle content
+
+[Reader evidence](../quality/2026-12-03-search-content-reader.md) composes accepted local I/O
+scheduling, NTFS parent-relative no-follow lease, same-handle facts and bounded content I/O
+with the proposed strict text decoder.16groups/97conditions and five controls cover actual
+short/64KiB/EOF/probe/links/metadata/sharing and held cancellation/failure drain, plus injected
+drive changes. Original build/diagnostic/hypothesis failures remain. No new native open or
+product filesystem path is introduced.
+
+At most capbytes are decoded; a separate1byte read proves only EOF/cap and remains outside
+strict validation. Matching observations are fresh held-file facts, not historical listing
+identity, universal writer exclusion or an atomic content snapshot. The concrete existing
+lease is NTFS-only and can refuse busy/exact-path-ambiguous entries. Product provider outcomes,
+source-to-content binding, shared-host payload integration, native image and input/design
+remain prerequisites. This experiment does not accept the ADR or broaden provider support.

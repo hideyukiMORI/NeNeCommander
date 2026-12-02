@@ -36,3 +36,26 @@ input/design remain prerequisites; do not accept0097 or close536 from decoder-on
 Keep all unfinished worktrees, sources, original failures, outputs and permanent dependencies.
 Before eventual cleanup inspect exact absolute targets, unique/ignored/untracked artifacts,
 links and running references after technical/main acceptance. No cleanup rejection exists.
+
+##00:42JST actual reader checkpoint
+
+Read [reader quality](../quality/2026-12-03-search-content-reader.md). Latest reader-source23
+retains byte-identical reader19/decoder13 and adds actual Hidden-attribute mismatch/late-drive
+tests.19+22+23 prove16distinct groups/97conditions; five controls24–28 detect exact omissions.
+reader-readback30 binds11source sets,10clean builds, three accepted/reference/consumer DLLs,
+current product equality to604 and owned fixture/link inventory. Review31 finds no further
+required correction. Original18 type-name build failure,20 diagnostic sharing failure and21
+unreached mapping-write precondition remain. Mapping22 refuses this retained writable view,
+then succeeds after view disposal; no universal writer exclusion or atomic bytes are claimed.
+
+Only payload bytes enter strict decoding; one additional read byte decides EOF/cap but is
+unvalidated. Raw ReadOnlySpan is not exposed; the returned text is immutable. The current
+prototype throws exceptions and observes identity fresh at open; it cannot certify historical
+DirectoryEntry identity or replace product typed states. Reuse actual NTFS-only no-follow
+lease/IO; no new path-based fallback or native open. Ordinary writer exclusion still permits
+the observed metadata mutation, which full facts comparison rejects.
+
+Next compose this reader with shared host109's exact ContentSelection/PumpLane, using owned
+D fixtures and real actual reader tasks. Prove stale/queued content cannot publish, holds
+drain before Open/Stop/settings, failure propagation/return and payload limits, without
+changing product/activating0097. Native images and other original prerequisites still remain.

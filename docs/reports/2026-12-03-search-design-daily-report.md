@@ -23,3 +23,21 @@ No product/full CI/Preview/native-file test is started. The search branch remain
 only versus accepted main9ba16ec. Search536 and other unfinished worktrees/output remain.
 No publication or cleanup approval is pending. Next is the actual bounded reader/identity/
 payload ownership boundary, followed by host integration and remaining image/input/design work.
+
+##00:42JST held-handle reader
+
+The [reader experiment](../quality/2026-12-03-search-content-reader.md) reuses actual accepted
+WindowsLocalIoExecutionBoundary, WindowsTransferPathLease, WindowsFileIdentifier and
+WindowsTransferContentIo binaries.16groups/97conditions across byte-identical19/22/23 cover
+real EOF/probe/64KiB/short-read boundaries, actual links/metadata change/sharing, held
+cancellation/fault disposal and scripted drive changes. Five controls fail exact assertions.
+Original18/20/21 failures stay; mapping22 proves only this fixture's refusal/release behavior.
+
+readback30 binds all source sets, accepted/reference/consumer DLLs and retained fixture inventory
+including two links. Independent review31 requires no further correction. A1byte EOF probe is
+outside the decoder payload and is not certified as valid text. Fresh held-file identity is
+not prior-listing identity, a content freeze or a general writer-exclusion guarantee.
+
+No product/native renderer/UI/CI/Preview activation. Next connect the unchanged text reader
+and immutable result into the current shared preview request/lane drain. Keep all unfinished
+sources/output/worktrees; no cleanup or publication hold.
