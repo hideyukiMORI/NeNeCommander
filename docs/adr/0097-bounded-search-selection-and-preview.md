@@ -364,3 +364,19 @@ guard controls and independent follow-up review support the limited boundary.
 Actual SelectionSession ownership derivation/current source retirement and two-pump
 composition remain. Same-pane capture replacement alone does not revoke an old capture.
 This ADR stays proposed and no search product behavior is activated.
+
+## December2 displayed-result selection connection
+
+The [connection experiment](../quality/2026-12-02-search-selection-connection.md) composes
+actual visible-source/row-Open with both owned pumps. Source59/60 passes34cases; original
+ordinary-Escape and stale-query defects remain reproduced. Picker submission must carry
+the exact displayed result view plus source-owned candidate, which must belong to that
+current complete result. Query edits retire the old view before callbacks; equal text/A/B/A
+cannot restore it. Initial empty-query source-order view has its own identity and retires
+when ranking starts. This qualification is for the proposed picker; existing palette/menu
+command validation remains the sole unchanged catalog route.
+
+Final controls demonstrate view generation/membership and actual preview drain. Follow-up
+review requires no further correction in scope. Preview selected-candidate/view authority,
+real settings queue, actual atomic selection migration/private bookmark ownership and other
+source/native/numerical/input/design requirements remain. This ADR stays proposed.

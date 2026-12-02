@@ -84,3 +84,19 @@ fixes both. Final causal controls44/45 and read-only follow-up review support th
 See [quality](../quality/2026-12-02-search-visible-source.md) for exact commands, DLL/source
 binding and remaining real SelectionSession/ownership/two-pump/native limits. This is a
 bounded standalone unit, not full search activation. No unrelated suite or CI ran.
+
+##22:47JST selection connection and review corrections
+
+Visible-source/action now connects to the two-pump prototype. Source59/60 passes34cases,
+196case assertions and2guards. Review caught ordinary Refresh Escape loss and old-query
+selection; original55–58 reproduce both. Exact displayed-view authority and the existing
+single interrupt route correct them. Weak preview-wait control54 remains; final61 detects
+its omission after ranking continuations settle. Reader65/66 failures remain, corrected
+readback68 binds all inputs, and final review67 has no further required correction.
+See [quality](../quality/2026-12-02-search-selection-connection.md) for commands and limits.
+
+Same-pane replacement/reopen and A/B/A cannot revive old authority. Actual palette/context
+routes remain unchanged; both active-side Open paths are proved with scripted ports.
+Preview selected-file authority, real settings finalization and actual selection migration
+remain unconnected, alongside native/numerical/design work. Continue with preview candidate/
+view binding. No product change, accepted ADR, unrelated tests, Preview or cleanup is claimed.

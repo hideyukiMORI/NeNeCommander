@@ -142,3 +142,21 @@ surface replacement and close/reopen belong to the planned sole SelectionSession
 No arbitrary concurrency/native/latency/visual proof. Next compose that owner admission
 and source replacement with the existing pending-action/drain host, preserving command
 palette/context ownership. Other sources and preview/numerical/design remain open.
+
+##22:47JST visible selection and displayed-view connection
+
+Read [selection connection](../quality/2026-12-02-search-selection-connection.md).
+Source59/60 passes34distinct cases/196case assertions plus2guards on actual accepted
+Application/Domain DLLs and unchanged604 owner. Exact source/surface/displayed-result view
+qualifies submission; query updates/A/B/A retire old views before callbacks. Both lanes
+drain before actual row/Open. Public scopes and actual palette/context routes are exercised.
+Original ordinary Refresh Escape loss and stale-query acceptance are reproduced55–58,
+then corrected. Weak control54 and reader65/66 failures remain. Final61–63 detect exact
+omissions;64 detects stale lane offer later than planned because the view guard independently
+rejects stale submission. Readback68 binds16input sets; final review67 has no further correction.
+
+Next connect selected candidate/view to shared preview requests/publication. Current preview
+strings cannot authorize a real file read. Settings is still an injected callback. Actual
+atomic SelectionSession migration/private bookmark latch, other sources/native/input/limits/
+design remain. No production activation/ADR acceptance/CI/Preview/publication/cleanup here.
+Current source60, runner49 and records49–68 remain at today's permanent evidence root.
