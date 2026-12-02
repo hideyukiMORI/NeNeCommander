@@ -1,7 +1,6 @@
 # Render work ownership handoff — December 3, 2026
 
-Status: resumed on hide's December3 instruction; selected technical proof complete and PR608Draft. Product main remains
-9ba16ec until normal reviewed PR/squash integration. The earlier stop is superseded by the current resume. Same-repository standing publication authorization remains; normal reviewed integration may proceed.
+Status: product complete through PR608/main7b2e0fa with exact accepted-tree equality. All raw artifacts are preserved; only closing-document PR609 and clean607worktree removal remain. Continuous milestone work is active under hide's resumption; earlier stop entries are historical.
 
 - Worktree D:/NeNeCommander/worktrees/issue-607-render-work.
 - Branch fix/607-render-work-ownership, based on9ba16ec.
