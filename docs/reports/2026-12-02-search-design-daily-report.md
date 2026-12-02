@@ -64,3 +64,12 @@ binds all inputs. This does not accept actual CommanderSession/input/native inte
 604 code/document push was automatically rejected; explicit approval of exact3ae2a0f,
 10files and GitHub destination is pending. Existing Issue-body approval is separate.
 Local search work continues without publication. No cleanup is currently due or rejected.
+
+##21:54JST integrated prerequisite
+
+PR605/606 integrate604 and its completion/standing-authorization documents at main9ba16ec.
+Original604 worktree/output are absent; all unique raw/generated evidence and branches
+remain. The prior push hold is resolved. Search imports this main, preserves both state
+histories and retains a documents-only delta. Owner source30/31 matches accepted main;
+old-main evidence resolves to unchanged source25. No successful behavior test is repeated
+for this merge. Actual visible-source/action connection is the next independent unit.

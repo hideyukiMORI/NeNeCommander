@@ -343,3 +343,11 @@ failures; reverting only that owner loses one of nine exact errors. All actual o
 still precede settings finalization and failure prevents close. Product604 publication/main
 integration is pending a separate explicit approval. This local proof leaves this ADR
 proposed; actual source/action, input, native preview and numerical limits remain open.
+
+## December2 canonical owner prerequisite accepted
+
+PR605/606 now integrate the exact604 owner used by source30/31; its product/document
+cleanup is complete at main9ba16ec. The earlier publication hold is resolved and the
+controlled host proof is reused on identical inputs. The canonical-owner prerequisite
+is complete. This ADR remains proposed until actual source/action, native, numerical
+and visual/input requirements are resolved; no search feature is enabled by that fix.

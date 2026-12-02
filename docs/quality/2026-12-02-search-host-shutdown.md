@@ -145,3 +145,19 @@ These extend controlled local composition only. Actual source/action validators,
 CommanderSession/settings, native preview, bounded allocations and design/input still
 remain. ADR0097 is proposed and536 stays open. No new independent review was needed
 for this test-only extension of the already reviewed implementation.
+
+##21:54JST accepted owner and cleanup reconciliation
+
+Explicit approval resolved604 push hold18. PR605 and completion PR606 are merged;
+main9ba16ec includes the exact product owner and the continuing publication authorization.
+Completion-cleanup27 in stop-faults evidence confirms original604 worktree/output absent,
+all6,176unique raw/generatedfiles permanently retained, branches/commits preserved and no
+cleanup pending. New source30/31 owner bytes exactly match accepted main and permanent
+source11; no implementation/runtime dependency changed, so successful local cases are reused.
+
+Readback35 maps older manifests' main-owner path to the exact preserved source25 owner
+bytes after main moved. Original manifests/results are unchanged. Control32 retains its
+old owner and expected failure; its original dependency is likewise preserved by that map.
+Product source/test/tooling in the search branch now equals main; remaining search delta
+is documents only. This resolves the canonical-owner prerequisite, while actual selection/
+action/native/input/numerical/visual integration remains unproved.

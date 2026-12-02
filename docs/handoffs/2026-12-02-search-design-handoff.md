@@ -109,3 +109,17 @@ admission. Other sources, numerical limits, native preview and design remain pro
 After604 approval/integration, reconcile exact main tree/source, preserve raw outputs,
 clean completed604 paths, import main into this search branch and retain this unfinished
 search worktree. Do not rerun unchanged successful product/host tests merely for merge.
+
+##21:54JST main integration supersedes the publication hold
+
+hide approved the exact604 code/documents and then all similar normal publication cases.
+PR605/606 are integrated at main9ba16ec, and completion-cleanup27 confirms604 original
+worktree/output absent with raw6,176files retained. There is no pending publication or
+cleanup approval. Normative workflow carries the standing authorization; do not re-request
+it for normal work in the same repository/destination.
+
+Search has imported main with both project-state histories preserved. Source30/31 owner
+matches accepted main and permanent source11; readback35 binds historical main-owner paths
+to preserved source25. Existing successful proof remains valid and is not rerun for merge.
+Next: inspect the exact current visible-pane source and existing qualified row/Open action
+route before connecting that first source. Do not activate search product or accept0097.
