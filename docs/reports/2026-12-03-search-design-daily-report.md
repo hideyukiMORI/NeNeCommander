@@ -58,3 +58,27 @@ conservatively unavailable; final product failure-state policy remains open.
 
 No product/UI/native-image/CI/Preview activation. Next investigate image integrity and native
 resource/allocation bounds while preserving earlier PNG recovery evidence and all raw results.
+
+##01:16JST PNG checkpoint and periodic compression
+
+hide requests a good-boundary daily report/handoff and then says to compress context
+periodically at good work boundaries. This is a checkpoint request, not a Stop. Continue
+under the existing instruction after recording this completed unit and compacting.
+
+[PNG source50/run51](../quality/2026-12-03-search-png-boundary.md) passes9groups/632conditions,
+with66native starts and193/193 completed unique-wrapper acquisitions/releases. It bounds a
+narrow RGBA8/noninterlaced/IHDR-IDAT-IEND subset, validates CRC/order/full zlib completion and
+raw size/filter, then explicitly decodes with PNG2. Six controls52–57 fail exact assertions.
+Original49fixture nullable build failure remains; no product behavior changed. Default
+ZLibStream returned all raw data with1–4 Adler bytes absent; the candidate refuses those inputs.
+
+Readback59 matches8input sets/64files,7clean builds, original Native.cs and final binary/runtime
+bindings. Independent review60 finds no required correction. The positive-size-read/one-byte-
+source/EOF-throw inference is tied to inspected runtime10.0.15; cancellation is between native
+calls. Caller bounds and wrapper counts are not native peak/leak or broad PNG/product proof.
+Source50 is current; raw logs/controls and all preceding experiments remain retained.
+
+This daily report, handoff, quality record, proposed ADR and project state are updated together.
+No image provider/shared-host connection, UI, CI, Preview or536 acceptance is claimed. Next is
+native image allocation/lifetime and host-owned payload proof, preserving all listed limits.
+No cleanup/publication hold; unfinished task outputs and worktree stay in place.

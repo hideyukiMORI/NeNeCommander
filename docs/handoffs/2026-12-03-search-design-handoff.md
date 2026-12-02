@@ -80,3 +80,30 @@ Next: image integrity/native allocation/lifetime contract from November30 origin
 observations. Do not equate decode success with complete source validation, select a product
 format/API, activate0097 or close536 prematurely. Other source/input/design/product migration
 prerequisites stay open. All unfinished work, original failures and unique output remain.
+
+##01:16JST PNG unit complete; checkpoint requested
+
+hide: 「区切りのいいところで日報と引き継ぎ書を書いてコンテキスト圧縮して。」
+Then: 「区切りのいいところで定期的にコンテキストを圧縮して。」
+These request current and periodic context maintenance; no Stop has arrived. Finish this
+unit's records/save/compact, then continue the existing authorized work without re-asking.
+
+Current image candidate png-source50/run51 passes9groups632checks;66native starts;193unique
+wrapper acquisitions and193completedFinalRelease calls. Read
+[PNG quality](../quality/2026-12-03-search-png-boundary.md). Only RGBA8/noninterlaced/no-ancillary
+IHDR/IDAT/IEND is admitted, with full outer CRC/structure and strict raw/zlib termination.
+One-byte source and EOF-demand throw depend on the inspected10.0.15ReadCore behavior; no
+process-global switch. The ordinary BCL returned complete raw bytes with missing Adler trailer
+1–4bytes; candidate refuses. Six controls52–57 detect omissions; original49nullable fixture
+failure remains. Readback59 binds8input sets/64files,7clean builds, unchanged original Native.cs
+and final binary/runtime hashes. Review60 has no required correction.
+
+No actual-reader/shared-host image connection, production immutable pixel payload, native
+internal memory/peak/leak, in-call cancellation or UI proof. The previous actual text reader/
+host units remain reusable unchanged. Boundaries are provisional;536open/0097proposed.
+
+Next: native image resource/allocation and host-owned payload/drain investigation. Keep the
+narrow subset and copied-input assumptions explicit; do not infer valid arbitrary PNG,
+complete format support or native allocation bounds from CopyPixels output size. Other
+source adapters, actual input/IME/design and atomic product migration remain prerequisites.
+All unfinished sources/output/worktrees and original failure evidence stay. No cleanup hold.

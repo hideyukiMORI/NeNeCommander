@@ -493,3 +493,21 @@ HoldRead gates before native invocation while a real lease is owned; this is not
 cancelling an in-flight kernel read. Test retained observations do not establish a process
 memory bound. Scripted source/action/storage, product failure-state design, image integrity/
 native resource bounds, input/design and atomic product migration remain. This ADR stays proposed.
+
+## December3 bounded PNG integrity candidate
+
+Source50/run51 bounds an isolated RGBA8/noninterlaced IHDR-IDAT-IEND subset before explicit
+PNG2 native decode. It checks complete outer structure/CRCs plus compressed completion,
+raw size and scanline filters.9groups/632conditions pass;6controls detect omitted checks;
+66native starts and193/193 completed unique-wrapper acquisitions/releases are recorded.
+The private one-byte IDAT stream throws on exhausted-input demand; positive-size ZLibStream
+reads and inspected runtime10.0.15ReadCore support the narrow completion inference. Ordinary
+ZLibStream returned full raw data despite1–4missing Adler bytes. No global switch is changed.
+
+Readback59/source bindings and independent review60 are in the
+[PNG quality record](../quality/2026-12-03-search-png-boundary.md). Provisional byte/dimension/
+pixel limits, copied-input admission, call-between cancellation and wrapper release are not
+generic PNG validity, native internal peak/leak, caller-copy concurrency, product payload,
+reader/host integration or UI proof. The prior native recovery and original49fixture build
+failure remain. Product API/format/bounds and native image/host/design acceptance stay open.
+This proposed ADR is not accepted by the experiment or the requested report/compact checkpoint.
