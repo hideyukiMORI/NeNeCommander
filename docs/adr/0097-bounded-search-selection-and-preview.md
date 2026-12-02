@@ -641,3 +641,18 @@ Slot invalidation removes ownership references while actual tasks still drain. N
 composition API, numerical default or visual acceptance is implied. Next command/bookmark/
 recent source admission and atomic SelectionSession/private bookmark ownership. Actual
 input/IME and native path-depth resource decisions remain. This ADR stays proposed.
+
+## December3 original command projection
+
+[Command projection200](../quality/2026-12-03-search-command-projection.md) maps the exact
+original palette/catalog candidates into the unchanged bounded ranking pipeline. Actual
+three-language title/shortcut data, availability, stable identity and existing Application
+submission/refusal are checked in8cases/400conditions, with3causal controls. It adds no
+selection owner or dispatcher; the test manually drains its isolated lane before submission.
+Original palette substring behavior is unchanged. Title TAB shortcut ranking text remains
+provisional, including its potential cross-field subsequence matches.
+
+This supports projection reuse, not command-source host integration or atomic SelectionSession
+acceptance. Internal history ownership and private direct-bookmark navigation still require
+Application-level integration; do not manufacture bookmark-manager state or bypass the latch.
+Native resources/input/IME/design remain open. This ADR remains proposed and536remains open.

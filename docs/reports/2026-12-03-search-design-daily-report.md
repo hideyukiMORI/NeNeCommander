@@ -281,3 +281,29 @@ Next inspect command/bookmark/recent-location projections and exact original adm
 then private bookmark/atomic SelectionSession migration. Native path-depth resources and
 actual input/IME/design remain open.536open/0097proposed. Save/compact at this boundary and
 continue until hide says Stop. All unfinished D sources/output and original failures stay.
+
+##04:07JST existing command projection checkpoint
+
+[Command projection200](../quality/2026-12-03-search-command-projection.md) ranks exact original
+palette candidates using the accepted display APIs and actual3language resources. Canonical
+order, availability, title/shortcut and original command identity remain. Eight cases400
+conditions pass, including actual original SelectAll, unavailable/noncatalog refusal,
+close/reopen and active/passive staleness, localizer reentry and existing-lane preparation.
+Three final-source controls fail as intended.205binds408inputs/4clean builds/16DLL consumers,
+366unchanged191comparisons and18resource copies. Original198type conflict and199internal API
+compile failures remain;200uses a reference alias for display APIs and unchanged owner source.
+
+This is a read projection, not an additional SelectionHost source or completed action bridge.
+The test explicitly drains its lane before actual palette submission. Title TAB shortcut
+ranking text is provisional; original separate-field substring palette behavior is unchanged.
+No product/native UI/input/design acceptance. No independent agent was needed for this small
+pure projection. Main9ba16ec product remains unchanged; no owned process/cleanup hold.
+
+Current projection source: D:/NeNeCommander/evidence/search-preview-20261203/render-host-source-200.
+Existing final shared-host/source-preparation191 remains reusable unchanged. Next recent/history
+and bookmark projections within Application: history and direct bookmark navigation latch are
+internal, so extend declared owners during atomic SelectionSession migration; never fake the
+manager state or add reflection/parallel dispatch. Preserve duplicate visits, reverse order,
+current exact settings and ordinary navigation semantics. Native path-depth and actual input/
+IME/design remain.536open/0097proposed. Keep unfinished sources/outputs and original failures.
+Continue until hide says Stop; record/save/compact at completed units.
