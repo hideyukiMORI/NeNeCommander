@@ -128,3 +128,18 @@ for exact commands and the distinction between completed close and successful pe
 
 This changes no product/host implementation and starts no CI or broad tests. No native/disk/
 window event proof is claimed. Next is shared pane/picker preview ownership and return.
+
+##23:41JST shared content ownership and input
+
+The shared pane/picker prototype now keeps one content lane, retires old surface authority
+before callbacks and requests fresh pane focus only after actual action/owner drain.
+Original95/96 exposed lost old-lane failure;104/105 showed conservative waiting blocks focus/
+Tab; review then found106 misclassifies a previously normal Stopped lane (107/108).109 fixes
+those distinctions. Seven exact scope-free pane movements can progress while retired preview
+remains held; file Open and other ordinary inputs retain drain. No alternate action executor.
+
+[Quality](../quality/2026-12-02-search-shared-preview.md) records49base cases,19affected current
+cases with explicit41case reuse, five exact causal controls, all original failures and final
+read-only review. Readbacks103/113 bind15clean builds and accepted dependencies. No product/
+native/real content/whole-process performance acceptance is claimed. Next is actual source
+limits and complete-pipeline retained/work bounds. All unfinished work is retained.

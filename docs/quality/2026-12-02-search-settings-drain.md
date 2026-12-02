@@ -102,3 +102,11 @@ numerical limits, input/IME and approved visual handoff remain open.
 Keep ADR0097 proposed and536 open. Retain every source, output and original failure.
 Next investigate shared pane/picker preview authority and return after quiescence through
 the same content lane, before implementing any real content provider.
+
+## December2 shared-owner continuation
+
+The [shared-preview experiment](2026-12-02-search-shared-preview.md) supersedes only this
+record's uncomposed pane/picker-return boundary for synthetic content. Source109 composes
+the same lane and actual owner/action drain, with fresh pane return and a narrow proposed
+pure-movement rule. Real provider content/identity/native and atomic product migration
+remain unproved. Settings queue results here retain their scripted-storage limits.

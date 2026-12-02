@@ -408,3 +408,25 @@ and early settings start; original87 test-capture failure remains. This establis
 application queue boundary with scripted storage, not native window/disk or production App
 defect handling. Shared pane-preview return/native content, real selection migration and
 the other design prerequisites remain. This ADR stays proposed.
+
+## December2 shared pane/picker preview and input
+
+[Shared-preview evidence](../quality/2026-12-02-search-shared-preview.md) composes one typed
+content lane across current pane focus and picker selection. Opening the picker invalidates
+pane authority under Replacing and retains the same live lane. Return after Cancel/Submit/
+content action requires actual lane and Pane owner drain, then a fresh current focused-entry
+request. Never attach a prior surface's payload or require preview restart for ordinary input.
+
+Original95/96 lost a retirement-faulted old lane during opening;97 retains it. A conservative
+all-ordinary drain then blocked cursor movement/Tab (104/105). The proposal's narrow exception
+is six exact pane focus movements and ActivateOtherPane with actual scopes clear: retire old
+preview authority/request before callbacks, call existing Commander action, and keep one
+active/latest pending preview while old work drains. Other intents still quiesce. This needs
+canonical Application classification in the atomic migration; no product/key map changes.
+
+Review exposes normal old-Stopped lane misclassification in106;107/108 reproduce it and109
+distinguishes a previously completed lane from failure during current live retirement.
+Final19affected cases and41reused unaffected cases are mapped explicitly, with five causal
+controls and preserved originals. Further read-only review has no required correction.
+Native/file-content/input/numerical and full product-selection prerequisites remain;0097
+is proposed. Shared synthetic payload proof cannot authorize a real file read.

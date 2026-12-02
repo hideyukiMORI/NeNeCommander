@@ -198,3 +198,23 @@ Next investigate shared pane/picker preview authority/return after quiescence on
 lane. Other source validators, atomic product SelectionSession/private bookmark migration,
 numerical/native/input/design requirements remain proposed. No product/CI/Preview/publication
 or cleanup is performed for this unit. All unfinished evidence/output/worktree stays.
+
+##23:41JST shared preview and responsive pane movement
+
+Read [shared-preview quality](../quality/2026-12-02-search-shared-preview.md). Latest source109
+shares one ContentSelection/PumpLane between pane and picker. Return requests use fresh
+current focus only after Cancel/Submit/content action and actual owner drain. Ordinary content
+actions wait; exact seven scope-free pane movements retire preview and progress without
+waiting for held content. Other intents remain conservative; the classifier is proposed.
+
+Original95/96 retirement-fault lane replacement,104/105 blocked focus/Tab and107/108 normal
+Stopped-lane misclassification all remain.97/98 passes49base cases;109 passes19affected cases.
+Readbacks103/113 map41unaffected reused+19updated=60distinct cases/489case assertions+3guards,
+not a single rerun. All15builds clean; controls99–101/110–111 detect intended omissions.
+Reviews102/112 include the defect and final correction; no further required change.
+
+Settings uses actual queue through scripted store, but actual content/native/filesystem/App
+window/production selection/private bookmark/input/IME/numerical/design acceptance remain.
+Next reconcile actual source text/history-path limits, preparation/retained bytes and bounded
+complete ranking work. Do not accept0097 or activate product from host proof. No current
+permission/cleanup hold; search worktree/evidence/output and original failures stay.
