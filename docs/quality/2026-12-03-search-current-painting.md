@@ -95,3 +95,42 @@ Before accepting this lifecycle design, also exercise already-completed nested w
 render is pending and stopping during that callback. Actual new picker view/input/focus/IME,
 source/resource/numerical limits and Claude /design Canvas handoff remain. Continue authorized
 work until hide says Stop; retain all unfinished sources/output and original failures.
+
+## Immediate work completion and reentrant Stop — evidence348–350
+
+Source348 copies343 and changes only two test files: a new ImmediateRenderingCase and its
+entry selection. No experimental App/Presentation/Application/runtime behavior changes.
+Two actual WinUI cases pass16conditions. A native SelectionChanged callback starts an
+already-completed task, then calls Stop twice while its render is deferred. The existing
+pane owner is still occupied, the terminal task is shared and final settings have not begun.
+The in-progress synchronous frame finishes or throws its exact injected color-event error.
+Only after owned rendering completes does the held settings write start. Late notifications
+cannot restart ownership or finalization. Both success and fault outcomes match exactly.
+
+The new cases combine with unchanged343's21groups/140conditions as23groups/156conditions.
+Readback350 verifies2,537input observations over343/348/349, two clean builds,24consumer
+pairs, all four new run binaries and zero owned processes/product changes. Full343 tests
+are reused because348 changes only the two named test files; they were not repeated.
+
+Control349 omits only awaiting the render completion. Its immediate-success run passes;
+the original harness expectation of early release is therefore a failed expectation, not a
+successful causal control. The actual AsyncWorkOwner registers CompleteRun with
+started.GetAwaiter().OnCompleted; on this synchronous UI stack, the pending completion
+callback retains ownership even with the await omitted.350's wording "completing phase"
+means this pending callback, not a claim that OwnedRun.IsCompleting is already true.
+Review353 records that precision correction without changing original output or rerunning.
+
+The same349 binary's immediate-fault run fails condition6: its owner omits the original
+render error. That is the discriminating control. Both original success and failure remain;
+no source, build or result is overwritten. There is no timing bound or mutation-score claim.
+
+Exact new entries are build-app-selection.ps1 -Attempt348/-Attempt349 with matching
+app-fresh-source directories, run-app-selection-probe.ps1 -BuildAttempt348/-BuildAttempt349
+with each immediate-success/immediate-fault suffix, and readback-app-fresh-350.ps1. Full
+commands/arguments are retained in the stage JSON; the same paths/prefix as above apply.
+
+Current immutable source is app-fresh-source-348. Root direct review accepts these finite
+immediate-completion/Stop boundaries. Normal product reachability, full-session paint cost,
+unbounded hostile callback fairness and all earlier physical-input/design/native-resource
+limits remain. Next prepare the actual picker input/view and obtain the specifically
+requested Claude /design Canvas handoff; no product/search/ADR acceptance follows here.

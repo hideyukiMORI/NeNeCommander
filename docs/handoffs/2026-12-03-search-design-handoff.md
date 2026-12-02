@@ -691,3 +691,21 @@ progress-paint cost and endlessly reentrant callbacks remain limits. Next prove 
 completed nested work with pending rendering and Stop during that callback, then actual new
 picker view/input/focus/IME, numeric/native limits and Claude /design Canvas handoff.0097 stays
 proposed,536open; no search activation, new Preview or cleanup eligibility. Continue until Stop.
+
+## 08:33 JST immediate completion and reentrant Stop
+
+Current app-fresh-source348 adds only two test files to343. Two cases/16conditions prove
+already-completed nested work, pending render, Stop reentry, exact success/fault observation
+and held final settings. Existing unchanged343 proof is reused:23groups/156conditions total.
+Readback350 binds2,537inputs/three sets, two clean builds,24consumer pairs and four runs;
+product inputs remain exactmain and no owned process remains.
+
+Control349-success passes and is explicitly nondiscriminating: the native UI stack keeps the
+owner's posted CompleteRun callback pending. The initial control-expectation failure remains.
+The same349 binary's fault case detects the missing render error at condition6. Review353
+clarifies350's "completing phase" wording as pending callback, not OwnedRun.IsCompleting.
+No source/result replacement or repeated343 test. See the current-painting quality record.
+
+The immediate-completion/Stop prerequisite is now covered within these finite injected
+callbacks. Actual picker view/input/IME, full progress-paint cost, native/numerical bounds and
+Claude /design Canvas handoff remain. Keep all unfinished artifacts;0097proposed/536open.
