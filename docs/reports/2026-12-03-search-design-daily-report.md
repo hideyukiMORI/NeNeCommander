@@ -676,3 +676,29 @@ definition is design-system synchronization, not Canvas advice, and it is not ex
 Official guidance confirms the conversation/Artifacts design route, but this account's
 Canvas endpoint is not verified. The brief is unsent and no visual handoff is accepted.
 Next continue neutral input/preview integration and measurements while awaiting the URL.
+
+## 08:57 JST publication notification and native input
+
+[Publication/input362](../quality/2026-12-03-search-publication-input.md) connects rank/content
+publication and retirement to the existing current painter. Publication completion and errors
+remain within the existing lane owner; no additional dispatcher, timer or work owner. A neutral
+test-only native panel uses exact Application query/result/candidate receipts and discards
+queued TextChanged echoes of the already committed text.
+
+Original358 has no automatic rank painting;361 reproduces duplicate composition completion
+and reentrant-query echoes. Current362 passes19groups/66conditions, with unchanged361 fault
+cases2/7 reused:21/73 total. Three exact omission controls detect missing publication wait,
+content notification and retirement notification.359 native-event timing error and360 UTF-8
+preparation/redundant-build failure remain. No partial failure becomes a success.
+
+Readback366 binds7,639input observations/9sets,8clean builds,96consumer pairs,13binary-bound
+runs and all exact deltas. No owned process remains; product/test/tooling still matchmain.
+Current source D:/NeNeCommander/evidence/search-preview-20261203/app-notice-source-362.
+Root review367 accepts this finite mechanical unit; no independent verdict or mutation score.
+
+The real TextBox/ListView events come from property/selection assignments; composition uses
+explicit handler seams. This is not physical keyboard/IME, clipboard, focus-cycle, visual/DPI/
+accessibility or production-fatal proof. Image is attached only to the neutral test panel.
+Next inspect input-context routing and full-session painting cost; native/numerical/design
+prerequisites remain. Canvas endpoint answer is pending;0097proposed/536open, no activation,
+new Preview or cleanup. Continue until Stop and retain every unfinished source/output/failure.
