@@ -178,3 +178,23 @@ failure remains. No whole prior34case run is claimed current. No real content re
 shared pane-preview return, actual settings queue, private bookmark/atomic product migration,
 other sources/IME/concurrency/limits/design acceptance. Next connect actual SettingsSession
 Stop/queue behavior. Source82 is latest prototype; all unfinished sources/output stay.
+
+##23:20JST actual settings drain
+
+Read [settings connection](../quality/2026-12-02-search-settings-drain.md). Latest standalone
+source88 adds only fixture/test connection to actual CommanderSession.StopAsync and its
+SettingsSession; host/pumps/canonical owner/helpers remain identical82. Seven cases pass
+58case assertions+1guard. Original87 failed to catch a synchronous expected terminal-queue
+exception;88 fixes only that test capture. Controls89/90 detect skipped settings await and
+settings started before preview drain. Readback91 binds all four31-input sets and DLLs.
+
+Typed storage rejection permits the existing close path with SettingsPersistenceFailed;
+do not equate CloseAllowed with successful persistence. Actual final store/observer faults
+are observed and propagated, cancelled write retains Cancelled, and combined preview/store
+failures preserve both exact errors after complete drain. Scripted ports only: no actual
+settings disk write, production App defect callback, native content or window event proof.
+
+Next investigate shared pane/picker preview authority/return after quiescence on the same
+lane. Other source validators, atomic product SelectionSession/private bookmark migration,
+numerical/native/input/design requirements remain proposed. No product/CI/Preview/publication
+or cleanup is performed for this unit. All unfinished evidence/output/worktree stays.

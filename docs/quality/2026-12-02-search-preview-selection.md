@@ -106,3 +106,11 @@ limits and approved design handoff remain open. Keep0097 proposed and536 open.
 Next connect the existing actual SettingsSession.StopAsync queue boundary through normal
 application actions in the same isolated fixture. Preserve all original sources/output;
 unfinished search requires no cleanup and has no outstanding permission hold.
+
+## December2 settings-boundary continuation
+
+[Actual settings connection](2026-12-02-search-settings-drain.md) supersedes only this
+record's injected-settings limitation: source88 connects the unchanged host to actual
+CommanderSession/SettingsSession using scripted storage. Its seven new cases and two
+controls do not change or rerun the earlier26-case preview unit. Real disk/App/window
+behavior and all other native/product-migration requirements remain open.

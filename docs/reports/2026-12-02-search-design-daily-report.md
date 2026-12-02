@@ -115,3 +115,16 @@ See [quality](../quality/2026-12-02-search-preview-selection.md). Payloads are s
 not actual content or shared pane-preview activation. Actual settings queue, product owner
 migration, native/limits/design remain; next work connects SettingsSession.StopAsync.
 No product change, accepted ADR, publication, new Preview distribution or cleanup here.
+
+##23:20JST actual settings queue
+
+The unchanged preview host now composes actual CommanderSession.StopAsync and SettingsSession
+with scripted storage. Seven cases pass59total assertions, including held preview/prior-write/
+final-placement ordering, absent placement, typed rejection, unexpected store/observer errors,
+cancellation and combined preview/settings failures. Two controls detect wrong order and lost
+await. Original87 test instrumentation failure remains;88 corrects only synchronous capture.
+Readback91 validates source/DLL bindings. See [quality](../quality/2026-12-02-search-settings-drain.md)
+for exact commands and the distinction between completed close and successful persistence.
+
+This changes no product/host implementation and starts no CI or broad tests. No native/disk/
+window event proof is claimed. Next is shared pane/picker preview ownership and return.

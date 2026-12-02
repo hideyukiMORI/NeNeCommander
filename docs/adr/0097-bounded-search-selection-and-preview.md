@@ -395,3 +395,16 @@ Stop before awaiting outcomes. Source74/82 passes26cases, including independent 
 and held remaining drain; four controls detect the changed boundaries. Actual content
 read/native safety, shared pane-preview return, real settings queue and atomic product
 selection migration remain unproved alongside the other prerequisites.0097 stays proposed.
+
+## December2 actual settings queue connection
+
+The [settings connection](../quality/2026-12-02-search-settings-drain.md) now invokes actual
+CommanderSession.StopAsync after all prototype lanes drain. Seven cases pass58case
+assertions plus1guard on unchanged host/pump/owner implementation. Existing writes precede
+the final placement, absent placement still drains, typed rejection retains its warning,
+and actual store/observer/cancellation failures leave a terminal queue. A combined preview
+cleanup/settings failure preserves both original errors. Controls89/90 detect missing wait
+and early settings start; original87 test-capture failure remains. This establishes an
+application queue boundary with scripted storage, not native window/disk or production App
+defect handling. Shared pane-preview return/native content, real selection migration and
+the other design prerequisites remain. This ADR stays proposed.
