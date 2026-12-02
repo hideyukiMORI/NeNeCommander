@@ -765,3 +765,23 @@ consumers with no product delta. No independent agent verdict is claimed.
 Next restore shared ordinary pane/picker preview through the same unified owner and lane,
 then connect actual picker input/view/IME/close ownership. Numeric/native resources and design
 remain prerequisites. No new API/default/product activation is accepted; this ADR stays proposed.
+
+## December3 shared ordinary pane and picker preview
+
+[Shared preview299](../quality/2026-12-03-search-pane-preview.md) restores the ordinary pane route
+through the unified Application owner and the same live content lane. An exact immutable pane
+observation and independent pump generation qualify publication. Pure focus/Tab remains
+responsive while stale content drains; ordinary actions drain and revalidate before existing
+canonical dispatch. No former experiment-only selection owner is restored.
+
+60selected groups/808conditions and five final-source causal controls support the connection.
+Readback309 binds exact inputs/binaries/five native frames and unchanged product inputs.
+433of434Application files stay exact277; the coordinator gains preview observation APIs and one
+immutable receipt.155Presentation files remain unchanged. Direct root review is explicit;
+no independent agent verdict or mutation score is claimed.
+
+Explicit preview/observer calls and scripted ordinary provider actions remain limits. Actual
+CommanderWindow must share its existing pane owner and render/close routes with this host;
+new input/view/IME, native resource costs, numerical policy and design still require proof.
+Receipt validity is current-state comparison, not historical revocation; lane generation handles
+retired requests. No public API/default/product activation is accepted. This ADR stays proposed.

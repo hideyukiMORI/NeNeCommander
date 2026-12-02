@@ -460,3 +460,30 @@ owner, reusing109's responsive movement/quiescent-return contract without restor
 SelectionHost authority. Actual new picker input/view/IME/host-close and numeric/native/design
 requirements remain.0097proposed/536open; no product activation/CI/Preview/publication/cleanup.
 Continue until Stop; keep all unfinished D evidence/output and original failures.
+
+## 06:13 JST ordinary pane and picker preview
+
+[Shared pane preview299](../quality/2026-12-03-search-pane-preview.md) restores ordinary focused
+content through the same content lane and sole Application SelectionSession. An immutable
+receipt binds Commander/both panes/focus; the pump independently qualifies request generation.
+Pure focus/Tab retires without waiting, while ordinary Open drains and rechecks exact captured
+state before canonical dispatch. Escape cancels staged ordinary work without releasing ownership.
+
+12new native groups plus24host/10localized/14native groups pass60/808, including4suite guards.
+Five exact omission controls fail as intended.309binds5733input observations/9sets/6clean builds/
+24accepted dependency consumers/12Application pairs/6Presentation pairs/5raw frames.433of434
+existing Application files unchanged, one receipt added;155Presentation unchanged.28native
+starts/84tracked acquisitions/releases; no owned process/product delta or independent verdict.
+
+Current D:/NeNeCommander/evidence/search-preview-20261203/pane-selection-source-299.
+Runners run-localized-selection.ps1 and run-localized-built.ps1; readback pane-selection-readback-309.json.
+The two ordinary/current picker color frames and A/B/A frame match; detached frames are black.
+These are explicit preview/observer calls and scripted provider actions, not actual new App
+input/view/IME/close composition. Receipt validity may return with unchanged panes; host request
+retirement/generation prevents obsolete delivery. Original native/numeric/design limits remain.
+
+Next remove Fixture coupling from UnifiedHost and connect the actual CommanderWindow's existing
+_paneWork and render/close routes. Do not create another pane owner or selection authority.
+App290/294 sources/consumer proof remain separate.0097proposed/536open; no cleanup eligibility
+or approval hold. Continue until hide says Stop, recording/saving at completed units. Keep all
+unfinished D sources/output and all original failure evidence; prior controls are not mutation scores.
