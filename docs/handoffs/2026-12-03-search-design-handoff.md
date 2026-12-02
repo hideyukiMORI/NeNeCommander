@@ -664,3 +664,30 @@ Next investigate current view painting under stale supplied notifications and sy
 callbacks. Actual picker input/view/IME, numeric/native limits and Claude /design Canvas
 handoff remain.0097proposed/536open, no search activation/Preview/cleanup. Preserve all
 unfinished artifacts and original failures; continue until hide says Stop.
+
+## 08:19 JST current painting and deferred render ownership
+
+[Current-painting prototype343](../quality/2026-12-03-search-current-painting.md) reads fresh
+authority after reconciliation and coalesces synchronous view reentry in the one painter.
+The existing render join accepts a rendering Task in this isolated copy, so nested pane work
+retains deferred completion and exact faults. No new dispatcher, action path or work owner.
+
+Four original340 failures establish stale focus/palette/settings painting and a native
+collection-reentry error.342 separately exposes omitted nested render faults. Final343
+passes21groups/140conditions, including prior actual host/native-preview and render-fault
+cases. Two single-omission controls detect missing completion wait and missing serialization.
+Original339 compile failure and341 missing final-settings fixture remain; no result is hidden.
+
+Readback346 binds6,750inputs/eight sets, six clean builds/one failed build,36accepted and36
+experimental consumer pairs,27binary-bound runs and zero owned processes. Product inputs
+remain exact to maind628c61; no product tests/CI rerun. Current immutable source is
+D:/NeNeCommander/evidence/search-preview-20261203/app-fresh-source-343. Root reviews this
+bounded unit directly; no independent verdict or607 mutation reuse is claimed for the new
+Func<Task> signature. Raw sources, generated output and every original failure stay.
+
+Delayed snapshots and the native callback subscription are deliberate test injection; normal
+product reachability remains unproved. No main bug/production change is inferred. Full-session
+progress-paint cost and endlessly reentrant callbacks remain limits. Next prove immediately
+completed nested work with pending rendering and Stop during that callback, then actual new
+picker view/input/focus/IME, numeric/native limits and Claude /design Canvas handoff.0097 stays
+proposed,536open; no search activation, new Preview or cleanup eligibility. Continue until Stop.
