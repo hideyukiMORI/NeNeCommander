@@ -785,3 +785,21 @@ CommanderWindow must share its existing pane owner and render/close routes with 
 new input/view/IME, native resource costs, numerical policy and design still require proof.
 Receipt validity is current-state comparison, not historical revocation; lane generation handles
 retired requests. No public API/default/product activation is accepted. This ADR stays proposed.
+
+## December3 actual window ownership
+
+[Window318](../quality/2026-12-03-search-window-host.md) composes the unified host with the
+copied Commander's exact existing pane AsyncWorkOwner, ordinary dispatch callback, render
+entries and cached shared Stop. The coordinator exposes its sole immutable result owner;
+no second selection state is introduced. Both content/ranking and pane work drain before
+the actual settings callback. Standalone314 and actualApp318 pass28/173 and11/41 respectively.
+
+Four omission controls detect missing shared ownership, ordinary drain, observer retirement
+and synchronous terminal phase;319/322 differ from their planned assertion locations.
+326 binds exact sources/consumers and unchanged product inputs. No independent verdict,
+mutation score, physical input/IME/new visual layout or production startup is claimed.
+The native Image is an unattached test object; numeric/native/API/design limits remain.
+
+Next investigate start-render failure ownership in actual RenderAfterAsync/RenderIntentAsync
+and fresh view painting after reconciliation. Earlier isolated145 proof is not those methods.
+Any original product correction remains separate from search activation. This ADR is proposed.

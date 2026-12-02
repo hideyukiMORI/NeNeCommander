@@ -537,3 +537,35 @@ _paneWork and render/close routes. Do not create another pane owner or selection
 App290/294 sources/consumer proof remain separate.0097proposed/536open; no cleanup eligibility
 or approval hold. Continue until hide says Stop, recording/saving at completed units. Keep all
 unfinished D sources/output and all original failure evidence; prior controls are not mutation scores.
+
+## 06:36 JST actual CommanderWindow ownership
+
+[Actual window318](../quality/2026-12-03-search-window-host.md) injects the real _paneWork into
+the unified host and connects existing ordinary input/render/Stop routes. Application remains
+the sole selection authority. Real native preview holds drain before canonical action and
+the actual placement/settings callback; repeated window Stop returns the same terminal task.
+
+Standalone314 passes28groups/173conditions and actualApp318 passes11groups/41conditions.
+They are separate compositions, not a full standalone rerun inside App. Four controls detect
+single omissions:319 at earlier legacy completion,320 ordinary drain,321 observer retirement,
+322 synchronous terminal phase. Initial expectation mismatch323 remains;324 reuses319.
+Original313 fixture assumption,315 preparation and316/317 build failures are retained.
+
+326 binds7157inputs/9sets/7clean builds/2failed builds,38accepted consumers,19Application/
+12Presentation/5runtime pairs, exact source deltas and no owned process/product change.
+Source: D:/NeNeCommander/evidence/search-preview-20261203/app-host-source-318.
+Build/run: build-app-selection.ps1 and run-app-selection-probe.ps1; readback app-host-readback-326.json.
+
+The native Image is an unattached test object, not a product layout/frame capture. Existing
+test startup, explicit preview/selection bridge, scripted ordinary providers/settings and
+manual stale progress-entry test remain limits. No physical input/IME/automatic preview,
+production/default/API/native-memory/design acceptance or independent review verdict.
+
+Next reproduce the copied actual RenderAfterAsync/RenderIntentAsync start-render failure
+boundary against the original host: they currently render before awaiting started work.
+Earlier145's isolated wrapper does not prove these methods. Investigate fresh view painting
+after reconciliation separately. Retain318 as successful bounded composition; do not mutate
+its evidence or claim full fault ownership. If original product correction is required, use
+a separate Issue/worktree, keeping search product activation prohibited until0097 acceptance.
+Other native/numeric/input/view/design prerequisites remain. Continue until Stop; save/compact
+at this completed unit. All unfinished D artifacts stay; no publication or cleanup hold.
