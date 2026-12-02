@@ -22,9 +22,9 @@ public sealed class WindowsTransferNativeArgumentTests
         using SafeFileHandle unavailable = new(IntPtr.Zero, false);
 
         TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenRoot(null!), "path");
-        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenDirectory(null!, parent, child), "parent");
-        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenDirectory(unavailable, null!, child), "parent");
-        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenDirectory(unavailable, parent, null!), "child");
+        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenEntryAttributes(null!, parent, child), "parent");
+        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenEntryAttributes(unavailable, null!, child), "parent");
+        TransferArgumentAssertions.Rejects(() => WindowsTransferEntryOpen.OpenEntryAttributes(unavailable, parent, null!), "child");
         TransferArgumentAssertions.Rejects(() => WindowsTransferPathObservation.Require(null!, child), "handle");
         TransferArgumentAssertions.Rejects(() => WindowsTransferPathObservation.Require(unavailable, null!), "path");
         TransferArgumentAssertions.Rejects(() => WindowsTransferPathObservation.HasVolumeGuid(null!), "path");

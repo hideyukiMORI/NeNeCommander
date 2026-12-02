@@ -176,7 +176,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 | localized command selection rendering | `CommandPalettePresenter` with `CommandPaletteViewState`; `CommandMenuPresenter` groups those same rows and `CommandMenuView` adapts native invocation callbacks (ADR-0091) |
 | startup and final window placement | `WindowRestorePlanner` decides one corrected normal rectangle; the existing `AppWindowPlacementAdapter` moves to the target display before applying it and tracks its own window. `CommanderSession.StopAsync` queues one changed final value and drains `SettingsSession`; stopping session/operation callbacks cannot rebuild content or refocus lists (ADR-0089) |
 | window placement translation | `AppWindowPlacementAdapter` in the App host; it reads and applies placement and decides nothing |
-| framework asynchronous work | `AsyncWorkOwner`; Stop closes admission before cancelling and awaiting admitted work (ADR-0030, ADR-0071) |
+| framework asynchronous work | `AsyncWorkOwner`; ownership starts before factories; Stop closes admission and awaits starting work through final cleanup (ADR-0030, ADR-0071) |
 | normal final-window shutdown | `AppWindowCloseAdapter` translates system close to one `WindowShutdownOwner` drain, then the composition root closes the window (ADR-0071) |
 | window adjustment decisions | `WindowAdjustmentSession` with `WindowAdjustmentPlanner` |
 | Windows drive enumeration | `IDriveCatalog` implemented only by `WindowsDriveCatalog` through the Windows local I/O execution boundary |
@@ -284,3 +284,28 @@ TransferConflictChoice's sole factory guarantees qualified evidence for any acce
 OverwriteContents decision. Plan validation retains decision and exact target checks
 without repeating that immutable construction invariant. Cancel choices cannot create
 Transfer or Skip plans. The existing receipt and native provider revalidation remain.
+
+## Qualified directory merge through the existing transfer — ADR-0096
+
+The earlier dated overwrite checkpoints describe their own stages; ADR-0095 file
+overwrite is integrated by PR #591. Directory merge follows ADR-0096 and its current
+acceptance state is recorded in PROJECT_STATE and the directory-merge quality record.
+
+Copy and Move keep FileOperationGateway, the one TransferExecution, the provider
+router and WindowsLocalIoExecutionBoundary. MergeContents is a conflict decision,
+not a new command or per-child gateway invocation. The exact continuation owns all
+original selected roots/trees, disclosed targets and decisions. Only a fully resolved
+batch reaches effects; its immutable reservations also bind overwrite preparations.
+
+The current conflict modal renders both paths, matching subdirectories, destination-
+only retained entries and selective-Move retention. Separate unchecked merge-all and
+overwrite-all controls act only on the displayed eligible scope. Ordinary all cannot
+widen either permission. Cancel is initially focused; native callbacks remain bound
+to the exact OperationAwaitingConflict and cannot act after owner/capability changes.
+
+The existing ProviderStepReceipt carries ordered qualified child receipts, including
+uncertain target creation and exact confirmed source removals. Result projection
+renders these once, preserves each target/artifact state, and never turns Skip,
+uncertainty or successful selective deletion into whole-root transfer/deletion.
+Progress still identifies the original requested root. No second executor, journal,
+verification path, deletion engine, operation scope or presentation decision is added.

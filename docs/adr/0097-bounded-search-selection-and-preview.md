@@ -307,3 +307,19 @@ query/preview cancellation, blocked reads, failure cleanup and final drain; boun
 malformed text/images; no external-content access; actual isolated native rendering.
 Update threat/conformance mappings for changed trust boundaries. No threshold, waiver,
 new gate or CI trigger is changed by this proposed documentation.
+
+## December 2 coalescing-pump evidence
+
+The [new investigation](../quality/2026-12-02-search-coalescing-pump.md) connects one
+persistent AsyncWorkOwner pump per lane to latest-pending replacement, actual cleanup
+and idle/held Stop. Eighteen controlled-context cases pass10,155 assertions; four
+causal controls detect lost generation, per-input work, cancellation-order and missing
+drain defects. The unchanged ranking pipeline is included. Retain initial compiler
+failure01 and all sources/results. Source02 uses accepted601 owner bytes without change.
+
+A persistent idle pump deliberately remains owned until quiescence, rather than racing
+new TryStart calls against the previous task's completion observer. Yield between
+successive requests so synchronous factory reentry cannot monopolize the host turn.
+This is a candidate implementation shape, not an accepted product contract. Exact
+WinUI/common-phase integration, cross-lane callback refusal, actual action validators,
+native preview, numerical limits and visual/input handoff remain prerequisites.

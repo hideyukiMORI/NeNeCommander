@@ -45,7 +45,7 @@ internal static class ConflictModalFixture
         FileEntrySnapshot source = FileEntrySnapshot.Create(evidence.Source.Observation.Entry.Path, evidence.Source.Observation.Entry.Identity, DeletionCapability.NotRequested);
         TransferOverwriteCapability overwrite = refusal is null
             ? TransferOverwriteCapability.Available(evidence) : TransferOverwriteCapability.Unavailable(refusal);
-        return TransferConflict.Create(source, evidence.Target.Observation.Entry.Path, DualPaneTestContext.ParsePath(@"D:\right\" + name + " (2)"), overwrite);
+        return TransferConflict.Create(source, TransferConflictTarget.Create(evidence.Target.Observation.Entry.Path, overwrite, null), DualPaneTestContext.ParsePath(@"D:\right\" + name + " (2)"));
     }
 
     internal static string Localize(string key)

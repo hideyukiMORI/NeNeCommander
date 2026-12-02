@@ -57,7 +57,7 @@ public sealed class WindowsOverwritePreparedIdentityTests
             };
         }
 
-        _ = await Assert.ThrowsExactlyAsync<IOException>(() => attempt.OverwritePreparedAsync(CancellationToken.None));
+        await RequireIdentityFailureAsync(attempt, name);
 
         Assert.AreEqual(0, forbiddenReads);
         Assert.AreEqual(timing == "afterRead", changedAtRead);
@@ -65,6 +65,13 @@ public sealed class WindowsOverwritePreparedIdentityTests
         Assert.HasCount(3, attempt.Receipt.Artifacts);
         RequireRetained(original, WindowsOverwritePreparationFixture.Artifact(attempt, role));
         _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.OverwritePreparedAsync(CancellationToken.None));
+    }
+
+    private static async Task RequireIdentityFailureAsync(WindowsOverwriteAttempt attempt, string name)
+    {
+        IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => attempt.OverwritePreparedAsync(CancellationToken.None));
+        Assert.AreEqual(name == "recovery" ? "The prepared recovery record identity changed." :
+            "The prepared artifact identity changed.", failure.Message);
     }
 
     private static void RequireRetained(IdentifiedTransferArtifact original, IdentifiedTransferArtifact retained)

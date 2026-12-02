@@ -25,7 +25,8 @@ public sealed class WindowsOverwriteCompletionProtocolTests
             _ = await attempt.PrepareAsync(CancellationToken.None);
         }
 
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.AppendCompletionAsync(CancellationToken.None));
+        InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.AppendCompletionAsync(CancellationToken.None));
+        Assert.AreEqual("Completion requires a successfully returned target-verification stage.", failure.Message);
         fixture.RequireUntouched(attempt, "source", "target");
     }
 

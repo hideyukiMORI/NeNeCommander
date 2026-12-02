@@ -291,3 +291,38 @@ see the exact limits and commands in the quality record. Full final mutation/Cod
 acceptance remains in progress. Earlier unconnected/provider-future statements above
 describe their earlier checkpoints. No ordinary-file experiment, copied security,
 privilege-enabled runtime, automatic recovery, directory merge or release is authorized.
+
+### Qualified directory merge — ADR-0096, November 29
+
+The dated implementation checkpoints above retain their historical limits. File
+overwrite is integrated by PR #591. The unpublished directory-merge continuation
+extends the same ADV-003/004/005/006/007/011/014/016/018/024 boundaries; technical
+acceptance remains separately recorded in the directory-merge quality record.
+
+Complete source trees, full/stable source observations, disclosed merge containers
+and original choices are immutable across conflict answers. Native preflight checks
+all selected roots, aliases, descendants, cancellation and target reservations before
+effects. Complete-batch artifact reservations include future targets and retained
+members. Provider receipts enter the existing journal before validation can refuse
+foreign artifacts or contradictory child observations; earlier effects never vanish.
+
+New entries retain exclusive creation. Merge does not grant overwrite consent, allow
+links, admit remote/WSL/case-sensitive containers or refresh an approved target.
+Verification binds every selected child and exact mapping to the original plan,
+checks complete source/target coverage and preserves retained members independently
+from copied evidence. Known source object identity cannot disappear or substitute in
+verification or source-deletion admission. Ordinary and WSL complete-copy coverage
+keeps its exact membership contract.
+
+Only verified selected children can be deleted. Removal is nonrecursive; retained or
+new children cannot be swept up. Confirmed child removals survive later failure, and
+a retained source root never becomes SourceDeleted. The fixed final target snapshots,
+original source observations and immediate owned-source-parent reanchor follow
+ADR-0096. Final reopen, mapped/kernel writer, source-parent recapture and copy-time
+merge-container object-reuse limits remain explicit; there is no atomic tree snapshot,
+whole-tree rollback, automatic recovery or guarantee against privileged mutation.
+
+Native consent proof uses an isolated non-input desktop, private settings and the
+unchanged adapter/XAML/resources. It establishes owner/focus/control/render behavior
+only; capture-only callback probes do not prove a physical keyboard route or execute
+an actual merge. Filesystem execution is proved separately in owned native fixtures.

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.Drives;
@@ -109,6 +111,15 @@ public static partial class WindowsLocalTreeCopy
         };
     }
 
+    /// <summary>Consumes one admitted original directory plan through the same tree-copy owner and existing awaited overwrite mechanism.</summary>
+    internal static Task<ProviderStepOutcome> CopyPlannedAsync(FileEntrySnapshot source, WindowsDriveBoundary drives,
+        WindowsDirectoryCopyDependencies dependencies, CancellationToken cancellationToken)
+    {
+        TransferDirectoryWork.ResolvedDirectory resolved = source.DirectoryWork as TransferDirectoryWork.ResolvedDirectory ??
+            throw new ArgumentException("Planned copy requires the admitted source mapping.", nameof(source));
+        return new WindowsDirectoryCopy(resolved.Plan, drives, dependencies, source.TransferReservations).CopyAsync(cancellationToken);
+    }
+
     /// <summary>Derives exactly one provider-valid child, including the Windows component limit.</summary>
     internal static FileSystemPath? DeriveChild(FileSystemPath parent, string name)
     {
@@ -165,6 +176,13 @@ public static partial class WindowsLocalTreeCopy
         {
             return ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.ProviderUnavailable), ProviderStepReceipt.Empty);
         }
+        ProviderStepOutcome creation = CreateDirectoryEntry(target, access);
+        return creation.Completion == ProviderStepCompletion.Succeeded ? CopyChildren(Children(source), target, access) : creation;
+    }
+
+    /// <summary>Creates exactly one absent directory through the existing exclusive native boundary without descending into it.</summary>
+    internal static ProviderStepOutcome CreateDirectoryEntry(FileSystemPath target, WindowsTreeCopyAccess access)
+    {
         string targetText = access.ResolveTarget(target);
         string nativeText = target is WindowsLocalPath ? @"\\?\" + targetText : targetText;
         if (!CreateDirectory(nativeText, IntPtr.Zero))
@@ -175,7 +193,7 @@ public static partial class WindowsLocalTreeCopy
                 : WindowsLocalFileOperationAdapter.Normalize(
                     unchecked((int)(0x80070000u | (uint)error)), FileOperationFailureKind.Copy)), ProviderStepReceipt.Empty);
         }
-        return CopyChildren(Children(source), target, access);
+        return ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Create([ProviderStepEffectKind.CopyTargetCreated], null, []));
     }
 
     /// <summary>Copies an enumeration into the newly owned target directory without merging children.</summary>
@@ -252,8 +270,8 @@ public static partial class WindowsLocalTreeCopy
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(access);
-        if (source.TransferTarget is FileSystemPath expected &&
-            !FileSystemPathIdentityComparer.Instance.Equals(expected, target))
+        if (source.DirectoryWork is TransferDirectoryWork.ObservedDirectory ||
+            (source.TransferTarget is FileSystemPath expected && !FileSystemPathIdentityComparer.Instance.Equals(expected, target)))
         {
             return CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
         }
@@ -261,15 +279,17 @@ public static partial class WindowsLocalTreeCopy
         {
             IReadOnlyList<VerifiedEntrySnapshot> sourceAncestors = access.Ancestors(source.Path);
             IReadOnlyList<VerifiedEntrySnapshot> targetAncestors = access.Ancestors(target);
-            FileVerificationRequirements requirements = source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents
-                ? FileVerificationRequirements.OverwriteContents : FileVerificationRequirements.DefaultStream;
-            VerifiedCopyEntry root = VerifyEntry(source.Path, target, access, requirements);
-            return source.Identity == root.Source.Identity && MatchesOverwriteTarget(source, root) &&
+            VerifiedCopyEntry root = VerifyRoot(source, target, access);
+            return source.MatchesObservation(root.Source) && MatchesOverwriteTarget(source, root) &&
                 access.MatchesAncestors(sourceAncestors) && access.MatchesAncestors(targetAncestors) &&
                 VerifiedTreeEvidence.Matches(root, access)
                 ? CopyVerificationOutcome.Succeeded(VerifiedCopyReceipt.Create(source, root,
                     VerifiedTreeBoundary.Create(sourceAncestors, targetAncestors)))
                 : CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
+        }
+        catch (OperationCanceledException)
+        {
+            return CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -287,6 +307,14 @@ public static partial class WindowsLocalTreeCopy
         }
     }
 
+    private static VerifiedCopyEntry VerifyRoot(FileEntrySnapshot source, FileSystemPath target, VerifiedTreeAccess access)
+    {
+        FileVerificationRequirements requirements = source.ConflictChoice?.Decision == TransferConflictDecision.OverwriteContents
+            ? FileVerificationRequirements.OverwriteContents : FileVerificationRequirements.DefaultStream;
+        return source.DirectoryWork is TransferDirectoryWork.ResolvedDirectory resolved
+            ? WindowsDirectoryVerification.Execute(resolved.Plan, access) : VerifyEntry(source.Path, target, access, requirements);
+    }
+
     private static bool MatchesOverwriteTarget(FileEntrySnapshot source, VerifiedCopyEntry root)
     {
         return source.ConflictChoice?.Decision != TransferConflictDecision.OverwriteContents ||
@@ -296,7 +324,7 @@ public static partial class WindowsLocalTreeCopy
                 FileSystemPathIdentityComparer.Instance.Equals(root.Target.Path, original.Target.Observation.Entry.Path));
     }
 
-    private static VerifiedCopyEntry VerifyEntry(FileSystemPath source, FileSystemPath target, VerifiedTreeAccess access,
+    internal static VerifiedCopyEntry VerifyEntry(FileSystemPath source, FileSystemPath target, VerifiedTreeAccess access,
         FileVerificationRequirements requirements)
     {
         VerifiedEntrySnapshot sourceBefore = access.Capture(source);
@@ -310,7 +338,7 @@ public static partial class WindowsLocalTreeCopy
             ? VerifyDirectory(sourceBefore, targetBefore, access)
             : access.Find(target) is FileInfo
                 ? VerifiedCopyEntry.File(sourceBefore, targetBefore,
-                    VerifiedFileContent.Compare(access.Resolve(source), access.Resolve(target)), requirements)
+                    VerifiedFileContent.Compare(access.Resolve(source), access.Resolve(target), access.CancellationToken), requirements)
                 : throw new IOException("The copied entry kind differs.");
         return access.Capture(source) != sourceBefore || access.Capture(target) != targetBefore
             ? throw new IOException("An entry changed during verification.") : result;

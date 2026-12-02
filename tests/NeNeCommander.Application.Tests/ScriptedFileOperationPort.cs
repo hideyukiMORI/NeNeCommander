@@ -14,6 +14,7 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
     private readonly Action? _callback;
     private readonly ScriptedCallbackPoint? _callbackPoint;
     private readonly List<string> _calls;
+    private readonly List<FileEntrySnapshot> _copiedSources = [];
     private readonly Queue<ProviderStepOutcome> _copies;
     private readonly Queue<ProviderStepOutcome> _deletions;
     private readonly Queue<ProviderStepOutcome> _directoryCreations;
@@ -46,6 +47,7 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
         _verifications = [];
     }
 
+    internal IReadOnlyList<FileEntrySnapshot> CopiedSources => _copiedSources.AsReadOnly();
     internal IReadOnlyList<string> Calls => new ReadOnlyCollection<string>(_calls);
     internal IReadOnlyList<DeletionExecutionMode> DeletionModes => _deletionModes.AsReadOnly();
     internal IReadOnlyList<FileInspectionPurpose> InspectionPurposes => _inspectionPurposes.AsReadOnly();
@@ -182,6 +184,7 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
         CancellationToken cancellationToken)
     {
         _calls.Add("Copy:" + source.Path.CanonicalText);
+        _copiedSources.Add(source);
         ProviderStepOutcome outcome = _copies.Dequeue();
         InvokeCallback(ScriptedCallbackPoint.AfterCopy);
         return Task.FromResult(outcome);

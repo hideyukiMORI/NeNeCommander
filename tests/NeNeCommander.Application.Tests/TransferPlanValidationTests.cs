@@ -122,10 +122,7 @@ public sealed class TransferPlanValidationTests
         FileSystemPath destination = TransferConflictTestContext.ParsePath("D:\\destination");
         TransferConflict firstConflict = TransferConflictTestContext.Conflict(first, destination, "first (2).txt");
         TransferConflict secondConflict = TransferConflictTestContext.Conflict(second, destination, "second (2).txt");
-        TransferConflict sameTarget = TransferConflict.Create(
-            firstConflict.Source,
-            firstConflict.ExistingTarget,
-            firstConflict.ExistingTarget, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict sameTarget = TransferConflict.Create(firstConflict.Source, TransferConflictTarget.Create(firstConflict.ExistingTarget, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), firstConflict.ExistingTarget);
 
         await AssertConflictSetRejected(
             [first, second],

@@ -60,8 +60,7 @@ public sealed class OtherPaneNavigationOperationTests
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
         await ListAsync(fixture);
         FileInspectionSucceeded inspection = Assert.IsInstanceOfType<FileInspectionSucceeded>(DualPaneSessionTestContext.Inspection(DualPaneSessionTestContext.ParsePath(@"C:\source\a.txt")));
-        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot,
-            DualPaneSessionTestContext.ParsePath(@"D:\target\a.txt"), DualPaneSessionTestContext.ParsePath(@"D:\target\a (2).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, TransferConflictTarget.Create(DualPaneSessionTestContext.ParsePath(@"D:\target\a.txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), DualPaneSessionTestContext.ParsePath(@"D:\target\a (2).txt"));
         fixture.Port.EnqueueInspection(inspection);
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         DualPaneSnapshot before = await HandleAsync(fixture, UserIntent.Copy);

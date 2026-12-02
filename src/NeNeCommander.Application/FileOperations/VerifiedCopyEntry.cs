@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 
 namespace NeNeCommander.Application.FileOperations;
 
@@ -33,7 +34,8 @@ public abstract record VerifiedCopyEntry
     }
 
     /// <summary>Creates directory evidence with an owned immutable child list.</summary>
-    public static VerifiedCopyEntry Directory(VerifiedEntrySnapshot source, VerifiedEntrySnapshot target, IReadOnlyList<VerifiedCopyEntry> children)
+    public static VerifiedCopyEntry Directory(VerifiedEntrySnapshot source, VerifiedEntrySnapshot target,
+        IReadOnlyList<VerifiedCopyEntry> children, VerifiedDirectoryCoverage? coverage = null)
     {
         ArgumentNullException.ThrowIfNull(children);
         ImmutableList<VerifiedCopyEntry> snapshot = [.. children];
@@ -41,7 +43,16 @@ public abstract record VerifiedCopyEntry
         {
             ArgumentNullException.ThrowIfNull(child);
         }
-        return new VerifiedDirectory(source, target, snapshot);
+        VerifiedDirectoryCoverage selected = coverage ?? VerifiedDirectoryCoverage.ExactCopy;
+        if (selected is VerifiedDirectoryCoverage.PlannedDirectory planned)
+        {
+            VerifiedDirectoryPlanValidation.Validate(source, target, snapshot, planned);
+        }
+        else if (snapshot.OfType<VerifiedDirectory>().Any(child => child.Coverage is not VerifiedDirectoryCoverage.ExactDirectory))
+        {
+            throw new ArgumentException("An ordinary exact-copy directory cannot contain qualified subset coverage.", nameof(children));
+        }
+        return new VerifiedDirectory(source, target, snapshot, selected);
     }
 
     /// <summary>Represents a file and its SHA-256 evidence.</summary>
@@ -73,13 +84,18 @@ public abstract record VerifiedCopyEntry
         {
         }
 
-        internal VerifiedDirectory(VerifiedEntrySnapshot source, VerifiedEntrySnapshot target, ImmutableList<VerifiedCopyEntry> children)
+        internal VerifiedDirectory(VerifiedEntrySnapshot source, VerifiedEntrySnapshot target,
+            ImmutableList<VerifiedCopyEntry> children, VerifiedDirectoryCoverage coverage)
             : base(source, target)
         {
             Children = children;
+            Coverage = coverage;
         }
 
         /// <summary>Gets the exact verified children.</summary>
         public IReadOnlyList<VerifiedCopyEntry> Children { get; }
+
+        /// <summary>Gets exact-copy coverage or the complete admitted mapping and explicitly retained memberships.</summary>
+        public VerifiedDirectoryCoverage Coverage { get; }
     }
 }

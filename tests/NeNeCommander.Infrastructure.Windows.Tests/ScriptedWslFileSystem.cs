@@ -1,3 +1,4 @@
+using System.Threading;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -60,7 +61,7 @@ internal sealed class ScriptedWslFileSystem : IWslFileSystem
         return VerifiedEntrySnapshot.Create(path, entry.Identity, FileObjectIdentity.Create(entry.Identity.Value));
     }
 
-    public CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target)
+    public CopyVerificationOutcome VerifyCopy(FileEntrySnapshot source, FileSystemPath target, CancellationToken cancellationToken = default)
     {
         ThrowWhenConfigured();
         return MatchResult && _entries.ContainsKey(target.CanonicalText)
@@ -68,7 +69,7 @@ internal sealed class ScriptedWslFileSystem : IWslFileSystem
             : CopyVerificationOutcome.Failed(FileOperationFailureKind.Verification);
     }
 
-    public ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt)
+    public ProviderStepOutcome DeleteVerifiedSource(FileEntrySnapshot source, VerifiedCopyReceipt receipt, CancellationToken cancellationToken = default)
     {
         ThrowWhenConfigured();
         WslFileSystemEntry? entry = source.Path is WslPath wsl ? Find(wsl) : null;

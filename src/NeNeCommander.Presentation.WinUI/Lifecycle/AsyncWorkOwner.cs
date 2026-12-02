@@ -10,6 +10,7 @@ namespace NeNeCommander.Presentation.WinUI.Lifecycle;
 /// and closes in-flight work in cancel, await, dispose order. While that work runs it admits one
 /// interrupt and only for <see cref="UserIntent.Escape"/>, so the user can cancel a running
 /// operation (ADR-0018) or abandon a loading pane read (ADR-0058); every other overlap is rejected.
+/// Ownership begins before either factory runs, including synchronous reentry.
 /// Stop permanently closes admission before cancelling and awaiting owned work.
 /// </summary>
 public sealed class AsyncWorkOwner
@@ -78,7 +79,7 @@ public sealed class AsyncWorkOwner
         ArgumentNullException.ThrowIfNull(work);
         lock (_sync)
         {
-            if (_stopped || _fault is not null || _run is { Work.IsCompleted: false } || _interrupt is { Work.IsCompleted: false })
+            if (_stopped || _fault is not null || _run is { IsPending: true } || _interrupt is { IsPending: true })
             {
                 return false;
             }
@@ -90,13 +91,12 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
-            if (_fault is not null || _run is not null || _interrupt is not null)
+            if (_stopped || _fault is not null || _run is not null || _interrupt is not null)
             {
                 return false;
             }
-            _run = CreateRun(work);
-            Observe(_run);
-            return true;
+            _run = new OwnedRun();
+            return StartRun(_run, work);
         }
     }
 
@@ -119,11 +119,11 @@ public sealed class AsyncWorkOwner
             {
                 return false;
             }
-            if (_run is not { Work.IsCompleted: false })
+            if (_run is not { IsPending: true })
             {
                 return TryStart(work);
             }
-            if (intent != UserIntent.Escape || _interrupt is { Work.IsCompleted: false })
+            if (intent != UserIntent.Escape || _interrupt is { IsPending: true })
             {
                 return false;
             }
@@ -131,42 +131,41 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
-            if (_fault is not null || _interrupt is not null)
+            if (_stopped || _fault is not null || _interrupt is not null)
             {
                 return false;
             }
-            _interrupt = CreateRun(work);
-            Observe(_interrupt);
-            return true;
+            _interrupt = new OwnedRun();
+            return StartRun(_interrupt, work);
         }
     }
 
-    private OwnedRun CreateRun(Func<CancellationToken, Task> work)
-    {
-        CancellationTokenSource cancellation = _cancellationFactory();
-        ArgumentNullException.ThrowIfNull(cancellation);
-        return new OwnedRun(cancellation, StartWork(work, cancellation));
-    }
-
-    private void Observe(OwnedRun run)
-    {
-        run.Work.GetAwaiter().OnCompleted(() => CompleteRun(run));
-    }
-
-    private Task StartWork(Func<CancellationToken, Task> work, CancellationTokenSource cancellation)
+    private bool StartRun(OwnedRun run, Func<CancellationToken, Task> work)
     {
         try
         {
-            Task startedWork = work(cancellation.Token);
-            ArgumentNullException.ThrowIfNull(startedWork);
-            return startedWork;
+            CancellationTokenSource cancellation = _cancellationFactory();
+            ArgumentNullException.ThrowIfNull(cancellation);
+            run.Cancellation = cancellation;
+            if (!_stopped && _fault is null)
+            {
+                Task startedWork = work(cancellation.Token);
+                ArgumentNullException.ThrowIfNull(startedWork);
+                run.Work = startedWork;
+            }
         }
         catch
         {
-            cancellation.Dispose();
-            _cancellationDisposed();
+            CompleteRun(run);
             throw;
         }
+        if (run.Work is not Task started)
+        {
+            CompleteRun(run);
+            return false;
+        }
+        started.GetAwaiter().OnCompleted(() => CompleteRun(run));
+        return true;
     }
 
     /// <summary>Closes admission, cancels running work and any interrupt, then awaits their cleanup and token disposal.</summary>
@@ -206,9 +205,9 @@ public sealed class AsyncWorkOwner
 
     private static void CancelRunning(OwnedRun? run)
     {
-        if (run is { Work.IsCompleted: false })
+        if (run is { IsPending: true })
         {
-            run.Cancellation.Cancel();
+            run.Cancellation?.Cancel();
         }
     }
 
@@ -232,8 +231,11 @@ public sealed class AsyncWorkOwner
                 run.IsCompleting = true;
                 claimed = true;
                 defect = RecordFault(run);
-                run.Cancellation.Dispose();
-                _cancellationDisposed();
+                if (run.Cancellation is CancellationTokenSource cancellation)
+                {
+                    cancellation.Dispose();
+                    _cancellationDisposed();
+                }
             }
             if (defect is not null)
             {
@@ -262,7 +264,7 @@ public sealed class AsyncWorkOwner
 
     private Exception? RecordFault(OwnedRun run)
     {
-        if (!run.Work.IsFaulted || run.Work.Exception is not AggregateException aggregate)
+        if (run.Work is not { IsFaulted: true, Exception: AggregateException aggregate })
         {
             return null;
         }
@@ -273,19 +275,14 @@ public sealed class AsyncWorkOwner
 
     private sealed class OwnedRun
     {
-        internal OwnedRun(CancellationTokenSource cancellation, Task work)
-        {
-            Cancellation = cancellation;
-            Completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            Work = work;
-        }
+        internal CancellationTokenSource? Cancellation { get; set; }
 
-        internal CancellationTokenSource Cancellation { get; }
-
-        internal TaskCompletionSource Completion { get; }
+        internal TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         internal bool IsCompleting { get; set; }
 
-        internal Task Work { get; }
+        internal bool IsPending => !IsCompleting && (Work is null || !Work.IsCompleted);
+
+        internal Task? Work { get; set; }
     }
 }

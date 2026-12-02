@@ -994,4 +994,46 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="TransferOverwriteSourcePartlyRemoved" xml:space="preserve"><value>Source removal is incomplete; some source items were removed. Original path: {0}</value></data>
   <data name="TransferOverwriteSourceUnconfirmed" xml:space="preserve"><value>Complete source removal was not confirmed. Check the source before retrying. Original path: {0}</value></data>
   <data name="TransferResultDetailsName" xml:space="preserve"><value>Transfer result details</value></data>
+  <data name="ConflictMerge.Content" xml:space="preserve">
+    <value>Merge folder contents</value>
+  </data>
+  <data name="ConflictMergeActionName" xml:space="preserve">
+    <value>Merge contents into {0}</value>
+  </data>
+  <data name="ConflictMergeConsent" xml:space="preserve">
+    <value>Combine the source folders with the existing destination folders listed below, including the listed matching subfolders. Destination-only entries stay in place.</value>
+  </data>
+  <data name="ConflictMergeFileNotice" xml:space="preserve">
+    <value>This choice does not overwrite file contents. File name conflicts require separate choices before the transfer begins.</value>
+  </data>
+  <data name="ConflictMergeMoveNotice" xml:space="preserve">
+    <value>For Move, skipped source entries and the folders needed to contain them remain at the source.</value>
+  </data>
+  <data name="ConflictMergeScope" xml:space="preserve">
+    <value>Also merge the {0} other eligible folder pairs listed below</value>
+  </data>
+  <data name="ConflictMergeLaterNotice" xml:space="preserve">
+    <value>This applies only to these displayed folder pairs. Newly discovered conflicts and file overwrite choices are separate.</value>
+  </data>
+  <data name="ConflictMergeSource" xml:space="preserve">
+    <value>Source folder: {0}</value>
+  </data>
+  <data name="ConflictMergeTarget" xml:space="preserve">
+    <value>Existing destination folder: {0}</value>
+  </data>
+  <data name="ConflictMergeRetainedTarget" xml:space="preserve">
+    <value>Keep destination-only entry: {0}</value>
+  </data>
+  <data name="TransferChildCreationUncertain" xml:space="preserve">
+    <value>A copy was attempted; creation of a destination entry was not confirmed. Planned path: {0}</value>
+  </data>
+  <data name="TransferChildCreated" xml:space="preserve">
+    <value>A destination entry was created; its contents were not verified. Recorded path: {0}</value>
+  </data>
+  <data name="TransferSkippedEntry" xml:space="preserve">
+    <value>Skipped; this operation did not remove the source entry or its required source folders. Original path: {0}</value>
+  </data>
+  <data name="TransferChildVerified" xml:space="preserve">
+    <value>The copied entry was verified. Recorded destination path: {0}</value>
+  </data>
 </root>

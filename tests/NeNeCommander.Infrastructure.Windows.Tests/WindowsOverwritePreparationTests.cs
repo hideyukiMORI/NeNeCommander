@@ -45,7 +45,8 @@ public sealed class WindowsOverwritePreparationTests
         Assert.AreEqual(mapping, WindowsTransferRecoveryCodec.Inspect(Encoding.UTF8.GetBytes(fixture.Read(mapping.Names.Recovery))).Mapping);
         Assert.IsTrue(attempt.Receipt.Artifacts.Cast<IdentifiedTransferArtifact>().All(artifact => artifact.Artifact.PathObservation == TransferPathObservation.CurrentPathVerified));
         fixture.RequireUntouched(attempt, source, target);
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.PrepareAsync(CancellationToken.None));
+        InvalidOperationException repeated = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.PrepareAsync(CancellationToken.None));
+        Assert.AreEqual("An overwrite preparation may be attempted only once.", repeated.Message);
         attempt.Dispose();
         fixture.Pair.Revalidate(fixture.Pair.Evidence);
         Assert.IsTrue(attempt.Receipt.Artifacts.Cast<IdentifiedTransferArtifact>().All(artifact => artifact.Artifact.PathObservation == TransferPathObservation.LastKnownPath));
@@ -74,7 +75,8 @@ public sealed class WindowsOverwritePreparationTests
         _ = Assert.IsInstanceOfType<UnidentifiedTransferArtifact>(attempt.Receipt.Artifacts[^1]);
         Assert.AreEqual("foreign", File.ReadAllText(candidate));
         fixture.RequireUntouched(attempt, "source", "target");
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.PrepareAsync(CancellationToken.None));
+        InvalidOperationException repeated = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.PrepareAsync(CancellationToken.None));
+        Assert.AreEqual("An overwrite preparation may be attempted only once.", repeated.Message);
     }
 
     /// <summary>Proves an original target named like the dummy candidate can still prepare using its one actual distinct token.</summary>

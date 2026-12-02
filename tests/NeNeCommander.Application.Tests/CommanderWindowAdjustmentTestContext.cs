@@ -154,10 +154,7 @@ internal sealed class CommanderWindowAdjustmentTestContext : System.IDisposable
         }
         FileInspectionSucceeded inspection = Assert.IsInstanceOfType<FileInspectionSucceeded>(
             Inspection(leftListing.Entries[0].Path));
-        TransferConflict conflict = TransferConflict.Create(
-            inspection.Snapshot,
-            ParsePath("C:\\right\\item.txt"),
-            ParsePath("C:\\right\\item (2).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, TransferConflictTarget.Create(ParsePath("C:\\right\\item.txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), ParsePath("C:\\right\\item (2).txt"));
         Port.EnqueueInspection(inspection);
         Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         return Assert.IsInstanceOfType<OperationAwaitingConflict>(

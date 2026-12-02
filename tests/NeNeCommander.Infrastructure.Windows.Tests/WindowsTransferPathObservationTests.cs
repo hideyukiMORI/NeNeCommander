@@ -57,7 +57,7 @@ public sealed class WindowsTransferPathObservationTests
         using SafeFileHandle handle = WindowsFileIdentifier.OpenForAttributes(parent.CanonicalText);
         _ = Assert.Throws<ArgumentException>(() =>
         {
-            using SafeFileHandle child = WindowsTransferEntryOpen.OpenDirectory(handle, parent, wrong);
+            using SafeFileHandle child = WindowsTransferEntryOpen.OpenEntryAttributes(handle, parent, wrong);
         });
     }
 

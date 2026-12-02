@@ -120,10 +120,7 @@ public sealed class CommanderSessionTests
         _ = await session.NavigateAsync(PaneSide.Right, rightListing.Location, CancellationToken.None);
         FileInspectionSucceeded inspection = Assert.IsInstanceOfType<FileInspectionSucceeded>(
             CommanderSessionTestValues.Inspection(leftListing.Entries[0].Path));
-        TransferConflict conflict = TransferConflict.Create(
-            inspection.Snapshot,
-            rightListing.Entries[0].Path,
-            CommanderSessionTestValues.ParsePath("C:\\right\\item (2).txt"), TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict conflict = TransferConflict.Create(inspection.Snapshot, TransferConflictTarget.Create(rightListing.Entries[0].Path, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), CommanderSessionTestValues.ParsePath("C:\\right\\item (2).txt"));
         port.EnqueueInspection(inspection);
         port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         _ = await session.HandleAsync(UserIntent.Copy, observer, CancellationToken.None);

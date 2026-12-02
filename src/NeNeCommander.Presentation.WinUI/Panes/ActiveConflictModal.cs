@@ -11,6 +11,7 @@ namespace NeNeCommander.Presentation.WinUI.Panes;
 public sealed record ActiveConflictModal : ConflictModalPresentation
 {
     private readonly ImmutableList<TransferConflict> _otherOverwriteConflicts;
+    private readonly ImmutableList<TransferConflict> _otherMergeConflicts;
     private protected override void RestrictDerivation()
     {
     }
@@ -26,12 +27,24 @@ public sealed record ActiveConflictModal : ConflictModalPresentation
         SourceState = sourceState;
         MetadataFormat = metadataFormat;
         Overwrite = first.Target.Overwrite;
+        Merge = first.Target.MergeEvidence;
+        _otherMergeConflicts = Merge is null ? []
+            : [.. sourceState.Conflicts.Conflicts.Skip(1).Where(conflict => conflict.Target.MergeEvidence is not null)];
         _otherOverwriteConflicts = Overwrite is TransferOverwriteCapability.QualifiedOverwrite
             ? [.. sourceState.Conflicts.Conflicts.Skip(1).Where(conflict => conflict.Target.OverwriteEvidence is not null)]
             : [];
     }
 
     internal EntryMetadataFormat MetadataFormat { get; }
+    /// <summary>Gets the exact recursive directory binding, or absence when this conflict does not admit merge.</summary>
+    public TransferDirectoryMergeEvidence? Merge { get; }
+    /// <summary>Gets only the other already-disclosed eligible directory conflicts.</summary>
+    public IReadOnlyList<TransferConflict> OtherMergeConflicts => _otherMergeConflicts;
+    /// <summary>Gets whether the current directory pair admits the explicit merge action.</summary>
+    public bool CanMerge => Merge is not null;
+    /// <summary>Gets whether additional disclosed directory pairs may share this exact merge decision.</summary>
+    public bool CanMergeAll => CanMerge && OtherMergeConflicts.Count > 0;
+
     /// <summary>Gets the first conflict's sole admitted capability or explicit refusal.</summary>
     public TransferOverwriteCapability Overwrite { get; }
     /// <summary>Gets only the other already-disclosed eligible conflicts; later discoveries cannot inherit this set.</summary>

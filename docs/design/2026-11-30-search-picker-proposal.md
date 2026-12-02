@@ -240,3 +240,4 @@ records primary API sources and decoder28/29's835 synthetic checks. Explicit act
 EOF must come from the bounded reader, not Decoder.Convert's completed flag. Image
 codec/native bounds and final text/provider choices remain acceptance prerequisites.
 Readback26 confirms536/533/534/538 remain open with the originally documented scope.
+December2 continuation: the design branch imports accepted main de4f6b8. [Coalescing-pump evidence](../quality/2026-12-02-search-coalescing-pump.md) advances the actual-owner lifetime investigation; this proposal and ADR0097 remain proposed, with host/native/numerical/design acceptance still required.

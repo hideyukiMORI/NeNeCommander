@@ -1,5 +1,8 @@
 # Search design handoff — November 30, 2026
 
+Current continuation: [December2 handoff](2026-12-02-search-design-handoff.md). hide resumed; accepted main de4f6b8 is imported locally. The old601 document publication/cleanup hold below is completed by PR603 and its permanent receipt. The dated original evidence remains unchanged.
+
+
 Status: PAUSED at hide's November30,13:31JST stop/report/handoff request. Resume only
 on hide's instruction. No search product activation or accepted ADR. Directory merge
 PR598/600 and owner correction PR602 are integrated; current main is6bcd619, clean.

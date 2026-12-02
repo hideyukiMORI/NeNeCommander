@@ -18,9 +18,7 @@ public sealed record TransferConflict
         Source = source;
         Target = target;
         KeepBothCandidate = keepBothCandidate;
-        _allowedDecisions = target.OverwriteEvidence is null
-            ? [TransferConflictDecision.Skip, TransferConflictDecision.KeepBoth, TransferConflictDecision.Cancel]
-            : [TransferConflictDecision.Skip, TransferConflictDecision.KeepBoth, TransferConflictDecision.OverwriteContents, TransferConflictDecision.Cancel];
+        _allowedDecisions = Decisions(target);
     }
 
     /// <summary>Gets the original frozen source.</summary>
@@ -34,22 +32,28 @@ public sealed record TransferConflict
     /// <summary>Gets the decisions the provider permits for this conflict.</summary>
     public IReadOnlyList<TransferConflictDecision> AllowedDecisions => _allowedDecisions;
 
-    /// <summary>Creates one complete Windows-local transfer conflict.</summary>
+    /// <summary>Creates one complete transfer conflict retaining the exact source and target evidence.</summary>
     public static TransferConflict Create(
         FileEntrySnapshot source,
-        FileSystemPath existingTarget,
-        FileSystemPath keepBothCandidate,
-        TransferOverwriteCapability overwrite)
+        TransferConflictTarget target,
+        FileSystemPath keepBothCandidate)
     {
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(existingTarget);
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(keepBothCandidate);
-        ArgumentNullException.ThrowIfNull(overwrite);
-        TransferOverwriteEvidence? overwriteEvidence = (overwrite as TransferOverwriteCapability.QualifiedOverwrite)?.Evidence;
-        return overwriteEvidence is not null &&
-            (source.Identity != overwriteEvidence.Source.Observation.Entry.Identity ||
-                !FileSystemPathIdentityComparer.Instance.Equals(source.Path, overwriteEvidence.Source.Observation.Entry.Path))
-            ? throw new ArgumentException("The overwrite evidence does not describe the frozen source.", nameof(overwrite))
-            : new TransferConflict(source, TransferConflictTarget.Create(existingTarget, overwrite), keepBothCandidate);
+        VerifiedEntrySnapshot? original = target.OverwriteEvidence?.Source.Observation.Entry ?? target.MergeEvidence?.Root.Source.Entry;
+        return original is not null &&
+            !source.MatchesObservation(original)
+            ? throw new ArgumentException("The evidence does not describe the frozen source.", nameof(source))
+            : new TransferConflict(source, target, keepBothCandidate);
+    }
+
+    private static ImmutableList<TransferConflictDecision> Decisions(TransferConflictTarget target)
+    {
+        return target.OverwriteEvidence is not null
+            ? [TransferConflictDecision.Skip, TransferConflictDecision.KeepBoth, TransferConflictDecision.OverwriteContents, TransferConflictDecision.Cancel]
+            : target.MergeEvidence is not null
+                ? [TransferConflictDecision.Skip, TransferConflictDecision.KeepBoth, TransferConflictDecision.MergeContents, TransferConflictDecision.Cancel]
+                : [TransferConflictDecision.Skip, TransferConflictDecision.KeepBoth, TransferConflictDecision.Cancel];
     }
 }

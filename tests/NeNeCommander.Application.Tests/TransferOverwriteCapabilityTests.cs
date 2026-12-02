@@ -16,7 +16,7 @@ public sealed class TransferOverwriteCapabilityTests
             GatewayTestContext.ParsePath(@"D:\destination"), "source (2).txt");
         TransferOverwriteCapability unavailable = TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.ReservedTarget);
 
-        TransferConflict conflict = TransferConflict.Create(original.Source, original.ExistingTarget, original.KeepBothCandidate, unavailable);
+        TransferConflict conflict = TransferConflict.Create(original.Source, TransferConflictTarget.Create(original.ExistingTarget, unavailable, null), original.KeepBothCandidate);
 
         Assert.AreSame(unavailable, conflict.Target.Overwrite);
         Assert.AreSame(TransferOverwriteUnavailableReason.ReservedTarget,
@@ -35,7 +35,7 @@ public sealed class TransferOverwriteCapabilityTests
 
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferOverwriteCapability.Available(null!));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferOverwriteCapability.Unavailable(null!));
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflict.Create(original.Source, original.ExistingTarget, original.KeepBothCandidate, null!));
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflictTarget.Create(original.ExistingTarget, null!));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflict.Create(original.Source, TransferConflictTarget.Create(original.ExistingTarget, null!, null), original.KeepBothCandidate));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => TransferConflictTarget.Create(original.ExistingTarget, null!, null));
     }
 }

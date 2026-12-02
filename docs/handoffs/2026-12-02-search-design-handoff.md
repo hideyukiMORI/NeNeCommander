@@ -1,0 +1,75 @@
+# Search design handoff — December 2, 2026
+
+Status: resumed by hide; this coalescing-pump investigation is complete. Issue536 and
+ADR0097 remain open/proposed. No search feature activation or publication is claimed.
+
+## Current location and accepted base
+
+- Worktree: D:/NeNeCommander/worktrees/issue-536-search-design.
+- Branch: docs/536-search-design. Original90b9f62 is retained; accepted main de4f6b8 is
+  imported by an ordinary merge. save-10.json in today's evidence gives the local head.
+- Main remains de4f6b849a27153504c5374294a47247eebbb21c, matching GitHub at resumption.
+- Product/test/tooling inputs in this branch now match that accepted main, including
+  Issue601's owner correction. Search differences from main are documents only.
+- PR603 and async-starting-20261130/completion-main-cleanup-53 supersede November30's
+  pending601 publication text. All601 product/document integration and cleanup are done.
+- Clipboard561 remains a678ce4. Other unfinished worktrees are retained unchanged.
+
+## New proof and invariants
+
+[Quality record](../quality/2026-12-02-search-coalescing-pump.md) and
+[daily report](../reports/2026-12-02-search-design-daily-report.md) describe this increment.
+A single persistent AsyncWorkOwner pump per lane owns idle wait and every replacement.
+One active and one latest pending request are retained; exact generation authority is
+retired before external callbacks, and actual work/payload/token cleanup precedes next
+start. Stop reserves its task, closes admission and awaits real owner disposal.
+
+Source02/run02 passes18 cases/10,155 assertions with0warnings/errors. It includes a
+10,000-offer burst, A/B/A, equal source text, cancellation/factory/cleanup reentry,
+faulted cleanup/worker/cancellation, two-lane progress/all-error drain and the actual
+ranking pipeline. Four source controls03–06 detect stale publication, per-input work,
+wrong cancellation order and omitted owner drain at their exact intended assertions.
+Compilation failure01 and every original result remain. readback08 matches all six
+15-input sets and the accepted owner/DLLs. No repeated prior whole suite or CI runs.
+
+The controlled SynchronizationContext serializes all host entry and continuations.
+Arbitrary concurrent public calls, WinUI Dispatcher, actual CommanderSession/action
+validation, common host stopping phase, native resources and bytes/latency are unproved.
+The two-lane fixture cannot certify cross-lane reentry after host stopping. Its test
+instrumentation retains observations outside the lane; do not claim a process memory
+bound. This increment has source inspection/causal controls, no new independent review.
+
+## Next work
+
+1. Compose both persistent pumps with the proposed common selection/quiescence owner.
+   Close the common phase before either cancellation callback; test callback attempts
+   to submit/reopen/offer on the other lane. Preserve all stop outcomes and finally
+   settings finalization. No blanket AsyncWorkOwner overlap or per-input tasks.
+2. Connect exact current source/action validation: current visible pane membership,
+   shared command catalog/availability, current bookmarks and owned history. Final
+   validation and existing action admission must have no await/callback gap.
+3. Resolve numerical preparation/text/work/retained limits, including4096 helper
+   labels versus32767 history paths. Preserve lossless UTF16 and complete ranking.
+4. Resolve one shared preview content boundary, strict encoding/format policy,
+   caller/native lifetime and allocation limits. The existing truncated/corrupt PNG
+   recovery findings still apply; decoder success does not prove complete content.
+5. Complete design handoff and keyboard/focus/IME integration. The old Claude429 is
+   historical; it is not current usage evidence or authorization to send a new brief.
+   Do not accept ADR0097, enable product code or close536 before its prerequisites.
+
+Retain the [November30 handoff](2026-11-30-search-design-handoff.md) and its linked
+ranking/highlight/lifetime/scheduling/preview records for earlier original evidence.
+Their paused/old-main/601-publication sections are superseded by this dated checkpoint.
+Successful evidence is reused only while its actual inputs remain unchanged.
+
+## Files and retention
+
+Today's permanent root is D:/NeNeCommander/evidence/search-design-20261202, containing
+plan01, immutable pump-source01/02, four control sources, runners, stages/input files,
+readback08, main-merge07, document-check09 and save10. Generated outputs are under
+D:/NeNeCommander/outputs/search-design-20261202. November30 evidence/output stays intact.
+No process remains after the recorded finite runs. No cleanup is due for unfinished
+search; there is no automatic-deletion rejection or hide cleanup command pending.
+Do not remove unique failures/output, prior worktrees or permanent601/560 dependencies.
+At eventual acceptance/main integration, inspect exact paths, ignored/untracked files,
+links, running references and unique artifacts before cleanup; retain branches/commits.

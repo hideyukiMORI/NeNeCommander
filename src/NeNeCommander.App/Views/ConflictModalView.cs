@@ -94,6 +94,8 @@ internal sealed class ConflictModalView
         BindText(active, content);
         CheckBox ordinaryScope = Find<CheckBox>(content, "ConflictApplyToAll");
         CheckBox overwriteScope = Find<CheckBox>(content, "ConflictOverwriteAll");
+        CheckBox mergeScope = Find<CheckBox>(content, "ConflictMergeAll");
+        Find<Button>(content, "ConflictMerge").Click += (_, _) => Forward(active, content, TransferConflictDecision.MergeContents, mergeScope);
         Find<Button>(content, "ConflictSkip").Click += (_, _) => Forward(active, content, TransferConflictDecision.Skip, ordinaryScope);
         Find<Button>(content, "ConflictKeepBoth").Click += (_, _) => Forward(active, content, TransferConflictDecision.KeepBoth, ordinaryScope);
         Find<Button>(content, "ConflictOverwrite").Click += (_, _) => Forward(active, content, TransferConflictDecision.OverwriteContents, overwriteScope);
@@ -107,7 +109,7 @@ internal sealed class ConflictModalView
         Find<TextBlock>(content, "ConflictExistingTarget").Text = text.TargetText;
         Find<TextBlock>(content, "ConflictKeepBothCandidate").Text = text.CandidateText;
         Find<TextBlock>(content, "ConflictOverwriteUnavailable").Text = text.UnavailableText;
-        Find<TextBlock>(content, "ConflictOverwriteUnavailable").Visibility = active.CanOverwrite ? Visibility.Collapsed : Visibility.Visible;
+        Find<TextBlock>(content, "ConflictOverwriteUnavailable").Visibility = active.CanOverwrite || active.CanMerge ? Visibility.Collapsed : Visibility.Visible;
         Find<StackPanel>(content, "ConflictOverwritePanel").Visibility = active.CanOverwrite ? Visibility.Visible : Visibility.Collapsed;
         Find<StackPanel>(content, "ConflictOverwriteScopePanel").Visibility = active.CanOverwriteAll ? Visibility.Visible : Visibility.Collapsed;
         Find<TextBlock>(content, "ConflictOverwriteScope").Text = text.OverwriteScopeText;
@@ -115,6 +117,19 @@ internal sealed class ConflictModalView
         Button overwrite = Find<Button>(content, "ConflictOverwrite");
         overwrite.IsEnabled = active.CanOverwrite;
         AutomationProperties.SetName(overwrite, text.OverwriteActionName);
+        BindMerge(active, text.Merge, content);
+    }
+
+    private static void BindMerge(ActiveConflictModal active, ConflictMergeText text, FrameworkElement content)
+    {
+        Find<StackPanel>(content, "ConflictMergePanel").Visibility = active.CanMerge ? Visibility.Visible : Visibility.Collapsed;
+        Find<StackPanel>(content, "ConflictMergeScopePanel").Visibility = active.CanMergeAll ? Visibility.Visible : Visibility.Collapsed;
+        Find<TextBlock>(content, "ConflictMergeScope").Text = text.ScopeText;
+        Find<ItemsControl>(content, "ConflictMergeRows").ItemsSource = text.CurrentRows;
+        Find<ItemsControl>(content, "ConflictMergeOtherRows").ItemsSource = text.OtherRows;
+        Button merge = Find<Button>(content, "ConflictMerge");
+        merge.IsEnabled = active.CanMerge;
+        AutomationProperties.SetName(merge, text.ActionName);
     }
 
     private void Forward(ActiveConflictModal active, FrameworkElement content, TransferConflictDecision decision, CheckBox scopeControl)

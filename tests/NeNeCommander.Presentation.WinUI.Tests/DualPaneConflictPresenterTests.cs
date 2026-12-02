@@ -42,7 +42,7 @@ public sealed class DualPaneConflictPresenterTests
         FileSystemPath candidate = Assert.IsInstanceOfType<PathParseSuccess>(rightListing.Location.Child("a (2).txt")).Path;
         port.EnqueueInspection(FileInspectionOutcome.Succeeded(source));
         port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([
-            TransferConflict.Create(source, target, candidate, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed))]));
+            TransferConflict.Create(source, TransferConflictTarget.Create(target, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), candidate)]));
 
         DualPaneSnapshot snapshot = await panes.HandleAsync(
             UserIntent.Copy,
@@ -81,7 +81,7 @@ public sealed class DualPaneConflictPresenterTests
             rightListing.Location.Child("a (2).txt")).Path;
         FileSystemPath racedCandidate = Assert.IsInstanceOfType<PathParseSuccess>(
             rightListing.Location.Child("a (3).txt")).Path;
-        TransferConflict firstConflict = TransferConflict.Create(source, target, firstCandidate, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed));
+        TransferConflict firstConflict = TransferConflict.Create(source, TransferConflictTarget.Create(target, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), firstCandidate);
         EnqueueConflictRace(port, firstConflict, racedCandidate);
 
         DualPaneSnapshot firstSnapshot = await panes.HandleAsync(
@@ -139,6 +139,6 @@ public sealed class DualPaneConflictPresenterTests
         port.EnqueueInspection(FileInspectionOutcome.Succeeded(firstConflict.Source));
         port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([firstConflict]));
         port.EnqueuePreflight((sources, _) => TransferPreflightOutcome.Conflicted([
-            TransferConflict.Create(sources[0], firstConflict.ExistingTarget, racedCandidate, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed))]));
+            TransferConflict.Create(sources[0], TransferConflictTarget.Create(firstConflict.ExistingTarget, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), racedCandidate)]));
     }
 }

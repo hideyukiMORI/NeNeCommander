@@ -226,7 +226,8 @@ public sealed class VerifiedTreeBoundaryTests
         _ = root.CreateJunction("link", "target");
         VerifiedTreeAccess access = new(new ScriptedWslFileSystem());
 
-        _ = Assert.ThrowsExactly<IOException>(() => access.Find(Path(root.Resolve("link"))));
+        IOException failure = Assert.ThrowsExactly<IOException>(() => access.Find(Path(root.Resolve("link"))));
+        Assert.AreEqual("A verified tree entry became a link.", failure.Message);
 
         Assert.IsTrue(Directory.Exists(root.Resolve("target")));
     }
@@ -258,7 +259,8 @@ public sealed class VerifiedTreeBoundaryTests
         _ = root.WriteFile("file", "kept");
         VerifiedTreeAccess access = new(new ScriptedWslFileSystem());
 
-        _ = Assert.ThrowsExactly<IOException>(() => access.Ancestors(Path(root.Resolve("file\\child"))));
+        IOException failure = Assert.ThrowsExactly<IOException>(() => access.Ancestors(Path(root.Resolve("file\\child"))));
+        Assert.AreEqual("A verified ancestor is not a directory.", failure.Message);
 
         Assert.AreEqual("kept", File.ReadAllText(root.Resolve("file")));
     }

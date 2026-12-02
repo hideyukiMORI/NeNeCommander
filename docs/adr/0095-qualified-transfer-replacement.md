@@ -7,7 +7,7 @@ Date: 2026-11-25
 Issue: #560. Design accepted under hide's autonomous milestone/design instruction,
 after independent read-only review of revision12. Internal provider integration is
 implemented in stages; hide approved unpublished local activation on November 27.
-The initial inspector and file-overwrite implementation are integrated by PR #591 on November 28. Required local evidence stages are reconciled with their explicit environmental/analysis limits; see the current quality record. Folder-content merge remains a subsequent, unaccepted scope.
+The initial inspector and file-overwrite implementation are integrated by PR #591 on November 28. Required local evidence stages are reconciled with their explicit environmental/analysis limits; see the current quality record. Folder-content merge is governed separately by accepted ADR-0096; its implementation acceptance remains recorded independently.
 The separately verified exact-modal-owner correction is commit11e25f1.
 
 ## One mechanism and activation boundary
@@ -191,11 +191,12 @@ content and ancestors. Added/changed streams or incomplete/failed queries retain
 No new deletion method or foreign-stream removal. OverwriteContents never admits atomic
 move; the sole gateway retains copy/verify/conditional source-delete ordering.
 
-Directory-content merge is not enabled by this ADR. A later accepted descendant plan
-must preserve destination-only children, distinguish additions/overwrites/skips, require
-separate child-file consent and retain partially transferred source directories. It
-cannot weaken the existing exact-tree verifier or infer child deletion from root consent.
-Issue #560 stays open until that separate scope and the file scope are implemented/proved.
+Directory-content merge is not enabled by this ADR. ADR-0096 supplies the separate
+accepted descendant plan: preserve destination-only children, distinguish additions,
+overwrites and skips, require separate child-file consent and retain skipped source
+entries with their necessary directories. It keeps ordinary exact-tree verification
+and derives selective deletion only from the same qualified plan/receipt. Issue #560
+stays open until that separate implementation has completed its required proof.
 
 ## Consultation, alternatives and required proof
 

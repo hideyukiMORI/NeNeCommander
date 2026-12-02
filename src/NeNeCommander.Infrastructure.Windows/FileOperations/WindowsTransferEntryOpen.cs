@@ -31,7 +31,7 @@ internal static partial class WindowsTransferEntryOpen
             : throw new ArgumentException("A transfer root must be a drive root.", nameof(path));
     }
 
-    internal static SafeFileHandle OpenDirectory(SafeFileHandle parent, WindowsLocalPath parentPath, WindowsLocalPath path)
+    internal static SafeFileHandle OpenEntryAttributes(SafeFileHandle parent, WindowsLocalPath parentPath, WindowsLocalPath path)
     {
         return OpenRelative(parent, ChildName(parentPath, path), ReadAttributesAndSynchronize);
     }

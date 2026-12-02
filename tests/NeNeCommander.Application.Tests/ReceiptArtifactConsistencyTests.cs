@@ -18,8 +18,10 @@ public sealed class ReceiptArtifactConsistencyTests
         TransferArtifactReceipt retained = ReceiptObservationTestContext.Artifact(TransferArtifactRole.OriginalBackup, ArtifactLinkObservation.Retained);
         TransferArtifactReceipt removed = ReceiptObservationTestContext.Artifact(TransferArtifactRole.OriginalBackup, ArtifactLinkObservation.Removed);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], null, [retained]));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], target, [retained, removed]));
+        ArgumentException missing = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], null, [retained]));
+        StringAssert.Contains(missing.Message, "admitted existing target observation");
+        ArgumentException duplicated = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], target, [retained, removed]));
+        StringAssert.Contains(duplicated.Message, "one current observation");
     }
 
     /// <summary>Proves the target and different preparations cannot claim ownership of the same observed object.</summary>
@@ -35,7 +37,8 @@ public sealed class ReceiptArtifactConsistencyTests
         TransferArtifactReceipt duplicate = TransferArtifactReceipt.Identified(TransferArtifactRole.PreparedContent, backup.Artifact, ArtifactContentObservation.Partial, ArtifactLinkObservation.Retained);
         TransferArtifactReceipt targetAlias = TransferArtifactReceipt.Identified(TransferArtifactRole.OriginalBackup, ReceiptObservationTestContext.ArtifactEntry(targetEntry.Entry.Path.CanonicalText, targetEntry.PathObservation), ArtifactContentObservation.Unknown, ArtifactLinkObservation.Retained);
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], target, [backup, duplicate]));
+        ArgumentException duplicated = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], target, [backup, duplicate]));
+        StringAssert.Contains(duplicated.Message, "distinct from each other and the existing target");
         _ = Assert.ThrowsExactly<ArgumentException>(() => ProviderStepReceipt.Create([], target, [targetAlias]));
     }
 
