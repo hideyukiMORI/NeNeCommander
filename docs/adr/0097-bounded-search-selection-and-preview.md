@@ -351,3 +351,16 @@ cleanup is complete at main9ba16ec. The earlier publication hold is resolved and
 controlled host proof is reused on identical inputs. The canonical-owner prerequisite
 is complete. This ADR remains proposed until actual source/action, native, numerical
 and visual/input requirements are resolved; no search feature is enabled by that fix.
+
+## December2 actual visible-source/action boundary
+
+The [visible-source investigation](../quality/2026-12-02-search-visible-source.md) uses
+accepted Application/Domain DLLs and the existing CommanderSession row/Open route with
+scripted ports. Final43 passes17cases/71assertions including both active sides, stale
+snapshot/identity refusals, literal-filter/partial/retained facts and duplicate refusal.
+Two original candidate-container escapes remain reproduced: writable IList<T> backing
+array and non-generic SyncRoot. A closed IReadOnlyList-only snapshot fixes both; final
+guard controls and independent follow-up review support the limited boundary.
+Actual SelectionSession ownership derivation/current source retirement and two-pump
+composition remain. Same-pane capture replacement alone does not revoke an old capture.
+This ADR stays proposed and no search product behavior is activated.

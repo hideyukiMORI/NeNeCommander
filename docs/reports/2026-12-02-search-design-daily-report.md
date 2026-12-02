@@ -73,3 +73,14 @@ remain. The prior push hold is resolved. Search imports this main, preserves bot
 histories and retains a documents-only delta. Owner source30/31 matches accepted main;
 old-main evidence resolves to unchanged source25. No successful behavior test is repeated
 for this merge. Actual visible-source/action connection is the next independent unit.
+
+##22:11JST visible-source evidence
+
+The actual Application/Domain visible-item and canonical Open boundary now passes17cases/
+71assertions with scripted ports, including left/right routing, current filter/partial
+facts, stale snapshots, same-name refresh and duplicate refusal. Two writable-candidate
+container escapes were found and retained as original failures37/42; a closed snapshot
+fixes both. Final causal controls44/45 and read-only follow-up review support the result.
+See [quality](../quality/2026-12-02-search-visible-source.md) for exact commands, DLL/source
+binding and remaining real SelectionSession/ownership/two-pump/native limits. This is a
+bounded standalone unit, not full search activation. No unrelated suite or CI ran.

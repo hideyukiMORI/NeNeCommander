@@ -123,3 +123,22 @@ matches accepted main and permanent source11; readback35 binds historical main-o
 to preserved source25. Existing successful proof remains valid and is not rerun for merge.
 Next: inspect the exact current visible-pane source and existing qualified row/Open action
 route before connecting that first source. Do not activate search product or accept0097.
+
+##22:11JST actual visible-source boundary
+
+Read [visible-source quality](../quality/2026-12-02-search-visible-source.md). New standalone
+source43 uses accepted Application/Domain binaries with nine unchanged scripted helpers.
+17cases/71assertions pass with clean builds and exact source/DLL binding46. It captures
+actual VisibleEntries and reaches the canonical CommanderSession row/Open route on both
+sides. Original37 reproduces writable array escape; independent review then exposes
+ReadOnlyCollection.SyncRoot escape, reproduced42 and closed by IReadOnlyList-only wrapper.
+Final controls44/45 detect identity/passive-pane guard omissions. Follow-up read-only
+review finds no further required correction in scope. Every original/source/output stays.
+
+This does not connect the real selection owner or two pumps. InteractionOwnership remains
+fixture-supplied. Same-pane newcapture does not itself retire oldcapture; only candidate
+cross-source rejection and actual pane-change invalidation are proved. Current source/
+surface replacement and close/reopen belong to the planned sole SelectionSession owner.
+No arbitrary concurrency/native/latency/visual proof. Next compose that owner admission
+and source replacement with the existing pending-action/drain host, preserving command
+palette/context ownership. Other sources and preview/numerical/design remain open.
