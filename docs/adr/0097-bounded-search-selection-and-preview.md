@@ -430,3 +430,20 @@ Final19affected cases and41reused unaffected cases are mapped explicitly, with f
 controls and preserved originals. Further read-only review has no required correction.
 Native/file-content/input/numerical and full product-selection prerequisites remain;0097
 is proposed. Shared synthetic payload proof cannot authorize a real file read.
+
+## December2 source-limit compatibility and measurement
+
+[Source-limit evidence](../quality/2026-12-02-search-source-limits.md) reproduces the old
+4096label cap rejecting an actual Domain-admitted32767unit path. The numeric-only117
+candidate supports32767label units,128query units,4194304total units and50000000pipeline
+ticks; these remain proposed values. Eight boundary cases pass22assertions, including
+explicit whole-query rejection for larger otherwise-valid DirectoryEntry names, exact/
+over total/count/query/work bounds, cancellation and lossless long UTF16.
+
+Thirty-one observations use the same verified binary. At2048ticks/slice, representative
+10000prefix/gapped queries have7.2054/51.5ms medians; the pathological100maximum paths
+hit50000000ticks after10candidates and publish no result. One expanded diagnostic completes
+all100at429275305ticks/5302.8747ms. Array/string/source/GC/native/UI bounds remain distinct;
+tick counts do not guarantee elapsed time. Exact-total empty-query preparation allocates
+about16.8million managed bytes, so preparation reuse and actual scheduling still need
+decisions. No numerical defaults, product policy or native-content behavior are accepted.

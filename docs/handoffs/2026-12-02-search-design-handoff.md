@@ -218,3 +218,22 @@ window/production selection/private bookmark/input/IME/numerical/design acceptan
 Next reconcile actual source text/history-path limits, preparation/retained bytes and bounded
 complete ranking work. Do not accept0097 or activate product from host proof. No current
 permission/cleanup hold; search worktree/evidence/output and original failures stay.
+
+##23:59JST actual source-limit compatibility and costs
+
+Read [source-limit quality](../quality/2026-12-02-search-source-limits.md). Separate numeric
+source117 raises only the helper maximum4096to32767 and adds diagnostics/tests. Original116
+reproduces actual Domain-accepted maximum path rejected by the old helper.8cases/22assertions
+pass; all37/38inputs, normal consumers and eight contract-source hashes match120.
+
+118reuses117binary for31observations;119summary preserves all raw rows. Candidate total
+4194304UTF16units and50000000ticks are not accepted defaults. Max-path100 gapped query stops
+after10candidates with no complete result; expanded single diagnostic needs429275305ticks/
+5302.8747ms for100. Slice elapsed outliers and exact-total empty-query16.8MBallocation prevent
+claiming a time/whole-process-memory guarantee. Internal history projection is still absent;
+DirectoryEntry names have no intrinsic numeric cap, so larger entries need explicit rejection.
+
+Shared-host source109 remains separate and retains its earlier fixture policy; do not claim
+it uses117numeric limits. Next reconcile real content byte/format/identity and native lifetime.
+Preparation reuse, source-specific admission, actual scheduling/UI/design/product migration
+remain open.0097proposed/536open; no publication or cleanup hold. Preserve all unfinished work.

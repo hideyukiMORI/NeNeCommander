@@ -143,3 +143,17 @@ cases with explicit41case reuse, five exact causal controls, all original failur
 read-only review. Readbacks103/113 bind15clean builds and accepted dependencies. No product/
 native/real content/whole-process performance acceptance is claimed. Next is actual source
 limits and complete-pipeline retained/work bounds. All unfinished work is retained.
+
+##23:59JST source bounds and full-pipeline measurement
+
+Actual source-contract inspection exposes4096helper versus32767path incompatibility,
+reproduced116. Candidate117passes8boundary cases/22assertions without changing ranking/
+pipeline execution logic.31measurements118reuse its binary;119/120retain raw metrics and
+source/DLL/readback bindings. [Quality](../quality/2026-12-02-search-source-limits.md) records
+exact commands, full-source outcomes and allocation/time limits.
+
+Proposed4MiUTF16units/50million ticks allow representative10000query runs but stop the
+pathological maximum-history query after10candidates without publishing partial results.
+An expanded diagnostic takes5.3s; observed slice/GC behavior is not a responsiveness SLA.
+Numeric117has not been composed into109host and no product defaults or preview content
+policy is accepted. Next is real content/identity/format/native lifetime reconciliation.
