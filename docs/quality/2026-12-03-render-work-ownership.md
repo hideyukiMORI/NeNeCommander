@@ -1,6 +1,6 @@
 # Initial-render work ownership — December 3, 2026
 
-Status: Issue607 selected technical proof is complete locally; normal save/publication/integration remain. Search536/ADR0097 remain separate/proposed.
+Status: paused on hide request at07:19JST. Technical proof is complete; PR608 remains Draft and unmerged. Search536/ADR0097 remain separate/proposed.
 
 ## Invariant and canonical mechanism
 
@@ -157,3 +157,32 @@ trailing-CRLF-only change to preserved source09. All preceding bytes and C# toke
 identical. The accepted normal/native binaries and18/4case evidence remain reused under
 ADR0061; no behavior test is repeated for this whitespace-only correction. The historical
 all1,783exact readback20 describes the pre-save input, not a false current byte-equality claim.
+
+## 07:19 JST requested stop — resume only on hide instruction
+
+hide requests stopping and writing the daily report/handoff. No further implementation,
+Ready transition, merge, release or cleanup proceeds. Selected technical proof remains
+accepted at d773d5c2f8535d1f48d84cf2d8b9990b79be7cd7, published as Draft
+[PR608](https://github.com/hideyukiMORI/NeNeCommander/pull/608). The last read confirms
+head d773d5c, base/main9ba16ec,10changed files, mergeable/CLEAN and no automatic checks.
+Ready/merge has not occurred; Issue607 stays open. Closing documents are saved locally
+after this product commit; they are not represented as a new published PR revision.
+
+The final proof is18cases/0skips,4/4changed branches,9/9Complete mutation at90,
+normal/native App clean builds and4native cases/44conditions. Final-inputs23 binds1,782exact
+inputs plus the one final-CRLF-only difference to preserved09; tests remain reused.
+All original failures, normal consumers, raw source/build/test/native records and unrelated
+unfinished work remain. No runner is pending; there is no rejected cleanup request.
+
+On explicit resume, first inspect actual PR608/main/head and both worktrees. Review the
+published code with these local closing documents, publish the records if appropriate, then
+complete ordinary Ready/squash integration using unchanged evidence only when inputs match.
+Retain raw output and ignored build artifacts before safe completed607cleanup. Import the
+accepted main into unfinished536 and reconcile the exact render adapter/two consumer changes
+with its isolated App prototype. Then continue536's documented view/input/design/native/
+numeric prerequisites. The stop request overrides every earlier "continue until Stop" line.
+
+Keep D:/NeNeCommander/worktrees/issue-607-render-work and
+D:/NeNeCommander/outputs/render-work-20261203 because607is not integrated or cleaned;
+keep all permanent evidence and the separate unfinished536worktree/output. No user cleanup
+command is due. No new Preview or product search acceptance is claimed.

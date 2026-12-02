@@ -1,8 +1,7 @@
 # Render work ownership daily report — December 3, 2026
 
 Issue607 fixes a real original-host defect discovered during unfinished search536 design work.
-Selected technical proof is complete locally; normal save, PR/squash integration and cleanup
-follow. There is no outstanding publication or cleanup approval hold.
+Technical proof is accepted and code d773d5c is published in DraftPR608. Paused at07:19JST on hide request; no integration/cleanup proceeds. Closing records save locally; no approval hold.
 
 The existing CommanderWindow initial-load and ordinary-intent methods now join initial
 rendering with the exact started coordinator task under the same AsyncWorkOwner. Rendering
@@ -32,6 +31,35 @@ Worktree D:/NeNeCommander/worktrees/issue-607-render-work; evidence/output
 D:/NeNeCommander/{evidence,outputs}/render-work-20261203. Keep raw evidence and branches/commits.
 Only after technical/main acceptance and exact path/unique/ignored/link/live-reference checks
 may completed607work/output be retained and cleaned. Search536 and all unrelated unfinished
-work remain. No release is created. Continue authorized search work after607reconciliation.
+work remain. No release is created. Resume search only when hide explicitly requests continuation, after607reconciliation.
 
 Final save23 removes only one extra final CRLF;1,782inputs remain exact and the remaining source is token-identical to preserved09. Successful selected proof is reused; actual App whitespace22 also passes.
+
+## 07:19 JST requested stop — resume only on hide instruction
+
+hide requests stopping and writing the daily report/handoff. No further implementation,
+Ready transition, merge, release or cleanup proceeds. Selected technical proof remains
+accepted at d773d5c2f8535d1f48d84cf2d8b9990b79be7cd7, published as Draft
+[PR608](https://github.com/hideyukiMORI/NeNeCommander/pull/608). The last read confirms
+head d773d5c, base/main9ba16ec,10changed files, mergeable/CLEAN and no automatic checks.
+Ready/merge has not occurred; Issue607 stays open. Closing documents are saved locally
+after this product commit; they are not represented as a new published PR revision.
+
+The final proof is18cases/0skips,4/4changed branches,9/9Complete mutation at90,
+normal/native App clean builds and4native cases/44conditions. Final-inputs23 binds1,782exact
+inputs plus the one final-CRLF-only difference to preserved09; tests remain reused.
+All original failures, normal consumers, raw source/build/test/native records and unrelated
+unfinished work remain. No runner is pending; there is no rejected cleanup request.
+
+On explicit resume, first inspect actual PR608/main/head and both worktrees. Review the
+published code with these local closing documents, publish the records if appropriate, then
+complete ordinary Ready/squash integration using unchanged evidence only when inputs match.
+Retain raw output and ignored build artifacts before safe completed607cleanup. Import the
+accepted main into unfinished536 and reconcile the exact render adapter/two consumer changes
+with its isolated App prototype. Then continue536's documented view/input/design/native/
+numeric prerequisites. The stop request overrides every earlier "continue until Stop" line.
+
+Keep D:/NeNeCommander/worktrees/issue-607-render-work and
+D:/NeNeCommander/outputs/render-work-20261203 because607is not integrated or cleaned;
+keep all permanent evidence and the separate unfinished536worktree/output. No user cleanup
+command is due. No new Preview or product search acceptance is claimed.
