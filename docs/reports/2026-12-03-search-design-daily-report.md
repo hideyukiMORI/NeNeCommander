@@ -332,3 +332,29 @@ CommanderSession dispatch, ordinary navigation and direct bookmark latch. Retain
 ranking/content lanes, final post-drain qualification and actual pane-work admission.
 No separate selection owner/dispatcher. Native resources/input/IME/design remain.
 #536open/0097proposed. Continue until Stop; keep unfinished D artifacts and original failures.
+
+## 04:46 JST unified Application selection experiment
+
+[Selection ownership230](../quality/2026-12-03-search-selection-ownership.md) composes the four
+candidate sources into the original palette/context owner in an isolated full Application
+copy. Pending action, cancellation, Stop, query/result identity and final dispatch reuse the
+existing coordinator, pane reducer/navigation and direct bookmark latch.421of428original
+sources remain byte-identical. This is a new Application DLL with accepted Domain, not a
+change to the product or its public APIs.
+
+Independent review twice identifies publication alias defects. Five original reproductions
+remain;230 copies once before fresh state observations and privately owns candidate arrays
+without public SyncRoot access.19current cases86conditions plus two reused original palette/
+context cases12conditions give21distinct cases98conditions, one suite guard. Five targeted
+omission controls fail as intended. Readback238 binds5843inputs/13clean builds/26Domain
+consumers/13newApplication consumer pairs and confirms no owned process or product delta.
+
+The final independent review request fails to execute; no independent final verdict exists.
+Root directly reviews the final changes and evidence. Original preparation220, test221and
+diagnostic-printing222failures remain; these are distinct from the five publication defects.
+No full gate/native/UI/production acceptance or Preview is claimed.
+
+Next replace the earlier host's experiment-only admission owner with this Application owner,
+connect real pane-work/both-lane drain and actual complete-query outcomes, and update affected
+Presentation/App consumers. Numerical/input/design/native resource limits stay open.
+All unfinished work and original outputs remain.536open/0097proposed; no cleanup hold.

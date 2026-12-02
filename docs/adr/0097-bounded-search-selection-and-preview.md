@@ -671,3 +671,23 @@ tasks are separated; latch release is not pane recovery. Public APIs and existin
 are unchanged. Next integrate these projections in the single original selection owner,
 preserving palette/context behavior. Native/resource/input/design prerequisites remain.
 This ADR stays proposed.
+
+## December3 isolated unified Application owner
+
+[Selection ownership230](../quality/2026-12-03-search-selection-ownership.md) migrates the original
+owner and all Application consumers together in a D-only full Application copy. Four source
+kinds use exact candidate/query/result identity, one pending/cancelling/Stop state and the
+existing canonical action routes. Original palette/context behavior retains its validator.
+21selected cases/98conditions and five controls support this isolated Application contract.
+
+Two review-found publication defects require five reproductions and corrections: copy the
+external result enumeration once before fresh pane/settings observations, and never expose
+the backing candidate collection through public SyncRoot. Final private candidate storage
+passes both new public-alias cases. The final independent review execution fails without a
+verdict; root's direct review and exact input/build bindings are explicit.
+
+This does not prove real host lane drain, whole-query outcomes/numerical admission or atomic
+Presentation/App migration. Test-supplied results and caller-driven completion remain limits.
+The next composition replaces the earlier host's experiment-only selection authority with
+this owner; no second dispatcher or independently open selection scope is permitted.
+Original native/resource/input/IME/design prerequisites remain. This ADR stays proposed.

@@ -373,3 +373,38 @@ CommanderSession dispatch, ordinary navigation and direct bookmark latch. Retain
 ranking/content lanes, final post-drain qualification and actual pane-work admission.
 No separate selection owner/dispatcher. Native resources/input/IME/design remain.
 #536open/0097proposed. Continue until Stop; keep unfinished D artifacts and original failures.
+
+## 04:46 JST unified Application selection checkpoint
+
+Read [selection ownership230](../quality/2026-12-03-search-selection-ownership.md).
+The isolated full Application copy renames the existing owner to SelectionSession and
+atomically updates its Application consumers. Four closed source kinds, exact query/result/
+candidate identities, pending/cancelling/Stop states and final canonical dispatch are composed.
+421of428original C# files remain unchanged; seven are modified, six added. Accepted Domain is
+reused; Application is a new experiment binary. Product main9ba16ec stays unchanged.
+
+Two independent review rounds find repeated-list/copy-reentry and public SyncRoot backing
+aliases.224/225 and228/229 reproduce five exact defects;230 closes both new collections and
+copies before fresh state reads. Final independent review errors without a verdict; root's
+direct final review and binding checks are recorded237. Do not claim independent230acceptance.
+
+230passes19cases/86conditions; two original221palette/context cases12conditions are reused
+on byte-identical route prefixes:21distinct/98 including one guard. Five final-source controls
+231–235 detect intended omissions.238binds5843inputs/13clean builds/26Domain consumers/
+13newApplication consumer pairs/143helpers, original428sources and no owned process.
+Original220preparation,221path-vs-entry assertion and222PaneSide diagnostic recursion/timeout
+remain. No existing product diagnostic or thrown-provider recovery correction is claimed.
+
+Current D:/NeNeCommander/evidence/search-preview-20261203/selection-source-230
+Runner run-selection-223.ps1; readback selection-readback-238.json.
+Next connect this Application owner to the prior host191/200, replacing the experiment-only
+SelectionHost admission authority. Do not add a wrapper that leaves two state owners.
+Preserve actual pane-work admission, both ranking/content lane drain, final synchronous
+qualification/dispatch, Stop/settings/render reconciliation and exact current source identities.
+The current Begin/Complete test calls do not prove an actual drain. Results are test-supplied;
+whole-query outcomes and provisional numerical limits still need this same owner connection.
+Presentation/App type consumers, private bookmark route, input/IME/design and original native
+resource constraints remain. Keep this ADR proposed and536open; no product/CI/Preview acceptance.
+
+All unfinished D artifacts and failure evidence remain; no approval/cleanup hold. Continue
+until hide says Stop. Record/save/compact at this completed unit, then continue integration.
