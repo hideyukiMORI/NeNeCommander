@@ -747,3 +747,21 @@ real input/IME/focus/window-close behavior. Locale changes are close/reopen case
 title/shortcut relevance remains provisional. Ordinary pane preview, numeric/native resources
 and design remain prerequisites. Next migrate actual App composition/palette/context references
 atomically in isolation. No second owner or dispatcher; this ADR stays proposed.
+
+## December3 actual App consumers
+
+[App consumers290/294](../quality/2026-12-03-search-app-consumers.md) migrate the existing
+composition, palette/menu views and context-menu keyboard pattern to one SelectionSession.
+The normal actual App/XAML builds with zero warnings/errors.434Application/155Presentation
+files stay exact277; four App C# files change only owner/state/property references.
+
+Actual CommanderWindow/PRI/views and Window.StopAsync pass6groups/18conditions through a
+test-only startup seam, typed partial bridge and scripted ports. This proves limited existing
+surface compatibility and displayed new-state occupancy, not production startup, physical
+input/IME or actual new picker/pump integration. Original compilation/native-start/reader
+failures remain; the native pre-case exit has no managed diagnosis.296binds exact inputs and
+consumers with no product delta. No independent agent verdict is claimed.
+
+Next restore shared ordinary pane/picker preview through the same unified owner and lane,
+then connect actual picker input/view/IME/close ownership. Numeric/native resources and design
+remain prerequisites. No new API/default/product activation is accepted; this ADR stays proposed.

@@ -105,3 +105,8 @@ Ordinary pane preview on the shared content lane, numerical/native resource limi
 format/identity restrictions remain open. Do not activate product code or accept0097 from this
 experiment. No CI, release Preview, publication or cleanup is started.536remains open; all
 unfinished D artifacts and original failures remain. No approval or cleanup hold exists.
+
+Later scope correction: [actual App composition](2026-12-03-search-app-consumers.md) finds one
+additional keyboard property-pattern reference in CommanderWindow that the286text search did
+not include. The complete migration is4C#files/8references, not the earlier scan's3files/7matches.
+The original scan remains evidence of its limited pattern, not a complete consumer inventory.

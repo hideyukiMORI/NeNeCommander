@@ -434,3 +434,29 @@ palette/context consumers in an isolated App build; real input/IME/view focus/cl
 pane preview, native/numeric limits and design remain. Title-TAB-shortcut relevance is provisional.
 Product main9ba16ec unchanged, no owned process or cleanup hold.0097proposed/536open.
 Continue until Stop; keep all unfinished D evidence/output and original failures.
+
+## 05:54 JST actual App consumer migration and native compatibility
+
+[App consumers290/294](../quality/2026-12-03-search-app-consumers.md) migrate4actual C# consumers
+and build original App/XAML cleanly. Earlier286's7-reference scan missed one keyboard property
+pattern;289reproduces it and290closes all8references.182of187App files unchanged; the remaining
+project change is standalone composition.434Application/155Presentation files exact277.
+
+Probe294 uses actual migrated CommanderWindow/PRI/palette/menu/Window.StopAsync with9unchanged
+fixture helpers, a test-only partial bridge and one explicit OnLaunched startup seam.6groups/
+18conditions pass: native controls, localized SelectAll, stale receipt/cancel, MenuFlyout context,
+direct supplied new-state display and one scripted placement save. No physical input/IME,
+production startup/settings or integrated new picker lanes is proved.292's native pre-case exit
+has no managed diagnosis;291/293compile and295reader failures remain.
+
+296binds4730inputs/6source sets/3clean builds/12accepted consumers/6Application pairs/
+3Presentation pairs and exact probe-only changes. No owned process/product delta or independent
+review verdict. Normal source app-selection-source-290; native probe source app-selection-source-294,
+both under D:/NeNeCommander/evidence/search-preview-20261203. Runners build-app-selection.ps1,
+run-app-selection-probe.ps1; readback app-selection-readback-296.json.
+
+Next compose ordinary pane/picker preview through one content lane under the unified Application
+owner, reusing109's responsive movement/quiescent-return contract without restoring its old
+SelectionHost authority. Actual new picker input/view/IME/host-close and numeric/native/design
+requirements remain.0097proposed/536open; no product activation/CI/Preview/publication/cleanup.
+Continue until Stop; keep all unfinished D evidence/output and original failures.
