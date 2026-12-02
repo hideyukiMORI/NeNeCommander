@@ -511,3 +511,23 @@ generic PNG validity, native internal peak/leak, caller-copy concurrency, produc
 reader/host integration or UI proof. The prior native recovery and original49fixture build
 failure remain. Product API/format/bounds and native image/host/design acceptance stay open.
 This proposed ADR is not accepted by the experiment or the requested report/compact checkpoint.
+
+## December3 actual image/pixel ownership connection
+
+[Image connection evidence](../quality/2026-12-03-search-image-connection.md) now generalizes
+the sole actual bounded local reader for text/image and carries unchanged strict PNG50 pixels
+through the same pane/picker lane. PixelLease keeps a private copy, serializes CopyTo/retirement
+and refuses future copies after disposal. Reader, adapter and published payload own successive
+stages and dispose on their own failure paths; prior consumer copies are outside this owner.
+
+Current64 passes14affected text cases/81assertions and15image cases/153assertions plus1final
+guard, with80native starts/240acquisitions/240releases. Five causal controls and readback71
+bind the changed reader, unchanged native/host mechanisms and all accepted consumer DLLs.
+A/B/A, held-stage action/Stop/settings drain, changed facts and exact unexpected/release
+faults are covered.64selections retain only the current pixel field; exact1MiB output passes.
+
+This proves candidate lifetime at managed fields/wrapper boundaries, not native internal
+peak/leak, GC or renderer memory. Holds are between native calls and format dispatch is
+fixture-only. Temporary encoded/decoded copies remain explicit costs for next measurement.
+Provider/default/API/renderer/input/design/product acceptance still require their own proof;
+this ADR remains proposed and no product implementation is activated.

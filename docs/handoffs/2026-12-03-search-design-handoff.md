@@ -107,3 +107,32 @@ narrow subset and copied-input assumptions explicit; do not infer valid arbitrar
 complete format support or native allocation bounds from CopyPixels output size. Other
 source adapters, actual input/IME/design and atomic product migration remain prerequisites.
 All unfinished sources/output/worktrees and original failure evidence stay. No cleanup hold.
+
+##01:33JST actual image/pixel connection
+
+Read [image connection](../quality/2026-12-03-search-image-connection.md). Current standalone
+image-host-source64 generalizes BoundedContentReader into one core used by text/image. It
+keeps actual accepted local no-follow/identity/IO, unchanged PNG source50 and original host.
+The pixel owner privately clones, allows copies under a lock and drops its array on retirement;
+later copies refuse. Already copied buffers remain consumer-owned.
+
+Run64:14 text cases81assertions rerun because shared reader/adapter changed;15 image cases
+153assertions plus1 final guard.80native starts/240acquisitions/240releases. Five controls65–69
+detect omissions. Readback71 matches six48-input sets, six clean builds, accepted3DLLs/all
+consumers,34unchanged35files and4unchangedPNG50files. Pump35 reconstructs exactly after
+reversing only the payload release line. The old intermediate text-summary reader19 wording
+is explicitly stale; final manifest/scope are authoritative.
+
+Actual selected PNG bytes/pixels flow through the shared lane. A/B/A, mixed text/image,
+native-checkpoint movement/coalescing, action/Stop/settings drain and every new ownership
+failure boundary pass.64selections retain only current pixel fields; maximum1MiB exact RGBA.
+Do not claim native internal peak/leak, GC, already handed-out buffer revocation, actual
+in-call interruption or UI. Fixture extension dispatch is not accepted product policy.
+
+Next: measured image/native allocation and latency at explicit process/input boundaries,
+then actual renderer/color/alpha ownership, input/IME/design and original source/product
+migration prerequisites. Keep proposed numeric/format limits and all prior identity/PNG
+subset limits.536open/0097proposed; no product/full CI/Preview/publication/cleanup here.
+Continuous work remains active; periodically record/save/compact at completed units.
+
+Independent read-only review72 confirms the bindings, controls and bounded claims with no additional required correction.

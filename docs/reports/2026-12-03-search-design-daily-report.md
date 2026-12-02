@@ -82,3 +82,25 @@ This daily report, handoff, quality record, proposed ADR and project state are u
 No image provider/shared-host connection, UI, CI, Preview or536 acceptance is claimed. Next is
 native image allocation/lifetime and host-owned payload proof, preserving all listed limits.
 No cleanup/publication hold; unfinished task outputs and worktree stay in place.
+
+##01:33JST actual image/pixel ownership connection
+
+[Image connection64](../quality/2026-12-03-search-image-connection.md) uses one actual bounded
+read core for text and images, the unchanged strict PNG candidate and a private retirable
+pixel capability. The14 affected text cases pass81assertions;15 image cases pass153assertions,
+plus1 final native-balance guard.80native starts complete240acquisitions/240releases.
+
+Exact target/EOF/cap, image/text reuse, held native-stage movement/action/Stop/settings drain,
+stale actual-pixel A/B/A, post-decode identity/fault and delivery/cleanup failure release pass.
+Repeated64selections retain only the current pixel array field; exact1MiB output passes.
+Five causal controls65–69 fail intended assertions; readback71 matches six48-input sets,
+six clean builds, all accepted DLL consumers and unchanged original PNG/host mechanisms.
+The inherited intermediate text-log reader19 wording is explicitly corrected in the record.
+
+Native holds are between calls; no native internal peak/leak, in-call interruption, GC or UI
+proof is claimed. Previously copied consumer buffers remain consumer-owned. The sole reader
+is generalized, so prior reader19 byte equality is not claimed for64. No product activation.
+Next measure image-path allocation/latency, then continue remaining renderer/input/design/
+source migration work.536open/0097proposed; all unfinished artifacts stay and no cleanup hold.
+
+Independent read-only review72 confirms the bindings, controls and bounded claims with no additional required correction.
