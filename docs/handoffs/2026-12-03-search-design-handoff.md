@@ -1,7 +1,6 @@
 # Search design handoff — December 3, 2026
 
-Status: paused on hide request at07:19JST; resume only on explicit instruction. Issue536 open,
-ADR0097 proposed, no production search activation.
+Status: active under hide's resumed continue-until-Stop instruction. Issue536 open, ADR0097 proposed, no production search activation. The latest section below supersedes historical stop records.
 
 Read [December2 handoff](2026-12-02-search-design-handoff.md) and its quality records for
 prior proofs. Main remains clean9ba16ec;604 publication/PR605/606/retention/cleanup are complete.
@@ -618,3 +617,27 @@ All task runners are finished. Preserve issue-536-search-design, its November30/
 search-design outputs and December3search-preview outputs, plus unfinished607worktree/output
 and all permanent evidence. Neither task is eligible for cleanup at this stop; no hide cleanup
 command is pending. Other unfinished worktrees remain unchanged.
+## 07:50 JST resumed;607 integrated and cleaned
+
+hide explicitly resumes milestone work until stopped, with all trials/changes recorded.
+The07:19 pause is superseded. Same-repository publication/integration authorization remains.
+Design consultation must invoke Claude's /design Canvas skill when design is needed.
+
+PR608 and closing PR609 integrate607 as maind628c61. Accepted product6256811/main7b2e0fa
+and final documents982275f/maind628c61 have exact tree equality. Independent review accepts
+18cases/4branches/9killed mutation and4native cases44conditions within their declared limits.
+Retention35 preserves8,112files/2,532,474,357bytes; completion-cleanup38 confirms the original
+607worktree/output absent, branches/commits retained and no cleanup rejection.
+The permanent root is D:/NeNeCommander/evidence/render-work-20261203, with raw-relocation35
+mapping original paths. Do not reference the removed607worktree as a surviving artifact.
+
+Import333 preserves both PROJECT_STATE histories at its sole text conflict. Product sources,
+tests and tooling exactly match acceptedmain after import; no successful product test repeats.
+Current experimental app-host-source318 remains immutable and unmodified. Next copy it to a
+new explicit experiment, import exact CommanderRenderWork and the two accepted App consumer
+deltas, then prove the changed native composition and fault/drain boundary. Earlier318/314
+results remain historical scoped evidence; they do not prove this new connection.
+
+All search source/output and prior failures remain. View freshness, actual new picker input/
+focus/IME, native/resource/numerical and design prerequisites remain;0097proposed/536open.
+No production search activation, new Preview, external input injection or cleanup of536.
