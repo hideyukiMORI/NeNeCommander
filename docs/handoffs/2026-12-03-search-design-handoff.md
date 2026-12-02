@@ -436,3 +436,29 @@ without restoring the earlier experiment-only owner. Presentation/App type migra
 pane preview, localized labels, input/IME/design and native resource limits remain.0097proposed/
 536open; no product/CI/Preview or cleanup eligibility. Continue until Stop; record/save/compact
 at completed units. All unfinished work and original failures remain; no cleanup hold.
+
+## 05:24 JST native content through unified selection
+
+[Native selection262](../quality/2026-12-03-search-native-selection.md) connects actual held-handle
+text/PNG/pixel reads and awaited WinUI rendering to the same Application selection owner.
+One payload retains both the fresh Application publication guard and renderer; retirement
+clears Image.Source before source/pixel release. No former experimental admission owner returns.
+
+Fourteen native groups plus24affected host groups give38groups/273conditions.261's first8native
+groups/80conditions are reused; its later wrong-entry fixture failure remains.262changes only
+two fixture updates, asserts changed actual pane facts and passes the remaining6/42.263passes
+24/151on262unchanged. Original260preparation/type/nullable errors remain. Four final-source
+omission controls detect exact failures. No independent agent verdict is claimed.
+
+269binds8input sets/3800observations/7clean builds/21accepted dependency consumers/7experimental
+Application consumer pairs and3raw frames.433of434Application files equal249; only isolated
+friend access changes.7native files equal191. Exact/A-B-Aframes match and detached frame is
+black; original failure writer omits exact dimensions, which are not claimed. No owned process
+or product delta remains. No product/API/full CI/Preview or cleanup eligibility is established.
+
+Current source D:/NeNeCommander/evidence/search-preview-20261203/native-selection-source-262;
+runner run-native-selection.ps1; readback native-selection-readback-269.json. Keep original
+failures and all unfinished D artifacts. Native subset/identity/resource/in-call cancellation
+limits remain; ordinary pane preview/localized command labels/Presentation-App/input/IME/design
+are still prerequisites. Next compose localized command projection and inspect atomic actual
+consumer migration.0097proposed/536open. Continue until Stop; record/save/compact at boundaries.

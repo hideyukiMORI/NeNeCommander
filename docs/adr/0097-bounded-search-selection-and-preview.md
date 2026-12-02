@@ -710,3 +710,21 @@ projection remain separate. This does not accept actual Presentation/App migrati
 pane preview, provider-thread progress, input/IME/design, native resource bounds or public APIs.
 The next composition must preserve this one Application owner and its query/result identities
 through native content preparation and final renderer attachment. This ADR stays proposed.
+
+## December3 native content through the unified owner
+
+[Native selection262](../quality/2026-12-03-search-native-selection.md) attaches actual held-handle
+text/PNG/pixels and awaited offscreen WinUI rendering through the unified Application owner.
+One payload carries the host authority guard and renderer; the existing pump still qualifies
+request generation and owns actual retirement/drain. No separate selection state is restored.
+
+38selected groups/273conditions and four exact omission controls cover real content plus the
+affected host paths. Eight individual261successes are reused on unchanged inputs; its later
+fixture failure and260compile/preparation failures remain. Exact readback269binds source/DLLs,
+three raw frames and product equality. No independent agent verdict is claimed.
+
+This does not accept actual product Presentation/App migration, ordinary pane preview, localized
+labels, input/IME/design or numeric/native resource defaults. Fresh-open identity and narrow PNG
+subset limits remain. The copied Application adds only experimental native-test friend access;
+no product API or access policy changes. Next compose original localized command projection and
+inspect atomic actual consumers while preserving the one selection owner. This ADR stays proposed.
