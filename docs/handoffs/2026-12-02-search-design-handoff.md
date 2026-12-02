@@ -237,3 +237,9 @@ Shared-host source109 remains separate and retains its earlier fixture policy; d
 it uses117numeric limits. Next reconcile real content byte/format/identity and native lifetime.
 Preparation reuse, source-specific admission, actual scheduling/UI/design/product migration
 remain open.0097proposed/536open; no publication or cleanup hold. Preserve all unfinished work.
+
+## December3 continuation
+
+The [December3 handoff](2026-12-03-search-design-handoff.md) continues the text content boundary
+from this checkpoint. Earlier source109/117 remain separate and unchanged. No task completion,
+cleanup or product activation is implied by the new decoder evidence.

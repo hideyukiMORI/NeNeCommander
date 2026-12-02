@@ -447,3 +447,18 @@ all100at429275305ticks/5302.8747ms. Array/string/source/GC/native/UI bounds rema
 tick counts do not guarantee elapsed time. Exact-total empty-query preparation allocates
 about16.8million managed bytes, so preparation reuse and actual scheduling still need
 decisions. No numerical defaults, product policy or native-content behavior are accepted.
+
+## December3 strict bounded text candidate
+
+[Text evidence](../quality/2026-12-03-search-text-boundary.md) now implements a separate
+synthetic boundary for explicit UTF8/UTF16 BOM policy, strict actual-EOF/cap distinction,
+binary-candidate controls and atomic scalar/CRLF output with byte/character/logical-line caps.
+UTF32 is explicitly unsupported. Display truncation does not stop validation of supplied
+bytes. None of these proposed ceilings or encoding choices is an accepted product default.
+
+Independent review exposes impossible UTF16BE odd-prefix acceptance at a cap; original12
+reproduces it and13 adds only a BE continuation guard. All16groups/18,439conditions pass,
+including an independent completion oracle over every last-byte value. Five exact causal
+controls and all original failures remain. Actual reader EOF/handle identity/no-follow,
+immutable payload ownership, shared-host/native composition and input/design still require
+proof; this ADR stays proposed and the decoder does not authorize a content read.
