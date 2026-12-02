@@ -114,3 +114,33 @@ The normal commit hook rejected one trailing blank line in the new StopFailure t
 Save-whitespace17a retains the refusal and before/after hashes. Only trailing newline
 bytes changed after the1,779-input proof; test tokens and behavior are identical, so
 successful proof is reused. Source11 preserves the exact originally tested bytes.
+
+## Integrated product and permanent raw evidence
+
+hide explicitly approved the exact10-file3ae2a0f payload, prepared PR body and GitHub
+destination, including normal squash integration. This supersedes automatic push refusal18;
+approval19 records it. hide then gave continuing authorization for similar normal work,
+recorded in standing-approval20 and the normative development workflow. The Issue-body
+approval and later code/document approval are distinct and both resolved.
+
+PR605 is squash-integrated as main2de7dbdd163be5b264396dacac30f056fe0b239a, exactly
+tree-equal to accepted3ae2a0f. Main-sync22 confirms clean local synchronization. Draft,
+readiness and exact-head merge receipts20–22 are retained; no full/deepCI or successful
+product-test repetition was needed. The connector's403 write limitation used the existing
+CLI with the same approved payload; no automatic refusal was bypassed.
+
+Cleanup-preflight23 inventories8,471files/2,335,165,859bytes,0links,0untracked and0active
+references;1,619ignoredfiles are generated inputs/outputs. Raw-preservation24 retains
+all6,176generated/rawfiles/2,321,619,130bytes by14same-volume directory renames under
+`D:/NeNeCommander/evidence/stop-faults-20261202/completed-raw-24`. The original output
+root is absent. Every old-to-new prefix and count/byte check is in raw-relocation24.
+Tracked source remains in product branches/commits and original verified source11;
+unique failed sources/results are retained. Search source30/31 binds permanent source11,
+so this relocation does not invalidate its owner input. Search independently proves42
+host/pump cases plus one nine-error shutdown case, retaining old-owner control32's8/9
+failure; this is local search evidence, not production search acceptance.
+
+The now-clean604 worktree is reused only for this completion documentation and will be
+removed after this documentation PR is integrated. Its removal receipt is kept beside
+main-sync22/retention24. Source branches and permanent evidence remain. No cleanup
+approval rejection is pending; unfinished search and other worktrees are retained.
