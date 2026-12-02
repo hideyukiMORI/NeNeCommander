@@ -1,6 +1,6 @@
 # Search design daily report — December 3, 2026
 
-Status: continuous work under hide's instruction until Stop. Issue536 remains open and
+Status: paused on hide request at07:19JST. Issue536 remains open and
 ADR0097 proposed. See the [December2 report](2026-12-02-search-design-daily-report.md) for
 accepted604 integration and prior search host, settings, shared preview and numeric evidence.
 
@@ -519,3 +519,52 @@ its evidence or claim full fault ownership. If original product correction is re
 a separate Issue/worktree, keeping search product activation prohibited until0097 acceptance.
 Other native/numeric/input/view/design prerequisites remain. Continue until Stop; save/compact
 at this completed unit. All unfinished D artifacts stay; no publication or cleanup hold.
+
+## 07:19 JST requested stop and original render correction
+
+hide now requests: 「いったん止めて日報と引き継ぎ書を書いて」.
+Development is paused; every earlier continuous-work/next-step instruction in this report is
+historical and waits for explicit resume. No Ready transition, merge, further experiment,
+release or cleanup follows the stop. Current search code remains unactivated;536open and
+ADR0097proposed.
+
+The next boundary from06:36is now reproduced against unchanged original main9ba16ec App:
+sources330/331 and four331runs remain in today's permanent evidence.330fails on fixture
+path preparation;331corrects only those paths. Original RenderAfterAsync/RenderIntentAsync
+release owned work and admit settings persistence after initial rendering fails; two dual
+failures also omit the later work error. The initial immediate Stop.IsCompleted field is
+not independent early-close evidence; owner/settings/error observations establish the defect.
+
+Separate [Issue607](https://github.com/hideyukiMORI/NeNeCommander/issues/607) implements the
+bounded correction at d773d5c in Draft [PR608](https://github.com/hideyukiMORI/NeNeCommander/pull/608).
+Main remains9ba16ec and this search branch has not imported607. Eighteen deterministic cases,
+4/4branches, final one-file Complete mutation9/9at90, normal App and actual4cases/44conditions
+pass. Original8/12mutation failure is retained. Final binding is1,782exact inputs plus one
+trailing-CRLF-only change,607native input observations and24layer comparisons. No whole CI,
+release, production fatal-handler recovery or new search acceptance is claimed.
+
+The separate current [607quality record](https://github.com/hideyukiMORI/NeNeCommander/blob/d773d5c2f8535d1f48d84cf2d8b9990b79be7cd7/docs/quality/2026-12-03-render-work-ownership.md)
+contains exact commands and original/final proof. Its local stop handoff is
+D:/NeNeCommander/worktrees/issue-607-render-work/docs/handoffs/2026-12-03-render-work-handoff.md.
+Code d773d5c is published; later stop records in both worktrees are saved locally, not claimed
+as an updated public PR revision. Standing same-destination approval remains, but the stop
+request prevents continuing integration now. The first Issue automatic rejection was resolved
+by confirming current explicit authorization and destination; connector API403 used the
+existing CLI fallback. No unresolved publication or cleanup approval remains.
+
+On explicit resume:
+1. Read both closing handoffs and inspect actual PR608/main and worktree heads. Keep608Draft
+   until the normal review/Ready step resumes. Reuse proof only while its relevant inputs match.
+2. Complete607normal integration, retain its raw output/ignored artifacts, then verify exact
+   paths, unique files, links and live references before completed-task cleanup.
+3. Import accepted main into536. Reconcile exact CommanderRenderWork and the two consumer calls
+   into the latest isolated app-host-source318.318's earlier11groups/41conditions and314's
+   standalone28/173remain bounded historical compositions; they do not prove this new connection.
+4. Continue fresh view painting after reconciliation, actual new picker input/view/focus/IME,
+   design handoff and the original numerical/native-resource prerequisites. Do not activate
+   search or accept0097from the current experiments.
+
+All task runners are finished. Preserve issue-536-search-design, its November30/December2
+search-design outputs and December3search-preview outputs, plus unfinished607worktree/output
+and all permanent evidence. Neither task is eligible for cleanup at this stop; no hide cleanup
+command is pending. Other unfinished worktrees remain unchanged.

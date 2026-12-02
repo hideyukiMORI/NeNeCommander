@@ -148,3 +148,14 @@ All previous numeric/default/API/design, native memory/path-depth, NTFS identity
 subset and in-call cancellation limits remain. Issue536 stays open and ADR0097 proposed.
 Continue authorized work until hide says Stop; retain all unfinished D work and original
 failures and record the next completed unit. No approval or cleanup hold exists.
+
+## 07:19 JST stopped after original-host reproduction
+
+The next original RenderAfterAsync/RenderIntentAsync boundary is reproduced in source331:
+four actual-App cases release ownership/admit settings early, and two also lose later work
+faults. Separate Issue607 fixes the two original consumers through internal CommanderRenderWork;
+18unit cases,4/4branches,9/9Complete mutation and4actual-App cases/44conditions pass. The code
+is d773d5c in DraftPR608, not merged/imported here. app-host-source318 remains unchanged and
+does not claim that correction is connected. Exact evidence and preserved failures are in
+the linked December3stop handoff and Issue607quality record. hide requests stopping at07:19;
+no further experiment/Ready/merge/cleanup proceeds until explicit resume.
