@@ -201,3 +201,25 @@ cannot detach Image.Source after a host-external update. Preserve one canonical 
 content lane and prove detach ordering/reentry/faults. Other numeric/source/preparation/
 private bookmark/product migration prerequisites stay open.0097proposed/536open; no product
 change/CI/Preview. All unfinished artifacts remain; no cleanup/publication hold.
+##02:50JST snapshot render-boundary retirement
+
+[Snapshot retirement118](../quality/2026-12-03-search-snapshot-retirement.md) models existing
+session/pane/queued-settings render entries and reconciles exact current owners before
+rendering. Stale images/pixels detach through the same content lane; stale ranking uses its
+existing cached terminal stop. Retiring callbacks cannot reopen obsolete captures or revive
+Stop. Unchanged notifications preserve current preparation.
+
+Final118 passes16new snapshot plus14renderer cases,30/291,36native starts/108wrapper releases.
+Changed opening/ranking/replacement guards justify126's29content cases/235conditions on the
+same final implementation;59selected cases/526conditions total. Four omission controls fail.
+Readbacks125/127 bind588inputs/12clean builds/36DLL consumers/6frames, all mapped to unchanged
+reader/renderer/lane code. Original112/113 stale-source,116same-state reentry and117post-callback
+stale-admission failures remain. Read-only review128 finds no further required correction.
+
+Bridge.HandleAsync lacks real _paneWork admission; operation/settings notifications are
+manually supplied. No arbitrary async-command/Stop integration or universal observation is
+claimed. Next connect reconciliation through the existing host command owner and actual
+progress/settings callbacks. Original source/numeric/preparation/private bookmark/atomic
+SelectionSession migration and input/IME/design requirements remain.0097proposed/536open;
+no product change/CI/Preview/publication. Continuous work remains active; save/compact at
+this completed unit and continue. All unfinished artifacts remain; no cleanup hold.

@@ -579,3 +579,18 @@ needs canonical observer-driven detachment; a null getter alone is insufficient.
 memory/color/profile limits, other source/numeric/preparation/selection migration and actual
 input/IME/design remain prerequisites. No product renderer/API choice is accepted here.
 This ADR stays proposed.
+## December3 snapshot render-boundary retirement
+
+[Snapshot evidence118/126](../quality/2026-12-03-search-snapshot-retirement.md) connects a
+model of the existing render entry shapes to current-owner reconciliation. Stale visible
+sources detach through the shared lane, and a retired picker stops its existing ranking
+owner before reopening. Retirement closes admission before callbacks, preserves reentrant
+Stop and rechecks current authority before returning a replacement.
+
+The final implementation passes59selected cases/526conditions across renderer/snapshot and
+directly affected content-host suites. Four omission controls, original failures, complete
+input/consumer/frame bindings and independent review remain recorded. This experiment does
+not integrate CommanderWindow _paneWork admission; progress/settings notifications are
+manually delivered. Actual owned-command/callback composition is the next boundary, not
+evidence already obtained. Native/GPU, source/numeric/preparation, atomic selection/private
+bookmark and actual input/IME/design prerequisites remain. This ADR stays proposed.
