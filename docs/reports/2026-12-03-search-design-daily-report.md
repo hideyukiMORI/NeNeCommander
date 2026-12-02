@@ -124,3 +124,24 @@ No safety checks, product defaults or production behavior changed. Byte/pixel ca
 stand for a whole-operation memory bound; path ancestry, native resources, temporary copies
 and consumer buffers remain explicit design work. Next inspect actual renderer/color/alpha/
 copy ownership before UI integration.0097proposed/536open; no cleanup/CI/Preview/publication.
+
+##02:06JST synthetic WinUI pixel presentation
+
+[Renderer evidence](../quality/2026-12-03-search-image-renderer.md) uses authored color tiles
+and the unchanged64pixel owner in an isolated offscreen WinUI process. Current85 passes
+eight captures/8,180conditions (8,000 are final black-frame pixels). Premultiplied BGRA matches
+explicit color/alpha values; straight bytes miscompose over black. The WriteableBitmap frame after upstream RGBA retirement equals the completed SoftwareBitmapSource frame after its SoftwareBitmap mutation/closure. Changing the exact BGRA array passed to WriteableBitmap was not directly observed. Explicit Image.Source=null precedes source disposal; replacement is
+all black. Actual capture extent is200x40 at125% DPI, not requested160x32.
+
+Three omission controls86–88 detect premultiplication, channel order and Source-clear guard
+omissions. Readback91 binds seven12-input sets, six clean builds,18accepted DLL consumers,
+nine unchanged64files per source and29raw-frame readbacks. Original82compile,83DPI/empty
+fixture and90XML lookup failures remain. No original reader/host behavior suite is repeated.
+
+This is finite native XAML readback, not full product/UI/input/design acceptance. Native/GPU
+release time, peak/leak, profiles/gamma/HDR and asynchronous shared-lane renderer ownership
+remain unproved. Next extend the existing single lane to own renderer preparation, qualify
+completion by current request and dispose/drain stale results before actions/Stop/settings.
+0097proposed/536open; all unfinished artifacts remain, no cleanup/publication hold.
+
+Read-only review93 corrects the WriteableBitmap claim to upstream RGBA independence; all source/raw-frame bindings match and no other important false acceptance is reported. No behavioral rerun is needed.

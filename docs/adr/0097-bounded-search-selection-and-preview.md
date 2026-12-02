@@ -546,3 +546,17 @@ bound or finite median as a latency guarantee. No integrity/identity check is re
 no product depth limit, codec/default, caching or pooling policy is accepted. Native-only
 memory/peak/leak, renderer/color/alpha/copy ownership and actual UI/input/design remain open.
 This ADR stays proposed; measurement instrumentation is outside product code.
+
+## December3 synthetic renderer boundary
+
+[Renderer85](../quality/2026-12-03-search-image-renderer.md) tests authored RGBA through the
+unchanged private pixel owner and actual offscreen WinUI pixel APIs. Eight captures pass
+8,180conditions, including8,000black replacement pixels. Premultiplied BGRA matches explicit
+center values; straight bytes do not compose correctly over black. WriteableBitmap survives upstream RGBA retirement; the completed SoftwareBitmapSource survives its input SoftwareBitmap mutation/closure. Independence after changing the exact BGRA array supplied to WriteableBitmap is not directly observed. Explicit Image.Source clearing
+precedes source Dispose, and the final visual readback contains only the replacement background.
+
+Three omission controls and readback91 bind84source inputs, six clean builds,18DLL consumers
+and29raw captures. Original compilation/DPI/empty-capture/reader-script failures remain.
+No actual file reader or shared lane is invoked by this synthetic renderer. Async preparation/
+current-request qualification/drain, native or GPU memory/free timing, color-profile/gamma/HDR,
+actual input/IME/design and product activation remain prerequisites. This ADR stays proposed.
