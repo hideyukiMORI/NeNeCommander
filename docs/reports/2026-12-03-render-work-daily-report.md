@@ -1,7 +1,7 @@
 # Render work ownership daily report — December 3, 2026
 
 Issue607 fixes a real original-host defect discovered during unfinished search536 design work.
-Technical proof is accepted and code d773d5c is published in DraftPR608. Resumed by hide on December3; reviewed integration and cleanup may proceed. Earlier stop records remain historical; no approval hold.
+Product completion is accepted through PR608/main7b2e0fa, with all raw artifacts preserved. Closing-document PR609 and clean607worktree removal remain. Continuous milestone work is active; earlier stop records remain historical and there is no approval hold.
 
 The existing CommanderWindow initial-load and ordinary-intent methods now join initial
 rendering with the exact started coordinator task under the same AsyncWorkOwner. Rendering
