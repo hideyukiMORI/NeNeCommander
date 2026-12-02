@@ -462,3 +462,25 @@ failures and all unfinished D artifacts. Native subset/identity/resource/in-call
 limits remain; ordinary pane preview/localized command labels/Presentation-App/input/IME/design
 are still prerequisites. Next compose localized command projection and inspect atomic actual
 consumer migration.0097proposed/536open. Continue until Stop; record/save/compact at boundaries.
+
+## 05:39 JST localized unified selection and Presentation boundary
+
+[Localized selection277](../quality/2026-12-03-search-localized-selection.md) connects actual
+3language command display/ranking to the same Application owner and canonical dispatch.
+All434Application files equal262.153of154existing Presentation files stay exact; the sole
+ordinary-input predicate now requires SelectionClosed. One immutable display projection is added.
+
+Original274/275/276 reproduce preparation/query reentry and exception stranding;277 qualifies
+Query by prepared source/lanes and cancels the current same-source owner on projection failure.
+Final10localized/24affected-host/2native groups give36groups/581conditions.278/279reuse277binary;
+3omission controls detect exact failures.286binds6985inputs/6clean builds/24accepted dependency
+consumers/12Application pairs/6Presentation pairs. Original272/273compile and284/285reader
+failures remain. No independent agent verdict is claimed; direct review is explicit.
+
+Current D:/NeNeCommander/evidence/search-preview-20261203/localized-selection-source-277.
+Runners run-localized-selection.ps1 and run-localized-built.ps1; readback localized-selection-readback-286.json.
+Actual App inventory286 has7old references in3files. Next atomically migrate actual composition/
+palette/context consumers in an isolated App build; real input/IME/view focus/close, ordinary
+pane preview, native/numeric limits and design remain. Title-TAB-shortcut relevance is provisional.
+Product main9ba16ec unchanged, no owned process or cleanup hold.0097proposed/536open.
+Continue until Stop; keep all unfinished D evidence/output and original failures.

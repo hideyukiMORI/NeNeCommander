@@ -728,3 +728,22 @@ labels, input/IME/design or numeric/native resource defaults. Fresh-open identit
 subset limits remain. The copied Application adds only experimental native-test friend access;
 no product API or access policy changes. Next compose original localized command projection and
 inspect atomic actual consumers while preserving the one selection owner. This ADR stays proposed.
+
+## December3 localized selection and Presentation composition
+
+[Localized selection277](../quality/2026-12-03-search-localized-selection.md) connects the actual
+three-language captions, shortcuts, availability/accessibility fields and bounded ranking to the
+unified Application owner. One immutable proposed display projection retains exact original
+candidates; canonical dispatch follows actual lane drain.434Application files remain unchanged.
+The complete isolated Presentation copy changes only its ordinary-input predicate to require
+SelectionClosed; pending/cancelling/stopped selection cannot restore ordinary focus or entries.
+
+36selected groups/581conditions and three causal controls pass. Direct review reproduces two
+preparation-reentry defects and277 corrects them; original failures remain.286binds exact sources,
+built consumers and current product equality. No independent agent verdict is claimed.
+
+This compiles the Presentation boundary but does not migrate actual App consumers or accept
+real input/IME/focus/window-close behavior. Locale changes are close/reopen cases; combined
+title/shortcut relevance remains provisional. Ordinary pane preview, numeric/native resources
+and design remain prerequisites. Next migrate actual App composition/palette/context references
+atomically in isolation. No second owner or dispatcher; this ADR stays proposed.
