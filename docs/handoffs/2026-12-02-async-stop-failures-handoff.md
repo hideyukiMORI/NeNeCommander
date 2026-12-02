@@ -45,3 +45,28 @@ No runner remains. Selected technical proof is complete. Next is final document/
 review, normal-hook local save, authorized ordinary draft-PR/review/squash lifecycle and
 safe cleanup preserving raw artifacts. No successful product tests need repetition for
 save/push/merge alone. Search branch remains5847550 and is separately unfinished.
+
+## Product complete; final documentation cleanup
+
+PR605/main2de7dbd integrates product3ae2a0f with exact tree equality and clean localmain.
+Issue604 is complete. Approval19 explicitly covers code/documents, PR and normal squash;
+standing-approval20 records hide's continuing approval for similar normal repository work.
+The earlier automatic publication hold is resolved. Do not ask again for the same scope.
+
+Raw-preservation24 and raw-relocation24 retain6,176files/2,321,619,130bytes under
+completed-raw24 via14verified same-volume directory moves. All old logs keep original
+paths; apply the relocation prefixes to inspect moved output. No links/active references,
+unsaved/untracked files or unique artifacts remain in the604 worktree. Original output
+root is absent. Keep original source11, all failed evidence and productbranch3ae2a0f.
+
+This worktree is now docs/604-completion for only five closing/authorization documents.
+After its ordinary PR/squash integration, verify final tree equality/clean state and
+remove exactly D:/NeNeCommander/worktrees/issue-604-stop-faults; keep branches/commits.
+Record absence in completion-cleanup27.json in the permanent evidence root. No repeated
+build/test/mutation/CI is required for these documents. No cleanup rejection is pending.
+
+Search536 continues separately from cb1ef44. Source30's42cases/10,324assertions and
+source31's new35-assertion case use permanent verified604 owner; control32 with oldowner
+loses one of nine failures exactly. Import current main and reconcile documentation only;
+reuse these successful cases while source/runtime inputs remain unchanged. Actual source/
+action, native preview, limits and visual/input handoff remain; ADR0097 stays proposed.

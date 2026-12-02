@@ -15,3 +15,19 @@ The [quality record](../quality/2026-12-02-async-stop-failures.md) retains exact
 original failures, source bindings, review and limits. The [handoff](../handoffs/2026-12-02-async-stop-failures-handoff.md)
 owns continuation. No product publication/main integration,
 cleanup or new Preview is claimed. Search's own proposed design remains unfinished.
+
+## Product integration and closing records
+
+[PR605](https://github.com/hideyukiMORI/NeNeCommander/pull/605) completes Issue604 on
+main2de7dbd, exactly tree-equal to verified3ae2a0f; local main is synchronized clean.
+Explicit payload/destination approval resolved the push refusal. hide additionally
+approved similar future normal publication/integration; the workflow now records it.
+
+All6,176raw/generatedfiles/2,321,619,130bytes are permanently retained through14verified
+same-volume directory moves. No links, unsaved files or active references were found.
+The original output root is absent. Source branches/commits, original failures and all
+other unfinished work remain. The604 worktree contains only this closing-document change;
+remove it after this documentation integration and retain the removal receipt beside
+raw-preservation24. No automatic cleanup refusal or hide-execution request is pending.
+No new Preview or search feature acceptance is claimed. Search's verified owner input
+uses permanent source11 and survives these moves.

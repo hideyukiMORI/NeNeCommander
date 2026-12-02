@@ -124,3 +124,15 @@ hide's decision on 2026-10-13: completed work must not accumulate disposable out
 - Keep cleanup marked pending until hide reports execution and a completion result or read-only absence check confirms the targets are gone. After interruption or failure, record the remaining exact targets; carry them into the next report/handoff and refresh the command as needed. Do not send a duplicate execution request while the known cleanup command is still running. Product integration and cleanup completion are separate facts.
 
 When no cleanup remains, state that briefly; do not emit an empty `!` request. This procedure does not make the agent execute a deletion on hide's behalf after an automatic rejection.
+
+## Standing publication authorization
+
+hide's instruction on December2,2026 is: 「今後似たようなケースは全部承認するよ」.
+For similar normal development in this repository, this is continuing authorization to
+publish prepared, verified code and documentation to the existing
+`https://github.com/hideyukiMORI/NeNeCommander` destination, create the associated Issues
+and PRs, and complete the normal reviewed squash integration. Verification records may
+include the disclosed D-drive evidence/work paths and results. Do not ask again merely
+because the step is a new Issue, push, PR or integration within this scope. Keep the
+actual payload reviewable and follow the existing Issue/branch/verification/review law.
+This records user authorization; it does not change verification gates or their scope.
