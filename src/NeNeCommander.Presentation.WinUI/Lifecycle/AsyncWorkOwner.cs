@@ -23,6 +23,7 @@ public sealed class AsyncWorkOwner
     private OwnedRun? _interrupt;
     private OwnedRun? _run;
     private bool _stopped;
+    private Task? _stopTask;
 
     /// <summary>Initializes an owner that reports every observed defect through one host callback.</summary>
     /// <param name="defectObserver">Host callback that publishes an unexpected task defect.</param>
@@ -168,27 +169,46 @@ public sealed class AsyncWorkOwner
         return true;
     }
 
-    /// <summary>Closes admission, cancels running work and any interrupt, then awaits their cleanup and token disposal.</summary>
-    public async Task StopAsync()
+    /// <summary>
+    /// Closes admission, cancels both runs and awaits their cleanup and token disposal. Repeated or
+    /// reentrant calls share one terminal task, retaining every cancellation callback failure.
+    /// </summary>
+    public Task StopAsync()
     {
-        OwnedRun? run = null;
-        OwnedRun? interrupt = null;
+        lock (_sync)
+        {
+            if (_stopTask is not null)
+            {
+                return _stopTask;
+            }
+            _stopped = true;
+            OwnedRun? run = _run;
+            OwnedRun? interrupt = _interrupt;
+            TaskCompletionSource cancelled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _stopTask = AwaitStoppedAsync(cancelled.Task, run, interrupt);
+            Exception? runFailure = CancelRunning(run);
+            Exception? interruptFailure = CancelRunning(interrupt);
+            if (runFailure is not null && interruptFailure is not null)
+            {
+                cancelled.SetException(new AggregateException(runFailure, interruptFailure));
+            }
+            else if ((runFailure ?? interruptFailure) is Exception failure)
+            {
+                cancelled.SetException(failure);
+            }
+            else
+            {
+                cancelled.SetResult();
+            }
+            return _stopTask;
+        }
+    }
+
+    private static async Task AwaitStoppedAsync(Task cancelled, OwnedRun? run, OwnedRun? interrupt)
+    {
         try
         {
-            lock (_sync)
-            {
-                _stopped = true;
-                run = _run;
-                interrupt = _interrupt;
-                try
-                {
-                    CancelRunning(run);
-                }
-                finally
-                {
-                    CancelRunning(interrupt);
-                }
-            }
+            await cancelled;
         }
         finally
         {
@@ -203,11 +223,23 @@ public sealed class AsyncWorkOwner
         }
     }
 
-    private static void CancelRunning(OwnedRun? run)
+    private static Exception? CancelRunning(OwnedRun? run)
     {
-        if (run is { IsPending: true })
+        try
         {
-            run.Cancellation?.Cancel();
+            if (run is { IsPending: true })
+            {
+                run.Cancellation?.Cancel();
+            }
+            return null;
+        }
+        catch (AggregateException failure)
+        {
+            return failure;
+        }
+        catch (ObjectDisposedException failure)
+        {
+            return failure;
         }
     }
 
