@@ -50,7 +50,7 @@ navigates, edits settings or invokes FileOperationGateway.
 | --- | --- | --- |
 | Current visible pane items | Exact active PaneSnapshot and VisibleEntries, including its present hidden-item policy, applied name filter, ordering, retained/partial listing and omitted-count facts; search the entry name. Label the scope explicitly as current visible items. | Extend the semantic admission of the existing qualified PaneRowInteraction Open route to a picker selection. It checks the exact current pane and visible membership, then the sole reducer selects/focuses that entry and existing OpenFocused navigates or performs the capability-checked Shell handoff. Accepting an item has the existing singleton-selection/anchor consequence; cancelling changes none of them. No UI focus-then-launch sequence. |
 | Commands | The sole CommandCatalog over the same captured endpoints, localized title/shortcut and availability. | The same command-selection validator and CommanderSession dispatch used by palette/menu; no copied command list or bypass. |
-| Bookmarks | One immutable settings snapshot, entry key and exact entry; label and category remain visibly distinguished. | Qualify the current entry and reuse CommanderBookmarkCommands' direct-navigation latch/path. Do not fabricate a manager-open state or call the manager-only begin/finish contract. A stale settings snapshot invalidates the candidate. |
+| Bookmarks | One immutable UserSettings value from SettingsSession.Current, entry key and exact entry; label and category remain visibly distinguished. The fresh SettingsSnapshot view wrapper is not the ownership identity. | Qualify the current entry and reuse CommanderBookmarkCommands' direct-navigation latch/path. Do not fabricate a manager-open state or call the manager-only begin/finish contract. A stale settings snapshot invalidates the candidate. |
 | Recent locations | A read projection of the existing per-pane history snapshot, at most100 visits; preserve duplicate visits as separate snapshot-owned candidates and show location text. | Navigate to the chosen existing typed path through ordinary PaneSession navigation. A successful different location appends normally and cuts the old forward branch; the same current location does not append. This is not an arbitrary history-cursor rewrite. Failure leaves the old history intact. |
 
 The first connected slice is current visible items; the other sources follow through
@@ -656,3 +656,18 @@ This supports projection reuse, not command-source host integration or atomic Se
 acceptance. Internal history ownership and private direct-bookmark navigation still require
 Application-level integration; do not manufacture bookmark-manager state or bypass the latch.
 Native resources/input/IME/design remain open. This ADR remains proposed and536remains open.
+
+## December3 history and bookmark read projections
+
+[Application projections210](../quality/2026-12-03-search-application-projections.md) use the
+existing Application friend-test boundary to inspect actual history and reuse direct
+bookmark navigation. Ten cases/155conditions and four controls cover exact visit/entry/
+settings ownership and ordinary navigation semantics. UserSettings is the stable immutable
+value; SettingsSnapshot wrappers are fresh. The source table now states that distinction.
+
+This does not establish ranking-source connection, modal admission, post-drain authority
+or atomic SelectionSession migration. Typed failed/cancelled reads and throwing provider
+tasks are separated; latch release is not pane recovery. Public APIs and existing owners
+are unchanged. Next integrate these projections in the single original selection owner,
+preserving palette/context behavior. Native/resource/input/design prerequisites remain.
+This ADR stays proposed.

@@ -348,3 +348,28 @@ manager state or add reflection/parallel dispatch. Preserve duplicate visits, re
 current exact settings and ordinary navigation semantics. Native path-depth and actual input/
 IME/design remain.536open/0097proposed. Keep unfinished sources/outputs and original failures.
 Continue until hide says Stop; record/save/compact at completed units.
+
+## 04:21 JST history and bookmark projection checkpoint
+
+[Application projections210](../quality/2026-12-03-search-application-projections.md) use the
+existing Application friend boundary and accepted Domain/Application DLLs. Exact history
+visits preserve duplicates/reverse order and actual100-visit bound; bookmarks preserve
+configured order, category metadata, exact entries and stable UserSettings identity.
+Fresh SettingsSnapshot wrappers do not falsely invalidate. Existing ordinary navigation
+and direct bookmark latch are exercised, including no-slot entries/typed failure recovery.
+
+Ten cases/155conditions pass; four final-source controls detect omissions.216b binds90input
+observations,6clean builds,12accepted DLL consumers and66unchanged helper copies.
+209's failed retry assumption after a throwing provider task remains;210 changes only
+the fixture and asserts the pane stays unavailable.216's process-check self-match remains.
+No product/API/native I/O/full recovery claim; no owned process or cleanup hold.
+
+Current source: D:/NeNeCommander/evidence/search-preview-20261203/application-projection-source-210.
+Runner: run-application-projection.ps1; readback: application-readback-216b.json.
+These read projections are not shared-host source/admission integration. Next atomically
+extend existing CommandPaletteSession ownership to proposed SelectionSession sources/surfaces
+in an isolated Application composition. Preserve palette/context validation and existing
+CommanderSession dispatch, ordinary navigation and direct bookmark latch. Retain shared
+ranking/content lanes, final post-drain qualification and actual pane-work admission.
+No separate selection owner/dispatcher. Native resources/input/IME/design remain.
+#536open/0097proposed. Continue until Stop; keep unfinished D artifacts and original failures.
