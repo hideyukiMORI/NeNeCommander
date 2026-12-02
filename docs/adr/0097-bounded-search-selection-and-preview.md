@@ -560,3 +560,22 @@ and29raw captures. Original compilation/DPI/empty-capture/reader-script failures
 No actual file reader or shared lane is invoked by this synthetic renderer. Async preparation/
 current-request qualification/drain, native or GPU memory/free timing, color-profile/gamma/HDR,
 actual input/IME/design and product activation remain prerequisites. This ADR stays proposed.
+
+## December3 shared-lane renderer connection
+
+[Connection106](../quality/2026-12-03-search-renderer-connection.md) adds one optional owned
+presentation to the existing Payload and awaits actual SoftwareBitmapSource preparation
+within the current content worker. It registers ownership before the synchronous Publish
+callback and reuses Host.PublishedPreview qualification before setting Image.Source.
+Retirement attempts source detachment/closure, pixel retirement and callback cleanup while
+preserving every error.14cases/138conditions and five mapped omission controls support the
+specific selected/ordinary/Stop/settings/reentry/fault boundaries. Original96UI timeout and
+105diagnostic-writer retirement failure remain;106removes the unsafe diagnostics and passes.
+
+Source/DLL/raw-frame bindings and independent final review are recorded. The29affected
+content cases are reused on unchanged implementation inputs. Pre-call/post-completion holds
+do not establish native in-call cancellation. A snapshot change after publication still
+needs canonical observer-driven detachment; a null getter alone is insufficient. Native/GPU
+memory/color/profile limits, other source/numeric/preparation/selection migration and actual
+input/IME/design remain prerequisites. No product renderer/API choice is accepted here.
+This ADR stays proposed.

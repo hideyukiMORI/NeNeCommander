@@ -178,3 +178,26 @@ completion by current request and dispose/drain stale results before actions/Sto
 0097proposed/536open; all unfinished artifacts remain, no cleanup/publication hold.
 
 Read-only review93 corrects the WriteableBitmap claim to upstream RGBA independence; all source/raw-frame bindings match and no other important false acceptance is reported. No behavioral rerun is needed.
+
+##02:27JST actual renderer through the shared content lane
+
+[Renderer connection106](../quality/2026-12-03-search-renderer-connection.md) connects the real
+reader/PNG/pixel owner to awaited SoftwareBitmapSource preparation and final current-host
+qualification before Image.Source attachment.14cases/138conditions pass;18native decoder
+starts/54acquisitions/releases. Three current raw frames verify exact authored color, fresh
+A/B/A output and all-black detachment. Selected/ordinary action, Stop/settings drain, failure
+aggregation and reentrant publication retire the owned renderer/pixels.
+
+Original96's29content cases/235conditions pass and are reused on unchanged affected inputs;
+its later UI timeout remains, with exact cause unresolved.97's diagnostic writer introduces
+a review-found retirement leak;105 reproduces it and106 removes all four diagnostic calls.
+Final review108 finds no further required correction. Five omission controls remain mapped
+to unchanged boundaries. Readbacks104/107/108 bind432inputs/9clean builds/27DLL consumers/
+16frames; all42original64files per source are unchanged. Inherited summary scope text is not
+authoritative. No full/native-in-call cancellation/GPU-resource/UI-input/design acceptance.
+
+Next connect actual post-publication snapshot invalidation: a getter becoming null alone
+cannot detach Image.Source after a host-external update. Preserve one canonical observer/
+content lane and prove detach ordering/reentry/faults. Other numeric/source/preparation/
+private bookmark/product migration prerequisites stay open.0097proposed/536open; no product
+change/CI/Preview. All unfinished artifacts remain; no cleanup/publication hold.
