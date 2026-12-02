@@ -641,3 +641,26 @@ results remain historical scoped evidence; they do not prove this new connection
 All search source/output and prior failures remain. View freshness, actual new picker input/
 focus/IME, native/resource/numerical and design prerequisites remain;0097proposed/536open.
 No production search activation, new Preview, external input injection or cleanup of536.
+
+## 07:59 JST exact607 rendering reconciled with unified host
+
+[Render reconciliation](../quality/2026-12-03-search-render-reconciliation.md) connects exact
+accepted607 helper/two actual App methods into immutable318's selection/preview composition.
+Original334 changes only three test files and reproduces four premature-release failures.
+Final335 changes only the helper/two calls; all four exact tests pass15conditions each,
+alongside existing11groups/41conditions:15groups/101conditions total, two clean builds.
+
+A real preview lease and coordinator work both drain before one held final settings write.
+The owner observer and unified Stop retain each exact render/work fault; the latter reports
+its aggregate only after settings. Earlier607 plain-owner Stop semantics are not conflated.
+Readback337 binds2,523inputs/three sets,12accepted and12experimental consumer pairs, exact
+main methods/helper and all9executables.336's null console projection and six self-comparisons
+remain recorded;337 corrects counting only. No product test/CI or source mutation was repeated.
+
+Current source D:/NeNeCommander/evidence/search-preview-20261203/app-render-source-335.
+Runners build-app-selection.ps1/run-app-selection-probe.ps1; readbacks336/337. Product inputs
+match maind628c61; root direct review finds no required correction, no independent335verdict.
+Next investigate current view painting under stale supplied notifications and synchronous
+callbacks. Actual picker input/view/IME, numeric/native limits and Claude /design Canvas
+handoff remain.0097proposed/536open, no search activation/Preview/cleanup. Preserve all
+unfinished artifacts and original failures; continue until hide says Stop.
