@@ -98,3 +98,14 @@ PR608 readback is Draft/d773d5c against main9ba16ec, with no submitted reviews o
 threads. An additional read-only review was requested; no verdict is claimed before receipt.
 No product verification was repeated. Current search closing head is ad6ed2f; earlier
 56e40f9 references describe the pre-closing-document state only.
+
+## Independent final review and review readiness
+
+Independent read-only review32 finds no required correction and accepts the selected proof
+for ordinary integration. It checks the exact synchronous rendering/task join, exception
+identity/aggregation, cancellation precedence, UI context, reentrant Stop/Escape and both
+App consumers. It reads the actual mutation records (9 killed, 5 compile errors, 3 standard
+block-filter records) and original331 versus corrected17 native outcomes. No test or source
+was changed by this review. All physical-input, actual-effect, fatal-recovery, release and
+search536 limits remain. Root and independent review both support normal Ready/squash;
+actual merge/cleanup are reported only after their observed completion.
