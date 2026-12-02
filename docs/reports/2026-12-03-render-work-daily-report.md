@@ -96,3 +96,26 @@ block-filter records) and original331 versus corrected17 native outcomes. No tes
 was changed by this review. All physical-input, actual-effect, fatal-recovery, release and
 search536 limits remain. Root and independent review both support normal Ready/squash;
 actual merge/cleanup are reported only after their observed completion.
+
+## Integrated product and preserved raw artifacts
+
+PR608 is squash-integrated as main7b2e0fae3009317245873fa704f896c3be0b96ca.
+Integration34 verifies exact tree equality to accepted6256811 and clean local main.
+Issue607 is complete. Same-repository continuing publication authorization remains active;
+there is no unresolved publication or cleanup rejection. No successful product proof was rerun.
+
+Retention35 preserves all8,112files/2,532,474,357bytes through14checked same-volume directory
+renames under D:/NeNeCommander/evidence/render-work-20261203/completed-raw-35. The original
+output root is absent. All13ignored directories were retained; no untracked work, links or
+active task process remained. raw-relocation35 maps original logged paths to permanent paths.
+Keep source04/source09, native16, original331 evidence, all failures and the accepted branch.
+
+The607worktree is now docs/607-completion for closing records only. After this document PR
+is integrated, verify exact final tree equality, clean/untracked/ignored/link/live-reference
+state, then remove only D:/NeNeCommander/worktrees/issue-607-render-work. Record confirmed
+absence in completion-cleanup38.json outside that target. Branches/commits stay.
+
+Search536 remains unfinished at ad6ed2f. Import the accepted main and reconcile the exact
+CommanderRenderWork/two App consumers with source318 before any new composition claim.
+Its own source/output and the original330/331 evidence remain untouched. Search/default/
+ADR0097, physical input/IME, fatal-handler recovery and release limits remain as stated.
