@@ -1392,3 +1392,23 @@ and default policy against the refreshed533/534/536requirements (readback620; al
 0comments). Continue until hide Stop. All unfinished536 sources/output and original failures
 remain. The handoff is condensed to current state; this report and per-unit quality records
 retain the historical sequence. No cleanup or new Preview acceptance.
+
+## 17:29 JST narrow RGB PNG increment
+
+[Port624](../quality/2026-12-03-preview-rgb-png.md) adds RGB8 to the same PNG reader/decoder.
+Validated header width must match native24/32-bit layout; packed RGB expands backward in
+oneRGBA buffer with alpha255. Existing RGBA transparency remains exact. No extra codec/read.
+
+Original623fails first1x1RGB acceptance.624passes40cases/167conditions, including17actual
+image cases,15pre-native refusals,7checkpoint cancellations and1delivery fault.68actual
+native acquisitions/releases match.625forward expansion and626alpha0 controls both compile
+and fail intended pixel assertions. All original evidence remains.
+
+627binds2064pre-build source observations/four clean builds/16DLL pairs,493unchanged API files,
+946unchanged App613inputs and1787unchanged productinputs. Independent628finds no mandatory
+correction; controls/audit are root-reviewed. Native format branches and mid-loop cancellation
+are not individually proven; no memory/performance/UI/general-PNG or product acceptance.
+
+Current port is preview-rgb-source-624; App remains app-neutralport-source-613. Next settle
+ancillary chunks/defaults, then atomically adopt into the experimental window. Canvas/input/
+IME/final migration and0097remain open. Continue until hide Stop; retain unfinished536.

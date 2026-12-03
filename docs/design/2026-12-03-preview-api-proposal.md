@@ -315,3 +315,12 @@ currently receive fresh port admission, not a source-only no-I/O shortcut. Neutr
 not expose the old private native identity, and prior timing/live-memory claims are not
 transferred. Practical formats/defaults, Canvas/input and final production/ADR acceptance
 remain open. No successful evidence is repeated solely because the proof hooks/build changed.
+
+## RGB PNG extension in isolation
+
+[Port624](../quality/2026-12-03-preview-rgb-png.md) adds noninterlaced8-bitRGB alongsideRGBA
+without changing the public API/lease. IHDR/IDAT/IEND remain the only admitted chunks.
+Native dimensions/channel width must match the parsed header; RGB expands to opaqueRGBA
+inside onebuffer, while RGBA retains alpha.40cases/167conditions and explicit corruption
+controls establish this narrow increment. App613has not adopted it. Practical ancillary
+formats/defaults and final migration remain decisions, not implied general PNG acceptance.
