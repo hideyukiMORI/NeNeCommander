@@ -2,7 +2,8 @@
 
 Status: selected preparation proof completed locally at00:02JST for Issue536/533/534.
 At00:04JST hide requests stopping at this completed unit and saving the report/handoff.
-Save/publication to existing Draft PR613 follows. Main8f1c0f5 and proposed ADR0097 are unchanged.
+Source unit874e2d7 is saved/published in existing Draft PR613, confirmed by readback798.
+Normal hook797 passes112conformance rules/security24. Main8f1c0f5 and proposed ADR0097 are unchanged.
 
 ## Invariant and concrete change
 
@@ -83,7 +84,7 @@ the first successful34-case run. No product test failure is erased or silently r
 App795 and source/result readback796 complete this coherent preparation unit. The first796
 readback stopped before writing records because lowercase byte hashes were compared to uppercase
 UTF-8 text hashes.796b matches the engine's exact UTF-8 text convention and preserves the original
-attempt; no product input or test changes. Normal hooks/publication follow without another test.
+attempt; no product input or test changes. Normal hooks797 and publication798 succeed without another test.
 At hide's00:04JST Stop, no further implementation unit starts. All unfinished work, experimentalApp692/port690, previous
 source/result controls and unique failures remain. No cleanup or release/ADR/design acceptance.
 

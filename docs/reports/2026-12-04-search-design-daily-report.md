@@ -17,7 +17,8 @@ attempts782–793, formatter scope errors, style/complexity/test-double diagnost
 Read [quality](../quality/2026-12-04-selection-host-migration.md) for exact commands and limits.
 
 Existing ranking/native/text/image guarantees are reused; no extra review, broad test or CI.
-Save/publish this coherent unit to Draft613, then stop. On a future resume, connect App's concrete
+Source874e2d7 is saved/published in Draft613;798confirms its exact head/base/Draft. Normal hooks
+pass112conformance/security24, with no test/CI repeated. Work is stopped. On a future resume, connect App's concrete
 image renderer and lease-free view projection. No next-unit implementation starts during closing;
 search entry/design/input/final acceptance remain pending.
 Main8f1c0f5 remains unchanged. All536work and evidence are unfinished and retained. No cleanup hold.

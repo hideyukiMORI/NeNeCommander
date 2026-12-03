@@ -7,9 +7,11 @@ Issue536/533/534remain open; ADR0097is proposed. Do not infer product/design acc
 ## Current work and evidence
 
 Worktree D:/NeNeCommander/worktrees/issue-536-search-design, branch docs/536-search-design.
-DraftPR613 currently publishes throughc022166; main8f1c0f5 remains unchanged. The local coherent
+DraftPR613 publishes the completed source unit874e2d7, confirmed by798; main8f1c0f5 is unchanged.
+Normal hooks797 pass112conformance/security24. The coherent
 Presentation lane/host and async render join unit has34passing cases/0skips, clean test/App builds,
-no new CS-013findings, and exact readback796. Save through normal hooks and publish/update613 next.
+no new CS-013findings, and exact readback796. Closing documentation is saved through the normal
+branch/PR path without repeating tests. No implementation resumes until hide instructs it.
 See [quality](../quality/2026-12-04-selection-host-migration.md) and
 [report](../reports/2026-12-04-search-design-daily-report.md).
 
