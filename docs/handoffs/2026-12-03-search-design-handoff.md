@@ -1039,3 +1039,25 @@ Next inspect the remaining fixed text-display allocation; preserve strict valida
 character/line semantics and original caps.0097proposed/536unfinished; final provider/API/
 numeric/Canvas/physical input/migration remain. Continue until hide Stop and retain all
 unfinished sources/output. This is a completed unit for record/save/context maintenance.
+
+## 12:39 JST text display storage refinement
+
+[Text storage452](../quality/2026-12-03-search-text-storage.md) changes one existing allocation
+line: min(character cap, post-BOM supplied bytes). Strict UTF8/UTF16 emits no more UTF16 units
+than those bytes; display never expands them. Original decoding/EOF/full-prefix validation,
+scalar/CRLF and line/character limits remain.451passes16groups/18439conditions;452composes
+that exact file and six actual-window processes pass414conditions/96samples(72warm).
+Tiny28B managed allocation median falls370520to239416B(35.38%); full1MiB input is effectively
+unchanged. Full-cap latency median rises20.236to21.441ms; no uniform speedup/native/live bound.
+
+453/455bind1748source observations,12DLL pairs, six app runs, standalone binary/16groups,
+18metric hashes and1787accepted product inputs. No owned worker/productdelta. Original454
+process matcher failure remains; a diagnostic reproduces its PowerShell self-match, while
+original match identities were not saved.455 narrows the managed-DLL test to dotnet.exe;
+no behavioral rerun. Direct root review only, with no new mutation/independent verdict.
+
+Current immutable source D:/NeNeCommander/evidence/search-preview-20261203/app-textstorage-source-452.
+Next reconcile concrete numerical/provider/API proposals using current measurements and
+source/resource ledger. Canvas/physical-input/IME/final typed states/atomic product migration
+remain;0097proposed/536unfinished. Continue until hide Stop and preserve every unfinished
+source/output/original failure. No new Preview or cleanup acceptance.
