@@ -879,3 +879,30 @@ leak or treat fresh read-only content as historical listing identity. Canvas/phy
 provider/API/format/numerical decisions and final atomic migration remain open. Continue
 until hide Stop; preserve all unfinished536 source/evidence/output.415 console projection
 prints null fields only; complete saved JSON readback succeeds and the original remains.
+
+## 11:37 JST closed projection retirement
+
+[Projection421](../quality/2026-12-03-search-projection-retirement.md) closes the host-field
+retention gap in the408 resource ledger. One existing UnifiedHost helper preserves an exact
+live source, otherwise clears _projectedOwner/_projected at reconciliation/drain/Stop before
+cleanup callbacks. Active request/payload/native owners still drain; old caller snapshots
+remain historical. No GC/free-time or whole-process memory bound is claimed.
+
+Original418 reproduces cancellation/Stop retention after clean reader/settings finalization.
+Final selected6actual-window processes/80conditions pass: cancel, Stop, submit, external
+revocation, passive-pane invalidation and held ranking+native reader. Reentrant painting
+cannot reopen pending work, then fresh open obtains a new source.420's dual-held test wrongly
+required a retirement notification before any payload published;421 proves no such notice
+then explicitly paints. This is a test correction only; original420 failure remains.
+419/420/421 implementation is byte-identical; earlier successes are reused.
+
+422b binds4324input observations/5sets, four clean builds,48DLL pairs,9raw runs,1787 accepted
+product inputs and0owned processes. Product equals main8f1c0f5.422's originalProduct count
+key was misleading: it refers to isolated experimental reproductions, not main defects;
+422b corrects metadata only and retains original422 with its hash. No test/proof rerun.
+
+Current source: D:/NeNeCommander/evidence/search-preview-20261203/app-projection-source-421.
+Next investigate whole-source count/text admission before candidate/projection allocation.
+Do not silently trim results or select final limits/API/design. Resource/provider/identity,
+Canvas/physical input and final atomic migration remain open. Keep all unfinished536 data;
+continuous work remains active until hide Stop. No new Preview or cleanup acceptance.

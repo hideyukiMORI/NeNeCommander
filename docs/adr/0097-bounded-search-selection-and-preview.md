@@ -12,7 +12,7 @@ This proposal enables no production behavior and does not accept a visual design
 
 This ledger is the current reading of the accumulated evidence below. Historical sections
 retain their original next-step/limitations statements; they are not new execution requests.
-All search work remains isolated. The11:12 semantic408 update below uses native397; accepted
+All search work remains isolated. The11:37 projection421 update below uses native397; accepted
 main8f1c0f5 contains only the separate completed prerequisites, not production search.
 
 | Boundary | Established within the stated experimental scope | Still required before product acceptance |
@@ -43,9 +43,13 @@ those final product choices; the full numerical/provider/design prerequisites st
 The [resource ledger415](../quality/2026-12-03-search-resource-ledger.md) now separates current
 source/snapshot retention, ranking/publication/view copies, text/image/native buffers and
 fixture histories on unchanged408. Whole-source capture precedes ranking admission, and
-closed host projection roots remain after preparation retirement. Next investigate early
-whole-source admission before candidate/projection materialization and closed projection
-retirement through the existing owner, preserving exact authority and actual drain.
+closed host projection roots remained after preparation retirement. Subsequent
+[projection421](../quality/2026-12-03-search-projection-retirement.md) clears those two host
+roots through existing reconciliation/drain/Stop, with6actual-window cases/80conditions,
+exact419–421 implementation reuse and original/test-premise failures retained. Active work
+and caller-owned immutable snapshots still retain their own references until their owners
+release them. Next investigate whole-source count/text admission before new candidate and
+projection materialization, preserving explicit whole-source refusal and exact authority.
 Named explicit arrays and lane counts are not a combined heap/native/latency bound.
 The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
 This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input
