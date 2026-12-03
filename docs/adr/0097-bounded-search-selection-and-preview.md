@@ -994,3 +994,20 @@ this port. Roots still use the candidate's ProviderUnavailable grouping; final t
 distinctions, practical formats/defaults, Canvas/input and atomic owner/host migration remain
 unaccepted. Large structural policies do not guarantee allocation, native memory or latency.
 This proof does not accept ADR0097or authorize production activation.
+
+## Target classification refinement
+
+[Target599](../quality/2026-12-03-preview-target-classification.md) now makes the proposed
+target distinction concrete in the isolated API/native port. ContentPreviewReadNotApplicable
+contains one closed Root/Directory/ExcludedPath reason. Root is validated syntax across
+providers, not an OS observation. The other two come only from actual existing held-chain
+admission; same-type callback exceptions remain original faults. ExcludedPath makes no
+symbolic-link/tag/ancestor-identity claim. Non-root remote paths and other native refusals
+retain canonical failures. No path-based fallback or additional native open is added.
+
+25native/factory cases,16external compiler probes and three omission controls support this
+scope. The original grouping and diagnostic-expectation failure remain; refusal rows with
+empty read-handle lists are not measured retirement evidence. Independent source/result
+review requires no correction. App537/product remain unchanged. This supersedes the earlier
+root ProviderUnavailable grouping only in the proposed isolated contract; practical formats/
+defaults, Canvas/input and atomic migration/ADR acceptance remain open.

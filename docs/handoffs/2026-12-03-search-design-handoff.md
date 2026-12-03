@@ -1389,3 +1389,29 @@ Next settle target/provider semantics, practical formats/defaults and atomically
 port/lease into the experimental owner/host. Canvas/physical input/IME, final conformance and
 ADR0097acceptance remain open.536unfinished; continue until hide Stop and preserve all raw
 evidence/output. No cleanup or new Preview acceptance.
+
+## 16:45 JST preview target classification
+
+[Target599](../quality/2026-12-03-preview-target-classification.md) adds the closed
+NotApplicable outcome with Root/Directory/ExcludedPath. Root is provider-independent
+syntax only. Directory/excluded shape comes from the actual existing held-chain admission;
+no extra I/O, link following or metadata inference is introduced. Same-type callback faults
+stay original; unsupported providers, generic I/O and other refusals stay canonical failures.
+
+25cases/71conditions pass, including real directories/live and broken symlinks/ancestor link,
+pre-read replacement and four callback origins. Three image calls acquire/release9wrappers.
+Original598's refusal handlesClosed=true is an empty-list result, not measured handle release.
+Compiler601passes16external checks after correcting600's expected constructor diagnostic
+from CS1729 to actualCS0122. The original failure remains. Three compiling omission controls
+and their positive selectors pass the stated sensitivity checks.
+
+606binds3107source observations/eight clean builds/24DLL pairs,884unchanged App537inputs and
+1787unchanged productinputs. Independent607finds no mandatory correction in599; later compiler/
+controls/audit are root-reviewed. No unrelated suite, benchmark, App or product gate repeats.
+
+Current connected source: D:/NeNeCommander/evidence/search-preview-20261203/preview-target-source-599.
+602is implementation-identical with added proof selection. App537has not adopted the port.
+Next atomically connect this neutral port/lease through the experimental owner/renderer.
+Practical formats/defaults, Canvas/physical input/IME, final conformance and production
+migration remain open. Continue until hide Stop; preserve all unfinished536 artifacts and
+original failures.0097stays proposed; no new Preview or cleanup acceptance.

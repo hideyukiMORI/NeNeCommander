@@ -46,6 +46,7 @@ roles; factories live on the root and return the declared cases, following Direc
 | Case | Fields and meaning |
 | --- | --- |
 | ContentPreviewReadObserved | A ContentPreviewObservation and one ContentPreviewContent. A completed, revalidated held read, including a typed interpretation refusal. |
+| ContentPreviewReadNotApplicable | Root syntax or an actually observed Directory/ExcludedPath admission refusal, without byte counts, content or resources. |
 | ContentPreviewReadCancelled | No content/resource; cancellation was observed before ownership transfer. |
 | ContentPreviewReadFailed | Existing FileOperationFailureKind only; normalized filesystem/provider refusal, including positively established IdentityChanged. |
 
@@ -120,10 +121,13 @@ limit. Never remove actual file-limit reporting under the guise of this internal
 
 A selected directory or a non-file source(candidate command/bookmark/history) can produce
 an Application-owned NotApplicable preview observation without invoking the file port.
-That is a selection fact, not a new filesystem failure vocabulary. A captured file replaced
-by a directory/link before reading is handled by the actual adapter's fresh admission and
-canonical normalized refusal; do not relabel that race from stale entry metadata. Unsupported
-providers keep canonical ProviderUnavailable. The view can distinguish NotApplicable from
+That is a selection fact, not a new filesystem failure vocabulary. At the port, Root follows
+validated provider-root syntax only and proves no existence or availability. A captured file
+replaced by a directory/excluded path before reading is classified from actual fresh held-
+chain admission as ContentPreviewReadNotApplicable, never from stale entry metadata.
+ExcludedPath describes an excluded entry or ancestor shape; it does not identify a symbolic
+link or a reparse tag. Non-root unsupported providers keep canonical ProviderUnavailable.
+Other native failures stay canonical. The view can distinguish NotApplicable from
 Failed(ProviderUnavailable) without inventing a parallel provider failure type.
 
 ## One image resource owner, separate from immutable session state
@@ -278,3 +282,20 @@ this port. Roots still use the candidate's ProviderUnavailable grouping; final t
 distinctions, practical formats/defaults, Canvas/input and atomic owner/host migration remain
 unaccepted. Large structural policies do not guarantee allocation, native memory or latency.
 This proof does not accept ADR0097or authorize production activation.
+
+## Target classification refinement
+
+[Target599](../quality/2026-12-03-preview-target-classification.md) now makes the proposed
+target distinction concrete in the isolated API/native port. ContentPreviewReadNotApplicable
+contains one closed Root/Directory/ExcludedPath reason. Root is validated syntax across
+providers, not an OS observation. The other two come only from actual existing held-chain
+admission; same-type callback exceptions remain original faults. ExcludedPath makes no
+symbolic-link/tag/ancestor-identity claim. Non-root remote paths and other native refusals
+retain canonical failures. No path-based fallback or additional native open is added.
+
+25native/factory cases,16external compiler probes and three omission controls support this
+scope. The original grouping and diagnostic-expectation failure remain; refusal rows with
+empty read-handle lists are not measured retirement evidence. Independent source/result
+review requires no correction. App537/product remain unchanged. This supersedes the earlier
+root ProviderUnavailable grouping only in the proposed isolated contract; practical formats/
+defaults, Canvas/input and atomic migration/ADR acceptance remain open.
