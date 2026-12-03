@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at18:22JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at18:45JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -8,7 +8,7 @@ Issue536/533/534remain open; ADR0097is proposed. Do not infer production or desi
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
 - Main remains8f1c0f5; all1787product inputs are unchanged and product diff is0.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-neutralport-source-613.
-- Current isolated API/native port: preview-png-guard-source-649 (not yet adopted by App613) under that same evidence root.
+- Current isolated API/native port: preview-png-crc-source-659 (not yet adopted by App613) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
 - All earlier sources, original failures, December2/November30dependencies and unfinished work stay retained.
 - The chronological record is [today's report](../reports/2026-12-03-search-design-daily-report.md), with linked per-unit quality records. This handoff contains current state only.
@@ -64,15 +64,23 @@ Four direct probes log actual read sizes. Same-harness fullHD warm1438.64→275.
 109.40→94.63ms.654binds4653source observations/32DLL pairs/13measurement processes65reads;
 independent655finds no mandatory stream correction. Runtime-sensitive contract remains.
 
+[Port659](../quality/2026-12-03-preview-png-crc.md) checks cancellation every4096CRC positions
+and replaces eight bit iterations with two nibble lookups.21CRCcases/49conditions and unchanged
+280fullcases/742conditions/119native retirements pass. Original failure and two compiling
+controls remain. Same-harness noisyfullHD275.83→94.78ms; pixel-cap94.63→91.34ms.664binds3102
+source observations/24DLL pairs/nine processes45reads and unchanged API/App/product inputs.
+Independent review finds no mandatory657–659correction; no wall-clock/memory bound follows.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Improve/prove CRC cancellation and cost; current noisyfullHD CRC remains about206ms.
-   Candidate8MiBinput/4096dimension/4194304pixels/512chunks is measured, not final default.
-   Then select defaults and adopt the same new port atomically into App613. Current649retains
-   635'sRGB/RGBA8 and six known metadata chunks; App613still uses599native code.
+2. MaximumInputBytes is shared by images and text. Measure8MiBUTF8/UTF16 and verify
+   trailing invalid/binary input, byte cap and display character/line limits before choosing
+   candidate8MiB/4096dimension/4194304pixels/512chunks. Then atomically adopt final659port
+   and policy into App613 and prove directly affected window behavior. App613still uses599
+   native code and older limits. Strip per-call CRC proof bridge/probe during migration.
    No general PNG/color-management/hard-memory guarantee. Keep one reader/decoder/owner.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and

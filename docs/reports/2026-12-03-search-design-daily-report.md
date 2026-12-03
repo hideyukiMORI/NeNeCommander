@@ -1455,3 +1455,22 @@ concept/source/result scope; controls/direct probe/performance/audit are root-re
 Next CRC cancellation/cost (still about206ms for noisyfullHD), then final defaults and App
 adoption. Current isolated source649, App613unchanged; all unfinished536 artifacts retained.
 Canvas/input/IME/final conformance and0097remain pending. Continue until hide Stop.
+
+## 18:45 JST PNG CRC cancellation and cost
+
+[Port659](../quality/2026-12-03-preview-png-crc.md) replaces eight bit iterations with two
+nibble lookups and checks owned cancellation every4096 byte positions. Original657returns
+Cancelled but fails responsiveness;658passes21cases/49conditions with actual probe positions.
+659reuses649's full280cases/742conditions and exact119native acquisitions/releases. Both
+single-change cancellation/constant controls compile and fail intended assertions.
+
+Same-harness662measures noisyfullHD warm275.83→94.78ms and pixel-cap94.63→91.34ms. Nine
+processes/45reads preserve exact pixels/retirement/refusal behavior.664binds3102source
+observations/six clean builds/24DLL pairs and unchanged493API/946App613/1787productinputs.
+Independent review finds no mandatory correction in657–659; controls/performance/audit
+are root-reviewed.4096positions is not a time bound; small timing samples are not universal.
+
+Current isolated port659 is not adopted by App613.8MiB input also affects text, so next
+measure and prove that shared boundary before choosing defaults and composing the window.
+Canvas/input/IME/final migration and0097remain pending; continue until hide Stop and retain
+all unfinished536 evidence. No product change, broad gate, CI or cleanup.

@@ -342,3 +342,15 @@ complete-zlib check with four guarded final bytes while batching the earlier inp
 Same-harness noisyfullHD median improves1438.64→275.83ms.8MiB/4096/4194304/512limits remain a
 candidate pending CRC response/cost work and App adoption. No public API/format expansion,
 hard native-memory guarantee or product/ADR acceptance follows from these isolated results.
+
+## CRC responsiveness and shared default boundary
+
+[Port659](../quality/2026-12-03-preview-png-crc.md) preserves649's strict input while checking
+owned cancellation every4096CRC positions and using two nibble updates.21CRCcases plus
+unchanged280fullcases pass; controls catch missing cancellation and a corrupt constant.
+Same-harness noisyfullHD median falls275.83→94.78ms; this is not a latency or memory bound.
+
+The proposed8MiBMaximumInputBytes applies to both images and text. Large text, invalid tails,
+binary/control input and character/line limits must be measured before this becomes a
+selected default. App613retains599native code/old limits until atomic adoption. Final
+formats/design/migration/ADR acceptance remain open; no new public API or content route.
