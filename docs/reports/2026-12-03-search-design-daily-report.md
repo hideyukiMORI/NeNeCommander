@@ -1661,3 +1661,15 @@ No native/image/host/performance rerun or new independent review. Earlier alloca
 are not product measurements after the reference-type migration. Save this coherent unit,
 then migrate the existing preview reader/native adapter. Search remains inactive and Draft;
 Canvas destination, isolated input and ADR0097/final acceptance remain pending.
+
+## 23:13 JST product preview adapter unit
+
+The real Infrastructure.Windows Preview concern now contains bounded held reads, strict text/
+PNG/generated native decoding and explicit resource/fault retirement.93current owning cases/
+0skips combine58unchanged770successes with35successful772cases.770's17failures were final test
+queries on already-disposed COM wrappers; originals remain. Product sources/DLLs are unchanged
+between those runs.773finds0CS-013issues in212sources/21unresolved observations;774binds1940inputs
+and threeconsumer pairs. See [quality](../quality/2026-12-03-preview-product-migration.md) for
+commands, scope, failures and the resolved formatter rollback rejection. Save/publish to Draft613;
+no App activation/main/ADR/design/input acceptance. Continue shared lane/host composition using
+existing guarantees. No additional review or broad test.

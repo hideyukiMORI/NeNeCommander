@@ -1,12 +1,12 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at21:26JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at23:13JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
 
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
-- Main remains8f1c0f5. Draft PR613 publishes the first product foundation at42d3f76; the working branch additionally contains ranking and its owning tests.
+- Main remains8f1c0f5. Draft PR613 publishes foundation/ranking through5b3ad38. The working branch now contains the locally verified product preview adapter; save/publication follows.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-marshalling-source-692.
 - Current isolated API/native port: preview-marshalling-source-690 (two generated-buffer call changes from659, adopted exactly by App692) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
@@ -114,15 +114,14 @@ conformance/source/test/threat/graph migration is still pending. Original failur
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Product foundation is now in this actual worktree: selection/preview Application models,
-   owning tests, existing App/Presentation consumers and CommanderSession.Selection coordination.
-   App and two test projects build cleanly735; existing21compatibility cases/98conditions and
-   10menu tests pass736.504Application sources have0CS-013findings/91unresolved observations.
-   Foundation42d3f76 is saved/published. Ranking now passes33owning cases747 and0CS-013 findings
-   across528Application sources (94unresolved observations); record748 binds this unit. Save
-   this coherent ranking unit to the same Draft, then native preview/lane/view integration. No second owner/dispatcher
-   or compatibility aliases. The final action route stays on CommanderSession. No search entry
-   is active yet. Use existing proof; add verification only for a concrete invalidated guarantee.
+2. Foundation/ranking are saved/published through5b3ad38. The actual Infrastructure preview
+   adapter has93current owning cases/0skips and clean build:58unchanged770successes plus35in772.
+   773finds0CS-013issues in212sources/21unresolved observations;774binds1940inputs, unchanged
+   product DLLs and threeconsumer pairs. See the
+   [product-preview record](../quality/2026-12-03-preview-product-migration.md).
+   Save/publish this coherent unit, then migrate shared Presentation lane/host and App rendering.
+   No search entry is active. Preserve one SelectionSession, one final Commander dispatch,
+   resource ownership and both-lane drain; reuse existing affected proof wherever valid.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).
@@ -162,3 +161,15 @@ reviews when existing affected proof is sufficient. Consolidate implementation, 
 and records into coherent units, prioritizing product integration over fragmented experiments.
 This applies to the continuing536work and preserves existing quality thresholds. Publication
 starts no product tests.
+
+## 23:13 JST product preview adapter unit
+
+The real Infrastructure.Windows Preview concern now contains bounded held reads, strict text/
+PNG/generated native decoding and explicit resource/fault retirement.93current owning cases/
+0skips combine58unchanged770successes with35successful772cases.770's17failures were final test
+queries on already-disposed COM wrappers; originals remain. Product sources/DLLs are unchanged
+between those runs.773finds0CS-013issues in212sources/21unresolved observations;774binds1940inputs
+and threeconsumer pairs. See [quality](../quality/2026-12-03-preview-product-migration.md) for
+commands, scope, failures and the resolved formatter rollback rejection. Save/publish to Draft613;
+no App activation/main/ADR/design/input acceptance. Continue shared lane/host composition using
+existing guarantees. No additional review or broad test.
