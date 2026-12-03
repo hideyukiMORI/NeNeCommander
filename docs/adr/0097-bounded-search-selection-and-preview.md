@@ -54,8 +54,7 @@ commands, with shared immutable labels. Keep those source owners and existing wh
 admission; no additional early-count mechanism is selected for current sources. A lower
 accepted search cap/new provider source would require its own concrete admission decision.
 The [observation429 experiment](../quality/2026-12-03-search-observation-time.md) now proves pre-open, post-read/pre-publication and post-publication replacement with2actual-window cases/44conditions. Proposed content means an immutable completed-read observation, not listing-time identity or current-at-paint contents. Readonly observation/repainting do not reread; a new request does. This proposal remains subject to final API/outcome and design acceptance.
-Next perform representative composed measurements
-using these explicit ownership/copy limits; final numerical/provider policy remains open.
+[Current content cost433](../quality/2026-12-03-search-content-cost.md) now measures12processes/192samples through accepted native producers and actual managed painting, with828conditions. Tiny28B content still allocates1.42MB per selection at the median; no heap/native/latency limit is inferred. Investigate that concrete buffer cost while preserving complete read semantics. Next investigate the measured buffer allocation, then reconcile final numerical/provider policy and remaining composition choices using the explicit ownership/copy inventory.
 Named explicit arrays and lane counts are not a combined heap/native/latency bound.
 The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
 This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input

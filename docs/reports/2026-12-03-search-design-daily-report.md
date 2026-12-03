@@ -948,3 +948,22 @@ identity, current-at-paint contents, continuous watcher or atomic filesystem sna
 Final API/outcomes/wording remain unaccepted. Next representative composed measurement uses
 current native producers; numeric/provider/Canvas/physical-input/final migration stay open.
 Continue until hide Stop; preserve every unfinished536 artifact and original failure.
+## 12:06 JST current composed content costs
+
+[Content cost433](../quality/2026-12-03-search-content-cost.md) measures the current accepted
+native producer through actual selection/read/decode/render/managed paint.12fresh sequential
+processes retain192samples(144warm), passing828conditions. Warm median ms for28Btext/1MiBtext/
+compressible/incompressiblePNG are11.725/26.248/20.870/191.733; allocation medians1419120/
+1558008/5511664/7599756B. Incompressible maximum282.3713ms stays. No latency/native/live bound.
+Every publication has closed read handles; only current pixel/renderer fields remain, then
+cancel/Stop clears them and writes settings once.96native starts/288acquisitions/releases.
+434binds1736inputs/12DLL pairs/12runs/1787accepted product inputs;435checks192metric records.
+Generic inherited result attachment wording is stale; source/metrics show the attached
+neutral panel. No behavioral implementation changes, product delta or owned process.
+
+Current immutable experiment app-contentcost-source-433 adds diagnostics only to429.
+Next investigate full1MiB reader allocation for tiny content; any size hint must not decide
+EOF/identity or weaken strict decoding/drain. No pool/cache/new default is selected. Final
+provider/API/numeric/Canvas/physical-input/migration remain open;0097proposed/536unfinished.
+Continue until hide Stop; keep all sources/output/raw records, without repeating unchanged
+product suites for this document save.
