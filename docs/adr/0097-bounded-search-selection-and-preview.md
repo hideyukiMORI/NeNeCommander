@@ -48,8 +48,13 @@ closed host projection roots remained after preparation retirement. Subsequent
 roots through existing reconciliation/drain/Stop, with6actual-window cases/80conditions,
 exact419–421 implementation reuse and original/test-premise failures retained. Active work
 and caller-owned immutable snapshots still retain their own references until their owners
-release them. Next investigate whole-source count/text admission before new candidate and
-projection materialization, preserving explicit whole-source refusal and exact authority.
+release them. The later [canonical source reconciliation425](../quality/2026-12-03-search-resource-ledger.md#current-source-bound-reconciliation--1144-jst)
+finds existing source bounds10000 visible items/128 bookmarks/100 history entries/current33
+commands, with shared immutable labels. Keep those source owners and existing whole-query
+admission; no additional early-count mechanism is selected for current sources. A lower
+accepted search cap/new provider source would require its own concrete admission decision.
+Next settle the fresh read-only observation promise and representative composed measurements
+using these explicit ownership/copy limits; final numerical/provider policy remains open.
 Named explicit arrays and lane counts are not a combined heap/native/latency bound.
 The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
 This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input

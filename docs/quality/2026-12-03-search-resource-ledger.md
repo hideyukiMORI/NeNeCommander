@@ -114,3 +114,43 @@ Exit0; source inspection/arithmetic only. Documentation changes receive text/lin
 review and ordinary commit hooks under ADR0061. No build, product/native test, mutation,
 heap snapshot, timing rerun or CI is selected. Existing semantic/native results remain reused
 on unchanged inputs. All unfinished536 evidence/output and original failures remain retained.
+
+## Current source-bound reconciliation — 11:44 JST
+
+Source review425 supersedes the early-admission implementation proposed above for the
+current four sources. That proposal had not yet reconciled their canonical collection
+factories. All four are already count-bounded before the search route:
+
+| Source | Existing bound and mechanism |
+| --- | --- |
+|Visible items|DirectoryListing.Create rejects more than10000 entries; PaneState.SelectVisible only filters that immutable collection.|
+|Bookmarks|BookmarkCatalog.Create rejects more than128 registrations. Display names also have128 UTF16-unit validation.|
+|Recent locations|PaneNavigationHistory.Create requires1–100 locations, and the canonical reducer owns transitions.|
+|Commands|The current immutable CommandCatalog declares33 definitions; Capture filters that finite catalog. This is current source inventory, not a permanent33-command contract.|
+
+SelectionSource/CapturedSource arrays are still allocated before ranking admission, as the
+baseline ledger states, but their element counts are bounded by those source contracts.
+The current experimental candidate policy10000 is not a smaller cap. Visible entry names,
+bookmark names and history CanonicalText are shared immutable strings; wrapping a candidate
+does not copy their characters. The default capture path therefore does not allocate a new
+unbounded text payload before the pipeline's total-text/label admission. Command projection
+creates display/feedback strings and search-label concatenations over the finite catalog
+and shipped PRI; arbitrary injected localizers/future resources are not a global bound.
+
+This does not bound all reachable memory. DirectoryEntry.Create validates a nonempty name
+but does not itself impose a name-length maximum, and existing pane graphs can retain large
+strings. A later lower accepted search cap would still be checked after initial capture.
+Current ranking count/query/label/total-text checks precede prepared offsets and ranking/
+scratch array allocation; their explicit whole-query limits remain necessary.
+
+Decision: keep these canonical source bounds and the existing ranking admission; select no
+duplicate count policy, new owner, silent truncation or speculative early-capture change.
+If a lower product budget or new recursive/provider source is accepted, reconsider admission
+at that concrete boundary. Projection421 separately resolves the proven closed-host field
+retention. Final numeric policy, actual composed measurements and native/view limits remain.
+
+Evidence source-caps-425.json binds15 frozen421 source files and inventories33 commands.
+Three existing test sources are inspected: DirectoryListingTests exact/over10000 boundary,
+BookmarkCatalogTests exact/next collection limits, and PaneNavigationHistoryTests invalid
+count cases. They are source references, not a claim of fresh execution or a new acceptance
+run. No implementation, build, product/native test, benchmark or CI was added for this review.

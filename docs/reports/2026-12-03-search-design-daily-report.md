@@ -906,3 +906,24 @@ Next investigate whole-source count/text admission before candidate/projection a
 Do not silently trim results or select final limits/API/design. Resource/provider/identity,
 Canvas/physical input and final atomic migration remain open. Keep all unfinished536 data;
 continuous work remains active until hide Stop. No new Preview or cleanup acceptance.
+
+## 11:44 JST existing source bounds; no new admission mechanism
+
+[Source reconciliation425](../quality/2026-12-03-search-resource-ledger.md#current-source-bound-reconciliation--1144-jst)
+finds that the earlier proposed capture-limit change had not yet accounted for canonical
+source bounds: visible items<=10000, bookmarks<=128, history<=100, current catalog33commands.
+15frozen421 source files and3existing test sources are inspected, with no execution/change.
+Candidate wrappers share visible/bookmark/history strings; current ranking policy10000 is
+not smaller than any source bound. Existing total-text/label/query admission already precedes
+prepared offsets and ranking arrays. Full snapshot memory and arbitrary localizers remain
+outside that reasoning; no process/native/latency cap is inferred.
+
+Keep existing source owners/admission; no duplicate count policy, truncation or early-capture
+implementation is selected for these four sources. This supersedes the early-admission
+next-step in the11:22/11:37 records. A later lower accepted budget/new provider needs a fresh
+concrete decision. The proven closed-host retention fix remains current at immutable421,
+6actual-window cases/80conditions, product unchanged. Next work concerns the fresh read-only
+observation promise and representative composed measurements. Final numeric/API/provider,
+Canvas/physical input and migration remain open. Continuous work remains active; preserve
+all unfinished536 artifacts. Current branch saved projection documents at0d4fd53 before
+this documentation-only reconciliation; normal hooks follow without product tests or CI.
