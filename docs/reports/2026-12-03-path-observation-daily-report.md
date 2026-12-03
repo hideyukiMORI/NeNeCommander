@@ -1,8 +1,9 @@
 # Path observation buffer daily report — December 3, 2026
 
 Issue610 reduces repeated native path-buffer allocation through the existing exact observer.
-Selected technical proof and independent final evidence review22 are accepted; normal publication,
-main integration and completed-work cleanup remain separate and are not claimed yet.
+Selected technical proof and independent final evidence review22 are accepted. Product
+[PR611](https://github.com/hideyukiMORI/NeNeCommander/pull/611) is squash-integrated as main8e2a9c8,
+exactly tree-equal to accepted cfdee5b; Issue610 is closed and local main synchronized clean.
 
 The native observer sizes from expected UTF16 length plus47 with the original32772 cap,
 permits at most one bounded retry and preserves exact DOS/GUID, native error, termination,
@@ -32,9 +33,13 @@ authorization plus a reduced same-tool payload resolves that approval question, 
 integration403 requires the existing CLI. Issue610 is created with the same reduced text.
 There is no unresolved publication/cleanup hold.
 
-Keep D:/NeNeCommander/worktrees/issue-610-path-observation,
-D:/NeNeCommander/outputs/path-observation-20261203 and all permanent evidence until ordinary
-integration and checked raw retention/cleanup. Keep unfinished536 and every unrelated task.
+Retention26 preserves all6959files/2434893286bytes through14checked same-volume directory
+renames under D:/NeNeCommander/evidence/path-observation-20261203/completed-raw-26.
+The original output and all13ignored roots are absent, with0links/active references.
+All branches/commits remain. Closing-document integration and removal of the clean
+D:/NeNeCommander/worktrees/issue-610-path-observation remain subsequent steps; external
+completion-cleanup-30.json will record actual absence. No cleanup approval hold remains.
+Keep unfinished536 and every unrelated task.
 After integration, import main into536 and bind any new image/preview probe to the accepted
 Infrastructure; previous536 source/DLL proofs remain under their original scope.
 No new Preview, production search, design acceptance or physical-input proof is claimed.

@@ -1,7 +1,8 @@
 # Bounded path observation buffers — December 3, 2026
 
-Status: Issue610 selected technical proof and final independent evidence review accepted. Normal
-publication, main integration and completed-work cleanup remain separate steps.
+Status: Issue610 is integrated through PR611 as main8e2a9c8. Selected proof and independent
+review are accepted; all raw/generated evidence is permanently retained. Closing-document
+integration and removal of the clean completed worktree follow separately.
 Search536/ADR0097 and release/design acceptance are unchanged.
 
 ## Invariant and one mechanism
@@ -145,3 +146,28 @@ After final acceptance, retain unique raw outputs/build artifacts before exact-p
 integration, clean/untracked/ignored/link/live-reference checks and completed610cleanup.
 Keep all source branches/commits and unfinished536 work. No new Preview, final design,
 production search, full environmental gate or physical-input/IME result is claimed.
+
+## Observed integration and raw retention
+
+Normal-hook save23 produces cfdee5b, with conformance112/security24 passing. Publication24
+creates Draft [PR611](https://github.com/hideyukiMORI/NeNeCommander/pull/611).
+Preflight25 verifies the exact accepted head, nine changed files, clean working tree,
+unchanged proof inputs, actual remote review/check state and mergeability. Ordinary Ready
+and squash merge complete without admin override or branch deletion. Issue610 is closed;
+main8e2a9c8 is clean and synchronized, exactly tree-equal to accepted cfdee5b
+(tree19431af473dd84d00336c808043d063e5d328318). No unchanged product tests or CI are rerun.
+
+Retention26 checks exact absolute D paths, saved work, all13ignored directories, links,
+active processes and unfinished536 build references. There are zero links, active task
+executables or536build references. Fourteen same-volume directory renames preserve all
+6959files/2434893286bytes under evidence/completed-raw-26, including every original failure,
+raw result, generated binary and fixture. The original output and ignored roots are absent.
+raw-inventory-26.json, raw-relocation-26.json and retention-result-26.json retain the exact
+mapping. Historical logs keep their original paths; use that map to locate archived files.
+
+The clean worktree now carries docs/610-completion from accepted main. Only these four
+closing documents change; text/link/diff review and normal commit hooks apply. Its ordinary
+document PR and checked worktree removal remain subsequent operations; external
+completion-cleanup-30.json records confirmed absence after successful removal. Keep both
+source branches, all commits, permanent evidence and unfinished536. No cleanup rejection
+or unresolved publication approval remains.
