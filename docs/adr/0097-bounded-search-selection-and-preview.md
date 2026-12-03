@@ -55,6 +55,16 @@ admission; no additional early-count mechanism is selected for current sources. 
 accepted search cap/new provider source would require its own concrete admission decision.
 The [observation429 experiment](../quality/2026-12-03-search-observation-time.md) now proves pre-open, post-read/pre-publication and post-publication replacement with2actual-window cases/44conditions. Proposed content means an immutable completed-read observation, not listing-time identity or current-at-paint contents. Readonly observation/repainting do not reread; a new request does. This proposal remains subject to final API/outcome and design acceptance.
 [Current content cost433](../quality/2026-12-03-search-content-cost.md) now measures12processes/192samples through accepted native producers and actual managed painting, with828conditions. Its tiny28B baseline allocates1.42MB per selection at the median. Subsequent [reader storage441](../quality/2026-12-03-search-reader-storage.md) uses held length only for initial storage, with real EOF/probe/strict decoding and full ownership unchanged.40boundary groups/166conditions and12actual-window processes/828conditions support73.89%lower tinytext and19.01%lower smallPNG managed allocation medians; full-cap inputs are effectively unchanged. Growth may cost more cumulatively, outliers remain, and no uniform latency/live/native bound follows. Subsequent [text storage452](../quality/2026-12-03-search-text-storage.md) uses the strict encoding byte-to-UTF16 bound at the existing display allocation site.16decoder groups/18439conditions and6actual-window processes/414conditions pass; tiny-text allocation median falls a further35.38% to239416B while full-cap allocation stays effectively unchanged. Full-cap latency median increases, so no uniform speedup is claimed. Next reconcile a concrete numerical/provider/API proposal and remaining composition choices against current measurements and the explicit ownership/copy inventory.
+The [reviewed contract proposal](../design/2026-12-03-search-contract-proposal.md) now makes
+the numerical/source/provider/typed-outcome and image-ownership choices reviewable. It reuses
+canonical FileOperationFailureKind/IdentityChanged, preserves typed refusal display and does
+not infer general corruption from Invalid/Binary. A condition-based PNG classification table
+separates undetermined signature, invalid admitted data, unadmitted variants and resource
+limits; current bundled strings and blanket COMException capture are not product contracts.
+Independent review458 finds no further important contradiction;457 binds current452/product
+inputs without execution. Next pure signature/prefix proof invokes no native decoder. Final
+HRESULT/cleanup, practical formats, public API, numeric/default and Canvas/input acceptance
+remain required before composed migration; this document remains proposed.
 Named explicit arrays and lane counts are not a combined heap/native/latency bound.
 The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
 This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input

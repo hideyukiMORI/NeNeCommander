@@ -1061,3 +1061,27 @@ Next reconcile concrete numerical/provider/API proposals using current measureme
 source/resource ledger. Canvas/physical-input/IME/final typed states/atomic product migration
 remain;0097proposed/536unfinished. Continue until hide Stop and preserve every unfinished
 source/output/original failure. No new Preview or cleanup acceptance.
+## 12:51 JST reviewable search/content contract
+
+[Contract proposal](../design/2026-12-03-search-contract-proposal.md) reconciles current452
+with re-read open Issues533/534/536/538 and the existing source/resource evidence. It proposes
+the current bounded search defaults, one declared preview port/shared lane, completed-read
+semantics and explicit neutral pixel transfer. No public API, numeric default, provider,
+format, final design or production behavior is accepted by the document.
+
+Independent read-only review458 resolves six wording/design risks: share canonical
+FileOperationFailureKind/IdentityChanged; refuse successful content but permit current typed
+refusal display; distinguish unsupported decode from decoded Binary/arbitrary corruption;
+keep incomplete PNG signature format-undetermined; derive closed image refusals from actual
+conditions rather than bundled old strings; do not accept blanket COMException as expected
+native failure. Final review has no further important contradiction or objection to a pure
+signature/prefix experiment. HRESULT/cleanup proof still precedes closed-image integration.
+
+Readback457 binds18 inspected source/rule references,869 unchanged frozen452 inputs and1787
+accepted product inputs, plus exact proposal copy/hash. Product diff0. No new build/runtime
+suite/benchmark/CI was selected for this documentation unit. Current source remains452.
+Next implement a pure same-buffer signature/prefix decision table in isolation, preserving
+existing text outcomes and invoking no native decoder. Then resolve detector-derived image
+refusals/native expected-fatal policy before actual reader/host composition. Canvas URL and
+physical input/IME/final migration remain open. Continue until hide Stop; preserve all
+unfinished536 work/output and original failures. No cleanup or new Preview acceptance.
