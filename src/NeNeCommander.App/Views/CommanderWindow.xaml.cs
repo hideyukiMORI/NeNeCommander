@@ -497,7 +497,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             { WindowAdjustment: WindowAdjustmentOpen } => KeyboardContext.WindowAdjustment,
             { KeyboardHelp: KeyboardHelpOpen } => KeyboardContext.KeyboardHelp,
             { Locations: not LocationsClosed } => KeyboardContext.Locations,
-            { CommandPalette: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
+            { Selection: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
             _ when CommandPaletteOverlay.Visibility == Visibility.Visible => KeyboardContext.CommandPalette,
             _ when _themePicker.IsOpen => KeyboardContext.CommandPalette,
             _ when SettingsOverlay.Visibility == Visibility.Visible => KeyboardContext.Settings,

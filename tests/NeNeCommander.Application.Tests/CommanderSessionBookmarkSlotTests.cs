@@ -165,10 +165,10 @@ public sealed class CommanderSessionBookmarkSlotTests
         CommanderSnapshot returned = await bookmark;
         CommanderSnapshot palette = await session.HandleAsync(UserIntent.OpenCommandPalette, observer, CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, frozen.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, frozen.Scopes.Selection);
         Assert.AreEqual("C:\\bookmark", Assert.IsInstanceOfType<PaneReadAbandoned>(returned.Panes.Left.Activity).Target.CanonicalText);
         Assert.AreEqual("C:\\left", Assert.IsInstanceOfType<PaneContentListed>(returned.Panes.Left.Content).Listing.Location.CanonicalText);
-        _ = Assert.IsInstanceOfType<CommandPaletteOpen>(palette.Scopes.CommandPalette);
+        _ = Assert.IsInstanceOfType<CommandPaletteOpen>(palette.Scopes.Selection);
         Assert.IsFalse(read.Task.IsCompleted);
         read.SetResult(DirectoryReadOutcome.Cancelled());
     }

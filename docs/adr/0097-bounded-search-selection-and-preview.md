@@ -8,7 +8,14 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 This proposal enables no production behavior and does not accept a visual design.
 
-## Current prerequisite ledger — December 3, 19:43 JST
+## Current prerequisite ledger — December 3, 21:26 JST
+
+The working Draft now contains the Application foundation and existing consumer migration.
+CommanderSession.Selection composes observation/transition coordination; final action dispatch
+stays on CommanderSession. App/test project builds and the changed route's existing cases pass.
+The full experimental window below remains692; ranking/native/lane/view migration and final
+acceptance remain unfinished. Proposed status does not change.
+
 
 Current experimental composition is App692, with port690 derived from659by two native files and
 selected experimental policy below. Main8f1c0f5 contains the separately completed ownership

@@ -52,7 +52,7 @@ public sealed class PaletteScopeEntryTests
 
         CommanderSnapshot after = await fixture.HandleAsync(UserIntent.SubmitCommand(palette, Entry(command)));
 
-        Assert.IsNull(Assert.IsInstanceOfType<CommandPaletteClosed>(after.Scopes.CommandPalette).FileListFocusSide);
+        Assert.IsNull(Assert.IsInstanceOfType<SelectionClosed>(after.Scopes.Selection).FileListFocusSide);
         AssertScope(after, command);
         Assert.AreSame(before.Panes.Left, after.Panes.Left);
         Assert.AreSame(before.Panes.Right, after.Panes.Right);
@@ -76,7 +76,7 @@ public sealed class PaletteScopeEntryTests
 
         CommanderSnapshot ignored = await fixture.HandleAsync(Entry(command));
 
-        Assert.AreSame(palette, ignored.Scopes.CommandPalette);
+        Assert.AreSame(palette, ignored.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Closed, ignored.Settings.Editor);
         Assert.AreSame(WindowAdjustmentState.Closed, ignored.Scopes.WindowAdjustment);
         fixture.AssertNoEffects();
@@ -96,7 +96,7 @@ public sealed class PaletteScopeEntryTests
 
         CommanderSnapshot ignored = await fixture.HandleAsync(UserIntent.SubmitCommand(old, Entry(command)));
 
-        Assert.AreSame(current, ignored.Scopes.CommandPalette);
+        Assert.AreSame(current, ignored.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Closed, ignored.Settings.Editor);
         Assert.AreSame(WindowAdjustmentState.Closed, ignored.Scopes.WindowAdjustment);
         fixture.AssertNoEffects();
@@ -151,7 +151,7 @@ public sealed class PaletteScopeEntryTests
 
         CommanderSnapshot ignored = await fixture.HandleAsync(UserIntent.SubmitCommand(palette, Entry(command)));
 
-        Assert.IsNull(Assert.IsInstanceOfType<CommandPaletteClosed>(ignored.Scopes.CommandPalette).FileListFocusSide);
+        Assert.IsNull(Assert.IsInstanceOfType<SelectionClosed>(ignored.Scopes.Selection).FileListFocusSide);
         Assert.AreSame(SettingsEditorState.Closed, ignored.Settings.Editor);
         Assert.AreSame(WindowAdjustmentState.Closed, ignored.Scopes.WindowAdjustment);
         fixture.AssertNoEffects();
@@ -218,7 +218,7 @@ public sealed class PaletteScopeEntryTests
             PaneSessionConfiguration configuration = PaneSessionConfiguration.Create(capacity, DirectoryListing.EntryBoundaryLimit, HiddenItemVisibility.Hidden, PaneSortOrder.Default);
             Panes = new DualPaneSession(new PaneSession(Left, new ScriptedFileLauncher(), configuration), new PaneSession(Right, new ScriptedFileLauncher(), configuration), _gateway);
             SettingsSession bookmarkSettings = new(Store, SettingsReadOutcome.Absent(), static exception => throw new AssertFailedException("Unexpected storage fault.", exception));
-            Session = new CommanderSession(Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(Panes, bookmarkSettings));
+            Session = new CommanderSession(Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(Panes, bookmarkSettings));
         }
 
         internal async Task ListEmptyAsync(PaneSide side)
@@ -253,7 +253,7 @@ public sealed class PaletteScopeEntryTests
 
         internal async Task<CommandPaletteOpen> OpenAsync()
         {
-            return Assert.IsInstanceOfType<CommandPaletteOpen>((await HandleAsync(UserIntent.OpenCommandPalette)).Scopes.CommandPalette);
+            return Assert.IsInstanceOfType<CommandPaletteOpen>((await HandleAsync(UserIntent.OpenCommandPalette)).Scopes.Selection);
         }
 
         internal Task<CommanderSnapshot> HandleAsync(UserIntent intent)

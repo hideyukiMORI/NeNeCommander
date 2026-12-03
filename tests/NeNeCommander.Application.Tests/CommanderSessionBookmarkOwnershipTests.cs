@@ -36,7 +36,7 @@ public sealed class CommanderSessionBookmarkOwnershipTests
             UserIntent.OpenCommandPalette,
             observer,
             CancellationToken.None);
-        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.CommandPalette);
+        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.Selection);
 
         CommanderSnapshot managerIgnored = await session.HandleAsync(
             UserIntent.OpenBookmarks,
@@ -47,8 +47,8 @@ public sealed class CommanderSessionBookmarkOwnershipTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(palette, managerIgnored.Scopes.CommandPalette);
-        Assert.AreSame(palette, slotIgnored.Scopes.CommandPalette);
+        Assert.AreSame(palette, managerIgnored.Scopes.Selection);
+        Assert.AreSame(palette, slotIgnored.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Closed, slotIgnored.Settings.Editor);
         Assert.HasCount(1, left.Requests);
         Assert.IsEmpty(right.Requests);
@@ -84,7 +84,7 @@ public sealed class CommanderSessionBookmarkOwnershipTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, paletteIgnored.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, paletteIgnored.Scopes.Selection);
         Assert.AreSame(AddressEditorState.Closed, shortcutAddressIgnored.Scopes.AddressEditor);
         Assert.AreSame(AddressEditorState.Closed, nativeAddressIgnored.Scopes.AddressEditor);
         Assert.AreSame(SettingsEditorState.Bookmarks, settingsIgnored.Settings.Editor);
@@ -210,14 +210,14 @@ public sealed class CommanderSessionBookmarkOwnershipTests
             UserIntent.OpenCommandPalette,
             observer,
             CancellationToken.None);
-        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.CommandPalette);
+        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.Selection);
 
         CommanderSnapshot slotRejected = await session.HandleAsync(
             UserIntent.SubmitCommand(palette, UserIntent.BookmarkSlotOne),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(palette, slotRejected.Scopes.CommandPalette);
+        Assert.AreSame(palette, slotRejected.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Closed, slotRejected.Settings.Editor);
         Assert.HasCount(33, CommandCatalog.Commands);
         Assert.IsFalse(CommandCatalog.Commands.Contains(UserIntent.BookmarkSlotOne));

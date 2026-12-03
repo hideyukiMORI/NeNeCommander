@@ -29,14 +29,14 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot dispatched = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.Rename),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, dispatched.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, dispatched.Scopes.Selection);
         OperationAwaitingName awaiting = Assert.IsInstanceOfType<OperationAwaitingName>(dispatched.Panes.Operation);
         Assert.AreSame(OperationKind.Rename, awaiting.Kind);
         Assert.AreEqual("C:\\left\\item.txt", awaiting.Subject.CanonicalText);
@@ -58,7 +58,7 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot dispatched = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.SortByExtension),
@@ -67,7 +67,7 @@ public sealed class CommanderSessionPaletteDispatchTests
 
         Assert.AreSame(CommandAvailability.Available, CommanderSessionTestValues.Candidate(open, UserIntent.SortByName).Availability);
         Assert.AreSame(CommandAvailability.Available, CommanderSessionTestValues.Candidate(open, UserIntent.SortByExtension).Availability);
-        Assert.AreSame(CommandPaletteState.Closed, dispatched.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, dispatched.Scopes.Selection);
         PaneSortOrder order = Assert.IsInstanceOfType<PaneContentListed>(dispatched.Panes.Left.Content).State.SortOrder;
         Assert.AreSame(SortKey.Extension, order.Key);
         Assert.AreSame(SortDirection.Ascending, order.Direction);
@@ -96,14 +96,14 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
         CommanderSnapshot inPalette = await session.HandleAsync(UserIntent.SortByName, observer, CancellationToken.None);
         _ = await session.HandleAsync(UserIntent.CancelCommandPalette(open), observer, CancellationToken.None);
         _ = await session.HandleAsync(UserIntent.OpenWindowAdjustment, observer, CancellationToken.None);
         CommanderSnapshot inWindowMode = await session.HandleAsync(UserIntent.SortByExtension, observer, CancellationToken.None);
 
         Assert.AreSame(SettingsEditorState.Open, inSettings.Settings.Editor);
-        Assert.AreSame(open, inPalette.Scopes.CommandPalette);
+        Assert.AreSame(open, inPalette.Scopes.Selection);
         _ = Assert.IsInstanceOfType<WindowAdjustmentOpen>(inWindowMode.Scopes.WindowAdjustment);
         foreach (CommanderSnapshot snapshot in new[] { inSettings, inPalette, inWindowMode })
         {
@@ -127,7 +127,7 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen settingsPalette = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot settings = await session.HandleAsync(
             UserIntent.SubmitCommand(settingsPalette, UserIntent.OpenSettings),
@@ -137,15 +137,15 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen addressPalette = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
         CommanderSnapshot address = await session.HandleAsync(
             UserIntent.SubmitCommand(addressPalette, UserIntent.FocusAddress),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, settings.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, settings.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Open, settings.Settings.Editor);
-        Assert.AreSame(CommandPaletteState.Closed, address.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, address.Scopes.Selection);
         AddressEditing editing = Assert.IsInstanceOfType<AddressEditing>(address.Scopes.AddressEditor);
         Assert.AreSame(PaneSide.Left, editing.Side);
     }
@@ -166,14 +166,14 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot activated = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.ActivateOtherPane),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, activated.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, activated.Scopes.Selection);
         Assert.AreSame(PaneSide.Right, activated.Panes.ActiveSide);
         Assert.AreSame(open.Left, activated.Panes.Left);
         Assert.AreSame(open.Right, activated.Panes.Right);
@@ -198,14 +198,14 @@ public sealed class CommanderSessionPaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot dispatched = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.Delete),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, dispatched.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, dispatched.Scopes.Selection);
         OperationAwaitingConfirmation awaiting =
             Assert.IsInstanceOfType<OperationAwaitingConfirmation>(dispatched.Panes.Operation);
         Assert.HasCount(1, awaiting.Request.Sources);

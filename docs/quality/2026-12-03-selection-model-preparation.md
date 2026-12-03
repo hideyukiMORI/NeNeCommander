@@ -147,3 +147,34 @@ The next work is a coherent source migration, separating named coordination resp
 while retaining one SelectionSession and the existing action routes. No native/image matrix,
 full gate or product execution was repeated for this context-only preparation. Exact commands
 and exits remain in selection-context-stages-723/724.json under the existing evidence root.
+
+## Product-project foundation migration — 21:26 JST
+
+The current Draft source now contains the proved selection and58Preview files in the actual
+Application project, plus the owning tests. Original Application friendship is retained; the
+experimental Infrastructure.Tests friendship is not imported. Existing App/Presentation/test
+consumers migrate atomically to SelectionSession/SelectionState/SelectionClosed and the single
+Scopes.Selection property. No legacy alias, extra project or package is introduced.
+
+CommanderSelectionCommands owns current qualification/observation/transition coordination over
+the exact existing owners. CommanderSession.Selection is its single public access; the former
+experimental forwarding methods are removed. SelectionSession remains the sole mutable state
+owner. CompleteSelectionAsync remains on CommanderSession and preserves immediate final
+qualification and the existing four action routes. No new search entry or view is activated.
+
+Actual App, Application.Tests and Presentation.WinUI.Tests build with0warnings/errors (735).
+The existing compatibility assertions are adapted only at the moved receiver and run against
+that actual Application DLL:21cases/98conditions pass. The two changed menu-consumer test
+classes pass10cases/0skips.736measures504Application sources with0CS-013findings;91unresolved
+invocation observations remain. No new test case, independent review, decoder/image/ranking
+run or full gate is added. Earlier unchanged model/native/ranking guarantees are reused.
+
+733retains the compiler-required default-branch failure.734retains one missed scope-property
+pattern in CommanderWindow and its downstream XAML cascade;735corrects that single reference.
+Metrics730–732retain intermediate type-size findings. Successful restores are reused through
+the build corrections. No environment failure, suppression or threshold change is inferred.
+
+Exact commands/times/exits are in product-migration-stages-733/734/735/736.json. Build output is
+D:/NeNeCommander/outputs/search-preview-20261203/product-migration-733, test output ends736.
+This is a coherent Draft foundation, not feature completion: ranking, native preview adapter,
+lane/view composition, design/input and final acceptance still follow. Main remains8f1c0f5.

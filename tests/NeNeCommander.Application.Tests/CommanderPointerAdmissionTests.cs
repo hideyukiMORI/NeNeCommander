@@ -48,7 +48,7 @@ public sealed class CommanderPointerAdmissionTests
         CommanderSnapshot before = await session.HandleAsync(open, new RecordingCommanderObserver(), CancellationToken.None);
         Assert.IsTrue(before.Settings.Editor != SettingsEditorState.Closed ||
             before.Scopes.AddressEditor is not AddressEditorClosed ||
-            before.Scopes.CommandPalette is CommandPaletteOpen ||
+            before.Scopes.Selection is CommandPaletteOpen ||
             before.Scopes.KeyboardHelp is KeyboardHelpOpen ||
             before.Scopes.WindowAdjustment is WindowAdjustmentOpen ||
             before.Scopes.Locations is not LocationsClosed ||
@@ -117,7 +117,7 @@ public sealed class CommanderPointerAdmissionTests
                 SettingsReadOutcome.Absent(), static _ => { });
         return new CommanderSession(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(
                     ScriptedDriveCatalog.Completed(DriveCatalogOutcome.Succeeded([], 0)),
-                    ScriptedWslDistributionCatalog.Completed(WslDistributionCatalogOutcome.Succeeded([]))), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+                    ScriptedWslDistributionCatalog.Completed(WslDistributionCatalogOutcome.Succeeded([]))), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
     }
 
     private static async Task AssertPointerFrozenAsync(CommanderSession session, CommanderSnapshot before, DirectoryEntry entry)

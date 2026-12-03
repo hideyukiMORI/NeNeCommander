@@ -2,14 +2,14 @@ using NeNeCommander.Application.Panes;
 
 namespace NeNeCommander.Application.Sessions;
 
-/// <summary>Represents a closed palette and its optional one-time file-list focus request.</summary>
-public sealed record CommandPaletteClosed : CommandPaletteState
+/// <summary>Represents a closed selection scope and its optional one-time file-list focus request.</summary>
+public sealed record SelectionClosed : SelectionState
 {
     private protected override void RestrictDerivation()
     {
     }
 
-    internal CommandPaletteClosed(PaneSide? fileListFocusSide)
+    internal SelectionClosed(PaneSide? fileListFocusSide)
     {
         FileListFocusSide = fileListFocusSide;
     }

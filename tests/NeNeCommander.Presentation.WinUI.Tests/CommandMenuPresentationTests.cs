@@ -23,7 +23,7 @@ public sealed class CommandMenuPresentationTests
         await fixture.LoadAsync();
         _ = await fixture.HandleAsync(UserIntent.ToggleSelection);
         _ = await fixture.HandleAsync(UserIntent.MoveNext);
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         IReadOnlyList<CommandMenuSection> sections = CommandMenuPresenter.Present(open, Localize);
         Assert.AreEqual(4, sections.Count);
         Assert.AreEqual("Focus: b", sections[0].Title);
@@ -44,7 +44,7 @@ public sealed class CommandMenuPresentationTests
     {
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         Assert.AreEqual("Focus fallback: a", CommandMenuPresenter.Present(open, Localize)[1].Title);
     }
 
@@ -56,7 +56,7 @@ public sealed class CommandMenuPresentationTests
         await fixture.LoadAsync();
         PanePointerMapper mapper = new();
         UserIntent request = mapper.MapSurfaceContext(PaneSide.Right, fixture.PresentRight());
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(request)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(request)).Scopes.Selection);
         IReadOnlyList<CommandMenuSection> sections = CommandMenuPresenter.Present(open, Localize);
         Assert.AreSame(PaneSide.Right, open.ActiveSide);
         Assert.AreEqual(2, sections.Count);
@@ -81,7 +81,7 @@ public sealed class CommandMenuPresentationTests
         Assert.AreSame(expected, intent.ExpectedSnapshot);
         Assert.AreSame(presentation.Rows[1].Entry, intent.Entry);
         Assert.AreSame(PaneEntryAction.OpenContextMenu, intent.Action);
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(intent)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(intent)).Scopes.Selection);
         Assert.AreSame(PaneSide.Right, open.ActiveSide);
         Assert.AreEqual("Focus: b", CommandMenuPresenter.Present(open, Localize)[0].Title);
     }

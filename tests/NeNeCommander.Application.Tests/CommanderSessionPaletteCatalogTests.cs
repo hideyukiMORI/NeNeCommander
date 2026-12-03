@@ -32,7 +32,7 @@ public sealed class CommanderSessionPaletteCatalogTests
             new RecordingCommanderObserver(),
             CancellationToken.None);
 
-        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.CommandPalette);
+        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.Selection);
         AssertPaletteIntentOrder(palette);
         Assert.AreSame(CommandAvailability.Available, CommanderSessionTestValues.Candidate(palette, UserIntent.OpenFocused).Availability);
         Assert.AreSame(
@@ -66,7 +66,7 @@ public sealed class CommanderSessionPaletteCatalogTests
         CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             new RecordingCommanderObserver(),
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSessionTestValues.AssertUnavailable(palette, UserIntent.OpenFocused, CommandUnavailableReason.FocusRequired);
         CommanderSessionTestValues.AssertUnavailable(palette, UserIntent.Rename, CommandUnavailableReason.FocusRequired);
@@ -94,7 +94,7 @@ public sealed class CommanderSessionPaletteCatalogTests
 
         _ = await session.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
         _ = await session.NavigateAsync(PaneSide.Left, CommanderSessionTestValues.ParsePath("C:\\blocked"), CancellationToken.None);
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(session.Current.Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(session.Current.Scopes.Selection);
         CommanderSnapshot cancelled = await session.HandleAsync(
             UserIntent.CancelCommandPalette(open),
             observer,
@@ -105,7 +105,7 @@ public sealed class CommanderSessionPaletteCatalogTests
         Assert.HasCount(
             1,
             Assert.IsInstanceOfType<PaneContentListed>(cancelled.Panes.Left.Content).State.Selection);
-        CommandPaletteClosed closed = Assert.IsInstanceOfType<CommandPaletteClosed>(cancelled.Scopes.CommandPalette);
+        SelectionClosed closed = Assert.IsInstanceOfType<SelectionClosed>(cancelled.Scopes.Selection);
         Assert.AreSame(PaneSide.Left, closed.FileListFocusSide);
         Assert.HasCount(1, left.Requests);
     }
@@ -124,7 +124,7 @@ public sealed class CommanderSessionPaletteCatalogTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot unavailable = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.Copy),
@@ -135,8 +135,8 @@ public sealed class CommanderSessionPaletteCatalogTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(open, unavailable.Scopes.CommandPalette);
-        Assert.AreSame(open, unknown.Scopes.CommandPalette);
+        Assert.AreSame(open, unavailable.Scopes.Selection);
+        Assert.AreSame(open, unknown.Scopes.Selection);
         Assert.AreSame(OperationActivity.Idle, unknown.Panes.Operation);
     }
 

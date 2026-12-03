@@ -1634,3 +1634,18 @@ At21:04hide clarifies that redundant proof, not quality, is the problem: a succe
 is reused unless a concrete changed input/contract invalidates it. Additional tests/reviews
 need that reason. Consolidate implementation and evidence; prioritize usable integration.
 No product verification is added for this document publication.
+
+## 21:26 JST published Draft and first product-source migration
+
+The document branch is actually pushed as5323bff and Draft PR613is open on main8f1c0f5.
+The connector's PR creation returned API403; the same prepared payload succeeds through the
+existing gh CLI. Remote readback confirms Draft/head/base; no approval hold or product rerun.
+
+The next coherent unit moves the proved Application selection/preview models and tests into
+the product projects and updates every existing palette/context consumer. Selection preparation
+is composed under CommanderSession.Selection; final actions stay on CommanderSession. Actual
+App and both affected test projects build cleanly. Existing21compatibility/98conditions and
+10menu tests pass;504-source Application metrics now have0findings/91unresolved observations.
+No new tests/review or repeated decoder/image/ranking suite. See model-preparation quality for
+original compiler failures and exact commands. This foundation is prepared for the same Draft
+PR; search input/view, ranking/native/lane composition and final acceptance remain unfinished.

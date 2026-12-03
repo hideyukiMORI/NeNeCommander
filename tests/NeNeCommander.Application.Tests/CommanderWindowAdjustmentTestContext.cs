@@ -43,7 +43,7 @@ internal sealed class CommanderWindowAdjustmentTestContext : System.IDisposable
                     DisplayPreferences.Create(ColorScheme.NeNeDark, HiddenItemVisibility.Hidden, KeyHintVisibility.Shown, InterfaceLanguage.System),
                     catalog, PaneSortPreferences.Default, null)),
                 static _ => { });
-        Session = new CommanderSession(Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(Panes, bookmarkSettings));
+        Session = new CommanderSession(Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(Panes, bookmarkSettings));
     }
 
     internal ScriptedDirectoryReadPort Left { get; } = ScriptedDirectoryReadPort.Create();
@@ -135,7 +135,7 @@ internal sealed class CommanderWindowAdjustmentTestContext : System.IDisposable
         Assert.AreSame(before.Panes.Operation, after.Panes.Operation);
         Assert.AreSame(before.Settings.Editor, after.Settings.Editor);
         Assert.AreSame(before.Scopes.AddressEditor, after.Scopes.AddressEditor);
-        Assert.AreSame(before.Scopes.CommandPalette, after.Scopes.CommandPalette);
+        Assert.AreSame(before.Scopes.Selection, after.Scopes.Selection);
     }
 
     internal async Task<OperationActivity> AwaitDecisionAsync(string decision)

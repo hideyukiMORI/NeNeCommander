@@ -1,12 +1,12 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at21:03JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at21:26JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
 
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
-- Main remains8f1c0f5; all1787product inputs are unchanged and product diff is0.
+- Main remains8f1c0f5. Draft PR613now publishes documents at5323bff; the working branch additionally contains the first product-source migration.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-marshalling-source-692.
 - Current isolated API/native port: preview-marshalling-source-690 (two generated-buffer call changes from659, adopted exactly by App692) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
@@ -114,17 +114,14 @@ conformance/source/test/threat/graph migration is still pending. Original failur
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Isolated Application source preparation is now723 (immutable context over704) with actual project/compiler settings;
-   full App692 is still the composed experimental window. Read the new
-   [quality record](../quality/2026-12-03-selection-model-preparation.md) and audit715.
-   704's prior237MSTest/30compiler/model proof retains its original scope.723 passes18affected
-   MSTests;724passes21compatibility cases/98conditions.725binds788inputs, three source changes,
-   five consumer pairs and unchangedApp692/product. Five argument findings are resolved;
-   CommanderSession remains373/300lines and HandleAsync13/10cognitive, with91unresolved calls.
-   Continue coherent source migration and coordination separation without a second state owner
-   or dispatcher. Preserve capture after enumeration and immediate final action admission.
-   Publish the85-file documentation branch as Draft; actual remote confirmation remains pending.
-   hide's21:02feedback prioritizes usable integration over further fragmented experiments.
+2. Product foundation is now in this actual worktree: selection/preview Application models,
+   owning tests, existing App/Presentation consumers and CommanderSession.Selection coordination.
+   App and two test projects build cleanly735; existing21compatibility cases/98conditions and
+   10menu tests pass736.504Application sources have0CS-013findings/91unresolved observations.
+   Normal save/push of this coherent foundation to Draft PR613is next, then ranking/native
+   preview/lane/view integration using the established experiments. No second owner/dispatcher
+   or compatibility aliases. The final action route stays on CommanderSession. No search entry
+   is active yet. Use existing proof; add verification only for a concrete invalidated guarantee.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).
