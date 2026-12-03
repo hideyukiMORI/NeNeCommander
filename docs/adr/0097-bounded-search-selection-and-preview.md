@@ -936,3 +936,19 @@ normalization also moves inside the exact fixed native call. Selected84logical c
 native-read/access-refusal leaf. All failures and selector/sequencing corrections remain.
 This is isolated composition proof, not acceptance of the proposed public API or ADR.
 Factory/record closure/image ownership, formats/defaults/Canvas/input and migration remain open.
+
+## Partial neutral image contract proof
+
+[Contract543](../quality/2026-12-03-preview-image-contract.md) compiles nine public neutral
+limit/extent/lease types inside the existing537 experimental Application. Its lease surface
+uses Extent and ByteLength; dimensions are immutable facts on Extent, avoiding duplicate
+stored dimensions. Positive numeric validation and Int32 RGBA representability are structural
+constraints only, not final product defaults. Extent does not retain policy identity, so
+Observed construction must still recheck it against the same request policy above.
+
+The partial owner/factory proof passes163runtime conditions and19combined external compiler
+checks, with three omission controls and the original diagnostic-expectation failure retained.
+All435existing experimental Application files match537; production equivalence or complete
+IContentPreviewPort/outcome/adapter adoption is not claimed. These remaining types and their
+cross-field/provenance proof are next. Canvas/input/format/default/migration prerequisites
+remain, and this proposal/ADR is not accepted by the partial proof.

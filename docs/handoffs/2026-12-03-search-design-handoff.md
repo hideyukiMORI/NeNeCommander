@@ -1306,3 +1306,29 @@ Next compile the neutral public factories/record closure/image-copy-retirement/t
 proposal in isolation. Practical format/provider/default decisions, Canvas/physical input/IME
 and atomic migration remain open.0097proposed/536unfinished; continuous work remains active
 until hide Stop, all unfinished evidence/output retained. No new Preview or cleanup acceptance.
+
+## 15:15 JST partial neutral image contract
+
+[Contract543](../quality/2026-12-03-preview-image-contract.md) adds9public neutral image
+limit/extent/lease types to537's experimental Application; all435existing files match.
+This is not a copy-equivalence claim against production. The lease copies private pixels,
+uses exact destinations and one copy/dispose lock; aliases share one retirement.
+
+Four groups/163conditions pass, including64barrier-release trials(62copies/2refusals) without
+claiming guaranteed overlap or all schedules. Three one-file omission controls fail at the
+intended assertions. The unchanged canonical record-closure compiler proves18components
+before547's wrong private-field diagnostic expectation fails;548 corrects only that same
+probe to CS0122. Combined19compiler checks are accepted, never the original547overall result.
+
+549binds483source observations/12DLL pairs/1787unchanged productinputs, productdiff0. Independent
+550 finds no mandatory correction or false acceptance in this partial scope. All controls,
+original failures and diagnostics remain; no unrelated suite/benchmark/product gate runs.
+Current API source D:/NeNeCommander/evidence/search-preview-20261203/preview-image-contract-source-543.
+Current composed App remains app-cancellation-source-537 and has not adopted these types.
+
+Next implement/prove the complete neutral port, text/read policy, observation/count/content
+cross-validation and producer mapping. Extent stores facts rather than request-policy identity;
+the observed factory must recheck the same policy, with provisional resource ownership retained
+until successful result construction. Practical format/provider/default decisions, Canvas/
+physical input/IME and atomic migration remain open.0097proposed/536unfinished; continue until
+hide Stop, preserving all unfinished source/output. No new Preview or cleanup acceptance.
