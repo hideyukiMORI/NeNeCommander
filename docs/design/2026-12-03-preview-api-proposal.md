@@ -1,7 +1,8 @@
 # Shared preview API and ownership proposal — December 3, 2026
 
 Status: proposed engineering contract for Issue536/533/534 and ADR0097. This is a reviewable
-migration specification, not accepted product code or evidence that public APIs compile.
+migration specification, not accepted product code. Later sections bind isolated compiled
+APIs/native mappings and App613composition; final production adoption remains pending.
 It refines the [contract proposal](2026-12-03-search-contract-proposal.md) using isolated
 [App523](../quality/2026-12-03-search-terminal-notification.md). GitHub issues533/534/536 remain
 open with no comments when read on December3. No change to their requested scope is inferred.
@@ -75,7 +76,7 @@ where an exception originated. Foreign/default/unrequested or callback/cleanup c
 exceptions remain original faults. Resource retirement must finish before a typed Cancelled return.
 If cancellation and an independent fault coexist, the fault wins and remains observable.
 
-Current App523 does not prove that stricter contract: PumpLane consumes any OCE after its
+Historical App523 did not prove that stricter contract: PumpLane consumes any OCE after its
 active token is requested. This is a concrete migration gap, not permission to treat its
 broad catch as accepted cancellation proof. A targeted reproduction and typed-boundary
 correction precede final composition; do not silently add a token-only guard and claim the
@@ -299,3 +300,18 @@ empty read-handle lists are not measured retirement evidence. Independent source
 review requires no correction. App537/product remain unchanged. This supersedes the earlier
 root ProviderUnavailable grouping only in the proposed isolated contract; practical formats/
 defaults, Canvas/input and atomic migration/ADR acceptance remain open.
+
+## Neutral port adoption in the experimental window
+
+[App613](../quality/2026-12-03-preview-port-window.md) now atomically uses target599's
+public port/lease through the existing shared content owner and renderer. View facts contain
+only immutable text/counts/extent/refusal categories; native diagnostics and image ownership
+stay behind their boundaries. Fourteen actual-window processes prove48cases/211conditions,
+with two compiling ownership omissions and original reference failures retained.
+
+This supersedes the earlier statement that App537has not adopted the public API only for
+the current613experimental composition; product sources remain unchanged. Directory candidates
+currently receive fresh port admission, not a source-only no-I/O shortcut. Neutral receipts do
+not expose the old private native identity, and prior timing/live-memory claims are not
+transferred. Practical formats/defaults, Canvas/input and final production/ADR acceptance
+remain open. No successful evidence is repeated solely because the proof hooks/build changed.

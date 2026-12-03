@@ -1366,3 +1366,29 @@ Next atomically connect this neutral port/lease through the experimental owner/r
 Practical formats/defaults, Canvas/physical input/IME, final conformance and production
 migration remain open. Continue until hide Stop; preserve all unfinished536 artifacts and
 original failures.0097stays proposed; no new Preview or cleanup acceptance.
+
+## 17:15 JST neutral preview port in the actual window
+
+[App613](../quality/2026-12-03-preview-port-window.md) adopts the unchanged599port/lease
+through the existing content/Payload/renderer owners. Old private PreviewReadState and
+PixelLease are absent. View facts contain immutable text/counts/extent and closed refusals,
+with no lease/native identity/HRESULT. Source/generation/publication guards stay unchanged.
+
+14actual-window processes pass48cases/211conditions, including target refusal, typed/stale
+content, both-lane actions/Stop, cancellation/original faults and two post-read ownership
+failures.12processes on610are reused by exact relevant source/test correspondence;613adds
+proof hooks only. Native identity receipt correlation is no longer in the public projection
+and is not re-claimed from neutral counts/text. RetainedPixels is a momentary friend-only
+diagnostic, not a free/heap bound.
+
+Original609reference errors and two compiling ownership omission failures remain.617binds
+4726source observations/510exact imported599files/four clean builds/48DLL pairs,884unchanged
+App537inputs and1787unchanged productinputs.0owned App workers remain. Independent618accepts
+the scoped source/successful-result review; control615/audit617are root-reviewed.
+
+Current App: D:/NeNeCommander/evidence/search-preview-20261203/app-neutralport-source-613.
+No product, physical input, design or full-gate acceptance. Next settle practical formats
+and default policy against the refreshed533/534/536requirements (readback620; all still open,
+0comments). Continue until hide Stop. All unfinished536 sources/output and original failures
+remain. The handoff is condensed to current state; this report and per-unit quality records
+retain the historical sequence. No cleanup or new Preview acceptance.

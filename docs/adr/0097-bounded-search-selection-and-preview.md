@@ -1011,3 +1011,18 @@ empty read-handle lists are not measured retirement evidence. Independent source
 review requires no correction. App537/product remain unchanged. This supersedes the earlier
 root ProviderUnavailable grouping only in the proposed isolated contract; practical formats/
 defaults, Canvas/input and atomic migration/ADR acceptance remain open.
+
+## Neutral port adoption in the experimental window
+
+[App613](../quality/2026-12-03-preview-port-window.md) now atomically uses target599's
+public port/lease through the existing shared content owner and renderer. View facts contain
+only immutable text/counts/extent/refusal categories; native diagnostics and image ownership
+stay behind their boundaries. Fourteen actual-window processes prove48cases/211conditions,
+with two compiling ownership omissions and original reference failures retained.
+
+This supersedes the earlier statement that App537has not adopted the public API only for
+the current613experimental composition; product sources remain unchanged. Directory candidates
+currently receive fresh port admission, not a source-only no-I/O shortcut. Neutral receipts do
+not expose the old private native identity, and prior timing/live-memory claims are not
+transferred. Practical formats/defaults, Canvas/input and final production/ADR acceptance
+remain open. No successful evidence is repeated solely because the proof hooks/build changed.
