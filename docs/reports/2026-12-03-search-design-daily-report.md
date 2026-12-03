@@ -1036,3 +1036,24 @@ existing text outcomes and invoking no native decoder. Then resolve detector-der
 refusals/native expected-fatal policy before actual reader/host composition. Canvas URL and
 physical input/IME/final migration remain open. Continue until hide Stop; preserve all
 unfinished536 work/output and original failures. No cleanup or new Preview acceptance.
+## 13:02 JST pure content interpretation
+
+[Content routing461](../quality/2026-12-03-search-content-routing.md) implements the reviewed
+signature precedence in a pure same-span function.9groups/18650conditions pass, including
+18360single-byte prefix deviations under EOF/cap. Short nonempty exact PNG prefixes remain
+format-undetermined; full signature only selects required validation, never valid image.
+Non-PNG data retains exact existing strict text outcomes. Four controls detect intended
+mistakes; original462 CS8518 compile failure is retained and excluded from runtime proof.
+
+468binds910source observations/8sets, five clean builds/run binaries and1787accepted product
+inputs; product diff0,0owned processes. Decoder451/452 stays byte-identical; no original
+suite or benchmark repeats. Direct root review only, no independent verdict/mutation score.
+Current pure source is D:/NeNeCommander/evidence/search-preview-20261203/content-route-source-461;
+current composed source remains app-textstorage-source-452. No actual reader/native/host
+composition or product contract is accepted by the new routing result.
+
+Next derive PNG refusal types at their actual detector conditions and settle expected native
+failure versus original fatal exceptions with cleanup proof before composition. Canvas,
+physical input/IME, final API/provider/format/numeric policy and atomic migration remain open.
+Continuous work remains active until hide Stop; retain all unfinished536 sources/output and
+original failures. No cleanup or Preview acceptance.

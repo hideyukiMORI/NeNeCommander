@@ -8,6 +8,8 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 This proposal enables no production behavior and does not accept a visual design.
 
+The [pure content routing experiment](../quality/2026-12-03-search-content-routing.md) now proves the reviewed signature precedence without native calls:9groups/18650conditions and four targeted controls. Short PNG prefixes remain undetermined, full signatures require later validation and non-PNG text outcomes remain exact. Composed452 and product code stay unchanged; detector-derived image refusals/native failure policy still precede composition. This is experimental evidence, not API/format/default acceptance.
+
 ## Current prerequisite ledger — December3,10:53JST
 
 This ledger is the current reading of the accumulated evidence below. Historical sections

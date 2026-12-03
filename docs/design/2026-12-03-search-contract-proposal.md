@@ -134,8 +134,7 @@ The current fixture selects image reading by a filename callback. Do not migrate
 convention as the product format policy. Recommended direction: acquire one bounded payload
 through the same core, select interpretation from that observed payload, then return one
 closed result; no reopen, independent text/image reader or retry as another format after a
-positively malformed admitted image. This recommendation has no implemented classifier proof
-yet. An empty EOF is valid empty text. A nonempty1–7byte exact PNG-signature prefix reports
+positively malformed admitted image. The later [pure routing461 experiment](../quality/2026-12-03-search-content-routing.md) proves this decision table without native calls; actual reader/image/host composition remains pending. An empty EOF is valid empty text. A nonempty1–7byte exact PNG-signature prefix reports
 an incomplete signature with format still undetermined, under either EOF or byte cap; do not
 call it a positively identified damaged PNG/image. A complete8byte signature selects only
 the PNG validator; its malformed data, unsupported variant and limit remain distinct, with
@@ -192,7 +191,6 @@ invented. Physical input/IME, clipboard, accessibility/DPI/localization and publ
 remain acceptance work. Detail538's lazy metadata/animation/timezone contract is separate;
 this proposal does not claim it is implemented or silently substitute content bytes for it.
 
-This unit is source/evidence reconciliation only. No new runtime tests, benchmark, build,
+The original proposal unit is source/evidence reconciliation only. It selects no runtime tests, benchmark, build,
 product source, dependency, CI or Preview is selected. All unfinished536 work and original
-failures remain retained. Next concrete technical unit: define and exercise one same-buffer
-content classifier and closed refusals in isolation, after reviewing this proposal.
+failures remain retained. Pure same-buffer routing461 is now proved separately. Next derive closed image refusals and reviewed native expected/fatal behavior at their actual boundaries before composing the replacement.
