@@ -126,3 +126,24 @@ Only that method is rerun: one case passes with no skip; normal build has zero w
 rechecks all nine unchanged production DLL consumer pairs.236unchanged709cases plus this one
 717case support the same237current-case total. The original weaker709execution remains;
 this is a test-strength correction, not a production fix or a repeat of the entire suite.
+
+## Current selection context — 21:03 JST
+
+Isolated candidate723 captures panes, immutable settings and input ownership in one internal
+SelectionContext. Three source files change from704; all tests and other sources remain
+exact. Capture stays after external result enumeration and immediately before the same
+state qualification. The context is not cached and adds no owner or dispatcher.
+
+723 restores/formats/builds with zero warnings/errors and passes18 directly affected owning
+MSTests with0skips.724 reuses the exact713 compatibility executable against723's actual DLLs:
+21cases/98conditions pass, including reentrant publication, fresh panes and final stale action
+refusal. Canonical MetricAnalysis now reports two findings in503sources: CommanderSession
+373/300logical lines and HandleAsync13/10cognitive. The five argument-count findings are
+resolved;91unresolved invocation observations remain. Metrics exit1 is retained, not green.
+
+Readback725 binds every788current input, the exact three-file delta, five consumer DLL pairs,
+950unchangedApp692 inputs and1787unchanged product inputs. Current full window remains692.
+The next work is a coherent source migration, separating named coordination responsibilities
+while retaining one SelectionSession and the existing action routes. No native/image matrix,
+full gate or product execution was repeated for this context-only preparation. Exact commands
+and exits remain in selection-context-stages-723/724.json under the existing evidence root.

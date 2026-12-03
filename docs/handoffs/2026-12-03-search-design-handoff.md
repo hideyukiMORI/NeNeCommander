@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at20:35JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at21:03JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -114,16 +114,17 @@ conformance/source/test/threat/graph migration is still pending. Original failur
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Isolated Application source preparation is now704 with actual project/compiler settings;
+2. Isolated Application source preparation is now723 (immutable context over704) with actual project/compiler settings;
    full App692 is still the composed experimental window. Read the new
    [quality record](../quality/2026-12-03-selection-model-preparation.md) and audit715.
-   237MSTest/21compatibility cases/30compiler probes and preview model boundaries pass.
-   Preserve original697–713failures and all sources. Next address the seven measured CS-013
-   findings: immutable current-selection context for the five5/6-argument methods, then
-   CommanderSession ownership/dispatch separation (365lines, cognitive13). Preserve capture
-   after external enumeration and final immediate admission.91unresolved invocation
-   observations remain. Independent review720 accepts this bounded preparation; closing record save follows. No production
-   adoption, Canvas/input or ADR acceptance is inferred.
+   704's prior237MSTest/30compiler/model proof retains its original scope.723 passes18affected
+   MSTests;724passes21compatibility cases/98conditions.725binds788inputs, three source changes,
+   five consumer pairs and unchangedApp692/product. Five argument findings are resolved;
+   CommanderSession remains373/300lines and HandleAsync13/10cognitive, with91unresolved calls.
+   Continue coherent source migration and coordination separation without a second state owner
+   or dispatcher. Preserve capture after enumeration and immediate final action admission.
+   Publish the85-file documentation branch as Draft; actual remote confirmation remains pending.
+   hide's21:02feedback prioritizes usable integration over further fragmented experiments.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).
@@ -153,3 +154,13 @@ Independent read-only review720 verifies the current/original source and consume
 713 adaptations and717 test-strength correction, with no additional mandatory correction.
 All seven CS-013 findings and91unresolved observations remain explicit. No build/test reruns
 occur for review. Normal document save precedes the next context/ownership preparation.
+
+## Current execution instruction — 21:04 JST
+
+hide explicitly directs that already-established guarantees must not be proved again without
+a changed input or contract that invalidates them. Explain that lost guarantee before any
+additional verification; otherwise reuse the accepted result. Do not add tests or independent
+reviews when existing affected proof is sufficient. Consolidate implementation, verification
+and records into coherent units, prioritizing product integration over fragmented experiments.
+This applies to the continuing536work and preserves existing quality thresholds. Publication
+starts no product tests.

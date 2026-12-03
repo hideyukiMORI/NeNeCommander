@@ -1,7 +1,7 @@
 # Search design daily report — December 3, 2026
 
-Status: paused on hide request at07:19JST. Issue536 remains open and
-ADR0097 proposed. See the [December2 report](2026-12-02-search-design-daily-report.md) for
+Status: active. The07:19pause was superseded by hide's later resume instruction.
+Issue536 remains open and ADR0097 proposed. See the [December2 report](2026-12-02-search-design-daily-report.md) for
 accepted604 integration and prior search host, settings, shared preview and numeric evidence.
 
 ## Text boundary increment
@@ -1613,3 +1613,24 @@ Independent read-only review720 verifies the current/original source and consume
 713 adaptations and717 test-strength correction, with no additional mandatory correction.
 All seven CS-013 findings and91unresolved observations remain explicit. No build/test reruns
 occur for review. Normal document save precedes the next context/ownership preparation.
+
+## 21:03 JST current context and publication checkpoint
+
+Candidate723 replaces five oversized argument bundles with one immutable current selection
+context, preserving capture after external enumeration and immediate final admission.18owning
+MSTests and21compatibility cases/98conditions pass;503-source metrics retain two Commander
+findings and91unresolved observations.725binds788inputs, three changed source files, fiveDLL
+pairs and unchanged App692/product inputs. See the existing model-preparation quality record.
+
+hide asks about publication and notes that experimentation has delayed usable integration.
+Product607/610and closing documents are already on main; this search document branch had
+only local commits. Its85Markdown files are now prepared for normal push and a Draft PR.
+Experimental source/build artifacts remain explicitly local D evidence, outside this document
+PR. Actual publication must be confirmed by the remote ref/PR, not this prospective record.
+Prioritize coherent product migration using existing proof, with new tests limited to changed
+boundaries. Keep the one-state-owner/action-route invariants and pending Canvas/input work.
+
+At21:04hide clarifies that redundant proof, not quality, is the problem: a successful guarantee
+is reused unless a concrete changed input/contract invalidates it. Additional tests/reviews
+need that reason. Consolidate implementation and evidence; prioritize usable integration.
+No product verification is added for this document publication.
