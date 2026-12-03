@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at20:03JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at20:35JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -102,17 +102,28 @@ stubs forward existing sizes without adding arbitrary-length validation. Indepen
 no mandatory correction. CurrentApp692/port690 supersedes679/659only at those two native files;
 final product placement/conformance, Canvas/input and ADR acceptance remain pending.
 
+[Application704](../quality/2026-12-03-selection-model-preparation.md) is isolated compiler/model
+preparation, separate from current fullApp692. Audit715 matches787current/511original inputs,
+950unchangedApp692/1787product inputs and9DLLconsumer pairs, with0workers. Selected237MSTest,
+21compatibility cases/98conditions,30external compiler probes and714preview-model boundaries
+pass. Seven CS-013 findings and91unresolved invocation observations remain; final custom
+conformance/source/test/threat/graph migration is still pending. Original failures remain.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Read the [migration plan](../design/2026-12-03-search-migration-plan.md). Independent plan
-   review688corrected SEC-014/PNG wording; native690/692now closes only the two-call generated
-   buffer preparation. Begin isolated Application selection/ranking source shapes under actual
-   repository compiler/language rules, keeping692/690and original679/659as baselines. Preserve
-   async initial-paint ownership and remove proof-only dependencies during final migration.
-   Reuse unrelated unchanged native/image/performance evidence; no product activation follows.
+2. Isolated Application source preparation is now704 with actual project/compiler settings;
+   full App692 is still the composed experimental window. Read the new
+   [quality record](../quality/2026-12-03-selection-model-preparation.md) and audit715.
+   237MSTest/21compatibility cases/30compiler probes and preview model boundaries pass.
+   Preserve original697–713failures and all sources. Next address the seven measured CS-013
+   findings: immutable current-selection context for the five5/6-argument methods, then
+   CommanderSession ownership/dispatch separation (365lines, cognitive13). Preserve capture
+   after external enumeration and final immediate admission.91unresolved invocation
+   observations remain. Independent review720 accepts this bounded preparation; closing record save follows. No production
+   adoption, Canvas/input or ADR acceptance is inferred.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).
@@ -131,3 +142,14 @@ No current cleanup approval hold exists. All536work is unfinished, so preserve e
 source, output, unique failure and fixture/link. Completed task cleanup requires the full
 path/retention/integration/active-reference checks first; no cleanup is attempted here.
 Use one current agent for implementation and read-only independent review when necessary.
+
+Root test review strengthens one cancellation/Stop MSTest in717: observe the real scripted
+launcher and use a fresh pending action for each branch. One selected case passes;718binds
+only that changed input out of787 and nine unchanged consumer pairs.236unchanged709cases plus
+this717case support237current cases. Original709/715remain retained with their historical
+source scope;713/711/714production evidence stays exact and reusable.
+
+Independent read-only review720 verifies the current/original source and consumer bindings,
+713 adaptations and717 test-strength correction, with no additional mandatory correction.
+All seven CS-013 findings and91unresolved observations remain explicit. No build/test reruns
+occur for review. Normal document save precedes the next context/ownership preparation.

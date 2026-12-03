@@ -128,3 +128,17 @@ final product placement/conformance, Canvas/input and ADR acceptance remain pend
 The first interop preparation in the continuation list is now complete within that isolated
 scope. Next prepare Application selection/ranking source shapes under actual compiler rules;
 retain692as current source and previous baselines. No full product conformance is inferred.
+
+## Application compiler/model preparation
+
+[Candidate704](../quality/2026-12-03-selection-model-preparation.md) now uses actual Application/
+Domain project and root compiler settings. Selected237MSTest,21compatibility cases/98conditions,
+30external compiler probes and preview model boundaries pass, with exact audit715 bindings.
+FullApp692 remains unchanged. This is a partial source-shape preparation, not final adoption.
+
+The next concrete work is an immutable selection context containing current panes, settings
+and input ownership to resolve five5/6-parameter methods without moving capture before external
+enumeration. Then separate CommanderSession selection orchestration while preserving its one
+canonical immediate dispatch path; it currently measures365logical lines and cognitive13.
+All seven findings and91unresolved invocation observations remain in714. Further CS-014/source/
+conformance and owning-test migration remains necessary even after these measured fixes.

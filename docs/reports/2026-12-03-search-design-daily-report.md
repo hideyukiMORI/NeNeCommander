@@ -1581,3 +1581,35 @@ Selected native690/691actual acquisition/retirement count89 includes9direct buff
 references separately from80decoder counters. App5cases/13conditions are separate. Three
 clean builds and both actual-window processes preserve original sources/failures; no broad
 parser/text/performance suite is repeated. Next isolated source-shape preparation.
+
+## 20:35 JST isolated Application model preparation
+
+[Model preparation](../quality/2026-12-03-selection-model-preparation.md) moves the current
+Application experiment under actual product compiler/project settings. Original697 reports
+602 diagnostic locations.704 builds cleanly after splitting/documenting selection types,
+closing the result-status hierarchy, making outcomes explicit, adding required argument guards
+and adopting compiler-required expression/lock forms. Main and full App692 remain unchanged.
+
+709 passes237 MSTest cases/0skips (212 existing,25 new).713 passes21 current compatibility
+cases/98conditions;711 passes30 external compiler probes for four roots.714 accepts2565
+producer model observations, refuses12 bad combinations and passes32 tail cases.715 binds787
+current inputs,511 original697,950 unchanged App692 and1787 product inputs;9 consumer DLL
+pairs match and0 owned workers remain. The original compiler/format/command-length/test-name/
+MSTest/XML-reference/obsolete-cancellation attempts remain, with exact corrections in quality.
+
+Seven measured structural findings remain: CommanderSession365/300 logical lines and13/10
+cognitive score; five SelectionSession methods have5/6 parameters against4.91 unresolved
+invocation observations are disclosed. Next capture selection context without changing fresh
+qualification, then split Commander orchestration. No final conformance, native input, design,
+product or ADR0097 acceptance follows. Continue until hide stops; unfinished536 remains.
+
+Root test review strengthens one cancellation/Stop MSTest in717: observe the real scripted
+launcher and use a fresh pending action for each branch. One selected case passes;718binds
+only that changed input out of787 and nine unchanged consumer pairs.236unchanged709cases plus
+this717case support237current cases. Original709/715remain retained with their historical
+source scope;713/711/714production evidence stays exact and reusable.
+
+Independent read-only review720 verifies the current/original source and consumer bindings,
+713 adaptations and717 test-strength correction, with no additional mandatory correction.
+All seven CS-013 findings and91unresolved observations remain explicit. No build/test reruns
+occur for review. Normal document save precedes the next context/ownership preparation.

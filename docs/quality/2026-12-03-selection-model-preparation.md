@@ -1,0 +1,128 @@
+# Selection model and compiler preparation — December 3, 2026
+
+Status: bounded engineering preparation for Issue 536/533/534 and proposed ADR-0097.
+Candidate 704 is an isolated Application assembly and owning test project. The complete
+experimental window remains App 692 with port 690; product main remains unchanged.
+Final source ownership, syntax/conformance, test/threat migration, design and physical input
+remain prerequisites for adoption. This record does not accept the substantial feature.
+
+## Invariant and canonical mechanism
+
+The existing SelectionSession remains the sole palette/context/picker state owner. A result
+or action must retain its exact source, query, result and candidate references, with fresh
+pane/settings/input qualification after external enumeration and again before dispatch.
+Cancellation retains pending ownership until the host completes drain; Stop is terminal.
+The existing PreviewImageLease owns one private RGBA copy and serializes copying/retirement.
+
+## Source changes and compiler evidence
+
+Original 697 copies App 692 Application source into the existing product project shape with
+exact Domain source, project/lock files and root compiler/package settings. Its first actual
+Release build reports 602 unique diagnostic locations: formatting, missing public XML and
+adopted style/argument rules. These are experimental migration gaps, not main regressions.
+
+704 splits candidate, query, result and lifecycle types into their matching files, renames
+SelectionSession/State/Closed files to their actual types, supplies meaningful public contracts
+and uses private constructors with internal canonical factories for the newly split models.
+SelectionResultStatus becomes a closed reference-record hierarchy. Callers state the outcome
+explicitly; a limit cannot carry partial candidates. Known status copies preserve value
+equality, while equal candidate copies still cannot acquire reference-based authority.
+
+Required public argument guards precede state use. Analyzer-driven expression/collection
+forms preserve capture before fresh qualification. The intermediate List is copied again
+into the private candidate array; the caller's ICollection.CopyTo cannot retain that final
+array. PreviewImageLease uses System.Threading.Lock and ObjectDisposedException.ThrowIf;
+its copy-size/disposal precedence and ownership remain explicit. ThrowIf supplies the runtime
+type as ObjectName; the contract and tests require the exception kind and no-write behavior,
+not the former short ObjectName text.
+
+There are 32 Application source-path differences from 697, including splits and renames.
+Unrelated formatter changes to DisplayPreferences and the two pane interaction types are
+restored exactly. 704 and 709 build the actual Application/Domain and MSTest projects with
+zero warnings/errors, locked dependencies and unchanged analyzer policy. This establishes
+compiler acceptance, not complete custom conformance.
+
+## Selected proof
+
+| Proof | Result and boundary |
+| --- | --- |
+| Actual MSTest 709/717 | 237 current cases accepted, 0 failed/skipped: 236 unchanged cases from709 plus one strengthened case from717; 212 existing directly affected palette/scope cases and25new result/null-argument/image-lifetime cases. Existing consumer changes replace whole type/property identifiers only; original assertions remain. |
+| Current compatibility 713 | 21 cases / 98 conditions: four source captures/actions, A-B-A source/query identity, reentrant enumeration/publication, fresh panes, collection aliases, legacy palette/context, pending freeze, final stale/settings refusal, cancellation/Stop and typed/original failures. Caller-driven completion does not prove actual lane drain. |
+| External compiler 711 | Exact canonical RecordClosureCompiler/Probe engines inspect the actual DLLs: four roots, 12 expected concrete-derivation rejections and 18 permitted abstract/known-copy compilations. This selected runner is not the canonical four-assembly gate. |
+| Preview model 714 | Unchanged external proof programs accept all 2,565 producer content observations, reject all 12 invalid count/display combinations and accept 32 maximal-tail/CR cases against the new DLL. These are model factories, not native I/O provenance. |
+| Source/binary audit 715 | All 787 current inputs, 511 original 697 inputs, 950 unchanged App 692 inputs and 1,787 product inputs match. Nine actual DLL consumer pairs match; product diff is 0 and owned worker count is 0. |
+
+Image tests prove exact private copies, untouched wrong-size/disposed destinations, retained
+consumer bytes and complete-copy-or-no-write outcomes after a common release barrier. They
+do not force a mid-copy interleaving or establish latency/native memory bounds. The preserved
+console compatibility source still needs migration into final owning MSTest tests.
+
+## Residual structural findings
+
+The unmodified canonical MetricAnalysis engine measures all 502 isolated Application C#
+files. It reports seven findings and 91 unresolved invocation observations, all retained:
+
+- CommanderSession: 365 logical type lines against 300, and HandleAsync cognitive score 13
+  against 10.
+- SelectionSession: ChangeQuery and Publish have five parameters; CanBegin, Begin and
+  CanPreview have six against the four-parameter limit.
+
+The next unit should capture current panes, settings and input ownership in one immutable
+selection context, preserving capture order and fresh qualification. Then separate the
+Commander selection orchestration by responsibility without a second state owner/dispatcher.
+This measurement is not a claim that the remaining source satisfies every custom rule.
+
+## Retained failures and corrections
+
+- 697 retains the original compiler failures. 698 removes the public XML gaps but its
+  formatter include selected no files; 700's per-file command exceeded Windows command
+  length before formatting started; 701's directory include also changed no files.
+- 702 formats the isolated project and exposes the remaining lease ThrowIf rule and nine
+  whitespace diagnostics. 703 fixes ThrowIf; 704 completes whitespace and builds cleanly.
+- 705's attempted test rename collides with the existing pane SelectionSessionTests. 706
+  retains the legacy palette test class name and replaces whole type identifiers only.
+- 708 retains new-test compile failures from treating Assert.IsNotNull as a returned value
+  and style diagnostics. 709 uses typed assertions and valid byte-array forms; test intent
+  is unchanged.
+- 710's project-reference regex consumed two XML reference elements. 712 fixes references
+  structurally but exposes obsolete 230 caller cancellation semantics. 713 imports the
+  exact current 692 checks/fakes and CancelAndComplete helper before the mandatory status/
+  factory adaptation. No assertion is removed to make that failure pass.
+
+All source attempts, logs, original failures and outputs remain under the existing D evidence
+and output roots. Unfinished Issue 536 work is retained; no cleanup is selected.
+
+## Commands and permanent evidence
+
+Permanent root: D:/NeNeCommander/evidence/search-preview-20261203.
+Generated root: D:/NeNeCommander/outputs/search-preview-20261203.
+The source/preparation/run scripts and JSON stages 697–715 retain exact arguments, timestamps,
+exit codes and paths. Representative owning commands, run in application-shape-source-704:
+
+```powershell
+dotnet restore src/NeNeCommander.Application/NeNeCommander.Application.csproj --locked-mode
+dotnet build src/NeNeCommander.Application/NeNeCommander.Application.csproj -c Release --no-restore -nr:false
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+```
+
+These use UseArtifactsOutput=true, the recorded D ArtifactsPath and
+UseSharedCompilation=false. The selected test DLL runs with the exact class filter in
+application-tests-selection-709.json and a retained TRX. Selected external compiler and model
+commands are in selection-closure-stages-711.json and application-shape-extra-stages-714.json.
+The latter intentionally contains metrics exit 1 for retained findings; it is not all-green.
+Final correspondence is application-shape-readback-715.json plus the single-test supplements718/718b. Independent read-only review720 verifies the source/binary/result bindings and717correction, finding no additional mandatory correction within this bounded preparation.
+No builds or successful unchanged tests are repeated for review.
+
+## Root test-strength correction
+
+Root review found that the new cancellation/Stop MSTest observed directory reads without
+observing the file launcher, and reused an already-consumed pending action for Stop.713 already
+proved the stronger behavior, but the migrated owning test also needs it.717 retains the
+ScriptedFileLauncher and independently creates a fresh admitted action for each cancellation
+and Stop branch, asserting zero launcher targets as well as unchanged read counts.
+
+Only that method is rerun: one case passes with no skip; normal build has zero warnings/errors.
+718 proves exactly one changed source among787inputs, retains the original709file by hash and
+rechecks all nine unchanged production DLL consumer pairs.236unchanged709cases plus this one
+717case support the same237current-case total. The original weaker709execution remains;
+this is a test-strength correction, not a production fix or a repeat of the entire suite.
