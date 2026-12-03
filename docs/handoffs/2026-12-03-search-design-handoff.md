@@ -798,3 +798,23 @@ inputs still equalmain. Keep original failures and all unfinished536work/output.
 Next examine remaining native/resource and complete-pipeline bounds using these measured
 costs; no speculative row cache/pool is added. Canvas endpoint is still pending.0097proposed,
 536open; no production search/new Preview/cleanup. Continue until hide Stop.
+
+## Held-path buffer prerequisite study — December 3, 09:47 JST
+
+Isolated389/390/391 studies the large two-buffer allocation in the unchanged native path
+observer. Original389 fails in the long-path fixture opener and remains. Corrected390
+proves actual native behavior but fixed512 sizing raises long-path latency. Expected-length
+391 preserves the exact DOS/GUID boundary while reducing per-Require median allocation
+from132736 to2784bytes at240characters and143296 to20384at2000. Five successful native
+processes pass58conditions each and retain1620timing/allocation observations. No uniform
+speedup or complete-lease improvement is claimed.
+
+Readback393 verifies30source observations,1782exact accepted product/tool inputs plus one
+proved Git line-ending conversion,15DLL consumer pairs and0owned executables. Original392
+hash failure and all earlier failures remain. Product diff to main stays empty. See
+[allocation study](../quality/2026-12-03-path-observation-allocation.md).
+
+Next is a separate focused product Issue for this canonical adapter, with deterministic
+native-return boundaries, actual chain/artifact consumers, selected coverage/mutation and
+direct review before integration. Search536/ADR0097 and design/physical-input acceptance
+remain unfinished. All D sources/results/fixtures are retained; no cleanup hold remains.
