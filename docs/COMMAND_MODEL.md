@@ -167,7 +167,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 | settings persistence and atomic complete-document write | `ISettingsStore` boundary coordinated by `SettingsSession` |
 | immediate interface language | `InterfaceLanguageSelection` through the existing settings modal/queue; the window-owned `ViewTextResources` applies the current choice to its sole explicit MRT context and existing localized controls, retaining the original System qualifier (ADR-0086, ADR-0088) |
 | settings modal ownership and intent routing | `CommanderSession` over `DualPaneSession` and `SettingsSession` |
-| palette/context selection state, admission, and qualified validation | `CommandPaletteSession` with the surface/group metadata in `CommandCatalog` (ADR-0091) |
+| palette/context selection state, admission, and qualified validation | `SelectionSession` with the surface/group metadata in `CommandCatalog` (ADR-0091) |
 | synchronous context acquisition and dispatch of a validated palette/context intent | `CommanderSession`; `CommandContextRequest` only derives the qualified target/surface (ADR-0091) |
 | address-editor state, admission, and submission validation | `AddressEditorSession` |
 | applied pane name filter and visible membership | `PaneState.NameFilter` and `PaneReducer.ApplyNameFilter`, over the existing loaded listing (ADR-0094) |
@@ -193,7 +193,7 @@ A new row requires an accepted ADR. Replacing a row is one migration: the old me
 ## Context surfaces and native invocation (ADR-0091)
 
 The palette, item context and folder context are closed CommandSurface cases over
-one CommandPaletteSession, CommandCatalog and CommanderSession dispatch path.
+one SelectionSession, CommandCatalog and CommanderSession dispatch path.
 CommandContextRequest derives a qualified pane interaction and surface without
 effects. CommanderSession validates current ownership, synchronously applies that
 interaction through the existing pane reducer, and captures the actual new endpoints
@@ -309,3 +309,15 @@ renders these once, preserves each target/artifact state, and never turns Skip,
 uncertainty or successful selective deletion into whole-root transfer/deletion.
 Progress still identifies the original requested root. No second executor, journal,
 verification path, deletion engine, operation scope or presentation decision is added.
+
+## Draft search coordination — Issue 536
+
+The draft implementation extends the existing selection owner with picker source/query/result
+and pending/cancelling/stopped states. CommanderSession.Selection exposes the one composed
+CommanderSelectionCommands coordinator for current observation and qualified transitions.
+That coordinator owns no mutable selection state and performs no file/action dispatch.
+CommanderSession.CompleteSelectionAsync retains the only final action route: consume the exact
+pending action, qualify current panes/settings/input, then immediately enter the existing
+command/pane/history/bookmark route without an intervening await or external callback.
+The old palette owner is replaced atomically; its existing palette/context surface remains.
+This foundation does not add a search entry key or activate the unfinished picker view.

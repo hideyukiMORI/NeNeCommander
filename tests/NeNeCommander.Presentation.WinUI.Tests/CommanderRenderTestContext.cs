@@ -19,7 +19,7 @@ internal static class CommanderRenderTestContext
             new PaneScopeOwners(new AddressEditorSession(),
                 new LocationsSession(new PendingDriveCatalog(), new PendingWslDistributionCatalog()),
                 new PaneFilterSession()),
-            new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
+            new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
         CommanderSession session = new(panes, settings, scopes, new CommanderBookmarkCommands(panes, settings));
         return session.Current;
     }

@@ -1,0 +1,183 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Preview;
+using NeNeCommander.Application.Sessions;
+using NeNeCommander.Presentation.WinUI.Selection;
+
+namespace NeNeCommander.Presentation.WinUI.Tests;
+
+/// <summary>Proves exact selection authority and resource drain through the real migrated host.</summary>
+[TestClass]
+public sealed class CommanderSelectionHostTests
+{
+    /// <summary>Proves query A-B-A creates new authority while retaining one captured source.</summary>
+    [TestMethod]
+    public async Task QueryWhenTextReturnsToPriorValueRejectsOldResultsAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        SelectionPickerOpen initial = context.Open();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults oldResults = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        PaneSelectionCandidate oldCandidate = Assert.IsInstanceOfType<PaneSelectionCandidate>(oldResults.Candidates[0]);
+        SelectionPickerOpen changed = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Query(initial, "beta")));
+        SelectionPickerOpen returned = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Query(changed, string.Empty)));
+        Assert.AreSame(initial.Source, returned.Source);
+        Assert.AreNotSame(initial.Query, returned.Query);
+        Assert.IsFalse(context.Dispatcher.Invoke(() => context.Host.SelectPreview(initial, oldResults, oldCandidate)));
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.AreSame(returned.Query, results.Query);
+        Assert.AreSame(oldCandidate, results.Candidates[0]);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.HasCount(0, context.Port.Requests);
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>Proves Stop waits for prepared native presentation before retirement and finalization.</summary>
+    [TestMethod]
+    public async Task StopAsyncWhenImagePreparationHeldWaitsAndRetiresWithoutAttachmentAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        PreviewImageLease? pixels = null;
+        context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out pixels));
+        TaskCompletionSource<IPreviewImagePresentation> prepared = new();
+        using SelectionTestImagePresentation presentation = new();
+        context.Renderer.Prepare = _ => prepared.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Renderer.Inputs.Count == 1);
+        Task stopping = context.Stop();
+        Assert.AreSame(stopping, context.Stop());
+        Assert.IsFalse(stopping.IsCompleted);
+        Assert.AreEqual(0, context.Finalizations);
+        Assert.IsTrue(context.Port.Tokens[0].IsCancellationRequested);
+        prepared.SetResult(presentation);
+        await context.Dispatcher.CompleteAsync(stopping);
+
+        Assert.AreEqual(0, presentation.Attachments);
+        Assert.AreEqual(1, presentation.Disposals);
+        Assert.AreEqual(1, context.Finalizations);
+        Assert.IsNotNull(pixels);
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => pixels.CopyTo(new byte[4]));
+        Assert.IsNull(context.Host.CurrentPreview);
+        Assert.IsFalse(context.Pane.HasOwnedWork);
+    }
+
+    /// <summary>Proves an image is already owned when native attachment reenters movement.</summary>
+    [TestMethod]
+    public async Task SelectPreviewWhenAttachmentMovesPaneRetiresBeforeReplacementAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        PreviewImageLease? pixels = null;
+        context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out pixels));
+        using SelectionTestImagePresentation presentation = new();
+        context.Renderer.Prepare = _ => Task.FromResult<IPreviewImagePresentation>(presentation);
+        presentation.Attached = () => Assert.IsTrue(context.Host.Ordinary(UserIntent.MoveNext, context));
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => presentation.Disposals == 1);
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+        Assert.IsNull(context.Host.CurrentPreview);
+        Assert.IsNotNull(pixels);
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => pixels.CopyTo(new byte[4]));
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.AreEqual(1, presentation.Attachments);
+        Assert.AreEqual(1, presentation.Disposals);
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>Proves selected dispatch stays behind an old pane read and consumes one exact candidate.</summary>
+    [TestMethod]
+    public async Task SubmitWhenPriorPanePreviewHeldWaitsThenDispatchesOnceAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        TaskCompletionSource<ContentPreviewReadOutcome> read = new();
+        context.Port.Read = (_, _) => read.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+        SelectionPickerOpen open = context.Open();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        SelectionCandidate candidate = results.Candidates[0];
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, candidate, context)));
+        _ = Assert.IsInstanceOfType<PendingSelectionAction>(context.Host.State);
+        Assert.HasCount(0, context.Launcher.Requests);
+        Assert.IsFalse(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, candidate, context)));
+        read.SetResult(ContentPreviewReadOutcome.Cancelled());
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        _ = Assert.IsInstanceOfType<SelectionClosed>(context.Host.State);
+        Assert.HasCount(1, context.Launcher.Requests);
+        Assert.AreSame(Assert.IsInstanceOfType<PaneSelectionCandidate>(candidate).Entry.Path, context.Launcher.Requests[0]);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+    }
+
+    /// <summary>Proves Escape revokes pending dispatch while both lanes finish their actual work.</summary>
+    [TestMethod]
+    public async Task EscapeWhenSubmissionDrainingPreventsLaunchAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        TaskCompletionSource<ContentPreviewReadOutcome> read = new();
+        context.Port.Read = (_, _) => read.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+        SelectionPickerOpen open = context.Open();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Escape(context)));
+        read.SetResult(ContentPreviewReadOutcome.Cancelled());
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        _ = Assert.IsInstanceOfType<SelectionClosed>(context.Host.State);
+        Assert.HasCount(0, context.Launcher.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+    }
+
+    /// <summary>Proves content faults become terminal observations and do not skip finalization.</summary>
+    [TestMethod]
+    public async Task StopAsyncWhenPreviewAndFinalizeFaultRetainsBothOriginalsAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        InvalidOperationException readFailure = new("Read defect.");
+        OperationCanceledException finalizeFailure = new("Unexpected finalizer cancellation.");
+        InvalidOperationException secondReadFailure = new("Second read defect.");
+        TaskCompletionSource<ContentPreviewReadOutcome> reading = new();
+        reading.SetException([readFailure, secondReadFailure]);
+        context.Port.Read = (_, _) => reading.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Host.PreviewFailure is not null);
+        int finalizations = 0;
+        Task stopping = context.Dispatcher.Invoke(() => context.Host.StopAsync(() =>
+        {
+            finalizations++;
+            throw finalizeFailure;
+        }));
+        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(stopping));
+
+        CollectionAssert.AreEquivalent(new Exception[] { readFailure, secondReadFailure, finalizeFailure }, actual.Flatten().InnerExceptions);
+        Assert.AreEqual(1, finalizations);
+        Assert.HasCount(1, context.Defects);
+        Assert.IsFalse(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+    }
+
+    /// <summary>Proves a failing renderer releases producer pixels before its exact failure reaches Stop.</summary>
+    [TestMethod]
+    public async Task StopAsyncWhenPreparationFaultsRetiresProvisionalPixelsAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        InvalidOperationException failure = new("Prepare defect.");
+        PreviewImageLease? pixels = null;
+        context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out pixels));
+        context.Renderer.Prepare = _ => throw failure;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Host.PreviewFailure is not null);
+        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+
+        Assert.AreSame(failure, actual.Flatten().InnerExceptions.Single());
+        Assert.IsNotNull(pixels);
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => pixels.CopyTo(new byte[4]));
+        Assert.AreEqual(1, context.Finalizations);
+    }
+}

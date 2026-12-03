@@ -226,7 +226,11 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// </summary>
     private async Task RenderAfterAsync(Task<CommanderSnapshot> work)
     {
-        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
+        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () =>
+        {
+            RenderSession(_session.Current);
+            return Task.CompletedTask;
+        });
         RenderSession(snapshot);
     }
 
@@ -247,7 +251,11 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             }
         }
         Task<CommanderSnapshot> work = _session.HandleAsync(intent, this, cancellationToken);
-        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
+        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () =>
+        {
+            RenderSession(_session.Current);
+            return Task.CompletedTask;
+        });
         PaneSide? focusSide = _pointerMapper.ObserveResult(intent, before, after);
         RenderSession(after);
         ReturnPointerFocus(focusSide);
@@ -497,7 +505,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             { WindowAdjustment: WindowAdjustmentOpen } => KeyboardContext.WindowAdjustment,
             { KeyboardHelp: KeyboardHelpOpen } => KeyboardContext.KeyboardHelp,
             { Locations: not LocationsClosed } => KeyboardContext.Locations,
-            { CommandPalette: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
+            { Selection: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
             _ when CommandPaletteOverlay.Visibility == Visibility.Visible => KeyboardContext.CommandPalette,
             _ when _themePicker.IsOpen => KeyboardContext.CommandPalette,
             _ when SettingsOverlay.Visibility == Visibility.Visible => KeyboardContext.Settings,

@@ -32,7 +32,7 @@ public sealed class OtherPaneNavigationScopeTests
         ScriptedDriveCatalog drives = new();
         ScriptedWslDistributionCatalog wsl = new();
         SettingsSession bookmarkSettings = new(new ScriptedSettingsStore(SettingsReadOutcome.Absent()), SettingsReadOutcome.Absent(), static _ => { });
-        CommanderSession session = new(fixture.Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(drives, wsl), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(fixture.Panes, bookmarkSettings));
+        CommanderSession session = new(fixture.Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(drives, wsl), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(fixture.Panes, bookmarkSettings));
         DirectoryListing listing = DualPaneSessionTestContext.Listing(@"C:\source", ("source.txt", DirectoryEntryKind.File));
         left.Enqueue(DirectoryReadOutcome.Succeeded(listing, null));
         _ = await session.NavigateAsync(PaneSide.Left, listing.Location, CancellationToken.None);

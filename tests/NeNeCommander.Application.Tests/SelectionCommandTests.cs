@@ -34,7 +34,7 @@ public sealed class SelectionCommandTests
         for (int index = 0; index < commands.Length; index++)
         {
             CommanderSnapshot opened = await session.HandleAsync(UserIntent.OpenCommandPalette, new RecordingCommanderObserver(), CancellationToken.None);
-            CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.CommandPalette);
+            CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(opened.Scopes.Selection);
             Assert.AreSame(CommandAvailability.Available, palette.Candidates.Single(candidate => candidate.Intent == commands[index]).Availability);
             CommanderSnapshot after = await session.HandleAsync(UserIntent.SubmitCommand(palette, commands[index]),
                 new RecordingCommanderObserver(), CancellationToken.None);
@@ -42,7 +42,7 @@ public sealed class SelectionCommandTests
             Assert.HasCount(counts[index], state.Selection);
             Assert.IsNull(state.SelectionAnchor);
             Assert.AreSame(listing.Entries[0].Path, state.FocusItem);
-            _ = Assert.IsInstanceOfType<CommandPaletteClosed>(after.Scopes.CommandPalette);
+            _ = Assert.IsInstanceOfType<SelectionClosed>(after.Scopes.Selection);
         }
         Assert.HasCount(1, left.Requests);
         Assert.IsEmpty(right.Requests);

@@ -10,16 +10,16 @@ public sealed record TransientScopeOwners
     /// <summary>Receives pane scopes and each complete application-scope owner.</summary>
     public TransientScopeOwners(
         PaneScopeOwners panes,
-        CommandPaletteSession commandPalette,
+        SelectionSession selection,
         WindowAdjustmentSession windowAdjustment,
         KeyboardHelpSession keyboardHelp)
     {
         ArgumentNullException.ThrowIfNull(panes);
-        ArgumentNullException.ThrowIfNull(commandPalette);
+        ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(windowAdjustment);
         ArgumentNullException.ThrowIfNull(keyboardHelp);
         _panes = panes;
-        CommandPalette = commandPalette;
+        Selection = selection;
         WindowAdjustment = windowAdjustment;
         KeyboardHelp = keyboardHelp;
     }
@@ -27,15 +27,15 @@ public sealed record TransientScopeOwners
     /// <summary>Captures exactly one current state from each composed owner.</summary>
     internal TransientScopeSnapshot Capture()
     {
-        return new TransientScopeSnapshot(_panes.Capture(), CommandPalette.Current,
+        return new TransientScopeSnapshot(_panes.Capture(), Selection.Current,
             WindowAdjustment.Current, KeyboardHelp.Current);
     }
 
     /// <summary>Gets the sole AddressEditor scope owner.</summary>
     public AddressEditorSession AddressEditor => _panes.AddressEditor;
 
-    /// <summary>Gets the sole CommandPalette scope owner.</summary>
-    public CommandPaletteSession CommandPalette { get; }
+    /// <summary>Gets the sole Selection scope owner.</summary>
+    public SelectionSession Selection { get; }
 
     /// <summary>Gets the sole WindowAdjustment scope owner.</summary>
     public WindowAdjustmentSession WindowAdjustment { get; }
