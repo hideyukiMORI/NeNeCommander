@@ -1230,3 +1230,30 @@ claim that523's scoped terminal-failure proof failed or the stricter contract al
 Then complete neutral API boundary proof and practical image/provider/default decisions.
 Canvas/physical input/IME/atomic migration remain open. Continuous work stays active until
 hide Stop; all unfinished536 source/output/original failures stay. No cleanup or Preview.
+
+## 14:57 JST cancellation origin and owned completion
+
+[App537](../quality/2026-12-03-search-cancellation-origin.md) removes broad OCE inference
+from the existing lane. Owned reader/ranking/decoder boundaries report explicit cancellation;
+same/foreign/default-token callback faults remain original failures. Filesystem read
+normalization now surrounds only the fixed native call.539 separately proves real read,
+pre-cancel and write-only-handle AccessDenied. No product or public API is accepted.
+
+Selected84logical cases/302conditions include20App processes and one native-read leaf.
+Original532 directly loses content/rank same-token faults;538 restores the old IO-normalizer
+scope and fails its callback-identity control. Three535 nominal stale runs were Stop
+duplicates; the actual rank-stale attempt then exposed fixture release before queued input
+admission.537 uses synchronous actual-runtime replacement and verifies token cancellation.
+All original failures/duplicates remain, excluded from the corresponding proof claims.
+
+540binds7059source observations/six cleanApp builds+leaf/72DLL pairs/45rawApprecords and
+1787unchanged productinputs,0owned workers/productdelta. Pure/native46cases from534 and
+rank-terminal535 are reused by exact relevant source/method correspondence; no benchmark,
+full suite or product gate repeats. Independent541 verifies the final inputs/results/reuse with no mandatory correction;540 is
+root-reviewed. Real failed native release/in-call cancellation/physical input remain limits.
+
+Current source D:/NeNeCommander/evidence/search-preview-20261203/app-cancellation-source-537.
+Next compile the neutral public factories/record closure/image-copy-retirement/typed-mapping
+proposal in isolation. Practical format/provider/default decisions, Canvas/physical input/IME
+and atomic migration remain open.0097proposed/536unfinished; continuous work remains active
+until hide Stop, all unfinished evidence/output retained. No new Preview or cleanup acceptance.

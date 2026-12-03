@@ -209,3 +209,14 @@ Practical initial image formats, final numeric/provider policy and the requested
 clipboard, accessibility/DPI/localization and actual image scaling/metadata behavior remain
 separate requirements of533/534/536. No final styling or input binding is invented here.
 All unfinished536 artifacts and original failures remain; ADR0097 stays proposed.
+
+## Later cancellation-origin proof
+
+[App537](../quality/2026-12-03-search-cancellation-origin.md) now addresses the historical
+App523 broad-OCE gap. The existing lane consumes closed producer completions; arbitrary
+callback/cleanup exceptions remain faults even with its requested token. Filesystem read
+normalization also moves inside the exact fixed native call. Selected84logical cases/
+302conditions include original-failure controls, actual-token replacement proof and a real
+native-read/access-refusal leaf. All failures and selector/sequencing corrections remain.
+This is isolated composition proof, not acceptance of the proposed public API or ADR.
+Factory/record closure/image ownership, formats/defaults/Canvas/input and migration remain open.
