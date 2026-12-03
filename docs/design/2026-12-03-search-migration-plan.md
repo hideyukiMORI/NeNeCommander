@@ -2,7 +2,7 @@
 
 Status: engineering preparation for Issue536/533/534 and proposed ADR0097. This plan is not
 permission to activate product behavior before the ADR/design/input prerequisites. Current
-experimental source is App679 with port659; product main8f1c0f5 remains unchanged. The
+experimental source is App692 with port690; product main8f1c0f5 remains unchanged. The
 [ADR ledger](../adr/0097-bounded-search-selection-and-preview.md),
 [contract](2026-12-03-search-contract-proposal.md) and
 [API](2026-12-03-preview-api-proposal.md) own the proposed behavior.
@@ -82,11 +82,10 @@ successful unchanged input set; do not rerun because of commit, push or review a
 
 ## Work that can proceed while the design destination is pending
 
-1. First replace the two handwritten pointer-buffer calls with source-generated marshalling
-   in a new isolated native experiment and prove the directly changed buffer/ABI/retirement
-   boundary. Then prepare the Application selection/ranking source shapes under actual
-   repository language/analyzer rules. Keep659/679as the original controls. Both are
-   engineering preparation, not production activation or final visual/input implementation.
+1. Native generated-buffer preparation is completed within690/692's isolated scope. Prepare
+   Application selection/ranking source shapes under actual repository language/analyzer
+   rules, keeping692/690and original659/679as controls. This is engineering preparation,
+   not production activation or final visual/input implementation.
 2. Port the corresponding owning tests and remove proof-only dependencies from that isolated
    unit. Run only its changed model/source/consumer boundaries, then verify exact source and
    result correspondence. Do not repeat the unchanged full native/image/performance matrices.
@@ -94,8 +93,8 @@ successful unchanged input set; do not rerun because of commit, push or review a
    isolated physical-input results when the pending destination/environment is available.
    Then accept/migrate atomically through the ordinary Issue/PR path and required gates.
 
-The current full experiment remains App679/port659; no plan item above is completed by this
-document. No new test/CI or cleanup runs. All unfinished source/output/original failures remain.
+The original inventory685 remains scoped to679. Native marshalling690/692now completes the
+isolated two-call replacement only; source/model/graph migration is still pending. No new test/CI or cleanup runs. All unfinished source/output/original failures remain.
 Standing normal repository publication authorization remains, but product/design acceptance
 cannot be inferred from it. No additional permission question or repeated Canvas request is
 introduced by this plan.
@@ -115,3 +114,17 @@ handwritten unsafe/pointer buffers under SEC-014, and separate PNG required stru
 metadata once/before-IDAT rules. Final review finds no further mandatory correction. It
 rechecks950App679/1,787product/511port-import hashes with no builds or behavior reruns.
 Final document/link readback687b preserves original687and the correction record.
+
+## Completed native preparation, remaining source shapes
+
+[Native marshalling692](../quality/2026-12-03-preview-native-marshalling.md) replaces the two
+authored unsafe/fixed buffer calls with source-generated array marshalling, preserving the
+same native ABI and explicit owner.690/691/692pass52selected case completions/243conditions;
+693binds1,985source observations/20DLLpairs/0workers and unchanged product inputs. Generated
+stubs forward existing sizes without adding arbitrary-length validation. Independent694finds
+no mandatory correction. CurrentApp692/port690 supersedes679/659only at those two native files;
+final product placement/conformance, Canvas/input and ADR acceptance remain pending.
+
+The first interop preparation in the continuation list is now complete within that isolated
+scope. Next prepare Application selection/ranking source shapes under actual compiler rules;
+retain692as current source and previous baselines. No full product conformance is inferred.

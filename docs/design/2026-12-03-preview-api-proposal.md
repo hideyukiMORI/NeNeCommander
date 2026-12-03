@@ -2,7 +2,7 @@
 
 Status: proposed engineering contract for Issue536/533/534 and ADR0097. This is a reviewable
 migration specification, not accepted product code. Later sections bind isolated compiled
-APIs/native mappings through port659 and current App679; final production adoption remains
+APIs/native mappings through port690 and current App692; final production adoption remains
 pending. Historical evidence sections retain their original scope. The current
 [contract proposal](2026-12-03-search-contract-proposal.md) and ADR ledger supersede obsolete
 experimental next-step statements without accepting the ADR or a final product default. GitHub issues533/534/536 remain
@@ -392,3 +392,13 @@ Its measured managed-paint times still include proof-only BGRA SHA256. Attributi
 that hashing dominates much of the recorded CPU region. Final migration must omit proof
 hashes/clocks/bridges and assess actual product responsiveness separately; these diagnostic
 measurements do not accept a product SLA, final design or ADR0097.
+
+## Source-generated native buffer preparation
+
+[Native marshalling692](../quality/2026-12-03-preview-native-marshalling.md) replaces the two
+authored unsafe/fixed buffer calls with source-generated array marshalling, preserving the
+same native ABI and explicit owner.690/691/692pass52selected case completions/243conditions;
+693binds1,985source observations/20DLLpairs/0workers and unchanged product inputs. Generated
+stubs forward existing sizes without adding arbitrary-length validation. Independent694finds
+no mandatory correction. CurrentApp692/port690 supersedes679/659only at those two native files;
+final product placement/conformance, Canvas/input and ADR acceptance remain pending.

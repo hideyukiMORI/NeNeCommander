@@ -1566,3 +1566,18 @@ Review688also corrects ambiguous PNG wording: required first IHDR/consecutive ID
 IEND is separate from each metadata chunk appearing at most once before the first IDAT.
 Final read-only review verifies both corrections and finds no further mandatory change;
 950App679/1,787product/511importedport hashes match. No builds/tests are repeated for review.
+
+## 20:03 JST generated native buffer preparation
+
+[Native marshalling692](../quality/2026-12-03-preview-native-marshalling.md) replaces the two
+authored unsafe/fixed buffer calls with source-generated array marshalling, preserving the
+same native ABI and explicit owner.690/691/692pass52selected case completions/243conditions;
+693binds1,985source observations/20DLLpairs/0workers and unchanged product inputs. Generated
+stubs forward existing sizes without adding arbitrary-length validation. Independent694finds
+no mandatory correction. CurrentApp692/port690 supersedes679/659only at those two native files;
+final product placement/conformance, Canvas/input and ADR acceptance remain pending.
+
+Selected native690/691actual acquisition/retirement count89 includes9direct buffer proof
+references separately from80decoder counters. App5cases/13conditions are separate. Three
+clean builds and both actual-window processes preserve original sources/failures; no broad
+parser/text/performance suite is repeated. Next isolated source-shape preparation.
