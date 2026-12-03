@@ -878,3 +878,13 @@ The native Image is an unattached test object; numeric/native/API/design limits 
 Next investigate start-render failure ownership in actual RenderAfterAsync/RenderIntentAsync
 and fresh view painting after reconciliation. Earlier isolated145 proof is not those methods.
 Any original product correction remains separate from search activation. This ADR is proposed.
+
+## December3 typed content reader connection
+
+The [isolated content composition505](../quality/2026-12-03-search-content-composition.md)
+joins same-buffer routing461, typed PNG detectors470 and call-qualified native policy495
+under one actual held-reader entry.114cases/957conditions and three omission controls prove
+the finite composition;179 acquired wrappers are released. Reader core and pixel owner are
+unchanged.511's independent review has no mandatory correction within the sequential scope.
+This is not App452 integration, final public API/provider/format/numeric or design acceptance.
+Prior measurements do not bind the new copy/composition costs. This ADR remains proposed.

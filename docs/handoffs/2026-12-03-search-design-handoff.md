@@ -1181,3 +1181,26 @@ Next compose the reviewed detector/routing/native outcome under one held-reader 
 Final public ownership/types, practical formats/provider/numbers, Canvas/input/IME and
 atomic product migration remain open.0097proposed/536unfinished; continue until hide Stop,
 retaining all unfinished source/output/evidence and original failures. No cleanup acceptance.
+
+## 13:49 JST single held-reader typed content composition
+
+[Content composition505](../quality/2026-12-03-search-content-composition.md) replaces the
+isolated reader's separate text/image entries with same-snapshot classification and typed
+PNG/native refusals. Existing reader core, decoder, validator, policy and pixel owner stay
+unchanged. Actual .txt/.bin/no-extension PNGs decode; text under .png keeps strict outcomes.
+No refused/capped PNG falls back to text.
+
+114cases/957conditions pass with66native starts/179actual wrapper releases. Three controls
+detect snapshot order, cap bypass and untransferred pixel leaks. Original504 compile failure
+and pre-execution control-script syntax failure remain.510 binds966source observations/
+four clean builds/12DLL pairs and1787productinputs,0owned workers/productdelta. Read-only511
+finds no mandatory correction; final audit is root-reviewed. Sequential diagnostic counters,
+actual native mismatch/release failures and public API acceptance remain explicit limits.
+
+Current isolated source: D:/NeNeCommander/evidence/search-preview-20261203/content-reader-source-505.
+Current composed App remains app-textstorage-source-452. New typed composition/copies do not
+inherit old allocation/latency numbers. Next connect505 to the existing App content lane and
+neutral view, preserving source authority, stale retirement and Stop. Final API/provider/
+practical formats/numbers, Canvas/physical input/IME and atomic migration remain open.
+Continue until hide Stop; retain all unfinished536 source/output/original failures.
+0097 stays proposed; no cleanup or new Preview acceptance.

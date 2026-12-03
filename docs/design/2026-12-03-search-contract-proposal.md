@@ -195,3 +195,13 @@ this proposal does not claim it is implemented or silently substitute content by
 The original proposal unit is source/evidence reconciliation only. It selects no runtime tests, benchmark, build,
 product source, dependency, CI or Preview is selected. All unfinished536 work and original
 failures remain retained. Pure same-buffer routing461 is now proved separately. Next derive closed image refusals and reviewed native expected/fatal behavior at their actual boundaries before composing the replacement.
+## Later isolated composition evidence
+
+[Content reader505](../quality/2026-12-03-search-content-composition.md) now joins the pure
+routing, detector-derived PNG outcomes and reviewed native owner/policy under the existing
+actual held-reader core. It preserves typed refusals without text fallback and returns one
+neutral owned image or immutable non-image outcome. It remains separate from App452 and
+the proposed public port. Diagnostic static counters are sequential, original generic
+reader change exceptions still need exact canonical failure provenance, and earlier
+allocation/latency numbers do not measure this changed composition. Final migration and
+all product/API/design decisions above remain open.
