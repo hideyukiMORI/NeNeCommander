@@ -1155,3 +1155,29 @@ outcomes and same-buffer routing with the held reader/native path. Canvas/input/
 final API/provider/practical-format/numeric decisions remain open.0097proposed/536unfinished;
 continue until hide Stop and preserve all unfinished source/output/evidence. No cleanup or
 new Preview acceptance.
+
+## 13:36 JST call-site native image failure policy
+
+[Native policy494/495](../quality/2026-12-03-search-native-policy.md) recognizes exactly five
+WIC codes on six payload decoder calls, retaining the call/code as native rejection rather
+than claiming malformed source. Construction and all other codes stay faults. Matching
+callback/cleanup exceptions keep original identity; no broad exception conversion returns.
+
+Pure494 passes191cases/205conditions, including the actual stale-IErrorInfo diagnostic:
+the old overload given OOM returns a prior BADIMAGE exception. Explicit IntPtr(-1) fixes
+that attribution. Native495 passes264cases/1178conditions with653actual wrapper releases.
+Post-success-call return substitutions prove call-stop/retirement, not actual occurrence of
+every code on admitted input. Controls496–498 detect stale error information, construction
+misclassification and discarded CopyPixels refusal. Independent501 has no required correction.
+
+500binds910source observations/7sets,5clean builds/run binaries and1787accepted productinputs,
+0owned workers/productdelta. Final isolated source:
+D:/NeNeCommander/evidence/search-preview-20261203/native-policy-source-495.
+Current composed452 and separate routing461/typed-detector470 remain unchanged. No unrelated
+text/ranking/reader/App suite or benchmark repeats. Actual failed FinalRelease/native memory/
+whole-process OOM reporting remain unproved; no product/API/Preview acceptance.
+
+Next compose the reviewed detector/routing/native outcome under one held-reader path.
+Final public ownership/types, practical formats/provider/numbers, Canvas/input/IME and
+atomic product migration remain open.0097proposed/536unfinished; continue until hide Stop,
+retaining all unfinished source/output/evidence and original failures. No cleanup acceptance.

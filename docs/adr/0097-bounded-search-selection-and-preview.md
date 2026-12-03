@@ -14,6 +14,8 @@ The [pure content routing experiment](../quality/2026-12-03-search-content-routi
 
 [Native failure ownership485](../quality/2026-12-03-search-native-failures.md) passes110cases/408conditions and two destructive controls, independently reviewed491. Fixed body/release exception slots preserve every original identity through finally retirement; single EDI and nested aggregate identity are directly checked. This isolated intermediate preserves all actual HRESULT faults; a reviewed expected-call policy and composition remain pending. Current App452 and product inputs are unchanged.
 
+[Native call policy494/495](../quality/2026-12-03-search-native-policy.md) is now a separately reviewed candidate: five HRESULTs on six payload decoder calls retain native rejection provenance, while construction/unknown/allocation/programming and thrown callback/cleanup faults remain faults.191/205pure and264/1178native cases/conditions,653actual releases and three controls pass. Independent501 accepts this isolated scope; it does not establish actual occurrence of each substituted code, a final product policy or composition with452.
+
 ## Current prerequisite ledger — December3,10:53JST
 
 This ledger is the current reading of the accumulated evidence below. Historical sections
