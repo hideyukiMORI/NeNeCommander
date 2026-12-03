@@ -367,3 +367,13 @@ for the next experimental App. This supersedes the candidate-only numeric decisi
 it does not change the neutral API maxima or accept a product default. App613retains old
 values until atomic import of659and focused window evidence. Format profile and pending
 Canvas/input/IME/final source/threat/conformance/ADR boundaries remain unchanged.
+
+## Selected limits composed in App669
+
+[Actual-window proof669](../quality/2026-12-03-preview-default-window.md) now adopts659's exact
+port and the selected experimental numeric policy.23cases/186conditions confirm image/text/
+refusal projection, current input counts and large-image stale/Stop retirement through the
+same owners. Independent source/binding/oracle review finds no mandatory correction.
+This supersedes the statement that the current App retains599/old limits. Product defaults,
+Canvas and ADR0097 remain unaccepted. Single managed-paint timing suggests next measuring
+renderer phases; it does not establish universal performance or a whole-process memory cap.

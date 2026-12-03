@@ -1,19 +1,22 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at18:52JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at19:09JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
 
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
 - Main remains8f1c0f5; all1787product inputs are unchanged and product diff is0.
-- Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-neutralport-source-613.
-- Current isolated API/native port: preview-png-crc-source-659 (not yet adopted by App613) under that same evidence root.
+- Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-defaults-source-669.
+- Current isolated API/native port: preview-png-crc-source-659 (adopted exactly by App669) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
 - All earlier sources, original failures, December2/November30dependencies and unfinished work stay retained.
 - The chronological record is [today's report](../reports/2026-12-03-search-design-daily-report.md), with linked per-unit quality records. This handoff contains current state only.
 
 ## What is established
+
+The613 descriptions below are historical evidence. Current669 adopts659 and the selected
+limits as described at the end of this section; no old-only policy claim applies to669.
 
 [App613](../quality/2026-12-03-preview-port-window.md) calls one IContentPreviewPort with
 the exact typed selection and policy.599's493Application+17native/check files are exact.
@@ -77,16 +80,23 @@ byte-cap splits and scalar/line display limits pass.667binds517inputs/fourDLLpai
 App/product inputs. Candidate34.46–97.20ms/16.29–16.42MiBallocated is a measured cost, no bound.
 Experimental policy is now selected; App613has not yet adopted it.
 
+[App669](../quality/2026-12-03-preview-default-window.md) now adopts511exact659files and selected
+limits. Two actual-window processes pass23cases/186conditions:20inputs plus Stop, large-image
+stale rejection and prepared-render drain.671binds949inputs/12DLLpairs/0workers;672recomputes
+6image/8text oracles, independent673finds no mandatory correction. Original670audit-list
+omission/metadata explanation correction remains. Product1787inputs unchanged. Single managed
+paint fullHD273.62ms and pixel-boundary195.04ms are observations, not general bounds.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Atomically adopt659port and selected experimental8MiBinput/65536text units/4096lines/
-   4096dimension/4194304pixels/512chunks into App613. Prove directly affected actual-window
-   formats/limits, stale ownership and retirement. App613still uses599native code/old limits.
-   Strip per-call CRC proof bridge/probe during production migration. No general PNG/color
-   management/hard-memory guarantee. Keep one reader/decoder/owner and reuse unchanged proof.
+2. Attribute renderer phases for the two large images using diagnostic-only source674 copied
+   from669; it is not a new accepted implementation. Current669 already owns the selected
+   defaults and all659formats. Keep copies/native costs explicit, one reader/decoder/owner,
+   no hard memory/latency claim and no repeat of unchanged unrelated proof. Strip isolated
+   proof bridges during final production migration after required decisions/conformance.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).

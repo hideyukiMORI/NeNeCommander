@@ -1493,3 +1493,22 @@ Select experimental8MiBinput/65536text units/4096lines/4096dimension/4194304pixe
 for the next App composition. App613still uses599/old limits until atomic adoption and its
 focused window proof. Canvas/input/IME/final migration/0097remain pending. Continue until
 hide Stop; all unfinished evidence and failures remain, with no cleanup or product activation.
+
+## 19:09 JST selected limits in actual window
+
+[App669](../quality/2026-12-03-preview-default-window.md) adopts659's511 API/native files
+exactly and changes only two policy expressions outside the imported parser/native files.
+Two window processes prove23cases/186conditions:20inputs with actual image/text/refusal
+controls plus Stop, stale16MiBimage-to-text rejection and prepared-render Stop drain.
+
+671binds949inputs/511imports/12DLLpairs/0workers and unchanged946App613/1787productinputs.
+Original670expected-list omission remains; the actual extra PngInspection delta is metadata
+refusal variants, correcting the initially misnamed RGB-width explanation.672saves independent
+recomputation of6image/8text expectations; PNG refusal6is input binding only. Independent673
+finds no mandatory correction within this scope; no build/test rerun occurred for review.
+
+FullHD/pixel-boundary single selections to managed paint take273.62/195.04ms and allocate
+55.69/64.35MiB process-wide, with copies/native preparation included. No warm median/compositor/
+latency or native-memory bound. Next phase timing isolates renderer preparation without
+behavior change. Current App669/port659; product unchanged. Canvas/input/IME/final migration/
+0097remain pending. Continue until hide Stop; all unfinished536 evidence stays retained.
