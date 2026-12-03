@@ -974,3 +974,23 @@ mapping or actual host migration. Concrete producer provenance, exact requested 
 prototype numeric/format constants, provisional-resource cleanup and owned cancellation must
 still be composed. App537has not adopted the types. All practical format/default/provider,
 Canvas/input/IME and atomic migration requirements remain; ADR0097is not accepted here.
+
+## Native producer mapping proof
+
+[Port593](../quality/2026-12-03-preview-native-port.md) now connects the unchanged491-file
+API574Application to the existing native reader and strict text/PNG producers. One request
+policy reaches every stage, without the old private text or pixel-owner limits. The same
+neutral image lease remains provisional through native facts/path revalidation and public
+result construction; owned cancellation and independent faults retain their distinct paths.
+
+A root-request defect and shared diagnostic-counter false faults under two overlapping
+native reads are reproduced and corrected. Sixty selected logical cases, three omission
+controls and independent source/native-result review support this isolated mapping scope.
+Final image/ownership units run against the corrected native owner; unchanged text and
+read-boundary units are reused explicitly. All original failures remain.
+
+All884composed App537inputs and1787productinputs remain unchanged. That App has not adopted
+this port. Roots still use the candidate's ProviderUnavailable grouping; final target/provider
+distinctions, practical formats/defaults, Canvas/input and atomic owner/host migration remain
+unaccepted. Large structural policies do not guarantee allocation, native memory or latency.
+This proof does not accept ADR0097or authorize production activation.

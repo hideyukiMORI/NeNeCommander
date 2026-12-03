@@ -1311,3 +1311,32 @@ including policy/default correspondence, cancellation origin and unexpected faul
 A public factory cannot establish real I/O provenance. Practical formats/providers/defaults,
 Canvas/physical input/IME and atomic host/SelectionSession migration stay open.0097proposed/
 536unfinished; continue until hide Stop. Preserve all unfinished sources/output; no cleanup.
+
+## 16:25 JST native preview port
+
+[Port593](../quality/2026-12-03-preview-native-port.md) connects the existing native held
+reader/text/PNG route to API574. The exact policy flows through interpretation and the
+public observation; one PreviewImageLease stays provisional through revalidation and result
+construction. All491Application files remain unchanged from574. No product or App migration.
+
+Original585root admission throws ArgumentException;586refuses it before reading. The
+candidate still groups roots with ProviderUnavailable, leaving richer target/provider
+semantics open. Original587overlapped native reads both falsely fail despite six actual
+releases;588moves ownership counts per call and removes the shared release list. The same
+controlled two-call witness passes, with independent exact images.
+
+Selected60logical cases reuse completed unchanged text/read units explicitly. Final593has
+nine image cases/74conditions;588has24ownership cases/64conditions and one overlap/9conditions.
+Three compiling omission controls catch policy, retirement and callback-origin defects.
+Original581compile,582empty-compression fixture,583runner,585root and587concurrency failures
+remain. No failed overall run is promoted to passed. Readback594checks6156source observations,
+11clean builds/one original failed build,44DLL comparisons,884unchanged App537inputs and1787
+unchanged productinputs. Independent595accepts the stated source/native-result scope;
+594isroot-reviewed. No unrelated suite/window/benchmark/full gate runs.
+
+Current connected source D:/NeNeCommander/evidence/search-preview-20261203/preview-port-source-593.
+Current composed App remains app-cancellation-source-537 and has not adopted this API.
+Next settle target/provider semantics, practical formats/defaults and atomically compose this
+port/lease into the experimental owner/host. Canvas/physical input/IME, final conformance and
+ADR0097acceptance remain open.536unfinished; continue until hide Stop and preserve all raw
+evidence/output. No cleanup or new Preview acceptance.
