@@ -236,3 +236,25 @@ All435existing experimental Application files match537; production equivalence o
 IContentPreviewPort/outcome/adapter adoption is not claimed. These remaining types and their
 cross-field/provenance proof are next. Canvas/input/format/default/migration prerequisites
 remain, and this proposal/ADR is not accepted by the partial proof.
+
+## Neutral port/outcome contract proof
+
+[Contract574](../quality/2026-12-03-preview-outcome-contract.md) now compiles the complete
+neutral factory shapes in isolation: one IContentPreviewPort and53public types/3internal
+validators, with observation retaining the exact immutable policy. Numeric factories keep
+typed rejection; impossible trusted-producer combinations in Observed throw ArgumentException
+and leave a provisional image with its caller. Internal RequireLive rejects an already retired
+lease at that instant, without promising safety against arbitrary concurrent external disposal.
+
+The text contract now checks EOF exactness/BOM, required omitted content, character-before-line
+precedence and actual capped CR/incomplete-prefix count bounds. Two independent-review findings
+are reproduced and corrected, with original12false accepts and6UTF16false refusals retained.
+Final575accepts2,565actual decoder outputs and16explicit tail witnesses while refusing all12
+negative combinations. Public closure/immutability adds94new external checks. Scoped CS-013
+has0findings/14unresolved invocations; it is not whole-repository acceptance.
+
+This completes the isolated public shape/count/ownership experiment, not the native adapter
+mapping or actual host migration. Concrete producer provenance, exact requested policy versus
+prototype numeric/format constants, provisional-resource cleanup and owned cancellation must
+still be composed. App537has not adopted the types. All practical format/default/provider,
+Canvas/input/IME and atomic migration requirements remain; ADR0097is not accepted here.

@@ -1332,3 +1332,31 @@ the observed factory must recheck the same policy, with provisional resource own
 until successful result construction. Practical format/provider/default decisions, Canvas/
 physical input/IME and atomic migration remain open.0097proposed/536unfinished; continue until
 hide Stop, preserving all unfinished source/output. No new Preview or cleanup acceptance.
+
+## 15:55 JST neutral port and outcome contract
+
+[Contract574](../quality/2026-12-03-preview-outcome-contract.md) completes53public types/
+3internal validators around one preview port. Existing537Application435files remain exact.
+Policy/observation retains the same immutable policy and exact EOF/cap counts. Observed binds
+text/image facts and refuses inconsistent construction without retiring the caller's lease.
+RequireLive is only a momentary precondition; task-return ownership and alias discipline remain.
+
+Policy554passes396conditions; outcome561/568has110selected conditions with unchanged image/
+port19reused; compiler558/566adds94external checks. Independent review exposes561's12false
+text/count accepts (567) and568's6valid UTF16CR-trigger refusals (570). Both are corrected.
+Original failures remain.574onlysplits the validator after573complexity findings;575reports
+0findings but14unresolved invocations, not full conformance.
+
+Final575uses byte-identical569/572test DLLs with actual574Application:12/12negatives refused,
+2,565actual decoder contents and16tail cases accepted.577binds4027source observations/
+21clean builds+2original failures/56consumer comparisons/1787unchanged productinputs.
+Independent578finds no further mandatory correction in the scoped source/final-consumer review;
+577isroot-reviewed.553/559/560fixture/preparation failures and576audit failure also remain.
+
+Current API source D:/NeNeCommander/evidence/search-preview-20261203/preview-outcome-source-574.
+Current composed App remains app-cancellation-source-537; it has not adopted this public API.
+Next map real native/text/image/refusal producers and provisional ownership into this one port,
+including policy/default correspondence, cancellation origin and unexpected fault identity.
+A public factory cannot establish real I/O provenance. Practical formats/providers/defaults,
+Canvas/physical input/IME and atomic host/SelectionSession migration stay open.0097proposed/
+536unfinished; continue until hide Stop. Preserve all unfinished sources/output; no cleanup.
