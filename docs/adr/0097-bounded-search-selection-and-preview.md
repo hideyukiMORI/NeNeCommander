@@ -8,6 +8,39 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 This proposal enables no production behavior and does not accept a visual design.
 
+## Current prerequisite ledger — December3,10:53JST
+
+This ledger is the current reading of the accumulated evidence below. Historical sections
+retain their original next-step/limitations statements; they are not new execution requests.
+All search work remains isolated. Current experimental composition is native397; accepted
+main8f1c0f5 contains only the separate completed prerequisites, not production search.
+
+| Boundary | Established within the stated experimental scope | Still required before product acceptance |
+| --- | --- | --- |
+| Canonical work ownership | Product601/604/607 preserve starting, cancellation/reentry and initial-render ownership. Current actual-window composition uses the same pane owner and two owned pumps; [current painting](../quality/2026-12-03-search-current-painting.md) and [native397](../quality/2026-12-03-search-native-reconciliation.md) retain exact failures and drain. | Review the final atomic product composition, public contracts and failure policy after final source changes; do not rerun unchanged prerequisites merely for migration. |
+| Selection and action authority | [Application projections](../quality/2026-12-03-search-application-projections.md), [selection ownership](../quality/2026-12-03-search-selection-ownership.md), [localized selection](../quality/2026-12-03-search-localized-selection.md) and [App consumers](../quality/2026-12-03-search-app-consumers.md) connect all four source kinds to one owner and existing actions, including private bookmark/history rules. | Final atomic source/test/consumer migration and changed-contract conformance; no old independent owner or compatibility route. |
+| Ranking and retained preparation | Complete-versus-limit outcomes, source admission, lossless matching and exact source-owned preparation have focused proof; [source preparation](../quality/2026-12-03-search-source-preparation.md) retains the construction/alias failures and corrections. | Accept numeric policy and expose each whole-query limit distinctly in the final view; the neutral panel currently projects rows/text only. |
+| Real content and identity | Same-handle bytes, before/after facts, full path lease, no-follow admission and stale request retirement are connected through [reader](../quality/2026-12-03-search-content-reader.md), [native selection](../quality/2026-12-03-search-native-selection.md) and397. | Declare the production read-only provider contract and typed expected outcomes. Fresh identity at open does not certify historical DirectoryEntry identity; resolve what a displayed observation promises before activation. |
+| Text and image decoding | Strict text/EOF/cap behavior and the narrow RGBA8/noninterlaced/no-ancillary PNG candidate have bounded malformed-input proof. Native COM wrappers/pixels/renderers have explicit caller ownership and finite native readback. | Select supported formats/encodings/API, semantic unsupported/invalid/changed/denied states and all input/copy limits. Native/GPU/internal peak, leak and in-call cancellation are not established by wrapper release or pixel caps. |
+| Performance and resource policy | [Source measurements](../quality/2026-12-02-search-source-limits.md), [image measurements](../quality/2026-12-03-search-image-measurements.md), [paint cost](../quality/2026-12-03-search-paint-cost.md) and accepted [path buffers](../quality/2026-12-03-path-observation-buffers.md) identify separate costs.397 binds the updated native producers. | Reconcile current complete-pipeline limits/copies/retained references with the final content/view contract. No managed-allocation observation is a live/native/process bound or latency SLA; no unmeasured numeric default is accepted. |
+| Native view and input | [Publication/input](../quality/2026-12-03-search-publication-input.md), [keyboard ownership](../quality/2026-12-03-search-keyboard-ownership.md) and383 preserve exact painting, queued edits, composition-handler seams and held Escape. | Final Enter/source/focus bindings, physical keyboard/IME, clipboard, accessibility, DPI and localized visual states remain. Programmatic native events and normalized key seams are not that evidence. |
+| Design and integration | The [Canvas brief](../design/2026-12-03-search-picker-canvas-brief.md) is prepared and [access limitations](../quality/2026-12-03-search-design-access.md) recorded. | Claude /design Canvas consultation has not occurred; intended URL is pending. Keep final styling/keys/design unaccepted. Final ADR acceptance, product gates/threat mappings and normal PR integration follow the actual final change scope. |
+
+Candidate numbers currently in the experiment remain proposals:10000candidates,
+32767label/128query units,4194304total UTF16 units,50000000work ticks and2048tick slices.
+Content uses1MiB input,65536text units/4096lines and PNG dimensions<=1024/pixels<=262144/
+chunks<=512. These are different boundaries, not one combined memory budget. Prior image
+measurements use the old native producer;397 validates current composition but makes no
+new whole-reader performance measurement. The full-lease610measurements stand on their own.
+
+Next selected implementation unit is semantic observation projection: inspect the existing
+current preview/result authority and project loading/waiting, text/image, limits and expected
+failure facts without another owner or provider access. First reproduce missing/ambiguous
+states with the current neutral view; do not select final wording, styling or bindings.
+Retain the fresh-versus-historical identity question explicitly instead of inventing a
+captured-file guarantee. This unit can proceed while the design endpoint is pending; it does
+not satisfy that design prerequisite or authorize production code under this proposed ADR.
+
 ## Context
 
 The requested Telescope-style experience combines several candidate sources with

@@ -812,3 +812,23 @@ paint benchmarks merely for this save. Next address complete-pipeline numerical/
 policy and outstanding Canvas/input requirements. No physical input/IME, new pixel/timing/
 native-memory bound, final design or production activation is accepted.536open/0097proposed;
 retain all unfinished sources/results/output and continue until hide Stop.
+
+## 10:53 JST acceptance prerequisite reconciliation
+
+The [ADR0097 current ledger](../adr/0097-bounded-search-selection-and-preview.md#current-prerequisite-ledger--december31053jst)
+now distinguishes established experimental evidence from final product acceptance across
+eight boundaries. Historical next-step prose remains historical; no finished native/pure
+suite is restarted. Current source remains397, accepted productmain8f1c0f5 and536local93f58ab
+before this documentation save. Canvas URL/input/design remain unresolved.
+
+Inspection confirms the neutral picker exposes only result rows, available text and image
+attachment. It has no semantic projection for whole-query limit or distinct expected content
+states; empty/unsupported/denied/failed can currently appear as blank. This is an unfinished
+experimental surface, not a newly claimed production defect. Reader identity remains fresh
+at open and cannot certify the historical DirectoryEntry.
+
+Next reproduce those projection gaps and derive one readonly typed view from the existing
+current owner/lane, without provider access or a second state owner. Keep final labels,
+styling, entry keys and focus choices for the requested design handoff. Numerical defaults,
+provider/format APIs and final product migration remain explicit acceptance work. Preserve
+all evidence and continue until hide Stop.
