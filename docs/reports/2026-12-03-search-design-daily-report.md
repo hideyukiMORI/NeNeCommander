@@ -1432,3 +1432,26 @@ are root-reviewed. General PNG/color management/native-memory/UI/defaults remain
 Current port preview-png-metadata-source-635 is not adopted by App613. Next measure practical
 image limits, then compose the same route in the experimental window. Canvas/input/IME/final
 conformance and0097remain pending. Continue until hide Stop; preserve unfinished536/evidence.
+
+## 18:22 JST strict PNG batching and image-limit measurements
+
+[Port649](../quality/2026-12-03-preview-png-input-batching.md) retains the final four IDAT
+bytes for single-byte supply while batching earlier bytes. Runtime Finished/exhaustion
+argument remains explicit and version-sensitive; no global flag/new decoder/dependency.
+Original647CA2022failure remains;648fixes only exception-expectation returns. Exact old/new
+Program passes280cases with119native acquisitions/releases. Conditions33584→742 reflect
+fewer direct-stream reads, not a coverage score.650/651demonstrate actual false acceptance
+without the guard/exhaustion throw;653four direct cases/34conditions log actual read sizes.
+
+Nine original643processes test proposed8MiB/4096/4194304/512limits, including all four overrun
+categories. Instrumented paired645/652reads reduce noisyfullHD median1438.64→275.83ms and
+pixel-boundary109.40→94.63ms with exact pixels/retirement. Working-set highs include startup
+and prior verification; allocation/time exclude consumer copy/hash/retirement. No hard bound.
+
+654binds4653source observations/eight clean builds+original failure/32DLL pairs/13measurement
+processes65reads and unchanged493API/946App613/1787product inputs. Independent655accepts the
+concept/source/result scope; controls/direct probe/performance/audit are root-reviewed.
+
+Next CRC cancellation/cost (still about206ms for noisyfullHD), then final defaults and App
+adoption. Current isolated source649, App613unchanged; all unfinished536 artifacts retained.
+Canvas/input/IME/final conformance and0097remain pending. Continue until hide Stop.

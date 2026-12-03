@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at17:45JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at18:22JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -8,7 +8,7 @@ Issue536/533/534remain open; ADR0097is proposed. Do not infer production or desi
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
 - Main remains8f1c0f5; all1787product inputs are unchanged and product diff is0.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-neutralport-source-613.
-- Current isolated API/native port: preview-png-metadata-source-635 (not yet adopted by App613) under that same evidence root.
+- Current isolated API/native port: preview-png-guard-source-649 (not yet adopted by App613) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
 - All earlier sources, original failures, December2/November30dependencies and unfinished work stay retained.
 - The chronological record is [today's report](../reports/2026-12-03-search-design-daily-report.md), with linked per-unit quality records. This handoff contains current state only.
@@ -57,16 +57,23 @@ standard sRGB numeric color values and positive square-pixel pHYs only.111cases/
 Original fixture-case collision and superseded gamma0classification remain.639binds4135source
 observations/32DLL pairs; independent640finds no mandatory correction. App613is still unchanged.
 
+[Port649](../quality/2026-12-03-preview-png-input-batching.md) batches the compressed prefix
+but singly supplies the final four bytes and throws on input exhaustion.280old/newcases and
+119native acquisitions/releases match; two controls falsely accept tail/cut, caught by tests.
+Four direct probes log actual read sizes. Same-harness fullHD warm1438.64→275.83ms; pixel-cap
+109.40→94.63ms.654binds4653source observations/32DLL pairs/13measurement processes65reads;
+independent655finds no mandatory stream correction. Runtime-sensitive contract remains.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Measure larger images to select practical default byte/dimension/pixel/chunk limits.
-   Port635admitsRGB8/RGBA8noninterlaced PNG with the six known small metadata chunks above;
-   App613still uses599'sRGBA8/IHDR-IDAT-IEND-only code. No general PNG/color-management claim.
-   Then adopt the same new port atomically into the experimental App. Keep typed refusals,
-   cancellation/ownership and one reader/decoder; no unmeasured hard native-memory promise.
+2. Improve/prove CRC cancellation and cost; current noisyfullHD CRC remains about206ms.
+   Candidate8MiBinput/4096dimension/4194304pixels/512chunks is measured, not final default.
+   Then select defaults and adopt the same new port atomically into App613. Current649retains
+   635'sRGB/RGBA8 and six known metadata chunks; App613still uses599native code.
+   No general PNG/color-management/hard-memory guarantee. Keep one reader/decoder/owner.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).

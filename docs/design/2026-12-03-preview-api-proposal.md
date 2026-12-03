@@ -333,3 +333,12 @@ It validates order/size/duplicates and uses the same private snapshot/decoder/AP
 metadata remains explicitly unadmitted.111cases/394conditions and three corruption controls
 support this narrow profile; there is no general PNG/display color-management promise.
 App613has not adopted it. Practical limit measurements and final defaults are next.
+
+## Strict input batching and provisional larger limits
+
+[Port649](../quality/2026-12-03-preview-png-input-batching.md) preserves the runtime-sensitive
+complete-zlib check with four guarded final bytes while batching the earlier input. Old/new
+280cases match; corruption controls expose actual false accepts when either guard is removed.
+Same-harness noisyfullHD median improves1438.64→275.83ms.8MiB/4096/4194304/512limits remain a
+candidate pending CRC response/cost work and App adoption. No public API/format expansion,
+hard native-memory guarantee or product/ADR acceptance follows from these isolated results.
