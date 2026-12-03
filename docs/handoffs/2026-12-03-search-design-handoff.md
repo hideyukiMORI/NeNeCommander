@@ -1253,3 +1253,29 @@ Next reconcile the exact port/outcome/payload ownership proposal with layer/conf
 then practical formats and outstanding decisions. Canvas/physical input/IME/final migration
 remain open. Continue until hide Stop; preserve all unfinished536 work and original failures.
 0097 remains proposed; no new Preview, product integration or cleanup acceptance.
+
+## 14:30 JST concrete preview API and ownership proposal
+
+[API proposal](../design/2026-12-03-preview-api-proposal.md) now defines one Application port,
+request/policy, closed observation/content/failure roles and one neutral image lease. Windows
+identity/facts/HRESULTs remain Infrastructure-private; session snapshots contain no resource
+owners. Record aliases share one lease lifetime, and already copied consumer bytes remain
+caller-owned. The same-policy EOF/ByteCap count/extent conditions and failed-factory ownership
+are explicit.528 binds26source/rule references to525; no build/runtime/product/CI was selected.
+
+Independent529 identified two contract gaps, both corrected: cancellation must come from
+explicit operation boundaries with faults retained even if they carry the active token, and
+Observed construction must enforce the cross-field count/content/policy relationships.
+Final read-only review finds no further mandatory correction in the proposal, not API or
+product acceptance. Source/record-closure/copy-retirement/typed-mapping proof remains pending.
+
+Next reproduce App523's actual broad OCE catch: it treats any OperationCanceledException as
+cancellation once its active token is requested. A token-only guard cannot distinguish a
+same-token callback fault. Replace that inference with typed completion from the owned
+reader/ranking cancellation boundaries, retaining callback/cleanup faults and genuine
+cancellation/newest-request behavior. This is a concrete unaccepted migration gap, not a
+claim that523's scoped terminal-failure proof failed or the stricter contract already works.
+
+Then complete neutral API boundary proof and practical image/provider/default decisions.
+Canvas/physical input/IME/atomic migration remain open. Continuous work stays active until
+hide Stop; all unfinished536 source/output/original failures stay. No cleanup or Preview.

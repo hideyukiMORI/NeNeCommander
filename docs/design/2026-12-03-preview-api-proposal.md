@@ -1,0 +1,211 @@
+# Shared preview API and ownership proposal — December 3, 2026
+
+Status: proposed engineering contract for Issue536/533/534 and ADR0097. This is a reviewable
+migration specification, not accepted product code or evidence that public APIs compile.
+It refines the [contract proposal](2026-12-03-search-contract-proposal.md) using isolated
+[App523](../quality/2026-12-03-search-terminal-notification.md). GitHub issues533/534/536 remain
+open with no comments when read on December3. No change to their requested scope is inferred.
+
+## Boundary and exact direction
+
+Use one Application/Preview port, named IContentPreviewPort, with this single operation:
+
+~~~csharp
+Task<ContentPreviewReadOutcome> ReadAsync(
+    ContentPreviewReadRequest request,
+    CancellationToken cancellationToken);
+~~~
+
+ContentPreviewReadRequest contains only an already validated FileSystemPath and one
+immutable ContentPreviewPolicy. Its sole Create factory accepts those two validated values;
+null remains programmer misuse. It carries no selection/query identity, file-list index,
+Windows handle, launch callback, clock, mutable options or alternate image/text operation.
+The shared host owns exact request/source identity and qualifies every completion again.
+
+Keep the numerical policy separate from settings and UI choices. Its one construction path
+groups a shared positive input-byte limit, TextPreviewLimits(character and logical-line
+limits) and ImagePreviewLimits(dimension, pixel and chunk limits). These are immutable
+validated records, with typed numeric rejection following existing DirectoryReadRequest
+practice, no mode flags or raw dictionaries and no method exceeding four parameters.
+The initial proposed constants remain those in the earlier contract; this document neither
+raises them nor adds a user setting. The held-reader core must use the same shared input cap
+for both interpretations. Supported encoding/format policy is one closed admitted set, not
+an arbitrary string allowlist supplied by each caller.
+
+Do not pass DirectoryEntry or a historical native identity as a request guarantee. Completed
+read observations mean the bytes actually admitted from one held object. Fresh-open identity,
+EOF/cap, strict-prefix interpretation and before/after revalidation keep their existing
+meaning. Neither path metadata nor a captured entry proves listing-time bytes or current-at-
+paint content. Getter/paint paths must not reread. Existing replacement proof remains scoped.
+
+## Product outcome shape
+
+The proposed ContentPreviewReadOutcome is a closed record hierarchy with exactly these
+roles; factories live on the root and return the declared cases, following DirectoryReadOutcome:
+
+| Case | Fields and meaning |
+| --- | --- |
+| ContentPreviewReadObserved | A ContentPreviewObservation and one ContentPreviewContent. A completed, revalidated held read, including a typed interpretation refusal. |
+| ContentPreviewReadCancelled | No content/resource; cancellation was observed before ownership transfer. |
+| ContentPreviewReadFailed | Existing FileOperationFailureKind only; normalized filesystem/provider refusal, including positively established IdentityChanged. |
+
+Observed construction must bind to the same validated request policy. Its observation
+factory accepts request/payload count/observed count/end(four parameters) and enforces
+EOF:0<=payload<=cap with observed=payload; ByteCap:payload=cap with observed=cap+1. The
+cap must leave room for the checked probe count. Its outcome factory checks cross-field
+compatibility: image success requires EOF; recognized image input-limit requires ByteCap;
+image parser/native outcomes require the complete admitted input that actually reached
+those producers. Image extent is derived from the lease, never a separately supplied size.
+Text display length cannot exceed the same policy; Full display alone does not imply EOF.
+Zero-byte EOF maps to empty successful text, not an incomplete signature or image result.
+These structural checks do not certify the truth of native I/O; the adapter's bounded read
+and provenance tests do. Get-only fields and closed factories prevent record copying from
+manufacturing a different invalid combination. Failed result construction leaves a provisional
+lease with its caller; transfer occurs only after successful construction/return, so the
+adapter's finally remains responsible for that refusal path.
+
+Cancelled is produced only by the operation's explicit owned cancellation boundaries.
+The native-read boundary may translate its own framework cancellation after verifying the
+requested token; pure ranking/decoder stages report their own explicit cancellation state.
+The shared lane consumes that typed completion. It does not infer cancellation from any
+OperationCanceledException escaping arbitrary worker/callback/render/cleanup code, even
+when an exception happens to carry the current token. Token equality alone cannot establish
+where an exception originated. Foreign/default/unrequested or callback/cleanup cancellation
+exceptions remain original faults. Resource retirement must finish before a typed Cancelled return.
+If cancellation and an independent fault coexist, the fault wins and remains observable.
+
+Current App523 does not prove that stricter contract: PumpLane consumes any OCE after its
+active token is requested. This is a concrete migration gap, not permission to treat its
+broad catch as accepted cancellation proof. A targeted reproduction and typed-boundary
+correction precede final composition; do not silently add a token-only guard and claim the
+callback distinction is solved.
+
+ContentPreviewObservation is platform-neutral: admitted payload-byte count, actual positive-
+read EOF/byte-cap fact and the corresponding observed-byte count, whose cap probe is explicitly
+not interpreted payload. It exposes no WindowsTransferPathLease, VerifiedEntrySnapshot,
+WindowsLocalHandleFacts, file identifiers, native timestamps or SafeFileHandle. Those stay
+inside Infrastructure and its focused diagnostics/tests. Returning an observation is not
+returning a capability to reopen, mutate or trust the file later.
+
+ContentPreviewContent is another closed hierarchy of interpreted facts. Proposed case
+meanings are listed below; the final one-type-per-file names must preserve these distinctions.
+There is no public arbitrary diagnostic string that the UI parses into a state.
+
+| Interpreted fact | Contract and projection |
+| --- | --- |
+| Text content | Immutable string, closed recognized UTF8/UTF16LE/UTF16BE encoding, and closed display-end(Full/Characters/Lines). Reader EOF/cap remains independent in the observation. Empty EOF text succeeds. |
+| Image content | Validated image extent and one PreviewImageLease containing tightly packed straight RGBA8 bytes; no platform-native object crosses the port. |
+| Incomplete signature | The observed prefix is not sufficient to identify the supported interpretation; it is not proven corrupt image data. Reader EOF/cap remains visible. |
+| Text invalid / binary / unsupported encoding | Three separate facts; no refused partial text leaks. Invalid means failure of the supported strict text rules, not universal file corruption. |
+| Image input limit | A recognized image cannot be decoded as complete while the actual read ends at the cap. No partial image or text fallback. |
+| Image invalid / unadmitted / resource limit | Detector-derived distinctions remain separate. Resource-limit kind distinguishes dimensions/pixels/chunks; unadmitted does not certify the unexamined variant. |
+| Image decoder refusal / mismatch | Reviewed native payload-call refusal or disagreement with validated image facts; distinct from parser-proven invalid data and ordinary filesystem refusal. |
+
+PNG detector details, byte offsets, unknown chunk bytes, WIC call names/HRESULTs and native
+pixel-format GUIDs remain Infrastructure-private diagnostic facts. Application receives the
+closed semantic category and any explicitly specified neutral limit/extent facts, not the
+prototype's NativeRejection or NativeImageMismatch records. Tests must bind every private
+producer category to the public projection, preserving exact producer provenance in the
+retained test evidence. No automatic diagnostics/logging or external transmission is added.
+Unknown/allocation/programming/callback/cleanup faults still escape as original exceptions
+through the existing work owner; this projection must never broaden the reviewed expected-
+native-failure table. In particular, a thrown callback IOException is not a filesystem failure.
+
+The prototype's ContentValue.InputLimit for a decoder supplied more bytes than its declared
+cap is not an extra normal reader outcome: the real core cannot return that oversized
+payload. At final adapter composition, treat a violated core/decoder size invariant as a
+defect and test the construction boundary separately. Actual ByteCap remains an expected
+observation; text may show its validated bounded prefix and recognized PNG reports its input
+limit. Never remove actual file-limit reporting under the guise of this internal distinction.
+
+A selected directory or a non-file source(candidate command/bookmark/history) can produce
+an Application-owned NotApplicable preview observation without invoking the file port.
+That is a selection fact, not a new filesystem failure vocabulary. A captured file replaced
+by a directory/link before reading is handled by the actual adapter's fresh admission and
+canonical normalized refusal; do not relabel that race from stale entry metadata. Unsupported
+providers keep canonical ProviderUnavailable. The view can distinguish NotApplicable from
+Failed(ProviderUnavailable) without inventing a parallel provider failure type.
+
+## One image resource owner, separate from immutable session state
+
+PreviewImageLease is a sealed reference-type resource owner in Application/Preview. It is
+not a record, session snapshot or second controller. Its one Create path takes validated
+extent plus caller-supplied pixels, validates exact byte count and takes a private copy once.
+It never retains caller-mutable memory. The decoder's temporary RGBA array stays adapter-owned
+and is released after transfer; existing copy costs remain explicit until measured again.
+
+Its public surface is read-only width/height/byte length, CopyTo(Span<byte> destination) and
+IDisposable.Dispose. CopyTo requires exactly the declared destination size and checks live
+ownership while copying under the same lock as Dispose. Dispose retires the private reference
+idempotently; all later copies throw ObjectDisposedException. Concurrent copy versus retirement
+must either finish a complete copy before retirement or refuse without writing; no partial
+interleaving, raw array/Memory/Span return, mutable collection or synchronization object is
+exposed. Already completed consumer copies remain their caller's data. No immediate GC,
+zeroization, heap/native bound or revocation of those consumer copies is promised.
+
+The immutable Image-content record can reference this lease as an explicit ownership result,
+not as deeply immutable pixel state. A record copy aliases the same lease; it creates neither
+a second pixel buffer nor a second independent lifetime. The shared lane is the sole disposing
+owner after transfer. Other code may describe/copy it only while that owner is live. No lease,
+IDisposable, native renderer or content payload enters CommanderSnapshot, SelectionState,
+SelectionResults, candidate records, settings, public selection observations or cached query
+preparation. Those contain only immutable descriptive facts. This keeps the existing ARC-004/
+CS-007 state rule; resource ownership is explicit, as with existing disposable service owners.
+
+The adapter owns every file/native wrapper and provisional pixel result until all revalidation
+and cleanup succeeds and the returned task transfers the completed result. Failure/cancellation
+before transfer retires it exactly once. The existing content lane owns the accepted result,
+preparation and any WinUI renderer; it retires stale/untransferred results, detaches Image.Source
+before renderer disposal and drains before action/Stop/settings. Do not add a finalizer, global
+cache, finalizer-dependent COM release or a compatibility reader to implement this contract.
+
+The public port returns no native resources. WinUI SoftwareBitmap/SoftwareBitmapSource and
+RGBA-to-premultiplied-BGRA projection belong at the executable framework boundary; native image
+decode stays in Infrastructure. Session/state/availability decisions remain in Application.
+The current terminal-fault notification stays within the same existing lane and painter.
+
+## Placement and atomic migration
+
+| Location | Change and ownership |
+| --- | --- |
+| Application/Preview | The sole read port/request/policy, closed semantic outcomes/observation, neutral image lease and supported numeric/encoding facts. No filesystem/native/UI imports. |
+| Infrastructure.Windows/Preview | One Windows adapter, held-reader reuse, strict text/format interpretation, native expected-failure projection and internal diagnostic provenance. |
+| Presentation.WinUI/Preview and existing Lifecycle | Deterministic localized projection and existing AsyncWorkOwner coordination; no file access, COM or new state owner. |
+| App framework boundary | Existing shared window owner, current painter, native bitmap preparation/attachment, semantic resources and approved input/layout. |
+| Existing Application/Sessions | One SelectionSession replaces original selection owner/consumers atomically; ordinary palette/context/bookmark/navigation routes remain. |
+
+No new project, package, mirror controller, V2/Legacy wrapper or production test seam is
+proposed. Existing architecture directions and one primary type per file remain. Every public
+abstract record must use the ADR0073 external concrete-case closure member; metadata and
+ownership types need XML contracts, exact factories, no primary constructors/enum flags,
+nullable suppression or arbitrary generated artifacts. Split by these named responsibilities
+before CS-013 ceilings; do not move a giant experimental Program class into production.
+
+## Required proof before adoption
+
+528 freezes26direct source/rule references and binds the existing525 audit. This unit performs
+source/diff/link review only: no product changes, build, runtime suite, coverage or CI. Existing
+native/text/lane experiments are evidence for their original inputs, not a compiled public API.
+The next isolated contract proof should establish the following before final migration:
+
+1. Factories reject impossible numeric, extent, byte-count and result combinations. The neutral
+   public API compiles with correct layer references and ordinary external code cannot add
+   concrete record cases or reach mutable backing storage through copy/collection aliases.
+2. Source-buffer mutation and destination mutation cannot change lease pixels; alias disposal
+   invalidates all aliases, repeated retirement is safe, and synchronized copy/retirement has
+   the two permitted outcomes. Test controlled ordering rather than timing-based races.
+3. Every current reader/decoder/refusal producer maps to the proposed public cases with its
+   exact precedence, while native implementation details cannot enter Application signatures.
+   Filesystem normalizer scope, unexpected exceptions and actual before/after mismatch remain.
+4. Expected cancellation originates only in the owned read/ranking/decoder boundaries. Foreign,
+   default and same-token callback OCEs during retirement remain faults, while genuine requested
+   cancellation still drains and allows the newest pending request.
+5. Final composed host keeps the one result owner and immutable observation boundary through
+   success, stale result, preparation/paint failure, both-lane Stop and settings. Tests and
+   conformance/threat mappings migrate with their owning production code.
+
+Practical initial image formats, final numeric/provider policy and the requested Claude
+/design Canvas handoff remain decisions to settle. Physical keyboard/IME, text scroll/focus,
+clipboard, accessibility/DPI/localization and actual image scaling/metadata behavior remain
+separate requirements of533/534/536. No final styling or input binding is invented here.
+All unfinished536 artifacts and original failures remain; ADR0097 stays proposed.

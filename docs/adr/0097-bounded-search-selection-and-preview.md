@@ -914,3 +914,14 @@ second execution route is introduced; final public API/provider/default/design a
 remains separate. Independent526 finds no mandatory correction in this bounded scope.
 Original515/516 and522 failures remain under their original evidence limits. This narrows
 the notification prerequisite; it does not accept the proposed ADR or production feature.
+
+## Concrete preview API proposal
+
+The [API/ownership proposal](../design/2026-12-03-preview-api-proposal.md) makes the one read
+port, immutable fact projection, explicit image lease and layer placement reviewable.528
+binds26references; independent529's two corrections establish cancellation provenance/fault
+priority and same-policy observed count/content/extent invariants. No further mandatory
+proposal correction remains; no public code, compilation or product acceptance is claimed.
+App523's broad OCE catch remains a concrete migration gap. Targeted reproduction and typed
+completion must precede final composition; merely comparing cancellation tokens is insufficient
+for same-token callback faults. This ADR remains proposed with all design/input/format gates.
