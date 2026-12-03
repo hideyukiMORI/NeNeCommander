@@ -840,3 +840,24 @@ the complete dependency/source delta, and select actual-reader/image/render inte
 checks affected by the native producer change. Do not relabel old paths or measurements.
 Canvas advice, physical input/IME and numerical/native-resource bounds remain separate;
 0097stays proposed,536open. Retain all unfinished sources/results/output and continue until Stop.
+
+## 10:48 JST current native dependency reconciliation
+
+[Native397](../quality/2026-12-03-search-native-reconciliation.md) binds accepted610 Domain
+and Infrastructure producers throughout the unchanged383prototype. Four project reference
+roots and one test-selector line are the only changes;853other files remain byte-identical.
+Original preparation stops on distinct Domain hashes; source equality does not excuse
+binary equality. The current accepted producer pair is used and checked explicitly.
+
+Four offscreen native processes pass16groups/55conditions for actual reader/image/render
+publication, responsive stale retirement, submit/cancel, pending keys and both-lane Stop/
+settings. Clean build and readback398b bind1716source observations,1787exact accepted product
+inputs,12nonself consumer pairs and all four run binaries/results. Original398aggregate2
+is corrected to1716; original evidence remains. Root review399 finds no further correction.
+
+Current immutable source D:/NeNeCommander/evidence/search-preview-20261203/app-native-source-397.
+No owned process remains; product equalsmain. Do not repeat accepted native169/pure ranking/
+paint benchmarks merely for this save. Next address complete-pipeline numerical/resource
+policy and outstanding Canvas/input requirements. No physical input/IME, new pixel/timing/
+native-memory bound, final design or production activation is accepted.536open/0097proposed;
+retain all unfinished sources/results/output and continue until hide Stop.
