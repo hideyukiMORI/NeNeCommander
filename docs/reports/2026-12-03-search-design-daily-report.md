@@ -1412,3 +1412,23 @@ are not individually proven; no memory/performance/UI/general-PNG or product acc
 Current port is preview-rgb-source-624; App remains app-neutralport-source-613. Next settle
 ancillary chunks/defaults, then atomically adopt into the experimental window. Canvas/input/
 IME/final migration and0097remain open. Continue until hide Stop; retain unfinished536.
+
+## 17:45 JST bounded PNG metadata
+
+[Port635](../quality/2026-12-03-preview-png-metadata.md) adds small uncompressed PLTE/sRGB/
+gAMA/cHRM/sBIT/pHYs, with exact order/size/duplicate checks, standard color values and positive
+square pixels. No extra reader/codec/native call or metadata inflation. Native code/API exact624.
+
+Original631refusal remains.632fails when ABCD/abCD fixture filenames collide;633records actual
+ProviderUnavailable before decoder admission.634fixes only the name and passes.635then
+corrects the unjustified gamma0Invalid expectation to Unadmitted. Final111cases/394conditions
+include71new metadata cases and40affected parser cases;119native acquisitions/releases match.
+Three compiling duplicate/aspect/gamma controls fail their intended assertions.
+
+639binds4135source observations/eight clean builds/32DLL pairs,493unchangedAPI/946App613/
+1787product inputs, productdiff0. Independent640finds no mandatory correction; controls/audit
+are root-reviewed. General PNG/color management/native-memory/UI/defaults remain unproven.
+
+Current port preview-png-metadata-source-635 is not adopted by App613. Next measure practical
+image limits, then compose the same route in the experimental window. Canvas/input/IME/final
+conformance and0097remain pending. Continue until hide Stop; preserve unfinished536/evidence.

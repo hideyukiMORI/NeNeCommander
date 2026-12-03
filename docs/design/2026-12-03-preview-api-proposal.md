@@ -324,3 +324,12 @@ Native dimensions/channel width must match the parsed header; RGB expands to opa
 inside onebuffer, while RGBA retains alpha.40cases/167conditions and explicit corruption
 controls establish this narrow increment. App613has not adopted it. Practical ancillary
 formats/defaults and final migration remain decisions, not implied general PNG acceptance.
+
+## Bounded PNG metadata profile
+
+[Port635](../quality/2026-12-03-preview-png-metadata.md) extends624with small known uncompressed
+PLTE/sRGB/gAMA/cHRM/sBIT/pHYs chunks, standard color values and positive square-pixel density.
+It validates order/size/duplicates and uses the same private snapshot/decoder/API. Other
+metadata remains explicitly unadmitted.111cases/394conditions and three corruption controls
+support this narrow profile; there is no general PNG/display color-management promise.
+App613has not adopted it. Practical limit measurements and final defaults are next.

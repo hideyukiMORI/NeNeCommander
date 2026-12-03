@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at17:29JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at17:45JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -8,7 +8,7 @@ Issue536/533/534remain open; ADR0097is proposed. Do not infer production or desi
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
 - Main remains8f1c0f5; all1787product inputs are unchanged and product diff is0.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-neutralport-source-613.
-- Current isolated API/native port: preview-rgb-source-624 (not yet adopted by App613) under that same evidence root.
+- Current isolated API/native port: preview-png-metadata-source-635 (not yet adopted by App613) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
 - All earlier sources, original failures, December2/November30dependencies and unfinished work stay retained.
 - The chronological record is [today's report](../reports/2026-12-03-search-design-daily-report.md), with linked per-unit quality records. This handoff contains current state only.
@@ -51,17 +51,22 @@ releases pass. Two compiling direction/alpha controls fail; original623refusal r
 Independent628finds no mandatory correction. App613still uses599native code. Neither general
 PNG nor native-format-branch/mid-loop-cancellation/performance acceptance is implied.
 
+[Port635](../quality/2026-12-03-preview-png-metadata.md) adds six small known metadata chunks,
+standard sRGB numeric color values and positive square-pixel pHYs only.111cases/394conditions,
+119native acquisitions/releases and three corruption controls establish this profile.
+Original fixture-case collision and superseded gamma0classification remain.639binds4135source
+observations/32DLL pairs; independent640finds no mandatory correction. App613is still unchanged.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. Decide a practical initial image-format/default policy. Current isolated port624admits
-   RGB8/RGBA8noninterlaced PNG with IHDR/IDAT/IEND; App613still admits onlyRGBA8.
-   Next settle practical ancillary-chunk admission and defaults, then adopt atomically.
-   Neither is general PNG support.
-   Keep invalid/unadmitted/resource/native refusal distinctions and one read/decoder path.
-   Inspect actual current source and primary format specifications before extending it.
+2. Measure larger images to select practical default byte/dimension/pixel/chunk limits.
+   Port635admitsRGB8/RGBA8noninterlaced PNG with the six known small metadata chunks above;
+   App613still uses599'sRGBA8/IHDR-IDAT-IEND-only code. No general PNG/color-management claim.
+   Then adopt the same new port atomically into the experimental App. Keep typed refusals,
+   cancellation/ownership and one reader/decoder; no unmeasured hard native-memory promise.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).
