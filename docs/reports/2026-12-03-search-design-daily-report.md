@@ -724,3 +724,28 @@ acceptance. Native controls' final behavior after pass-through remains separate.
 publication/painting evidence is reused at unchanged inputs, not added to this64-condition
 count. Full-session paint cost, native/numerical bounds and Canvas handoff remain. Continue
 until hide Stop;0097proposed/536open, no new Preview or unfinished-work cleanup.
+
+## 09:32 JST managed paint cost and queued native text
+
+[Paint383](../quality/2026-12-03-search-paint-cost.md) removes one redundant frame only after
+exact current query identity was already painted. Separate same-owner text synchronization
+preserves native edits until TextChanged delivery. Original380fails reentrant text;381repeats
+it with the optimization removed and traces beta being overwritten by alpha before delivery.
+382isolates the text fix;383combines both and passes11groups/26affected conditions.
+
+Six native measurement processes retain162observations for100/1000/10000entries in both panes.
+All45observed final queries use2frames versus3; synchronous paint allocation medians fall
+54400–55688B.10000entry request-to-managed-paint median is51.6593→35.8198ms, but maximum rises
+to134.3129ms and some per-query medians worsen. This is a structural reduction/local observation,
+not a latency SLA, peak/native memory bound or accepted numerical default. Initial pane load,
+physical input and later native layout/compositor/pixels are outside this timing endpoint.
+
+384binds5141inputs/6sets,5clean builds,60consumer pairs,14runs and exact deltas.385checks all
+metric hashes/nested stages/phase counts/paired work/results. Current source is
+D:/NeNeCommander/evidence/search-preview-20261203/app-paint-source-383. Rootreview386 accepts
+this finite unit; no independent verdict/mutation score. No owned process remains and product
+inputs still equalmain. Keep original failures and all unfinished536work/output.
+
+Next examine remaining native/resource and complete-pipeline bounds using these measured
+costs; no speculative row cache/pool is added. Canvas endpoint is still pending.0097proposed,
+536open; no production search/new Preview/cleanup. Continue until hide Stop.
