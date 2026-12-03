@@ -226,7 +226,11 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// </summary>
     private async Task RenderAfterAsync(Task<CommanderSnapshot> work)
     {
-        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
+        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () =>
+        {
+            RenderSession(_session.Current);
+            return Task.CompletedTask;
+        });
         RenderSession(snapshot);
     }
 
@@ -247,7 +251,11 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             }
         }
         Task<CommanderSnapshot> work = _session.HandleAsync(intent, this, cancellationToken);
-        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
+        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () =>
+        {
+            RenderSession(_session.Current);
+            return Task.CompletedTask;
+        });
         PaneSide? focusSide = _pointerMapper.ObserveResult(intent, before, after);
         RenderSession(after);
         ReturnPointerFocus(focusSide);

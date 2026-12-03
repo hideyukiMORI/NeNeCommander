@@ -1673,3 +1673,17 @@ and threeconsumer pairs. See [quality](../quality/2026-12-03-preview-product-mig
 commands, scope, failures and the resolved formatter rollback rejection. Save/publish to Draft613;
 no App activation/main/ADR/design/input acceptance. Continue shared lane/host composition using
 existing guarantees. No additional review or broad test.
+
+## 23:30 JST preview publication and lane migration
+
+Normal hook776passes112conformance/security24; push777publishes c022166 to Draft613. Its body
+and head/base/Draft are read back778/780. No tests/CI repeat for publication.779retains all53
+misplaced metric-tool files via3checked same-volume renames into the project evidence root,
+without deletion or pending approval. Shared Presentation lane migration starts in the actual
+worktree781; seven sources are in progress, with no build/test/acceptance claim yet.
+
+## December4stop
+
+The shared lane/host unit completes selected local proof in794/795/796. hide requests stopping
+at00:04JST; no next implementation unit starts. Resume from the
+[current December4record](2026-12-04-search-design-daily-report.md) only on instruction; all historical attempts remain.

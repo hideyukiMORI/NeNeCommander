@@ -1,12 +1,12 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at23:13JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at23:30JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
 
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
-- Main remains8f1c0f5. Draft PR613 publishes foundation/ranking through5b3ad38. The working branch now contains the locally verified product preview adapter; save/publication follows.
+- Main remains8f1c0f5. Draft PR613 publishes foundation/ranking/preview throughc022166; readback780 confirms the exact head/base/Draft. Shared Presentation lane migration is now in progress.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-marshalling-source-692.
 - Current isolated API/native port: preview-marshalling-source-690 (two generated-buffer call changes from659, adopted exactly by App692) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
@@ -119,7 +119,7 @@ conformance/source/test/threat/graph migration is still pending. Original failur
    773finds0CS-013issues in212sources/21unresolved observations;774binds1940inputs, unchanged
    product DLLs and threeconsumer pairs. See the
    [product-preview record](../quality/2026-12-03-preview-product-migration.md).
-   Save/publish this coherent unit, then migrate shared Presentation lane/host and App rendering.
+   This unit is saved/published asc022166. Continue shared Presentation lane/host and App rendering.
    No search entry is active. Preserve one SelectionSession, one final Commander dispatch,
    resource ownership and both-lane drain; reuse existing affected proof wherever valid.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
@@ -173,3 +173,16 @@ and threeconsumer pairs. See [quality](../quality/2026-12-03-preview-product-mig
 commands, scope, failures and the resolved formatter rollback rejection. Save/publish to Draft613;
 no App activation/main/ADR/design/input acceptance. Continue shared lane/host composition using
 existing guarantees. No additional review or broad test.
+
+At23:30JST, c022166 is confirmed in Draft613; normal hooks pass and no tests repeat for
+publication.779retains53misplaced tool files under the project evidence root without deletion.
+Seven new Presentation/Selection lane sources are now being migrated in the actual worktree;
+they are not yet built/tested/accepted. The existing AsyncWorkOwner retains pump lifetime;
+Application.SelectionSession remains the sole selection authority. Next migrate the real
+publication/preview driver and host, then owning controlled cases for changed boundaries.
+
+## December4stop
+
+The shared lane/host unit completes selected local proof in794/795/796. hide requests stopping
+at00:04JST; no next implementation unit starts. Resume from the
+[current December4record](2026-12-04-search-design-handoff.md) only on instruction; all historical attempts remain.

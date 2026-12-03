@@ -1,7 +1,7 @@
 # Product preview adapter migration — December 3, 2026
 
-Status: selected preparation proof accepted locally at23:13JST; save/publication follows in
-Draft PR613 for Issue536/533/534. ADR0097 remains proposed; the feature is not activated.
+Status: selected preparation proof saved/published as c022166 in
+Draft PR613 for Issue536/533/534; publication readback780 confirms head/base/Draft. ADR0097 remains proposed; the feature is not activated.
 
 ## Invariant and actual change
 
@@ -93,3 +93,10 @@ Save775 stops at the staging whitespace check before any hook/commit: one redund
 blank line in INativePreviewStream.776 removes only that blank line and records both hashes;
 tokens/behavior are identical, so accepted tests and metrics are reused without another build.
 774 remains the historical pre-whitespace input binding;776 identifies its sole source delta.
+
+Normal hook776 passes112conformance rules and24security mappings. Push777 publishes c022166;
+PR description778 and readback780 confirm the same Draft/head/main8f1c0f5. No test or CI reruns.
+779 permanently retains all53misplaced761tool files through3 verified same-volume renames into
+D:/NeNeCommander/evidence/search-preview-20261203/misplaced-metrics-761. No file is deleted;
+the original D:/bin/Proof, D:/obj/Proof and D:/locks/Proof.json paths are absent.0links/active
+references were found. Other unfinished sources/outputs remain retained; no cleanup hold.
