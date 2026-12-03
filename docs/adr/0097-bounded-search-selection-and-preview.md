@@ -12,7 +12,7 @@ This proposal enables no production behavior and does not accept a visual design
 
 This ledger is the current reading of the accumulated evidence below. Historical sections
 retain their original next-step/limitations statements; they are not new execution requests.
-All search work remains isolated. Current experimental composition is native397; accepted
+All search work remains isolated. The11:12 semantic408 update below uses native397; accepted
 main8f1c0f5 contains only the separate completed prerequisites, not production search.
 
 | Boundary | Established within the stated experimental scope | Still required before product acceptance |
@@ -33,13 +33,16 @@ chunks<=512. These are different boundaries, not one combined memory budget. Pri
 measurements use the old native producer;397 validates current composition but makes no
 new whole-reader performance measurement. The full-lease610measurements stand on their own.
 
-Next selected implementation unit is semantic observation projection: inspect the existing
-current preview/result authority and project loading/waiting, text/image, limits and expected
-failure facts without another owner or provider access. First reproduce missing/ambiguous
-states with the current neutral view; do not select final wording, styling or bindings.
-Retain the fresh-versus-historical identity question explicitly instead of inventing a
-captured-file guarantee. This unit can proceed while the design endpoint is pending; it does
-not satisfy that design prerequisite or authorize production code under this proposed ADR.
+The subsequent [semantic observation408](../quality/2026-12-03-search-semantic-observation.md)
+unit now distinguishes whole-query limits, empty/waiting content, strict decoder outcomes,
+expected provider refusal and settled worker faults in a read-only diagnostic view.
+29groups/82conditions, original failures and two omission controls support that bounded
+mechanism. Final wording, localization, layout, public typed contracts and automatic fatal
+notification remain unaccepted. The older table's neutral-surface gap is now narrowed to
+those final product choices; the full numerical/provider/design prerequisites still hold.
+Next reconcile resource retention/copies and the fresh read-only observation promise.
+This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input
+handoff, and it authorizes no production activation under this proposed ADR.
 
 ## Context
 

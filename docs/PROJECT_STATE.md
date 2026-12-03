@@ -1,6 +1,7 @@
 # Project State
 
 Status: normative
+- December3,11:12JST: Isolated536 semantic observation408 passes29groups/82conditions across9runs, with two original display failures and two exact omission controls retained. One read-only projection uses existing current Application/lane authority; settled fault proof is next explicit Paint, not automatic fatal policy. Independent review accepts its added cases.411 binds7754input observations,84DLL pairs,13raw runs and1787exact accepted product inputs; product remainsmain8f1c0f5, no owned process. Diagnostic UI/API/numeric/defaults/design and physical input remain unaccepted;0097proposed/536open. See [quality](quality/2026-12-03-search-semantic-observation.md) and [handoff](handoffs/2026-12-03-search-design-handoff.md).
 
 - December3,10:48JST: isolated536 native397 reconciles exact accepted610 Domain/Infrastructure producers with unchanged383reader/renderer/window behavior. Four reference files+one test selector change;853files unchanged. Four native processes pass16groups/55conditions;398b binds1716source observations,1787exact accepted inputs,12consumer pairs and0owned executables. Distinct old Domain hashes and original398aggregate error remain recorded. Productdiff0; native/numerical policy, physical input/IME and Canvas design remain;0097proposed/536open. See [quality](quality/2026-12-03-search-native-reconciliation.md) and [handoff](handoffs/2026-12-03-search-design-handoff.md).
 

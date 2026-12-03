@@ -881,3 +881,31 @@ current owner/lane, without provider access or a second state owner. Keep final 
 styling, entry keys and focus choices for the requested design handoff. Numerical defaults,
 provider/format APIs and final product migration remain explicit acceptance work. Preserve
 all evidence and continue until hide Stop.
+
+## 11:12 JST semantic observation projection
+
+[Semantic observation408](../quality/2026-12-03-search-semantic-observation.md) projects the
+existing current Application scope/query/results and content lane into one read-only
+view. Empty versus limited ranking, waiting/text/image/refusal and settled worker faults
+are distinct diagnostic states. Images expose dimensions, not native/pixel owners; text
+remains immutable historical content. No provider/action/new state owner is added.
+
+Original403 reproduces both missing visible states; final selected29groups/82conditions
+pass across9 runs. Independent review adds the two fault-projection cases and accepts
+their13conditions. Four implementation files remain identical405 through408; prior
+successful units are reused.409/410 omission controls detect current-authority/supplied-
+snapshot errors.404 preparation alias/newline failure and redundant original build stay.
+
+Readback411 binds7754input observations/9sets, seven selected clean builds plus excluded
+404,84consumer pairs,13raw runs including App/Checks/dependency DLL identities, and1787
+exact accepted product inputs. No owned process remains; product still equalsmain8f1c0f5.
+Review412 records independent acceptance and explicit next-Paint fault scope.
+
+Current immutable source is D:/NeNeCommander/evidence/search-preview-20261203/app-state-source-408.
+Diagnostic tags/type names and existing experimental enum/image reason strings are not
+accepted production contracts or localization. Actual sharing refusal remains canonical
+ProviderUnavailable; no invented changed/denied or historical identity guarantee.
+Physical input/IME, final design/Canvas URL, provider/format/numerical/resource policy and
+final migration remain open. Next reconcile resource retention/copy bounds and the
+read-only observation promise using this now-explicit state projection. Continue until
+hide Stop; preserve all unfinished536sources/results/output and original failures.
