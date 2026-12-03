@@ -702,3 +702,25 @@ accessibility or production-fatal proof. Image is attached only to the neutral t
 Next inspect input-context routing and full-session painting cost; native/numerical/design
 prerequisites remain. Canvas endpoint answer is pending;0097proposed/536open, no activation,
 new Preview or cleanup. Continue until Stop and retain every unfinished source/output/failure.
+
+## 09:11 JST keyboard ownership fence
+
+[Keyboard373](../quality/2026-12-03-search-keyboard-ownership.md) verifies11groups/64conditions
+in the isolated actual-window routing seam. Original370 reproduces FileList fallback and
+composition Escape closure. The same existing mapper/context/repeat mechanism now protects
+open, pending and cancelling picker states, composition keys, held exits, replacement owners
+and terminal input. Actual held-read cases preserve drain/no-launch; existing Ctrl+P/palette
+and slash/filter routes remain.372 native-event timing fixture failure remains;373 corrects
+only its wait for the exact native selected row.374 omission detects held Escape clearing marks.
+
+Readback375 binds5,116inputs/6sets,5clean builds,60consumer pairs,9binary-bound runs and all
+file deltas. No owned process remains; product source/tests/tooling still matchmain. Root
+review376 accepts this finite unit, not an independent verdict or mutation score. Current
+immutable source D:/NeNeCommander/evidence/search-preview-20261203/app-key-source-373.
+
+Normalized-input seams call the actual handlers' shared routing, not OS translation/physical
+keyboard/IME. The neutral panel has no final submit binding, focus cycle, styling or visual
+acceptance. Native controls' final behavior after pass-through remains separate. Previous
+publication/painting evidence is reused at unchanged inputs, not added to this64-condition
+count. Full-session paint cost, native/numerical bounds and Canvas handoff remain. Continue
+until hide Stop;0097proposed/536open, no new Preview or unfinished-work cleanup.
