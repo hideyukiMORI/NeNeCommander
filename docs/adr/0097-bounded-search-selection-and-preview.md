@@ -10,6 +10,8 @@ This proposal enables no production behavior and does not accept a visual design
 
 The [pure content routing experiment](../quality/2026-12-03-search-content-routing.md) now proves the reviewed signature precedence without native calls:9groups/18650conditions and four targeted controls. Short PNG prefixes remain undetermined, full signatures require later validation and non-PNG text outcomes remain exact. Composed452 and product code stay unchanged; detector-derived image refusals/native failure policy still precede composition. This is experimental evidence, not API/format/default acceptance.
 
+[Detector-derived PNG refusals470](../quality/2026-12-03-search-png-refusals.md) now passes7groups/280conditions and three classification controls, independently reviewed476. This pure validator separates zero dimensions, policy limits and unadmitted fields while retaining the narrow parser/termination assumptions. Native callback/cleanup exception preservation and actual-call HRESULT policy remain prerequisites; composed452/product stay unchanged.
+
 ## Current prerequisite ledger — December3,10:53JST
 
 This ledger is the current reading of the accumulated evidence below. Historical sections

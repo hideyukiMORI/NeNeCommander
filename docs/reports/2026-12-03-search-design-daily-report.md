@@ -1057,3 +1057,24 @@ failure versus original fatal exceptions with cleanup proof before composition. 
 physical input/IME, final API/provider/format/numeric policy and atomic migration remain open.
 Continuous work remains active until hide Stop; retain all unfinished536 sources/output and
 original failures. No cleanup or Preview acceptance.
+
+## 13:11 JST detector-derived PNG refusals
+
+[PNG refusals470](../quality/2026-12-03-search-png-refusals.md) gives the existing narrow
+validator typed results at each detector.7groups/280conditions and3classification controls
+pass; independent476 has no required correction. Zero dimensions, positive dimension/pixel
+limits and individual unadmitted header/chunk fields are distinct. Existing CRC/order/raw/
+compressed checks and ExactCompressedInput behavior remain. No broader PNG validity claim.
+
+475binds905source observations/6sets,4clean builds/run binaries and1787accepted productinputs;
+productdiff0,0owned processes. Current pure source png-refusal-source-470 is separate from
+routing461 and composed app-textstorage-source-452. No native/reader/host composition or
+product API/policy is accepted, and unchanged native/text/App/ranking measurements do not rerun.
+
+Review476 also identifies native452's callback-COM conversion and cleanup exception masking.
+Next reproduce and correct these in isolation: preserve original body/all cleanup exception
+identities, attempt all reverse releases and classify only actual call HRESULTs under a
+reviewed narrow rule. Post-FinalRelease diagnostic failures are explicit test seams, not
+proof of actual native release failure. Canvas/input/IME, final API/provider/format/numbers
+and migration remain open. Continue until hide Stop; retain all unfinished536 sources,
+outputs and original failures.0097proposed; no cleanup or Preview acceptance.

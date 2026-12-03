@@ -161,7 +161,7 @@ contract as the next experiment's input and prove each branch separately:
 | Native frame/dimension/representation disagrees with validated input | Refuse pixel publication; keep native capability/inconsistency provenance separate from proven malformed source. |
 | Native call exception | Only a reviewed, positively recognized expected-failure rule may return ordinary refusal; original allocation/programming/unknown failures remain observable through the owner. No current blanket COMException rule is accepted. |
 
-The final native HRESULT mapping is not yet defined. A pure signature/prefix classifier can
+The later [pure detector experiment470](../quality/2026-12-03-search-png-refusals.md) implements the structural/resource/unadmitted distinctions above without native calls. The final native HRESULT mapping is not yet defined. A pure signature/prefix classifier can
 be proved without invoking native decode, but native expected/fatal and detector-derived
 refusals must be settled and exercised before composing a replacement closed image outcome.
 Define all remaining signature/prefix/unsupported-format precedence before implementation; extension
