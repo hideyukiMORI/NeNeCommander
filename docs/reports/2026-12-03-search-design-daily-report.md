@@ -1078,3 +1078,31 @@ reviewed narrow rule. Post-FinalRelease diagnostic failures are explicit test se
 proof of actual native release failure. Canvas/input/IME, final API/provider/format/numbers
 and migration remain open. Continue until hide Stop; retain all unfinished536 sources,
 outputs and original failures.0097proposed; no cleanup or Preview acceptance.
+
+## 13:27 JST native image failure ownership
+
+[Native failure ownership485](../quality/2026-12-03-search-native-failures.md) preserves
+every body/retirement exception through fixed reference slots and finally. Single faults
+keep the original throw stack; multiple faults retain original objects, including nested
+aggregates, in body/frame/decoder/stream order.110cases/408conditions pass with253actual
+wrapper releases. Two controls detect lost stack/nested identity. Independent491 has no
+further required correction within this isolated scope.
+
+Original479/480 callback conversion and cleanup masking, additional482 Refusal conversion,
+483 test compilation failure and489 audit parser failure remain. Review corrections remove
+pre-retirement List.Add allocation and strengthen the stack oracle. Actual native invalid
+frame index yields0x88982F62; all actual HRESULT exceptions now remain faults provisionally.
+The post-successful-FinalRelease fault seam is not actual native release failure or
+whole-process OOM recovery proof; reporting allocations occur after retirement.
+
+490binds949source observations/11sets, eight clean builds/run binaries and1787accepted
+productinputs,0owned processes/productdelta. Final isolated source is
+D:/NeNeCommander/evidence/search-preview-20261203/png-failure-source-485.
+Current composed source remains app-textstorage-source-452; pure routing461 and refusal470
+are still separate. No unrelated text/ranking/reader/App suite or benchmark repeats.
+
+Next select and prove a narrow actual-call HRESULT policy, then compose the closed detector
+outcomes and same-buffer routing with the held reader/native path. Canvas/input/IME and
+final API/provider/practical-format/numeric decisions remain open.0097proposed/536unfinished;
+continue until hide Stop and preserve all unfinished source/output/evidence. No cleanup or
+new Preview acceptance.

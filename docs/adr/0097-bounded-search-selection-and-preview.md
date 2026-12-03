@@ -12,6 +12,8 @@ The [pure content routing experiment](../quality/2026-12-03-search-content-routi
 
 [Detector-derived PNG refusals470](../quality/2026-12-03-search-png-refusals.md) now passes7groups/280conditions and three classification controls, independently reviewed476. This pure validator separates zero dimensions, policy limits and unadmitted fields while retaining the narrow parser/termination assumptions. Native callback/cleanup exception preservation and actual-call HRESULT policy remain prerequisites; composed452/product stay unchanged.
 
+[Native failure ownership485](../quality/2026-12-03-search-native-failures.md) passes110cases/408conditions and two destructive controls, independently reviewed491. Fixed body/release exception slots preserve every original identity through finally retirement; single EDI and nested aggregate identity are directly checked. This isolated intermediate preserves all actual HRESULT faults; a reviewed expected-call policy and composition remain pending. Current App452 and product inputs are unchanged.
+
 ## Current prerequisite ledger — December3,10:53JST
 
 This ledger is the current reading of the accumulated evidence below. Historical sections

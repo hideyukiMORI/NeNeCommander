@@ -98,12 +98,13 @@ lane. Native decode occurs in Infrastructure; UI-affine premultiplication/bitmap
 stays in the App/Presentation adapter, with final authority qualification before attachment.
 Detach then dispose stale renderer/pixels; perform every required cleanup even if one fails.
 Application selection snapshots carry observation facts, not mutable native resource owners.
-Current ImageCandidate also catches every COMException as native-refused. That diagnostic
+Current composed452 ImageCandidate also catches every COMException as native-refused. That diagnostic
 behavior is not an approved expected/fatal classification. Before product migration, define
 the recognized native failure/HRESULT policy and preserve allocation/programming/unknown
 fatal failures through the owner; neither exception type nor an HRESULT string alone proves
 an ordinary unsupported-image outcome. Keep original native probe results within their
 existing diagnostic scope and add direct mapping/failure-retirement proof for the final rule.
+The separate [native failure ownership485 experiment](../quality/2026-12-03-search-native-failures.md) removes callback exception conversion and retains body/all retirement exceptions in fixed slots through finally. All actual HRESULT exceptions temporarily remain faults; no final expected-code allowlist is accepted or composed. Original throw stack and nested exception identities are checked. Reporting may still allocate after all retirement attempts; successful reporting under actual memory exhaustion and real native FinalRelease failure are not proved.
 The exact disposable type and transfer API still require final boundary tests; the existing
 experimental PixelLease is evidence of behavior, not an approved public type.
 
