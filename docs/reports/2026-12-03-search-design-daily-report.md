@@ -860,3 +860,22 @@ Physical input/IME, final design/Canvas URL, provider/format/numerical/resource 
 final migration remain open. Next reconcile resource retention/copy bounds and the
 read-only observation promise using this now-explicit state projection. Continue until
 hide Stop; preserve all unfinished536sources/results/output and original failures.
+
+## 11:22 JST complete-path resource inventory
+
+[Resource ledger415](../quality/2026-12-03-search-resource-ledger.md) inspects frozen semantic408
+without implementation changes or new runtime tests. It binds21 source/line/hash records,
+all864 experiment inputs and1787 accepted product inputs; product still equals main8f1c0f5.
+Candidate/source projection materializes before ranking admission; closed host projection
+roots persist separately from preparation retirement. Shared source snapshots, publication/
+view copies, read-only observation wrappers, reader/text/image/native copies and deliberate
+fixture histories are now distinct. Named image arrays total B+2F+4P across stages, not peak
+or complete process allocation. Numeric/native/latency budgets remain unaccepted.
+
+Next selected investigation: bounded admission before candidate/projection materialization,
+then retirement of closed projection roots through the existing owner, preserving whole-
+source refusal, actual drain and exact authority. Do not mistake test history for a product
+leak or treat fresh read-only content as historical listing identity. Canvas/physical input,
+provider/API/format/numerical decisions and final atomic migration remain open. Continue
+until hide Stop; preserve all unfinished536 source/evidence/output.415 console projection
+prints null fields only; complete saved JSON readback succeeds and the original remains.

@@ -40,7 +40,14 @@ expected provider refusal and settled worker faults in a read-only diagnostic vi
 mechanism. Final wording, localization, layout, public typed contracts and automatic fatal
 notification remain unaccepted. The older table's neutral-surface gap is now narrowed to
 those final product choices; the full numerical/provider/design prerequisites still hold.
-Next reconcile resource retention/copies and the fresh read-only observation promise.
+The [resource ledger415](../quality/2026-12-03-search-resource-ledger.md) now separates current
+source/snapshot retention, ranking/publication/view copies, text/image/native buffers and
+fixture histories on unchanged408. Whole-source capture precedes ranking admission, and
+closed host projection roots remain after preparation retirement. Next investigate early
+whole-source admission before candidate/projection materialization and closed projection
+retirement through the existing owner, preserving exact authority and actual drain.
+Named explicit arrays and lane counts are not a combined heap/native/latency bound.
+The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
 This does not certify historical DirectoryEntry identity or satisfy the pending Canvas/input
 handoff, and it authorizes no production activation under this proposed ADR.
 
