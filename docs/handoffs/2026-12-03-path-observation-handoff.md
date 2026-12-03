@@ -1,13 +1,18 @@
 # Path observation buffer handoff — December 3, 2026
 
-Status: Issue610 selected technical proof and independent final evidence review22 accepted;
-normal save/publication/integration/raw retention/cleanup remain. Continuous milestone work
+Status: Issue610 is completed through product PR611/main8e2a9c8, exactly tree-equal to accepted
+cfdee5b and synchronized clean. All raw/generated evidence is permanently retained; only
+closing-document integration and clean completed-worktree removal remain. Continuous milestone work
 is active until hide stops it. No unresolved publication or cleanup approval hold exists.
 
 Worktree D:/NeNeCommander/worktrees/issue-610-path-observation,
-branch fix/610-path-observation-buffer, base d628c61.
+current branch docs/610-completion from main8e2a9c8; source branch
+fix/610-path-observation-buffer and accepted cfdee5b remain.
 Evidence D:/NeNeCommander/evidence/path-observation-20261203.
-Output D:/NeNeCommander/outputs/path-observation-20261203.
+Original output D:/NeNeCommander/outputs/path-observation-20261203 is absent;
+all6959files/2434893286bytes are retained by14same-volume renames under
+evidence/completed-raw-26. raw-relocation-26.json maps all original paths;13ignored roots
+also remain archived. Retention preflight finds0links/active references.
 Unfinished536 is separate at6e5e521 and must remain.
 
 Read [quality](../quality/2026-12-03-path-observation-buffers.md) and
@@ -32,13 +37,15 @@ format scopes and21hash failure. Source and final evidence review22 accept bound
 and reuse with no required correction or extra execution.
 
 Next:
-1. Save through normal hooks, then publish a Draft PR with accepted review22 and exact evidence.
-2. Review exact final source/evidence and actual remote state. Ready and ordinary squash
-   merge are authorized within the existing same-repository standing approval.
-3. Verify clean synchronized main and exact accepted tree. Preserve all raw/output/ignored
-   build artifacts before checked directory-level removal of only completed610 targets.
-   Keep branches/commits, permanent evidence and unfinished/unrelated work.
-4. Import accepted main into536 and reconcile its Infrastructure references before claiming
+1. Save/publish these four closing documents through normal hooks and a Draft PR for610.
+   Review exact text/diff/links and remote state, then ordinary Ready/squash integration.
+   Product acceptance/proof is unchanged; no product execution or CI is selected.
+2. Verify clean synchronized main and the exact accepted document tree. Before removing
+   only D:/NeNeCommander/worktrees/issue-610-path-observation, recheck saved/untracked/ignored
+   state, links, active references and retained unique artifacts. Use ordinary git worktree
+   remove without force and record confirmed absence in external completion-cleanup-30.json.
+   Preserve branches/commits, permanent evidence and unfinished/unrelated work.
+3. Import accepted main into536 and reconcile its Infrastructure references before claiming
    updated preview composition. Design consultation/physical input remain separate.
 
 Do not rerun successful unchanged verification merely for commit, push, review or merge.
