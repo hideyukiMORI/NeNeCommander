@@ -1,6 +1,6 @@
 # Search and shared preview handoff — December 3, 2026
 
-Status: active at18:45JST under hide's continue-until-Stop instruction. No Stop has arrived.
+Status: active at18:52JST under hide's continue-until-Stop instruction. No Stop has arrived.
 Issue536/533/534remain open; ADR0097is proposed. Do not infer production or design acceptance.
 
 ## Current location and evidence
@@ -71,17 +71,22 @@ controls remain. Same-harness noisyfullHD275.83→94.78ms; pixel-cap94.63→91.3
 source observations/24DLL pairs/nine processes45reads and unchanged API/App/product inputs.
 Independent review finds no mandatory657–659correction; no wall-clock/memory bound follows.
 
+[Shared-default proof666](../quality/2026-12-03-preview-shared-defaults.md) keeps659functional
+code exact and passes16text fixtures/20processes/100reads/1100conditions. Late-invalid tails,
+byte-cap splits and scalar/line display limits pass.667binds517inputs/fourDLLpairs and unchanged
+App/product inputs. Candidate34.46–97.20ms/16.29–16.42MiBallocated is a measured cost, no bound.
+Experimental policy is now selected; App613has not yet adopted it.
+
 ## Next work and unresolved decisions
 
 1. Use readback620's current533/534/536requirements (all open,0comments).534asks explicit
    supported formats, sizing/information, invalid/large/failure/cancellation/resource behavior;
    it specifies no mandatory JPEG/PNG/etc list and permits no unsolicited external fetch.
-2. MaximumInputBytes is shared by images and text. Measure8MiBUTF8/UTF16 and verify
-   trailing invalid/binary input, byte cap and display character/line limits before choosing
-   candidate8MiB/4096dimension/4194304pixels/512chunks. Then atomically adopt final659port
-   and policy into App613 and prove directly affected window behavior. App613still uses599
-   native code and older limits. Strip per-call CRC proof bridge/probe during migration.
-   No general PNG/color-management/hard-memory guarantee. Keep one reader/decoder/owner.
+2. Atomically adopt659port and selected experimental8MiBinput/65536text units/4096lines/
+   4096dimension/4194304pixels/512chunks into App613. Prove directly affected actual-window
+   formats/limits, stale ownership and retirement. App613still uses599native code/old limits.
+   Strip per-call CRC proof bridge/probe during production migration. No general PNG/color
+   management/hard-memory guarantee. Keep one reader/decoder/owner and reuse unchanged proof.
 3. Claude /design Canvas consultation remains pending the already-asked destination.
    Read [access record](../quality/2026-12-03-search-design-access.md) and
    [prepared brief](../design/2026-12-03-search-picker-canvas-brief.md).

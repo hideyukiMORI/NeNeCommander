@@ -1474,3 +1474,22 @@ Current isolated port659 is not adopted by App613.8MiB input also affects text, 
 measure and prove that shared boundary before choosing defaults and composing the window.
 Canvas/input/IME/final migration and0097remain pending; continue until hide Stop and retain
 all unfinished536 evidence. No product change, broad gate, CI or cleanup.
+
+## 18:52 JST shared input-limit text proof and experimental selection
+
+[Shared-default proof666](../quality/2026-12-03-preview-shared-defaults.md) keeps659functional
+code exact and exercises16large text fixtures through20actual-port processes/100reads.
+All1100conditions pass: exact prefix/counts/EOF, independent displayed-text hashes, UTF8/UTF16
+invalid tails after truncation, cap-split scalars and line/scalar-safe display boundaries.
+No image decoder starts; actual read handles close before every observed outcome.
+
+8MiBcandidate warm medians34.46–97.20ms, allocated16.29–16.42MiB; old1MiBASCII11.56ms/2.32MiB
+versus8MiB88.70ms/16.42MiB. Input plus private snapshot costs remain explicit. Cumulative
+working peaks include startup/garbage/prior verification; no latency/native/heap bound.
+667binds517source inputs/one clean build/four DLLpairs/20pre-run bindings and unchanged946App613/
+1787productinputs. Root review only; no unrelated tests or new coverage/mutation claim.
+
+Select experimental8MiBinput/65536text units/4096lines/4096dimension/4194304pixels/512chunks
+for the next App composition. App613still uses599/old limits until atomic adoption and its
+focused window proof. Canvas/input/IME/final migration/0097remain pending. Continue until
+hide Stop; all unfinished evidence and failures remain, with no cleanup or product activation.

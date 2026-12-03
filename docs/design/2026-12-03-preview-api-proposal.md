@@ -354,3 +354,16 @@ The proposed8MiBMaximumInputBytes applies to both images and text. Large text, i
 binary/control input and character/line limits must be measured before this becomes a
 selected default. App613retains599native code/old limits until atomic adoption. Final
 formats/design/migration/ADR acceptance remain open; no new public API or content route.
+
+## Selected experimental limits after shared text proof
+
+[Proof666](../quality/2026-12-03-preview-shared-defaults.md) establishes100actual-port reads
+and1100conditions for16large text files, with exact bytes/display and late-invalid detection.
+Input and private snapshot remain separate costs: candidate medians16.29–16.42MiBallocated
+and34.46–97.20ms on these files, with no whole-process or latency guarantee.
+
+Select8MiBinput,65536UTF16displayunits,4096lines,4096perdimension,4194304imagepixels and512chunks
+for the next experimental App. This supersedes the candidate-only numeric decision above;
+it does not change the neutral API maxima or accept a product default. App613retains old
+values until atomic import of659and focused window evidence. Format profile and pending
+Canvas/input/IME/final source/threat/conformance/ADR boundaries remain unchanged.
