@@ -818,3 +818,25 @@ Next is a separate focused product Issue for this canonical adapter, with determ
 native-return boundaries, actual chain/artifact consumers, selected coverage/mutation and
 direct review before integration. Search536/ADR0097 and design/physical-input acceptance
 remain unfinished. All D sources/results/fixtures are retained; no cleanup hold remains.
+
+## 10:43 JST accepted path observer import
+
+Product610 and completion documentation are integrated through PR611/612 as main8f1c0f5.
+Accepted product cfdee5b and product squash8e2a9c8 have exactly equal trees; closing db66aef
+and8f1c0f5 also match. Completion-cleanup30 confirms the610worktree/output absent, both
+source branches retained, and all6959files/2434893286bytes permanently preserved under
+D:/NeNeCommander/evidence/path-observation-20261203/completed-raw-26. The one temporary
+publication rejection is resolved by checking the existing public destination authorization
+and already-public payload scope; no unresolved publication/cleanup hold remains.
+
+Import396 retains both histories in the sole PROJECT_STATE merge conflict. Product sources,
+tests and tooling now matchmain. The accepted169cases/25of26branches/42of42Complete mutation/
+63adversarial cases x3 and App parity are reused because these inputs are unchanged.
+Read the [accepted buffer quality](../quality/2026-12-03-path-observation-buffers.md).
+
+Current immutable383App/prototype evidence still uses the previous Infrastructure producer.
+Next prepare a separate source snapshot with exact accepted archived DLL references, verify
+the complete dependency/source delta, and select actual-reader/image/render integration
+checks affected by the native producer change. Do not relabel old paths or measurements.
+Canvas advice, physical input/IME and numerical/native-resource bounds remain separate;
+0097stays proposed,536open. Retain all unfinished sources/results/output and continue until Stop.
