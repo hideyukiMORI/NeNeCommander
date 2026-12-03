@@ -178,3 +178,51 @@ Exact commands/times/exits are in product-migration-stages-733/734/735/736.json.
 D:/NeNeCommander/outputs/search-preview-20261203/product-migration-733, test output ends736.
 This is a coherent Draft foundation, not feature completion: ranking, native preview adapter,
 lane/view composition, design/input and final acceptance still follow. Main remains8f1c0f5.
+
+## Product ranking migration — 22:08 JST
+
+Search now contains the actual Application ranking pipeline, scalar cursor, closed rank/work
+outcomes, exact captured label source and one retained preparation slot. SelectionRankingSession
+returns only a complete whole-query result or explicit cancellation; publication remains owned
+by the existing SelectionSession. No product search entry or new dispatcher is activated.
+The phase methods retain one logical tick per original transition; cached source work charges
+the original budget and cannot replace a retired exact ticket. Private completed preparation
+keeps its arrays inaccessible and its producer closed.
+
+The new project placement, reference-type model and phase responsibility split invalidate the
+old compiler/source binding for this unit. Existing ranking/preparation cases are therefore
+migrated into the owning MSTest project: 33 cases pass, zero failures/skips (747), including
+rank/order, scalar/lossless UTF16 reuse, all five limits, exact publication tick, cancellation,
+maximum label, empty source, cold/warm equality and closed/retired preparation. Application and
+its test project build with zero warnings/errors. The unchanged canonical CS-013 engine finds
+zero findings across 528 Application sources, with 94 unresolved invocation observations.
+Its output retains the filename ranking-migration-metrics-745.json; stages747 records the
+actual successful invocation. This is not a whole-repository conformance claim.
+
+Original740–743compiler/style failures,744cognitive finding,745UTF8-runner setup failure and
+745/746test-style compile failures remain.747 is the first successful owning test execution.
+The full-project formatter also shortened equivalent type qualifiers in three unrelated files;
+748 records their restoration to HEAD. They resolve to the same members and do not change
+ranking behavior, so successful cases are not repeated. Existing native/image/host/performance
+proof is not rerun; the old experimental allocation measurements are not claimed for the new
+reference-type ranking representation. No extra independent review or CI is requested.
+
+Commands are retained in ranking-migration-stages-741 through747.json under the existing D
+permanent root. The selected executable command is:
+
+```powershell
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+dotnet D:/NeNeCommander/outputs/search-preview-20261203/product-migration-733/bin/NeNeCommander.Application.Tests/release/NeNeCommander.Application.Tests.dll --filter 'FullyQualifiedName~NeNeCommander.Application.Tests.SelectionRankingPipelineTests.|FullyQualifiedName~NeNeCommander.Application.Tests.SelectionSourcePreparationTests.' --report-trx --report-trx-filename ranking-migration-747.trx --results-directory D:/NeNeCommander/outputs/search-preview-20261203/ranking-migration-747/results
+```
+
+UseArtifactsOutput=true, ArtifactsPath=the existing product-migration-733 D output and
+UseSharedCompilation=false match the retained stages.748 binds every new ranking/test source,
+the result and three actual DLLs. Product source/test integration continues in Draft613;
+native adapter, lane/view/public ranking integration, design/input and final acceptance remain.
+
+The first normal commit hook749 rejects the typed pipeline `.Result` property through its
+existing CS-016 textual blocking-result rule.750 renames only that member and its consumers
+to CompletedRanking; no rules or thresholds change. The owning project builds cleanly again.
+The 33 successful cases and complexity findings are reused because control flow, data and
+assertions are unchanged.750 retains exact before/after hashes for the identifier-only change;
+748 remains the historical pre-rename source/result binding. No new behavior run is added.

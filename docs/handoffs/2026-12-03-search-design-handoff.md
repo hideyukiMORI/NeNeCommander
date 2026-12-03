@@ -6,7 +6,7 @@ Issue536/533/534remain open; ADR0097is proposed. Do not infer production or desi
 ## Current location and evidence
 
 - Worktree: D:/NeNeCommander/worktrees/issue-536-search-design; branch docs/536-search-design.
-- Main remains8f1c0f5. Draft PR613now publishes documents at5323bff; the working branch additionally contains the first product-source migration.
+- Main remains8f1c0f5. Draft PR613 publishes the first product foundation at42d3f76; the working branch additionally contains ranking and its owning tests.
 - Current composed experimental App: D:/NeNeCommander/evidence/search-preview-20261203/app-marshalling-source-692.
 - Current isolated API/native port: preview-marshalling-source-690 (two generated-buffer call changes from659, adopted exactly by App692) under that same evidence root.
 - Generated artifacts and synthetic fixtures: D:/NeNeCommander/outputs/search-preview-20261203.
@@ -118,8 +118,9 @@ conformance/source/test/threat/graph migration is still pending. Original failur
    owning tests, existing App/Presentation consumers and CommanderSession.Selection coordination.
    App and two test projects build cleanly735; existing21compatibility cases/98conditions and
    10menu tests pass736.504Application sources have0CS-013findings/91unresolved observations.
-   Normal save/push of this coherent foundation to Draft PR613is next, then ranking/native
-   preview/lane/view integration using the established experiments. No second owner/dispatcher
+   Foundation42d3f76 is saved/published. Ranking now passes33owning cases747 and0CS-013 findings
+   across528Application sources (94unresolved observations); record748 binds this unit. Save
+   this coherent ranking unit to the same Draft, then native preview/lane/view integration. No second owner/dispatcher
    or compatibility aliases. The final action route stays on CommanderSession. No search entry
    is active yet. Use existing proof; add verification only for a concrete invalidated guarantee.
 3. Claude /design Canvas consultation remains pending the already-asked destination.

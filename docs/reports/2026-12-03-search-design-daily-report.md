@@ -1649,3 +1649,15 @@ App and both affected test projects build cleanly. Existing21compatibility/98con
 No new tests/review or repeated decoder/image/ranking suite. See model-preparation quality for
 original compiler failures and exact commands. This foundation is prepared for the same Draft
 PR; search input/view, ranking/native/lane composition and final acceptance remain unfinished.
+
+## 22:08 JST product ranking unit
+
+The first foundation is saved42d3f76 and published in DraftPR613. Ranking/cursor/preparation
+now live in the real Application Search concept with closed types and named phase methods.
+Existing owning ranking/preparation cases pass33/0skip, clean build, CS-013 zero findings in
+528sources with94unresolved observations. Original failures are retained741–747; record748
+binds source/tests/results/DLLs and the three reverted unrelated formatter simplifications.
+No native/image/host/performance rerun or new independent review. Earlier allocation numbers
+are not product measurements after the reference-type migration. Save this coherent unit,
+then migrate the existing preview reader/native adapter. Search remains inactive and Draft;
+Canvas destination, isolated input and ADR0097/final acceptance remain pending.
