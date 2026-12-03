@@ -377,3 +377,15 @@ same owners. Independent source/binding/oracle review finds no mandatory correct
 This supersedes the statement that the current App retains599/old limits. Product defaults,
 Canvas and ADR0097 remain unaccepted. Single managed-paint timing suggests next measuring
 renderer phases; it does not establish universal performance or a whole-process memory cap.
+
+## Renderer copy refinement and diagnostic separation
+
+[App679](../quality/2026-12-03-preview-render-storage.md) retains the same neutral lease/port
+while converting its one private renderer copy in place. All component/alpha pairs and the
+original RGBA owner remain exact; current-image and Stop ownership are unchanged. One
+pixel-sized managed array is removed, without a whole-process/native-memory guarantee.
+
+Its measured managed-paint times still include proof-only BGRA SHA256. Attribution680 shows
+that hashing dominates much of the recorded CPU region. Final migration must omit proof
+hashes/clocks/bridges and assess actual product responsiveness separately; these diagnostic
+measurements do not accept a product SLA, final design or ADR0097.

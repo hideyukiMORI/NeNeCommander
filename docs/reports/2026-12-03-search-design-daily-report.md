@@ -1512,3 +1512,24 @@ FullHD/pixel-boundary single selections to managed paint take273.62/195.04ms and
 latency or native-memory bound. Next phase timing isolates renderer preparation without
 behavior change. Current App669/port659; product unchanged. Canvas/input/IME/final migration/
 0097remain pending. Continue until hide Stop; all unfinished536 evidence stays retained.
+
+## 19:33 JST renderer private-copy conversion and diagnostic attribution
+
+[Renderer679](../quality/2026-12-03-preview-render-storage.md) removes one pixel-sized array
+by converting a private copy in place, capturing RGBA before writes. Alpha0/255 have exact
+shortcuts; partial alpha, original lease, native copy/await/retirement stay unchanged.
+677baseline and678/679all pass65536component-alpha pair proof per channel, originalRGBA
+immutability and actual rendering. Both changed versions pass large-image stale/Stop cases.
+
+674/678/679each retain18selections across3processes. Baseline/final warm managed paint
+148.96/138.87ms fullHD and176.65/158.14ms pixel-boundary; allocated medians reduce8,297,500/
+16,780,524B, close to the removed8,294,400/16,777,216element bytes. No universal speed/memory bound.
+680adds only a phase clock: actual warm conversion7.36–7.80/6.20–6.23ms, proof hash16.48–16.62/
+33.85–44.32ms. Earlier combined regions include this diagnostic cost; do not infer product
+performance by subtracting it. Strip hashes/clocks/bridges during final production migration.
+
+681binds4749source observations/five clean builds/60DLLpairs/15processes/60timed selections,
+83case completions593conditions (repeated cases included),0workers and unchanged1787product
+inputs. Root review only for this local loop. CurrentApp679/port659; reconcile final source/
+threat/conformance requirements next. Canvas/input/IME/0097remain pending; continue until
+hide Stop, preserving all unfinished evidence. No broad gate/CI/product/cleanup acceptance.
