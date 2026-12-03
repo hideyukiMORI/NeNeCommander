@@ -927,3 +927,24 @@ observation promise and representative composed measurements. Final numeric/API/
 Canvas/physical input and migration remain open. Continuous work remains active; preserve
 all unfinished536 artifacts. Current branch saved projection documents at0d4fd53 before
 this documentation-only reconciliation; normal hooks follow without product tests or CI.
+
+## 11:56 JST completed-read observation boundary
+
+[Observation429](../quality/2026-12-03-search-observation-time.md) proves2actual-window cases/
+44conditions without changing421behavior. Before-open replacement reads the new object;
+post-read/pre-publication replacement still publishes the completed original observation.
+After-publication replacement leaves read-only facts/repaint historical, with no new reads.
+An explicit fresh request reads the latest native object, and old receipts remain invalid.
+Native identities differ while original files remain; each successful process drains and
+writes settings once with0observed worker faults.428's transitive internal-type comparison
+fails at runtime;429 keeps that comparison inside the existing test friend. Original retained.
+
+430binds2599input observations/3sets,2clean builds,24DLL pairs,3raw runs/fixture hashes and
+1787exact accepted product inputs;0owned processes and product diff0. Current immutable
+source is D:/NeNeCommander/evidence/search-preview-20261203/app-observation-source-429,
+with implementation unchanged from421. Root direct review; no independent verdict/mutation.
+Proposed content semantics are now explicit completed-read observations, with no listing-time
+identity, current-at-paint contents, continuous watcher or atomic filesystem snapshot promise.
+Final API/outcomes/wording remain unaccepted. Next representative composed measurement uses
+current native producers; numeric/provider/Canvas/physical-input/final migration stay open.
+Continue until hide Stop; preserve every unfinished536 artifact and original failure.

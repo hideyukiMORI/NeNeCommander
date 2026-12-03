@@ -53,7 +53,8 @@ finds existing source bounds10000 visible items/128 bookmarks/100 history entrie
 commands, with shared immutable labels. Keep those source owners and existing whole-query
 admission; no additional early-count mechanism is selected for current sources. A lower
 accepted search cap/new provider source would require its own concrete admission decision.
-Next settle the fresh read-only observation promise and representative composed measurements
+The [observation429 experiment](../quality/2026-12-03-search-observation-time.md) now proves pre-open, post-read/pre-publication and post-publication replacement with2actual-window cases/44conditions. Proposed content means an immutable completed-read observation, not listing-time identity or current-at-paint contents. Readonly observation/repainting do not reread; a new request does. This proposal remains subject to final API/outcome and design acceptance.
+Next perform representative composed measurements
 using these explicit ownership/copy limits; final numerical/provider policy remains open.
 Named explicit arrays and lane counts are not a combined heap/native/latency bound.
 The fresh read-only observation promise and final numeric/provider policy remain unaccepted.
@@ -279,9 +280,14 @@ admission; UNC, mapped-network and WSL content preview remain visibly unsupporte
 until their own provider proof. Existing explicit navigation/activation capability is
 unchanged by preview availability. No preview Shell handoff or URI-based image load.
 
-The same owned read handle must supply the byte content and before/after observation;
-replaced/changed or ambiguous observations are not labelled as the captured file.
-This is a concurrent-change detection contract to prove, not a filesystem freeze.
+The same owned read handle must supply byte content and before/after facts, followed by
+the existing full path/identity revalidation. Reject observed changes or ambiguity during
+that read; never label its result as proof of the listing-time object. Proposed displayed
+content is the immutable completed-read observation, which can already be historical at
+first publication after handle release. Exact current Application authority is separately
+required for publication and is not current filesystem identity. Readonly facts/painting
+do not reread; a new admitted preview request does. No filesystem freeze, continuous
+watching or atomic-content guarantee follows. See the actual replacement evidence429.
 Define byte, text/line, image-dimension/pixel, decode-buffer and retained-payload limits
 before native activation. Text needs explicit strict encodings/BOM and truncation versus
 invalid/binary outcomes; no implicit current-code-page fallback. Image support must
