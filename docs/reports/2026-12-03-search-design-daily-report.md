@@ -1155,3 +1155,31 @@ neutral view, preserving source authority, stale retirement and Stop. Final API/
 practical formats/numbers, Canvas/physical input/IME and atomic migration remain open.
 Continue until hide Stop; retain all unfinished536 source/output/original failures.
 0097 stays proposed; no cleanup or new Preview acceptance.
+
+## 14:02 JST typed actual-window content and scoped filesystem failures
+
+[Typed App516](../quality/2026-12-03-search-typed-window-content.md) connects505 through the
+existing shared content lane/renderer/neutral observation, removing filename dispatch.
+Six actual-window processes pass37cases/112conditions. Real PNG-in-txt/text-in-png, typed
+refusals, Hidden-attribute IdentityChanged, stale image retirement and both-lane Stop pass.
+Expected failure normalization now wraps only actual filesystem operations; native/callback
+faults keep original identity/category through the owner and Stop.
+
+Original514 proves broad exception conversion; its nominal callback run was a native
+duplicate because "-callback-" did not match the filename. Independent review caught this;
+corrected514-typed-callback-original and516-typed-callback-current prove the actual callback
+boundary. Original513 compile/XAML cascade failure and515 automatic-view failure remain.
+515's fault observation succeeds, but the view stays waiting.516 records WorkerFailed/
+preview:waiting before explicit Paint; only the next explicit paint is accepted.
+
+518 binds4383source observations/three clean builds/36DLL pairs/10raw process records and
+1787productinputs,0workers/productdelta. Independent519 finds no further required correction
+within this scope. Current composed source:
+D:/NeNeCommander/evidence/search-preview-20261203/app-typedcontent-source-516.
+Original505 reader proof stays; older452 measurements do not describe changed copy costs.
+
+Next fix automatic terminal-fault notification through existing owned rendering, preserving
+original faults and callback/reentry/Stop ordering. Final API/provider/practical formats/
+numbers, Canvas/physical input/IME and atomic migration remain open. Continue until hide
+Stop; preserve every unfinished536 source/output/original failure.0097 stays proposed;
+no new Preview or cleanup acceptance. Completed-unit records/save precede context maintenance.

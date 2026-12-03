@@ -205,3 +205,17 @@ the proposed public port. Diagnostic static counters are sequential, original ge
 reader change exceptions still need exact canonical failure provenance, and earlier
 allocation/latency numbers do not measure this changed composition. Final migration and
 all product/API/design decisions above remain open.
+
+## Later actual-window composition evidence
+
+[Typed App516](../quality/2026-12-03-search-typed-window-content.md) now replaces App452's
+filename dispatch with the single typed reader and explicit content projection/retirement.
+Expected filesystem normalization is limited to actual filesystem operations, keeping
+native/callback faults observable. Direct held-facts inequality preserves canonical
+IdentityChanged; other lease ambiguity still uses conservative normalization. Six processes
+prove37cases/112conditions, without accepting a final public type/port or updated timing.
+
+Automatic fault notification remains unresolved: the actual view stays waiting until an
+explicit next Paint despite WorkerFailed observation. Original515 failure and both516
+before-paint diagnostics are retained. This is the next owned rendering task, not a completed
+product feature or a request to accept design/API/defaults prematurely.

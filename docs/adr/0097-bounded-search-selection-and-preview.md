@@ -888,3 +888,17 @@ the finite composition;179 acquired wrappers are released. Reader core and pixel
 unchanged.511's independent review has no mandatory correction within the sequential scope.
 This is not App452 integration, final public API/provider/format/numeric or design acceptance.
 Prior measurements do not bind the new copy/composition costs. This ADR remains proposed.
+
+## December3 typed actual-window content
+
+[App516](../quality/2026-12-03-search-typed-window-content.md) connects the single typed
+reader to the existing shared lane/renderer and immutable observation, removing extension
+dispatch. Six processes/37cases/112conditions prove typed content, scoped filesystem failure
+normalization, stale retirement and Stop. Native/callback faults retain their original
+objects/categories. Direct observed facts mismatch uses canonical IdentityChanged; generic
+lease ambiguity remains conservative. No final port/API/provider/format/default is accepted.
+
+The original515 failure reveals missing automatic terminal-fault notification.516 proves
+only explicit next Paint; observation WorkerFailed can leave the diagnostic view waiting.
+That ownership/notification work remains next, alongside design/input/final migration.
+This ADR remains proposed.
