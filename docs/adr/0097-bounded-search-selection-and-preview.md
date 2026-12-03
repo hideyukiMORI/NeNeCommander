@@ -902,3 +902,15 @@ The original515 failure reveals missing automatic terminal-fault notification.51
 only explicit next Paint; observation WorkerFailed can leave the diagnostic view waiting.
 That ownership/notification work remains next, alongside design/input/final migration.
 This ADR remains proposed.
+
+## Later owned terminal notification
+
+[App523](../quality/2026-12-03-search-terminal-notification.md) now addresses the historical
+missing automatic notification above. Terminal failure is established before awaiting the
+same current painter inside the existing lane task.13actual-window processes/19cases/
+133conditions cover automatic rank/content/native failure display, original plus paint
+fault preservation, reentrant Stop and held content notification. No detached task or
+second execution route is introduced; final public API/provider/default/design acceptance
+remains separate. Independent526 finds no mandatory correction in this bounded scope.
+Original515/516 and522 failures remain under their original evidence limits. This narrows
+the notification prerequisite; it does not accept the proposed ADR or production feature.

@@ -1232,3 +1232,24 @@ original faults and callback/reentry/Stop ordering. Final API/provider/practical
 numbers, Canvas/physical input/IME and atomic migration remain open. Continue until hide
 Stop; preserve every unfinished536 source/output/original failure.0097 stays proposed;
 no new Preview or cleanup acceptance. Completed-unit records/save precede context maintenance.
+
+## 14:15 JST owned terminal failure notification
+
+[App523](../quality/2026-12-03-search-terminal-notification.md) connects terminal failure
+notification through the same existing lane/painter. The terminal fault is authoritative
+before awaited notification; original and painting failures survive Stop without detached
+work.13actual-window processes/19cases/133conditions pass, including content/rank/native
+faults, callback failure/reentry, held content notification and directly affected consumers.
+Held proof is content-only; the existing explicit-paint regression cases remain distinct.
+
+Original521 fixture CS0117/XAML cascade and522 notification-wait timeout remain. The latter
+is not a direct lost-fault proof.525 binds3507source observations/two clean builds/24DLL pairs/
+14process records/1787unchanged productinputs,0workers/productdelta. Independent526 verifies
+877current hashes and all13successful branches, with no mandatory correction in this scope;
+525 remains root-reviewed. No unchanged decoder/benchmark/product/full gate is repeated.
+
+Current source D:/NeNeCommander/evidence/search-preview-20261203/app-terminal-source-523.
+Next reconcile the exact port/outcome/payload ownership proposal with layer/conformance law,
+then practical formats and outstanding decisions. Canvas/physical input/IME/final migration
+remain open. Continue until hide Stop; preserve all unfinished536 work and original failures.
+0097 remains proposed; no new Preview, product integration or cleanup acceptance.

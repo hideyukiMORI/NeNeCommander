@@ -219,3 +219,15 @@ Automatic fault notification remains unresolved: the actual view stays waiting u
 explicit next Paint despite WorkerFailed observation. Original515 failure and both516
 before-paint diagnostics are retained. This is the next owned rendering task, not a completed
 product feature or a request to accept design/API/defaults prematurely.
+
+## Later owned terminal notification
+
+[App523](../quality/2026-12-03-search-terminal-notification.md) now addresses the historical
+missing automatic notification above. Terminal failure is established before awaiting the
+same current painter inside the existing lane task.13actual-window processes/19cases/
+133conditions cover automatic rank/content/native failure display, original plus paint
+fault preservation, reentrant Stop and held content notification. No detached task or
+second execution route is introduced; final public API/provider/default/design acceptance
+remains separate. Independent526 finds no mandatory correction in this bounded scope.
+Original515/516 and522 failures remain under their original evidence limits. This narrows
+the notification prerequisite; it does not accept the proposed ADR or production feature.
