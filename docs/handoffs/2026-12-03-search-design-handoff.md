@@ -1016,3 +1016,26 @@ EOF/identity or weaken strict decoding/drain. No pool/cache/new default is selec
 provider/API/numeric/Canvas/physical-input/migration remain open;0097proposed/536unfinished.
 Continue until hide Stop; keep all sources/output/raw records, without repeating unchanged
 product suites for this document save.
+## 12:26 JST reader storage refinement
+
+[Reader storage441](../quality/2026-12-03-search-reader-storage.md) changes only the existing
+experimental reader: held length guides initial storage, real positive-sized reads alone
+determine EOF, and bytes read while growing remain payload. Same cap, strict decoding,
+full held facts/revalidation, closure and owned-pixel cleanup remain.439/440pass40groups/
+166conditions; two targeted omissions are detected.443's earlier no-read assertion remains.
+
+Twelve current actual-window processes/192samples pass828conditions. Tiny28B managed
+allocation median falls1419120to370520B(73.89%);1096BPNG5511664to4464120B(19.01%). Full-cap
+inputs are effectively unchanged. Tiny178.2569ms and compressible first343.7554ms outliers
+remain; no uniform speedup or live/native memory bound. Growth from inaccurate hints can
+allocate more cumulatively.96native image starts/288wrapper releases, final fields clear,
+settings once per process. No product delta or owned process.
+
+445/446/448bind1816source/dependency observations,30DLL pairs,18raw runs,24metric records and
+1787accepted product inputs. Original447subsecond timestamp parsing failure and445script-
+preparation error remain explicitly separate; final audits pass without test reruns.
+Current immutable experiment: D:/NeNeCommander/evidence/search-preview-20261203/app-storage-source-441.
+Next inspect the remaining fixed text-display allocation; preserve strict validation,
+character/line semantics and original caps.0097proposed/536unfinished; final provider/API/
+numeric/Canvas/physical input/migration remain. Continue until hide Stop and retain all
+unfinished sources/output. This is a completed unit for record/save/context maintenance.
