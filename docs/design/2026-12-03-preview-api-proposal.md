@@ -2,9 +2,10 @@
 
 Status: proposed engineering contract for Issue536/533/534 and ADR0097. This is a reviewable
 migration specification, not accepted product code. Later sections bind isolated compiled
-APIs/native mappings and App613composition; final production adoption remains pending.
-It refines the [contract proposal](2026-12-03-search-contract-proposal.md) using isolated
-[App523](../quality/2026-12-03-search-terminal-notification.md). GitHub issues533/534/536 remain
+APIs/native mappings through port659 and current App679; final production adoption remains
+pending. Historical evidence sections retain their original scope. The current
+[contract proposal](2026-12-03-search-contract-proposal.md) and ADR ledger supersede obsolete
+experimental next-step statements without accepting the ADR or a final product default. GitHub issues533/534/536 remain
 open with no comments when read on December3. No change to their requested scope is inferred.
 
 ## Boundary and exact direction
@@ -28,9 +29,10 @@ groups a shared positive input-byte limit, TextPreviewLimits(character and logic
 limits) and ImagePreviewLimits(dimension, pixel and chunk limits). These are immutable
 validated records, with typed numeric rejection following existing DirectoryReadRequest
 practice, no mode flags or raw dictionaries and no method exceeding four parameters.
-The initial proposed constants remain those in the earlier contract; this document neither
-raises them nor adds a user setting. The held-reader core must use the same shared input cap
-for both interpretations. Supported encoding/format policy is one closed admitted set, not
+The selected experimental policy is8MiB input,65,536UTF16 display units,4,096logical lines,
+4,096pixels per dimension,4,194,304image pixels and512PNG chunks. These are composition
+choices, not API maxima or accepted product settings. The held-reader core uses the same
+shared input cap for both interpretations. Supported encoding/format policy is one closed admitted set, not
 an arbitrary string allowlist supplied by each caller.
 
 Do not pass DirectoryEntry or a historical native identity as a request guarantee. Completed
@@ -78,9 +80,9 @@ If cancellation and an independent fault coexist, the fault wins and remains obs
 
 Historical App523 did not prove that stricter contract: PumpLane consumes any OCE after its
 active token is requested. This is a concrete migration gap, not permission to treat its
-broad catch as accepted cancellation proof. A targeted reproduction and typed-boundary
-correction precede final composition; do not silently add a token-only guard and claim the
-callback distinction is solved.
+broad catch as accepted cancellation proof. The later537typed-boundary correction and613adoption address that isolated defect; current
+679preserves them. Final migration must keep this provenance distinction, not substitute
+a token-only guard. The original failing cases retain their scope.
 
 ContentPreviewObservation is platform-neutral: admitted payload-byte count, actual positive-
 read EOF/byte-cap fact and the corresponding observed-byte count, whose cap probe is explicitly
@@ -120,9 +122,10 @@ defect and test the construction boundary separately. Actual ByteCap remains an 
 observation; text may show its validated bounded prefix and recognized PNG reports its input
 limit. Never remove actual file-limit reporting under the guise of this internal distinction.
 
-A selected directory or a non-file source(candidate command/bookmark/history) can produce
-an Application-owned NotApplicable preview observation without invoking the file port.
-That is a selection fact, not a new filesystem failure vocabulary. At the port, Root follows
+Non-file source candidates(command/bookmark/history) have an Application-owned no-content
+observation and need no file port. Current613/679passes captured directory candidates to
+the port for fresh admission: listing kind alone is not a durable current-target guarantee.
+Do not silently migrate a source-kind directory shortcut as equivalent behavior. At the port, Root follows
 validated provider-root syntax only and proves no existence or availability. A captured file
 replaced by a directory/excluded path before reading is classified from actual fresh held-
 chain admission as ContentPreviewReadNotApplicable, never from stale entry metadata.
@@ -139,7 +142,7 @@ extent plus caller-supplied pixels, validates exact byte count and takes a priva
 It never retains caller-mutable memory. The decoder's temporary RGBA array stays adapter-owned
 and is released after transfer; existing copy costs remain explicit until measured again.
 
-Its public surface is read-only width/height/byte length, CopyTo(Span<byte> destination) and
+Its public surface is read-only Extent/ByteLength, CopyTo(Span<byte> destination) and
 IDisposable.Dispose. CopyTo requires exactly the declared destination size and checks live
 ownership while copying under the same lock as Dispose. Dispose retires the private reference
 idempotently; all later copies throw ObjectDisposedException. Concurrent copy versus retirement

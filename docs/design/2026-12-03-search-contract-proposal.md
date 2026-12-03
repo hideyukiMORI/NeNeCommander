@@ -1,200 +1,169 @@
 # Search and shared preview contract proposal — December 3, 2026
 
-Status: reviewable proposal for Issue536 and proposed ADR0097. This document accepts no
-public API, product default, design or production behavior. It reconciles the frozen
-app-textstorage-source-452 experiment with the original requests, rather than starting
-another optimization or widening the search scope.
+Status: current reviewable proposal at19:43JST for Issue536 and proposed ADR0097. Current
+experimental composition is App679 with exact port659. This accepts no production behavior,
+product default or final design. Earlier composition sections below are historical; the
+current ADR ledger, this contract and the API proposal state the intended next migration.
 
 [Issue536](https://github.com/hideyukiMORI/NeNeCommander/issues/536),
-[text533](https://github.com/hideyukiMORI/NeNeCommander/issues/533),
-[image534](https://github.com/hideyukiMORI/NeNeCommander/issues/534) and
-[details538](https://github.com/hideyukiMORI/NeNeCommander/issues/538) were read on December3.
-All four remain open;536 has no comments. The requested experience reuses existing actions,
-shares ordinary-pane/picker preview and keeps unsupported content/provider behavior visible.
-The later detail panel also needs typed loading/data/error and honest unknown values.
+[text533](https://github.com/hideyukiMORI/NeNeCommander/issues/533) and
+[image534](https://github.com/hideyukiMORI/NeNeCommander/issues/534) remain open in readback620,
+with no comments.534requires declared formats, sizing/information and invalid/large/failure/
+cancellation/resource behavior; it mandates no particular JPEG/PNG format list. Detail538's
+lazy metadata/animation/timezone contract is separate. No unsolicited external fetch follows.
 
-## Recommended first search scope
+## Search scope and one authority
 
-Use four existing source captures: the active pane's currently visible loaded items,
-bookmarks, recent locations and commands. Retain exact source/pane/settings authority,
-private bookmark projections, literal path spelling and existing command availability.
-Filtering/hidden-item policy, bounded listing/omitted counts remain visible source facts.
-Search does not enumerate recursively, scan a disk, read file contents for matching, query
-another provider or mutate a source. A loaded UNC/WSL row can be ranked without enabling
-content reads from those providers. Submission still uses the one existing qualified action.
+Use four existing captures: active pane currently visible loaded items, commands, bookmarks
+and recent locations. Preserve filtering/hidden-item policy, partial/retained listing facts,
+canonical source order, localized command availability and exact pane/settings/history owners.
+Opening/querying does not enumerate recursively or read file content for matching. A loaded
+UNC/WSL row can be ranked without enabling its content preview. Submission drains both lanes,
+rechecks exact current authority and invokes the existing canonical action once.
 
-Keep source-owned bounds:10000 listing entries,128 bookmarks,100 history locations and the
-finite canonical command catalog(currently33). No new cap silently trims captured sources.
-The candidate ranking policy remains10000candidates,32767UTF16 label units,128UTF16 query
-units,4194304total label units,50000000algorithm ticks and2048ticks per scheduling slice.
-These are proposed admission/work defaults, not a process-memory or response-time promise.
-A complete query can return zero matches; exceeding any cap returns its whole-query limit
-and publishes no partial/old query as a current successful result. A new accepted source or
-lower budget must reconsider capture admission at that boundary.
-
-Retain at most one prepared source in the existing slot and one active/latest-pending
-request per lane. Exact source authority, not label/path equality, controls reuse. Closing
-the source clears host projection roots before callbacks; actual work still drains. External
-immutable snapshots may remain alive under their callers and are not secretly revoked.
+The ranking proposal remains10,000candidates,32,767UTF16 units per label,128per query,
+4,194,304total label units,50,000,000logical work ticks and2,048ticks per slice. Source owners
+retain their existing10,000listing/128bookmark/100history bounds and finite command catalog.
+No source is silently trimmed. Limit outcomes publish no partial or old query as complete.
+One exact-source preparation and one active/latest-pending request per lane retain ownership;
+close/replacement clears host roots before callbacks while actual work still drains.
 
 The [source measurements](../quality/2026-12-02-search-source-limits.md) and
-[resource ledger](../quality/2026-12-03-search-resource-ledger.md) justify keeping these as
-measured candidates: representative10000-name gapped ranking completed at51.5ms median in
-that isolated run, while pathological maximum history paths reached the50million work cap
-near595ms and returned no result. Those old synchronous measurements are not current WinUI
-latency. No enlarged pathological cap, time-based success or detached worker is proposed.
+[resource ledger](../quality/2026-12-03-search-resource-ledger.md) support those proposed bounds,
+not current product latency. Caller-owned immutable snapshots may outlive the host. There is
+no combined heap bound, detached worker, time-based success or new source admission mechanism.
 
-## One content acquisition boundary
+## Content boundary and observation promise
 
-Introduce one declared Application preview-read port only when ADR0097 is accepted and the
-final migration is ready. The illustrative name is IContentPreviewPort; names and signatures
-must be checked against the final API/conformance rules before code. Both ordinary pane and
-picker use that same port through their current shared content lane. SelectionSession remains
-the Application authority; the port does not rank, select, launch, update settings or render.
+Use the single IContentPreviewPort defined by the [API proposal](2026-12-03-preview-api-proposal.md).
+A request contains one validated FileSystemPath and immutable ContentPreviewPolicy. The same
+shared content lane serves pane/picker and requalifies exact request/source identity before
+publication. The port neither ranks/selects nor launches/navigates/updates settings/renders.
 
-A request contains the already parsed FileSystemPath and a validated immutable content
-policy. It does not accept raw paths, UI indexes, query strings as authority, native handles
-or a callback for starting a different action. Host request/source identity stays outside
-the provider and qualifies the returned value again before publication. Cancellation remains
-explicit; the owner awaits actual completion and disposes an untransferred/stale result.
+The initial adapter preserves existing current local-drive admission, NTFS no-follow full
+held-chain checks, one read handle, before/after facts and final path revalidation. It has
+no path-based fallback. Validated provider-root syntax returns NotApplicable.Root without
+claiming OS existence. Actual held admission distinguishes Directory/ExcludedPath; the latter
+identifies neither a particular link tag nor its terminal/ancestor. Captured directories
+currently receive fresh port admission. Unsupported non-root remote providers and remaining
+filesystem refusals use canonical FileOperationFailureKind. No credential/retry route is added.
 
-The initial native adapter should preserve the exact existing local-drive, NTFS, no-follow,
-held-chain and same-handle read/facts/revalidation mechanism. A drive-rooted path alone does
-not establish local storage. UNC/WSL, mapped-network drives, directories and links must not
-fall through to a path-based alternate read. The final contract should distinguish a target
-which has no file-content preview from a provider which this initial adapter does not support.
-Current experiment452 conservatively groups some of these as ProviderUnavailable; the richer
-product classification is a proposed API change, not existing evidence.
+Returned content is an immutable completed-read observation, not listing-time identity or
+current-at-paint/continuous/atomic filesystem truth. The same held object supplies bytes,
+actual EOF/cap and facts. Detected changed/ambiguous state prevents success. A current typed
+refusal may still be displayed. Getters/repainting do not reread; a new admitted request does.
+See [replacement proof429](../quality/2026-12-03-search-observation-time.md).
 
-Return an immutable completed-read observation: bytes read and EOF/cap fact belong to the
-same held handle. Known changed/refused facts prevent successful content/pixel publication;
-under still-current host authority, the typed refusal itself may be published. The observation makes
-no listing-time identity, current-at-paint, continuous-watcher or atomic-filesystem-snapshot
-promise. A fresh user request rereads; getters and repaint do not. Before-open replacement
-may be observed as the current object. Post-read replacement does not mutate already returned
-text; stale host authority still prevents assigning it to a different selection. See the
-[replacement observations](../quality/2026-12-03-search-observation-time.md).
+Closed outcomes distinguish Observed, NotApplicable, Cancelled and Failed. Observed contains
+immutable payload/observed byte counts, exact request policy, EOF/cap and one interpreted fact:
+text plus encoding/display end; image extent/owned lease; incomplete signature; text invalid/
+binary/unsupported encoding; image input/resource/unadmitted/invalid/native refusal/mismatch.
+Failure means the existing canonical filesystem/provider category; IdentityChanged requires
+actual detected mismatch. Invalid text is not a universal corruption or file-format verdict.
+The [API proposal](2026-12-03-preview-api-proposal.md) owns exact factories and cross-field law.
 
-## Data, refusal and renderer ownership
+Cancellation must originate in an owned producer boundary and complete retirement before
+return. A callback/cleanup OCE remains a fault even with the requested token. Independent
+faults take priority and preserve original identities; a lane observes stale faults as well.
+Native refusals use only the reviewed five-code/six-payload-call policy. Construction,
+unknown/allocation/programming and thrown callback/cleanup faults stay failures. Do not
+reinstate App452's blanket COMException or App523's broad OCE conversion.
 
-Use closed typed outcomes at the Application boundary, preserving useful distinctions:
+## Selected experimental text and image policy
 
-| Fact | Recommended contract meaning |
+Select8MiB(8,388,608)payload bytes plus one observation-only byte for EOF/cap,65,536UTF16 display
+units and4,096logical hard lines. Text is strict UTF8 with/without BOM or BOM-qualified
+UTF16LE/BE; UTF32 BOMs are explicitly unsupported. No heuristic/code-page fallback. Validate
+the entire admitted prefix after display truncation; preserve scalar/CRLF atomicity and omit
+only potentially completable capped tails. These are not grapheme/soft-wrap/rendered-line caps.
+Held length guides initial storage only; actual reads decide EOF and growth stays payload.
+
+The first proposed image profile is PNG,8-bit RGB/RGBA, noninterlaced. Select4,096pixels per
+dimension,4,194,304pixels and512chunks, under the shared8MiB input cap. The tightly packed
+RGBA element payload at the pixel ceiling is16MiB. No other image format is positively
+recognized; no general PNG compatibility, arbitrary profile conversion or HDR is promised.
+
+The required structure is one first IHDR, one or more consecutive IDAT chunks and one final
+IEND. Each metadata chunk listed below is optional, admitted at most once and before the
+first IDAT; color/significance chunks also precede PLTE. Exact validation/order/refusal tests
+are in [metadata635](../quality/2026-12-03-preview-png-metadata.md).
+
+| Chunk | Explicit admitted subset |
 | --- | --- |
-| Text | Immutable text, recognized encoding, independently represented reader EOF/cap and display full/character/line end; empty text remains successful content. |
-| Image | Validated dimensions and an explicitly owned, platform-neutral pixel payload; no COM, SafeFileHandle, SoftwareBitmap or ImageSource escapes into Application. |
-| Unsupported | Distinguish unsupported target/provider, encoding and image variant/format when established by the actual boundary. Unsupported is not malformed or empty. |
-| Input/display limit | Text may expose a validated bounded prefix with explicit ends. An image requires complete EOF and valid whole admitted source, so a reader cap cannot produce an image. |
-| Missing/denied/unavailable | Normalize expected OS failures through the existing Infrastructure normalizer and retain the canonical FileOperationFailureKind inside the preview outcome, as DirectoryReadOutcome already does. Do not invent a parallel failure vocabulary or relabel generic I/O/sharing refusal as positively IdentityChanged or AccessDenied. |
-| Changed observation | Use the existing FileOperationFailureKind.IdentityChanged only when the boundary actually detects a before/after/path mismatch. Current generic exceptions lose some of that provenance; final typed migration must carry it explicitly instead of adding another Changed type. |
-| Invalid/binary content | No partial refused text/pixels escape. Strict text decoding and binary classification retain their existing precedence and full-prefix validation. TextOutcome.Invalid means the bounded bytes cannot decode under the supported encoding rules; it proves neither an unknown format nor corruption of an arbitrary file/image. |
-| Cancellation | Retire the old request and await closure; cancellation does not certify native work has already stopped. Product display wording still belongs to the design handoff. |
-| Defect/fatal failure | Preserve the original exception through the existing owner/fatal route. Do not turn every exception into a normal unsupported/unavailable result. |
+| PLTE |1–256RGB entries as an optional suggested truecolor palette. |
+| sRGB |One-byte rendering intent0–3. |
+| gAMA |PNG integer45455 only; other in-range values, including0, are Unadmitted. |
+| cHRM |Exact standard sRGB coordinates only. |
+| sBIT |Three/four significance bytes1–8; display uses stored full-range samples. |
+| pHYs |Positive equal axes, unit0/1; rendering sizes by pixels, not physical DPI. |
 
-The neutral image owner must keep its backing array private, provide bounded copies and
-refuse access after retirement. Already copied consumer buffers remain consumer-owned.
-The Presentation/App host owns that payload and renderer preparation in the same content
-lane. Native decode occurs in Infrastructure; UI-affine premultiplication/bitmap attachment
-stays in the App/Presentation adapter, with final authority qualification before attachment.
-Detach then dispose stale renderer/pixels; perform every required cleanup even if one fails.
-Application selection snapshots carry observation facts, not mutable native resource owners.
-Current composed452 ImageCandidate also catches every COMException as native-refused. That diagnostic
-behavior is not an approved expected/fatal classification. Before product migration, define
-the recognized native failure/HRESULT policy and preserve allocation/programming/unknown
-fatal failures through the owner; neither exception type nor an HRESULT string alone proves
-an ordinary unsupported-image outcome. Keep original native probe results within their
-existing diagnostic scope and add direct mapping/failure-retirement proof for the final rule.
-The separate [native failure ownership485 experiment](../quality/2026-12-03-search-native-failures.md) removes callback exception conversion and retains body/all retirement exceptions in fixed slots through finally. In485 all actual HRESULT exceptions temporarily remain faults. The later [native call policy494/495](../quality/2026-12-03-search-native-policy.md) recognizes five exact WIC codes only on six payload decoder calls, preserves native call/code provenance and keeps all construction/unknown/allocation/programming faults. Thrown callback/cleanup exceptions never enter that classifier. Current-thread IErrorInfo is explicitly ignored when creating a fault from the actual HRESULT. This is a reviewed candidate, not final product acceptance or App composition. Original throw stack and nested exception identities are checked. Reporting may still allocate after all retirement attempts; successful reporting under actual memory exhaustion and real native FinalRelease failure are not proved.
-The exact disposable type and transfer API still require final boundary tests; the existing
-experimental PixelLease is evidence of behavior, not an approved public type.
+All other chunks remain unadmitted, including tRNS, compressed profiles, EXIF/text, animation
+and unknown ancillary/critical chunks. Supported tags do not establish monitor calibration.
+Sizes/order/duplicates/explicit field violations are Invalid; unsupported color/geometry is
+Unadmitted without certifying the broader format. Exact detector precedence remains tested.
 
-## Content policy recommendation and remaining format decision
+One bounded payload selects interpretation by bytes, never filename. Empty EOF is successful
+empty text. A nonempty1–7byte exact PNG prefix means incomplete signature/undetermined format.
+The complete8byte signature selects PNG only: ByteCap refuses decoding; malformed recognized
+PNG has no text fallback. Non-PNG bytes follow strict text and its distinct outcomes.
 
-Keep the measured text ceilings for the first reviewed candidate:1MiB supplied bytes plus
-one observation-only byte to distinguish actual EOF,65536UTF16 display units and4096logical
-hard lines. Use strict UTF8(with/without BOM) and BOM-qualified UTF16LE/BE; reject UTF32 BOMs
-explicitly and do not invent heuristic/code-page fallback. Validate the entire supplied
-prefix after display truncation, preserve scalar/CRLF atomicity and omit only potentially
-completable capped tails. Do not claim grapheme, soft-wrap or rendered-line limits.
+CRC, complete structure, raw extent/filter and exact compressed termination precede the fixed
+WIC PNG decoder; native frame/dimensions/channel width are checked again. RGB expands backward
+in the same array to opaqueRGBA. The guarded final four compressed bytes and exhaustion
+throw preserve the runtime-sensitive completion inference; runtime changes need reassessment.
+CRC observes owned cancellation each4,096positions. Native call duration/allocations and actual
+in-call cancellation remain outside that bounded managed-check claim.
 
-Use held length only to guide byte storage. Actual positive-sized reads decide EOF, and
-bytes encountered during growth below the cap stay payload. Display capacity may use the
-proved strict-encoding bound from [452](../quality/2026-12-03-search-text-storage.md).
-This is not a new per-file length trust or a second buffer policy. Growth can allocate more
-cumulatively; actual input validation and retirement remain mandatory.
+## Resource transfer and current cost evidence
 
-For images the current proof supports only PNG RGBA8, noninterlaced, IHDR/IDAT/IEND without
-ancillary chunks; input<=1MiB, dimension<=1024, pixels<=262144 and chunks<=512. CRC, exact raw
-and compressed termination precede native decode; native dimensions/format are checked again.
-These caps and subset are a conservative experimental candidate, not a claim that ordinary
-PNG files are supported comprehensively. Common PNG variants, profiles/gamma/HDR, scaling
-behavior and a practical first-release format set still require an explicit decision and
-format-specific proof under Issue534. No new decoder/dependency or embedded fetch is proposed.
+PreviewImageLease privately copies validated RGBA once, serializes CopyTo with Dispose and
+refuses copies after retirement. Extent/ByteLength are immutable facts. No raw mutable storage
+or native object escapes. Record copies alias the same resource; they create no new lifetime.
+The provisional adapter owns the lease until successful return; the existing content lane
+then owns it and renderer preparation, including stale/fault/Stop cleanup. No lease appears in
+Commander/selection/settings/public view snapshots. Consumer copies remain their callers'.
 
-The current fixture selects image reading by a filename callback. Do not migrate that test
-convention as the product format policy. Recommended direction: acquire one bounded payload
-through the same core, select interpretation from that observed payload, then return one
-closed result; no reopen, independent text/image reader or retry as another format after a
-positively malformed admitted image. The later [pure routing461 experiment](../quality/2026-12-03-search-content-routing.md) proves this decision table without native calls; actual reader/image/host composition remains pending. An empty EOF is valid empty text. A nonempty1–7byte exact PNG-signature prefix reports
-an incomplete signature with format still undetermined, under either EOF or byte cap; do not
-call it a positively identified damaged PNG/image. A complete8byte signature selects only
-the PNG validator; its malformed data, unsupported variant and limit remain distinct, with
-no text fallback. Non-PNG inputs go through the existing strict text candidate and retain its distinct outcomes.
-Only Invalid means decoding refused under supported rules; Binary may contain correctly decoded
-control characters. Neither outcome guesses an unrecognized format or arbitrary file corruption.
-No new positive recognition of other image formats is implied by this initial decision table.
+App679 converts one private copy to premultiplied BGRA in place and passes it to native copy
+preparation. Original RGBA remains unchanged. Image.Source detaches before source disposal.
+The same lane owns asynchronous preparation and final current-request attachment. No pool,
+cache, second reader, independent render worker or compatibility owner is introduced.
 
-Closed image refusal types must originate at their detection conditions, not by translating
-old diagnostic strings one-to-one. Current dimensions combines zero dimensions and policy
-excess; unsupported-header also groups several conditions. Use this provisional classification
-contract as the next experiment's input and prove each branch separately:
+[Shared text666](../quality/2026-12-03-preview-shared-defaults.md),
+[port659](../quality/2026-12-03-preview-png-crc.md),
+[window669](../quality/2026-12-03-preview-default-window.md) and
+[renderer679/680](../quality/2026-12-03-preview-render-storage.md) bind the selected policy and
+finite measurements. Old1MiB/262,144pixel figures describe old experiments only. Current
+managed-paint timing includes proof hashing;680identifies that cost separately. Production
+migration removes hashes/clocks/bridges and requires direct product responsiveness evidence.
+Do not subtract diagnostic time and present the remainder as a measured product endpoint.
+No observed median/allocation delta proves whole-process/native/GPU peak, leak freedom or SLA.
+Current native experiment uses handwritten unsafe/pointer calls. SEC-014 forbids migrating
+those forms: source-generated byte-buffer marshalling and its affected ABI/content/lifetime
+proof are required before product adoption; no unsafe-rule exception is proposed.
 
-| Detection condition | Provisional classification / remaining qualification |
-| --- | --- |
-| Nonempty1–7byte exact PNG signature prefix | Incomplete signature, format undetermined; preserve EOF versus byte-cap fact. |
-| Complete PNG signature with reader ByteCap | Reader input limit; no native decode or text fallback. |
-| Zero width/height inside the inspected header | Invalid admitted image structure. |
-| Positive dimensions/pixels above the candidate policy | Resource limit, distinct from invalid zero dimensions. |
-| Header fields outside the explicitly admitted subset | Unadmitted header variant; no assertion that the unexamined broader format is valid. |
-| Chunk outside IHDR/IDAT/IEND | Unadmitted structure; CRC checking does not certify unknown-chunk semantics. |
-| Observed chunk count beyond policy | Resource limit; do not silently omit later chunks. |
-| CRC/order/required-end/raw-extent/compressed-termination failure within admitted interpretation | Invalid admitted data; preserve the exact detector and precedence for proof. |
-| Native frame/dimension/representation disagrees with validated input | Refuse pixel publication; keep native capability/inconsistency provenance separate from proven malformed source. |
-| Native call exception | Only a reviewed, positively recognized expected-failure rule may return ordinary refusal; original allocation/programming/unknown failures remain observable through the owner. No current blanket COMException rule is accepted. |
+## Adoption conditions
 
-The later [pure detector experiment470](../quality/2026-12-03-search-png-refusals.md) implements the structural/resource/unadmitted distinctions above without native calls. The [native call policy494/495](../quality/2026-12-03-search-native-policy.md) now defines and proves a candidate mapping; final product adoption and composition remain pending. A pure signature/prefix classifier can
-be proved without invoking native decode, but native expected/fatal and detector-derived
-refusals must be settled and exercised before composing a replacement closed image outcome.
-Define all remaining signature/prefix/unsupported-format precedence before implementation; extension
-text alone does not certify image integrity or encoding.
+The [migration plan](2026-12-03-search-migration-plan.md) maps exact experimental responsibilities
+to existing projects and tests. Keep one owner/route, approved dependencies, closed types and
+all original failures; replace proof callbacks/counters with ordinary test-owned proof at the
+actual boundaries. Repository conformance/coverage/mutation and security proof must cover the
+final source, not merely an experiment whose build relaxes those rules.
 
-## Review and integration decisions still required
+Canvas consultation is still pending the already-asked destination; see the
+[brief](2026-12-03-search-picker-canvas-brief.md) and
+[access record](../quality/2026-12-03-search-design-access.md). Actual isolated key/focus/IME,
+text scrolling/clipboard, image sizing, accessibility/DPI/localization and final public states
+remain. No shared-desktop input injection or final design choice is authorized by this text.
 
-The [current complete-path measurements](../quality/2026-12-03-search-content-cost.md),
-[reader refinement](../quality/2026-12-03-search-reader-storage.md) and
-[text refinement](../quality/2026-12-03-search-text-storage.md) separate allocation and latency.
-Tiny text now has239416B managed allocation median; full-cap text is about1.56MB. The accepted
-image experiment still has an incompressible median near193ms and cannot interrupt a native
-call. Explicit ownership limits do not bound native/GPU/whole-process peak or guarantee time.
-Preserve responsive ranking/focus and honest waiting while owned content drains. Any stronger
-promise needs a new concrete resource/isolation design and its proof, not a hidden timeout.
+ADR0097remains proposed. Final migration and the impact-required canonical/security proof
+precede production integration. This reconciliation edits documents only, runs no product
+suite/build/CI and reuses unchanged evidence. All unfinished work and original failures remain.
 
-Before accepting the ADR, settle final port/outcome ownership, format classification and
-practical supported formats, the proposed numeric defaults and the external Canvas handoff.
-Then migrate actual source/tests/consumers atomically, update declared conformance/threat
-mappings, and select the canonical gate required by that shared-contract change. Reuse
-unchanged evidence; final composition and new typed mappings still need direct proof.
+## Historical composition increments
 
-[Canvas brief](2026-12-03-search-picker-canvas-brief.md) and
-[access record](../quality/2026-12-03-search-design-access.md) remain current. The requested
-Claude/design destination is pending; no consultation or final key/focus/visual choice is
-invented. Physical input/IME, clipboard, accessibility/DPI/localization and public-view states
-remain acceptance work. Detail538's lazy metadata/animation/timezone contract is separate;
-this proposal does not claim it is implemented or silently substitute content bytes for it.
+The following sections retain the scope recorded at each earlier attempt. Their references
+to old current Apps and pending steps are historical, superseded by the current contract above.
 
-The original proposal unit is source/evidence reconciliation only. It selects no runtime tests, benchmark, build,
-product source, dependency, CI or Preview is selected. All unfinished536 work and original
-failures remain retained. Pure same-buffer routing461 is now proved separately. Next derive closed image refusals and reviewed native expected/fatal behavior at their actual boundaries before composing the replacement.
 ## Later isolated composition evidence
 
 [Content reader505](../quality/2026-12-03-search-content-composition.md) now joins the pure
