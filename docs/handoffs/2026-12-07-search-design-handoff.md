@@ -1,0 +1,49 @@
+# Search and shared preview handoff — December 7, 2026
+
+Status: active under hide's December7 continue-until-stopped instruction. This supersedes the
+December4pause. Issue536/533/534 and DraftPR613 remain open; ADR0097 remains proposed.
+Main8f1c0f5 is unchanged. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
+branch docs/536-search-design. Save/publish the coherent renderer/observation unit normally.
+
+## Current unit
+
+App PreviewBitmapRenderer/PreviewBitmapPresentation now implement the existing preparation/
+attachment/retirement boundary, with one private in-place RGBA-to-BGRA copy. The existing
+host returns immutable lease-free query/content observations.17current observation cases,
+all65,536alpha/component pairs and five actual-DLL native boundary cases/15conditions pass
+within their recorded scope. Product and owning test builds have0warnings/errors. Source18
+binds current inputs, seven normal consumers and actual native consumers. CS-013: no new
+findings, existing Help nesting1/unresolved2. Original failures remain. See
+[quality](../quality/2026-12-07-preview-renderer-migration.md) and
+[daily report](../reports/2026-12-07-search-design-daily-report.md).
+
+Normal artifacts: D:/NeNeCommander/outputs/search-preview-20261207/product-renderer-05.
+Permanent evidence: D:/NeNeCommander/evidence/search-preview-20261207, including
+renderer-record-18.json and renderer-accepted-source-18. Native output15 is a separate proof
+host loading the normal App DLL, with no copied product behavior. Original alpha result15
+is reused by native17; original07's16unchanged cases plus corrected09 support17current cases.
+All previous experimentalApp692/port690, accepted product733 and December3evidence remain.
+
+## Next coherent work
+
+Connect the actual CommanderWindow host callbacks and localized lease-free projection through
+the existing selection host. Preserve exact-current attachment, detach-before-dispose,
+serialized ownership, both-lane drain, action revalidation and window/settings finalization.
+No normal input/view activation or main integration before remaining ADR/design prerequisites.
+Final localized input/view and affected composition proof, threat/conformance reconciliation
+and required canonical/security adoption still precede product acceptance.
+
+Reuse successful unchanged ranking/models/native read/parser/lanes/host/render-join guarantees.
+Only changed inputs invalidate their corresponding proof; explain that loss before another
+run. Do not add tests/reviews because a commit, push or handoff occurred. Use one current agent.
+Standing normal repository publication authorization remains in DEVELOPMENT_WORKFLOW.
+
+## External and cleanup constraints
+
+Claude /design Canvas destination is still pending the already-asked question. The unrelated
+browser inspection was automatically rejected: do not retry it by another route. Appropriate
+consultation is authorized when the actual destination is identified; CLI access management
+was not Canvas advice. Physical keyboard/focus/IME requires an identified isolated desktop,
+session or VM. No shared input injection. Final layout, scrolling, DPI, accessibility and
+approved design remain unproved. All536work is unfinished: retain its worktree, outputs,
+unique failures and permanent evidence. No cleanup approval hold exists.

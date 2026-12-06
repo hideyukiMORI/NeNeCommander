@@ -1,0 +1,66 @@
+# Search development daily report — December 7, 2026
+
+Status: resumed under hide's December 7 instruction to continue milestone work until stopped.
+Issue #536 and shared preview #533/#534 remain unfinished. Draft PR #613 is open at
+51b45536c4aff77927858d6f26bb376514b723d8; main remains 8f1c0f5. ADR-0097 remains proposed.
+
+## Resumption and selected work
+
+The saved search worktree is clean. GitHub readback confirms the Draft head and open work items.
+The December 4 handoff identifies the next coherent unit: App's concrete image renderer and
+immutable lease-free view projection, followed by actual composition and affected framework proof.
+Existing SelectionSession and AsyncWorkOwner retain state and task ownership. Image preparation
+must finish before qualified attachment; detach precedes disposal. Diagnostic hashes, clocks,
+held-test seams and experimental dependencies must not enter the product.
+
+Reuse the completed ranking, text, PNG, native lifetime and shared-host guarantees while their
+relevant inputs remain unchanged. The App framework adapter/source migration needs its own build
+and directly affected native rendering checks; no unrelated whole-layer execution is selected.
+Final shared-contract/security adoption remains a separate required integration scope.
+
+## Exploration and limitations
+
+Read the repository constitution, project charter/state and applicable architecture, command,
+layout, language, verification, workflow, security and design contracts. Compared main with the
+saved search branch and read the current handoff, migration plan and host proof. The oversized
+historical state/remote outputs were initially truncated; bounded follow-up reads recovered the
+relevant content. Initial Git status failed on ownership under the restricted execution identity;
+per-command safe.directory for the exact repository permits inspection without changing global Git.
+The user ignore file reports access denied under that identity. No product test, build or CI ran.
+
+The prior Claude /design capability investigation distinguishes CLI access management from actual
+Canvas advice. The intended Canvas destination remains unresolved. Do not retry the rejected
+inspection of an unrelated browser window. Today's explicit design instruction authorizes another
+appropriate consultation when the required surface is identified. Shared-desktop keyboard/mouse
+injection remains prohibited; normal settings and unrelated sessions stay preserved.
+
+Permanent resumption evidence: D:/NeNeCommander/evidence/search-preview-20261207/resume-preflight-01.json.
+Prior current product artifacts: D:/NeNeCommander/outputs/search-preview-20261203/product-migration-733.
+All unfinished source, outputs, original failures and prior evidence remain retained. No cleanup hold.
+
+## App renderer and observation preparation
+
+The next coherent migration unit is implemented: three actual App image-rendering sources,
+fifteen immutable observation types, host Observe methods and one owning test source. The
+existing selection/session/lane owners and command routes remain unchanged. The unit has
+17 current observation cases (16 unchanged 07 + corrected 09), clean normal App/test builds,
+actual-DLL pixel conversion for all 65,536 component/alpha pairs, and five native boundary
+cases/15 conditions in 17. No UI input or final visual activation is claimed.
+
+The original analyzer/test and diagnostic-host failures remain, including the unsupported
+picker-movement test assumption, pre-OnLaunched native crash, XAML resource conflict and
+incorrect terminal-disposal probe assumption. The corrected native observation compares
+bitmap closure with direct framework disposal and observes detach while still live. No
+product code changed during the native probe corrections. Details, external source context,
+exact commands, durations and reuse are in [the quality record](../quality/2026-12-07-preview-renderer-migration.md).
+
+Record18 binds the current engineering inputs, source/binary snapshots, seven normal consumer
+pairs and exact native consumers. Compared to796 only the existing host changes, with19new
+engineering files. CS-013 measures198sources: no changed-code finding, existing Help nesting1,
+unresolved invocations2. No unrelated tests, independent review, full gate, mutation or CI.
+Normal hooks and publication to existing Draft613 follow without repeating successful proof.
+Main8f1c0f5/ADR0097 remain unchanged; continued composition is the next work.
+
+Evidence D:/NeNeCommander/evidence/search-preview-20261207 and its accepted-source-18 snapshot;
+outputs D:/NeNeCommander/outputs/search-preview-20261207. Earlier536source/results and unique
+failures are retained. All work remains unfinished, so no cleanup is due or blocked.

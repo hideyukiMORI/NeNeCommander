@@ -41,6 +41,32 @@ internal sealed class CommanderSelectionHost
         _lanes.Preview is SelectionPreviewPublication publication && IsContentCurrent(publication.Request) ? publication : null;
     private bool WorkersAvailable => _stop is null && !_pane.HasOwnedWork && _pane.Fault is null && _lanes.Available;
 
+    internal SelectionObservation Observe()
+    {
+        AssertContext();
+        SelectionState state = State;
+        SelectionQueryObservation query = new SelectionQueryInactive();
+        if (state is SelectionPickerOpen open)
+        {
+            SelectionResults? results = Results;
+            query = RankingFailure is not null ? new SelectionQueryWorkerFailed() :
+                results is not null && ReferenceEquals(results.Query, open.Query) ? new SelectionQueryReady(results) :
+                new SelectionQueryWaiting();
+        }
+        return new SelectionObservation(state, query, ObservePreview());
+    }
+
+    private SelectionPreviewObservation ObservePreview()
+    {
+        return _stop is not null
+            ? new SelectionPreviewAbsent()
+            : PreviewFailure is not null
+            ? new SelectionPreviewWorkerFailed()
+            : _lanes.PreviewRequest is not SelectionPreviewRequest request || !IsContentCurrent(request)
+            ? new SelectionPreviewAbsent()
+            : SelectionPreviewObservation.FromRead(CurrentPreview?.Content);
+    }
+
     internal SelectionPickerOpen? Open(SelectionSourceKind kind, Func<SelectionSource, Func<SelectionCandidate, string>> labels)
     {
         AssertContext();
