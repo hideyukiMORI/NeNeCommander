@@ -3,7 +3,7 @@
 Status: active under hide's December7 continue-until-stopped instruction. This supersedes the
 December4pause. Issue536/533/534 and DraftPR613 remain open; ADR0097 remains proposed.
 Main8f1c0f5 is unchanged. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
-branch docs/536-search-design. Save/publish the coherent renderer/observation unit normally.
+branch docs/536-search-design. Renderer8b6b47f is published in Draft613. Save/publish the coherent localized projection unit normally.
 
 ## Current unit
 
@@ -24,6 +24,17 @@ host loading the normal App DLL, with no copied product behavior. Original alpha
 is reused by native17; original07's16unchanged cases plus corrected09 support17current cases.
 All previous experimentalApp692/port690, accepted product733 and December3evidence remain.
 
+## Localized projection unit
+
+Selected local proof completes at08:32JST. Three new production projection types, two test
+files and32new keys in each shipped catalog preserve existing ownership/canonical actions.
+Current20cases/0skips reuse7from25,4from26 and9from28; finalApp/tests build clean. Record30
+binds1,999inputs,7normal consumer pairs, unchanged existing resource values and all3locale
+placeholder orders.201metric sources have0new-code findings, existingHelp1/unresolved4.
+Originalnesting4from26 is retained and fixed. Accepted sources/binaries are saved in
+selection-localized-accepted-source-30. See
+[quality](../quality/2026-12-07-selection-localized-projection.md).
+
 ## Next coherent work
 
 Connect the actual CommanderWindow host callbacks and localized lease-free projection through
@@ -40,8 +51,8 @@ Standing normal repository publication authorization remains in DEVELOPMENT_WORK
 
 ## External and cleanup constraints
 
-Claude /design Canvas destination is still pending the already-asked question. The unrelated
-browser inspection was automatically rejected: do not retry it by another route. Appropriate
+Claude /design Canvas destination is still pending the already-asked question. Today's dedicated Claude Chrome tab request failed because the browser host was unavailable;
+no brief/tab/unrelated read. The earlier unrelated browser inspection was automatically rejected: do not retry it by another route. Appropriate
 consultation is authorized when the actual destination is identified; CLI access management
 was not Canvas advice. Physical keyboard/focus/IME requires an identified isolated desktop,
 session or VM. No shared input injection. Final layout, scrolling, DPI, accessibility and

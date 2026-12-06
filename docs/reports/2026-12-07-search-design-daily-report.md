@@ -2,7 +2,7 @@
 
 Status: resumed under hide's December 7 instruction to continue milestone work until stopped.
 Issue #536 and shared preview #533/#534 remain unfinished. Draft PR #613 is open at
-51b45536c4aff77927858d6f26bb376514b723d8; main remains 8f1c0f5. ADR-0097 remains proposed.
+8b6b47f157b5e12102b28af85fb97c15846bb1e9; main remains 8f1c0f5. ADR-0097 remains proposed.
 
 ## Resumption and selected work
 
@@ -64,3 +64,27 @@ Main8f1c0f5/ADR0097 remain unchanged; continued composition is the next work.
 Evidence D:/NeNeCommander/evidence/search-preview-20261207 and its accepted-source-18 snapshot;
 outputs D:/NeNeCommander/outputs/search-preview-20261207. Earlier536source/results and unique
 failures are retained. All work remains unfinished, so no cleanup is due or blocked.
+
+## Localized projection preparation
+
+Renderer commit 8b6b47f is published in the same Draft PR613. The GitHub connector returned
+403 for metadata; normal gh updated the prepared body and readback22 confirms Draft/head.
+The dedicated Claude tab attempt could not connect to a browser host, so no design brief
+was sent. The prior pending destination question and unrelated-window rejection remain.
+
+The next coherent unit adds lease-free preview captions and exact-candidate command
+projection. It keeps the current owners, catalog, command execution and native rendering.
+Twenty current cases/zero skips use seven unchanged caption cases25, four affected cases26
+and nine final command/classification cases28. Actual App and owning test builds have zero
+warnings/errors. Resource29 checks 32 keys in each of three catalogs, existing values
+unchanged and equal format argument order. Record30 binds 1,999 inputs and seven normal
+consumer pairs. Metric28 has no new-code finding; the existing Help nesting finding and
+four unresolved invocation observations remain explicit.
+
+The original new nesting4 finding in26 is retained and corrected to a flat switch. English
+byte-count wording and the exact affected retest scope are recorded. No failed behavior
+case, unrelated suite, independent review or CI. See
+[the projection quality record](../quality/2026-12-07-selection-localized-projection.md)
+for exact commands, durations, source/binary retention and limits. Normal save/publication
+follows; main/ADR/design/input acceptance remains unchanged. Continue the remaining
+composition preparation under the same active instruction.

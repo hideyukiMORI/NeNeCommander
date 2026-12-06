@@ -1036,4 +1036,36 @@
   <data name="TransferChildVerified" xml:space="preserve">
     <value>コピーした項目の検証が完了しました。記録した保存先のパス: {0}</value>
   </data>
+  <data name="PreviewWaiting" xml:space="preserve"><value>プレビューを読み込み中…</value></data>
+  <data name="PreviewWorkerFailed" xml:space="preserve"><value>予期しないエラーのためプレビューを停止しました。</value></data>
+  <data name="PreviewTextFormat" xml:space="preserve"><value>テキストプレビュー（{0}）</value></data>
+  <data name="PreviewImageFormat" xml:space="preserve"><value>画像プレビュー: {0} × {1} ピクセル</value></data>
+  <data name="PreviewReadEofFormat" xml:space="preserve"><value>{0} バイトを読み込み、ファイルの末尾に達しました。</value></data>
+  <data name="PreviewReadCapFormat" xml:space="preserve"><value>読み込み上限の {0} バイトで停止しました。続きのデータがあります。</value></data>
+  <data name="PreviewEncodingUtf8" xml:space="preserve"><value>UTF-8</value></data>
+  <data name="PreviewEncodingUtf16Le" xml:space="preserve"><value>UTF-16 LE</value></data>
+  <data name="PreviewEncodingUtf16Be" xml:space="preserve"><value>UTF-16 BE</value></data>
+  <data name="PreviewDisplayFull" xml:space="preserve"><value>表示上限によるテキストの省略はありません。</value></data>
+  <data name="PreviewDisplayCharacters" xml:space="preserve"><value>文字数の上限でテキスト表示を省略しています。</value></data>
+  <data name="PreviewDisplayLines" xml:space="preserve"><value>行数の上限でテキスト表示を省略しています。</value></data>
+  <data name="PreviewIncompleteSignature" xml:space="preserve"><value>読み込んだバイト数では内容の形式を識別できません。</value></data>
+  <data name="PreviewTextInvalid" xml:space="preserve"><value>読み込んだ内容は、対応する文字コードで有効なテキストではありません。</value></data>
+  <data name="PreviewTextBinary" xml:space="preserve"><value>バイナリーの制御文字を含むため、テキストとして表示できません。</value></data>
+  <data name="PreviewTextUnsupportedEncoding" xml:space="preserve"><value>この文字コードのプレビューには対応していません。</value></data>
+  <data name="PreviewImageInputLimit" xml:space="preserve"><value>画像がプレビューの読み込み上限を超えています。</value></data>
+  <data name="PreviewImageInvalid" xml:space="preserve"><value>PNG の内容を検証できませんでした。</value></data>
+  <data name="PreviewImageUnadmitted" xml:space="preserve"><value>この種類の PNG のプレビューには対応していません。</value></data>
+  <data name="PreviewImageDimensionLimit" xml:space="preserve"><value>画像の幅または高さがプレビューの上限を超えています。</value></data>
+  <data name="PreviewImagePixelLimit" xml:space="preserve"><value>画像の総ピクセル数がプレビューの上限を超えています。</value></data>
+  <data name="PreviewImageChunkLimit" xml:space="preserve"><value>PNG のチャンク数がプレビューの上限を超えています。</value></data>
+  <data name="PreviewImageDecoderRefused" xml:space="preserve"><value>画像デコーダーがこの内容を読み取れませんでした。</value></data>
+  <data name="PreviewImageMismatch" xml:space="preserve"><value>読み取った画像が、検証済みの画像情報と一致しませんでした。</value></data>
+  <data name="PreviewTargetRoot" xml:space="preserve"><value>ルートの場所にはプレビューするファイル内容がありません。</value></data>
+  <data name="PreviewTargetDirectory" xml:space="preserve"><value>フォルダーの内容はプレビューできません。</value></data>
+  <data name="PreviewTargetExcluded" xml:space="preserve"><value>このパスは内容プレビューの対象外です。</value></data>
+  <data name="PreviewAccessDenied" xml:space="preserve"><value>プレビュー対象へのアクセスが拒否されました。</value></data>
+  <data name="PreviewNotFound" xml:space="preserve"><value>プレビュー対象が見つかりませんでした。</value></data>
+  <data name="PreviewProviderUnavailable" xml:space="preserve"><value>この場所では内容プレビューを利用できません。</value></data>
+  <data name="PreviewIdentityChanged" xml:space="preserve"><value>プレビューの読み込み中に対象が変わりました。</value></data>
+  <data name="PreviewReadFailed" xml:space="preserve"><value>プレビュー対象の内容を読み込めませんでした。</value></data>
 </root>
