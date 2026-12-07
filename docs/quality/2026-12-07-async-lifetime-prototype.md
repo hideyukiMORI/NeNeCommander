@@ -78,3 +78,49 @@ pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-l
 製品コード・テスト・依存・既存ADR受理状態を変更していない。App/native入力、全件gate、
 CI、coverage、mutation はこの仮説比較に選んでおらず、成功扱いしない。検索536の採用と
 公開55の承認待ちは別の未完了事項で、拒否された公開操作は再試行していない。
+
+## 第二試作: 停止後の続行可否を一回の await で返す（93–98）
+
+第一試作の入力・実行物は accepted-90 に保持したまま、同じ隔離作業物で結果契約を比較した。
+Stop の既存終端 Task を Task<WorkDrainState> にし、両 run の Completion 後に既存 Fault から
+NoObservedTaskDefect / TaskDefectObserved を投影する。取消失敗は従来どおり cleanup 後に
+同じ Task から伝わる。WindowShutdownOwner は状態を消費し、観測済み worker defect を
+投げ直さずに正常 close を止める。新しい失敗履歴や通知済み状態は持たない。
+
+これは Stop の戻り値と drain delegate を変える提案であり、製品には適用していない。
+結果は業務の成功、通知の成功、全例外の収集、fatal 通知後の生存を表さない。
+全原因の例外統合・全 owner を通じた通知重複除去を新しい責務にしない判断は
+[契約比較](../design/2026-12-07-async-work-lifetime-contracts.md) に記録した。
+
+| 単位 | 結果 |
+| --- | --- |
+| 93 / 94 | 型付き停止結果、消費側、4境界ケースを隔離試作。元の first prototype は source/DLL/PDB/TRX とともに恒久保持 |
+| 初回95 | 戻り値を新たに持つ await 18箇所と新 assertion 1箇所が IDE0058。テスト実行前に停止し、元ソース・ログを保持 |
+| 96 | 18箇所の結果と1assertion値を明示的に破棄。既存の期待結果、例外確認、解析規則を削除しない |
+| 97 | build 警告0・エラー0。79ケース成功、失敗0・スキップ0。build process 2.493秒、test process 2.298秒、runner表示403ms |
+| 98 | PDBの22ソースを実ファイルと照合。既存18テスト・補助ファイルは14同一、4は型付き fixture / discard の許可した変換と完全一致。新しい4ケースは別ソース。通常依存2組と本体の2,024入力は不変 |
+
+4つの新しいケースは実際の試作 owner と shutdown consumer を結び、worker defect の
+再通知なしの close 抑止、worker + 取消の独立した原因、協調取消後の close、null結果を
+異常として扱う境界を確認する。記録する observer を使用した限定的な実行であり、
+production の ReportDefect が投げた後にアプリが生き続ける証拠ではない。
+
+98の画面出力にある旧ラベル unchangedTestSources=18 は、照合した既存ファイル数を指す。
+JSONの existingTestAdaptations と unchangedExistingTestFiles=14 /
+adaptedExistingTestFiles=4 が正確な分類であり、18ファイル全て同一とは扱わない。
+この表示上の訂正は試験の再実行を必要としない。
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-drain-state-95.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-drain-state-97.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-lifetime-drain-state-98.ps1
+```
+
+95は元の失敗記録。97の対象filterは既存 owner / shutdown に WorkDrainStateTests を加えたもの。
+展開した全引数と所要時間は lifetime-prototype-stages-95/97.json に記録した。
+93計画・94初期ソース・96 fixture修正・98照合をそれぞれ保持する。確定した第二試作の
+全ソース・設定・lock・DLL/PDB/TRX は lifetime-drain-state-accepted-98 にある。
+
+一件所有と二枠受付の責任分離、実際の App / selection caller の移行、public record の
+本番採用時の閉包証明、ADR-0030/0058/0071 の置換は未完了。79ケースを最終設計や
+通常 product build / native UI / 全gateの受理へ拡張しない。製品・テスト・依存の本体は未変更。

@@ -249,3 +249,20 @@ The candidate still retains the current input policy, locks and Fault/Stop split
 merge this small delta alone. Use it to complete one ownership/admission/result proposal
 and caller migration with ADR-0030/0058/0071. Keep the unfinished lab and original evidence.
 Publication55 remains held without retry; no new public payload or accepted ADR exists.
+
+## Terminal-state contract comparison
+
+The [contract proposal](../design/2026-12-07-async-work-lifetime-contracts.md) narrows the
+initial all-causes result idea to one await that reports whether an owned task defect was
+observed. Cancellation failures still fault the same terminal Task after cleanup. It adds
+no failure history, delivered flag or global deduplication registry. The isolated shutdown
+consumer withholds normal close without rethrowing the already observed worker defect.
+This deliberately changes the Stop/delegate types and behavior under a recording observer;
+it is not a compatible product refactor or proof of survival after production fatal reporting.
+Original95unused-result build failure remains.97passes79cases/0skips with0warnings/errors;
+98binds22PDB documents,14unchanged and4mechanically adapted existing test/helper files,
+2normal dependency pairs and2,024unchanged repository inputs. Four new boundary cases are
+separate. Existing assertions remain. The old18file console label is explicitly corrected.
+[Quality](../quality/2026-12-07-async-lifetime-prototype.md) retains both candidate versions.
+Actual App/selection caller migration, single-run/input separation and replacement ADR remain.
+Publication55remains held without retry; no product/dependency or accepted ADR changed.

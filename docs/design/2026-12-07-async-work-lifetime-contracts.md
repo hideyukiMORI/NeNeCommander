@@ -121,7 +121,10 @@ Task / CTS / Task.WhenAll を使用し、汎用 scheduler、registry、新しい
 framework event ごとに raw Task と CTS を置く案は、#607 の結合責任を残したまま
 停止・観測を再び分散させるため選ばない。
 
-### B の結果契約に必要な条件
+### 最初に比較した結果案（下の93–98で絞り込む）
+
+この全原因を結果へ載せる案は比較の出発点であり、下の93–98では worker の観測状態を
+返す案を優先する。全例外の結果化や通知権限の追跡は追加しない。
 
 即時通知と最終結果は二つの異なる仕事なので、一つの callback に無理に統合しない。
 一件所有は元の work defect を一度だけ通知し、drain 後の結果は、work・取消要求・
@@ -186,3 +189,59 @@ FrameworkBoundariesOwnAsyncWorkWithoutRawTaskFields である。
 この結果は、親の参照を子が書き換えなくても既存の確認範囲を満たせる比較証拠となる。
 ただし入力受付・失敗の結果・ロックの責任は未分離であり、B案全体や製品の受理ではない。
 この差分だけをmainへ入れず、上の一つの移行単位の設計材料として扱う。
+
+## 停止結果の契約を絞る（試作93–98）
+
+「全ての例外を一つの結果へ集め、通知済みかを追跡する」案は採らない。別の owner に
+同じ原因が引き渡されるたびに発生元と通知権限を持ち回る必要があり、今回減らしたい
+管理責務を増やす。現行の失敗をすべて同じ Stop 例外に変える案も、既に即時通知した
+worker defect を shutdown owner が再通知する経路を増やすため採らない。
+
+優先する終端契約は、**停止の一回の await で、次へ進んでよいかを判断できること**。
+独立した取消失敗と、既に観測した worker defect の違いは維持する。試作では既存の
+終端 Task を `Task<WorkDrainState>` にし、既存 Fault から閉じた結果を一度だけ投影した。
+新しい失敗履歴、通知済みフラグ、例外の重複除去レジストリは追加していない。
+
+| 停止までの事実 | 提案する Stop の契約 | 呼び出し側の判断 |
+| --- | --- | --- |
+| worker defect を観測していない | cleanup と通知フェーズの終了後に NoObservedTaskDefect | 続行可能。ただし業務操作の成功ではない。協調取消もこの行に含む |
+| 一件以上の worker defect を観測した | cleanup と通知フェーズの終了後に TaskDefectObserved | 新しい処理の実行・正常closeを止める。診断用 Fault を再 throw しない |
+| 取消 callback が失敗した | 同じ終端 Task が両枠の cleanup 後に fault。元の単独／複数例外を維持 | 現行の owned await 経路が取消失敗を扱う。worker defect を取消例外へ足して再通知しない |
+| worker と取消が両方失敗した | worker の即時通知・診断保持を維持し、Stop は取消失敗で fault | 正常closeしない。上の二つの原因を一つの新しい worker defect として作り直さない |
+
+結果の「観測」は Task の fault を owner が取り込んだ事実であり、fatal observer の通知が
+成功した、プロセスが生存する、全ての例外がこの値に含まれる、という意味ではない。
+同期 factory 失敗と observer 自体の throw は既存の caller / context へ戻る。
+他の owner まで含めた原因ごとの全域的な一回通知も保証しない。今回の型付き結果は
+停止後に Fault を読み直して投げ直す手順を不要にするためのもので、汎用の例外管理ではない。
+
+試作の WindowShutdownOwner は返された状態を確認して、TaskDefectObserved の場合は
+final close を呼ばない。これは、記録だけする observer を用いたときの現行の振る舞いから
+意図的に変わる点である。public Stop / drain delegate の型も変わるため、互換な内部整理とは
+呼ばない。実際の App は fatal observer を使い、その後の生存はこの試作でも保証しない。
+
+[試作の証拠](../quality/2026-12-07-async-lifetime-prototype.md) は、既存75ケースに直接の
+結果消費4ケースを加えた79ケース、警告・エラー・失敗・スキップ0を記録する。
+既存18テスト・補助ファイル中14は同一、4は戻り値 fixture / 明示的な破棄のみ。
+既存の期待結果を削っていない。新しい確認は、観測済み worker defect による close 抑止、
+独立した取消失敗、協調取消、欠落した結果の境界である。
+
+### 全体へ適用するための caller 移行
+
+| 対象 | 一つの変更で必要な移行 |
+| --- | --- |
+| CommanderWindow.StopAsync | pane の結果を返しつつ、既存の session/settings cleanup を必ず行う。Fault を再 throw して正常closeを止める経路は作らない |
+| CommanderApplication.ShutdownAsync | window と startup の結果を合わせ、どちらかで task defect を観測したら正常closeを許可しない。既存の順序と gateway の finally 解放を維持する |
+| WindowShutdownOwner | typed drain の結果を消費する。取消・drain・final-close の新しい Task fault は既存の owner が観測する。今回試作した境界 |
+| SelectionWorkLane.StopAsync | Owner.StopAsync の結果を返し、後続の Owner.Fault の読直し・再 throw を除く。診断用原因保持と入力を閉じる状態は維持する |
+| SelectionWorkLanes.DrainAsync | ranking / preview 両方を止めて待ち、両結果から続行可否を返す。片方の異常で他方の cleanup を省かない |
+| SelectionActionCoordinator | lanes を待った後の結果を確認し、task defect があれば pending action を取り消して実行しない。結果を捨てて実行へ進むことは禁止 |
+| CommanderSelectionHost.StopAsync | pane / lanes の結果を合わせ、finalize を必ず行う。pane.Fault を拾い直す集約を除く |
+
+既にある同期／非同期 cleanup の例外を、全て新しい結果値へ変換する移行ではない。
+複数 cleanup 失敗の集約を広げるなら、その順序と原因保持を別途明記する。この表だけで
+App の全失敗経路や native close を証明したとは扱わない。
+
+この結果契約は一件所有と入力調整の分離を置き換えない。次は、開始前予約・同じロック・
+一度だけの完了観測を一件所有へ閉じ込め、二枠側が Task / CTS の状態を読み直さずに済む
+形を比較する。結果契約と caller 移行を同じ置換 ADR に含め、試作だけ先に製品へ入れない。
