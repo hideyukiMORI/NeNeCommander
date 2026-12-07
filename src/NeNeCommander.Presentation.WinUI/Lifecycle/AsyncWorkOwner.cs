@@ -46,7 +46,7 @@ public sealed class AsyncWorkOwner
         _sync = new Lock();
     }
 
-    /// <summary>Gets the unexpected defect observed from owned work, if one occurred.</summary>
+    /// <summary>Gets the original defect, or an aggregate retaining every independently observed run defect.</summary>
     public Exception? Fault
     {
         get
@@ -301,7 +301,7 @@ public sealed class AsyncWorkOwner
             return null;
         }
         Exception defect = aggregate.InnerExceptions.Count == 1 ? aggregate.InnerException! : aggregate;
-        _fault = defect;
+        _fault = _fault is null ? defect : new AggregateException(_fault, defect);
         return defect;
     }
 

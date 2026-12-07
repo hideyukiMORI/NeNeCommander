@@ -66,3 +66,15 @@ Actual current-host reachability and physical system-close behavior are separate
 ## Verification
 
 `DualPaneSessionTests` injects a gateway defect and proves the exact exception is rethrown while operation state and cancellation ownership are released. `AsyncWorkOwnerTests` deterministically prove immediate asynchronous fault observation, synchronous factory-defect propagation and token cleanup, overlap rejection, successful replacement, and cancel → await → dispose shutdown ordering. Application, Presentation, Architecture, conformance, security, and the canonical gate remain required.
+
+## Independent run-fault retention clarification — December 7, 2026 (Issue 617)
+
+The ordinary run and its admitted Escape interrupt can fail independently. The existing
+Fault observation retains the exact first defect and, if the other run also faults,
+one aggregate containing both original per-run defects. A per-run multi-failure aggregate
+is preserved as that run's original observation. Each observer call still receives only
+its run's defect. Success/cancellation of a sibling cannot clear or wrap the retained fault.
+Admission remains closed after the first observed defect. This clarifies the existing
+no-lost-defect guarantee without a second registry or dispatch route. Stop continues to
+await observation/disposal; it does not rethrow these already-observed worker defects.
+See the [focused evidence](../quality/2026-12-07-concurrent-work-faults.md).
