@@ -287,3 +287,27 @@ See [contract comparison](../design/2026-12-07-async-work-lifetime-contracts.md)
 All three accepted experiments remain separately retained. The mutable lab now contains
 the split candidate; do not infer earlier source from it. Product/main are unchanged;
 publication55 remains held without retry. No native input, additional CI or cleanup.
+
+## December 7, 12:49 JST — actual selection drain consumers
+
+The isolated candidate now migrates the actual selection lane/lanes/failure boundary/
+action coordinator/host to typed drain results over98's owner. It removes two post-drain
+Fault reads and prevents dispatch after an observed worker defect without republishing it.
+Independent cancellation/finalization causes remain on the cleanup exception path.
+
+Distinct successful proof is37cases:28unchanged110 +8unchanged113 +1corrected115, all0skips.
+Original113's assertion-order failure is retained. Binding120 matches224Compile/PDB inputs,
+230unchanged prior source/configuration files,2normal dependency pairs and2,024unchanged
+repository engineering inputs. Canonical CS-013 inspects202sources with0findings;
+all5unresolved observations are nameof syntax, without candidates or semantic diagnostics.
+
+[Evidence](../quality/2026-12-07-async-drain-consumers.md) records the exact tests,
+intentional contract/assertion changes, commands, original failures and limits.
+Failed helper116 briefly created four empty C-side output directories; checked nonrecursive
+cleanup confirms all absent. No cleanup hold exists.119's recording-only JSON key failure
+is corrected by120 after verifying the retained snapshot hashes; no behavior test repeats.
+
+All sources and results remain on D; normal product/main are unchanged. Actual App/window
+consumer migration and normal App/native close proof, implementation Issue/replacement
+ADR and final public-record closure proof remain. Keep the architecture review ahead of
+additional feature connection. Publication55 remains held without retry.

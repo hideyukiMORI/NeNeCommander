@@ -288,3 +288,31 @@ and ADR-0071 together, including the deliberate public Task return/delegate chan
 The current experiment neither accepts that ADR nor authorizes a second production
 path. Further feature connection remains behind this review. The pending publication55
 rejection is unchanged and has not been retried.
+
+## Actual selection consumer comparison (108–120)
+
+The [consumer trial](../quality/2026-12-07-async-drain-consumers.md) now exercises the actual
+lane, lanes, action coordinator, failure boundary and selection host with98's proposed
+terminal contract. The full extraction105 is not used. The two post-drain Fault reads are
+removed. WorkDrainState.Combine provides the single state-combination rule; the existing
+SelectionWorkFaults boundary still retains independent cleanup failures.
+
+The distinct successful set is37cases:28unchanged110 +8unchanged113 +1corrected115.
+The failed113 test checked selection closure after requesting terminal host Stop;114
+moves that assertion before Stop and separately verifies SelectionStopped afterwards.
+All original causes, notification counts and resource/drain assertions remain. Binding120
+matches224Compile/PDB sources,230unchanged prior source/configuration files,2normal
+dependency pairs and2,024unchanged repository engineering inputs. CS-013 sees202sources,
+0findings and5classified nameof observations.
+
+The new action tests show the intended difference: a worker defect arriving while drain
+is held prevents ordinary dispatch or cancels a pending selection, without turning that
+observed worker defect into a new pane fault. A separate cancellation-plus-finalization
+case retains both exact causes after actual drain. These are controlled-context caller
+results, not production fatal-callback survival or native-window acceptance.
+
+This supports the bounded terminal-contract proposal more directly than class extraction.
+It does not finish the whole migration: actual App/window signatures and consumer build,
+normal close behavior, the implementation Issue and replacement ADR remain. Task<T>
+upcasting can still discard a state, so consumption is a caller obligation. The recorded
+cleanup-only discards cannot be used as a precedent for an action that proceeds afterward.
