@@ -37,7 +37,14 @@ conditions for this source-entry extension, including the original incomplete pr
 acceptance; this does not change main or the published beta.6 package. The [rule audit](quality/2026-12-07-rules-audit.md)
 continues to govern scope/reuse. Other unfinished features are not silently resumed.
 
-## Stopped checkpoint — December 8, 01:07 JST
+## Active continuation — December 8, 07:19 JST
+
+hide explicitly resumed milestone development until a new stop. Continue #536's connected
+search/shared-preview work, starting with the bounded ordinary-pane F4 connection described
+in the [current task record](quality/2026-12-08-pane-preview-connection.md). Main and beta.6
+remain unchanged until their separate acceptance/integration. The following stop is historical.
+
+## Historical stopped checkpoint — December 8, 01:07 JST
 
 hide requested a bounded stop plus a daily report and handoff. The connected search/
 preview trial is published at Draft #613 head `3f69803`; its exact commit/PR-text approval

@@ -65,6 +65,31 @@ opening/selection/cancellation through the normal composition. Unchanged parser,
 decoder, work lanes and destructive-operation proof are reused. The existing
 [connection record](../quality/2026-12-07-search-connection.md) owns the result.
 
+## Accepted ordinary-pane connection trial — December 8, 2026
+
+Under hide's current milestone resumption, connect one explicit F4 request from FileList
+to the existing PanePreviewReceipt and shared content lane. This extends the bounded
+trial only; it does not accept final visual design or close #533/#534/#536.
+
+F4 captures the current focused visible entry, rather than all marked files. A neutral
+dock uses the same strict text/PNG content view and Image as the picker. Opening moves
+focus into the preview; native text selection/copy/scroll and Tab remain native. Escape
+while preview focus is owned, or its close button, dismisses only the exact captured
+receipt and returns to the owning pane. File-list Escape retains its original precedence.
+Pane snapshot, active side or transient input-owner changes retire the old receipt and
+close the dock; another entry needs a fresh F4. Held F4 cannot reopen or replace a request.
+Ctrl+F4 keeps extension sorting. F3 replaces the pane presentation through the same lane;
+one exact-host App attachment owner prevents old view retirement detaching a replacement.
+
+The pane dock and file lists share the available central height equally while open;
+that star sizing is neutral framework layout geometry, not final theme styling. All
+colors, spacing, typography and borders use existing semantic resources. Unsupported,
+limited, denied and failed content remains explicit. No decoder/provider/limit changes,
+automatic following, persistence, editing or new command/effect execution route is added.
+The existing work owner still drains cancelled native work before shutdown or effectful
+commands; hiding a view never claims its worker has finished. Selected proof and original
+attempts belong to the [pane connection record](../quality/2026-12-08-pane-preview-connection.md).
+
 ## Historical prerequisite ledger — December 7, 17:38 JST
 
 Accepted ADR0098/Issue620 supplies the single terminal result. Draft e55e5da reconciles all

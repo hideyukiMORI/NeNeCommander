@@ -39,6 +39,8 @@ internal sealed class CommanderSelectionHost
     internal SelectionResults? Results => _commander.Selection.CurrentSelectionResults;
     internal SelectionPreviewPublication? CurrentPreview =>
         _lanes.Preview is SelectionPreviewPublication publication && IsContentCurrent(publication.Request) ? publication : null;
+    internal PanePreviewReceipt? CurrentPanePreview =>
+        _lanes.PreviewRequest is PanePreviewRequest request && IsContentCurrent(request) ? request.Receipt : null;
     private bool WorkersAvailable => _stop is null && !_pane.HasOwnedWork && _pane.Fault is null && _lanes.Available;
 
     internal SelectionObservation Observe()
@@ -161,6 +163,19 @@ internal sealed class CommanderSelectionHost
         }
         PanePreviewRequest request = new(receipt);
         return _lanes.OfferPreview(request) && IsContentCurrent(request);
+    }
+
+    internal bool DismissPanePreview(PanePreviewReceipt expected)
+    {
+        AssertContext();
+        ArgumentNullException.ThrowIfNull(expected);
+        if (_stop is not null || _lanes.PreviewRequest is not PanePreviewRequest request ||
+            !ReferenceEquals(request.Receipt, expected))
+        {
+            return false;
+        }
+        _lanes.InvalidatePreview();
+        return true;
     }
 
     private bool IsContentCurrent(SelectionPreviewRequest request)

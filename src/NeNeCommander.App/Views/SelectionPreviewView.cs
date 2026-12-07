@@ -15,22 +15,34 @@ internal sealed class SelectionPreviewView
     private readonly TextBlock _displayNotice;
     private readonly ContentControl _imageHost;
     private readonly ViewTextResources _resources;
+    private readonly Grid _root;
+    private readonly SelectionPreviewAttachment _attachment;
 
-    internal SelectionPreviewView(Grid root, ViewTextResources resources, Image image)
+    internal SelectionPreviewView(Grid root, ViewTextResources resources, SelectionPreviewAttachment attachment)
     {
         _resources = resources;
+        _root = root;
+        _attachment = attachment;
         _text = (TextBox)root.FindName("SelectionPreviewText");
         _notice = (TextBlock)root.FindName("SelectionPreviewNotice");
         _readNotice = (TextBlock)root.FindName("SelectionPreviewReadNotice");
         _displayNotice = (TextBlock)root.FindName("SelectionPreviewDisplayNotice");
         _imageHost = (ContentControl)root.FindName("SelectionPreviewImageHost");
-        image.Stretch = Stretch.Uniform;
-        _imageHost.Content = image;
+        _attachment.Attach(_imageHost);
     }
 
     internal bool ContainsFocus(object? focused)
     {
-        return ReferenceEquals(focused, _text) || ReferenceEquals(focused, _imageHost);
+        DependencyObject? current = focused as DependencyObject;
+        while (current is not null)
+        {
+            if (ReferenceEquals(current, _root))
+            {
+                return true;
+            }
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return false;
     }
 
     internal void Render(SelectionPreviewObservation observation)
@@ -52,7 +64,7 @@ internal sealed class SelectionPreviewView
 
     internal void Detach()
     {
-        _imageHost.Content = null;
+        _attachment.Detach(_imageHost);
         _text.Text = string.Empty;
     }
 }

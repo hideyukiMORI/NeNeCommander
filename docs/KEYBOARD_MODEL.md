@@ -38,6 +38,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `Shift+Home` / `Shift+End` | replace the anchored range to the first/last visible entry |
 | produced `/` | edit the active pane name filter over its loaded visible entries |
 | `F3` | open search and preview over the active pane's currently visible items (ADR-0097 bounded trial) |
+| `F4` | explicitly preview the exact focused ordinary-pane entry through the shared content lane |
 | `Ctrl+H` | toggle hidden and system entries in the active pane |
 | `Ctrl+F3` | sort the active pane by name; again reverses the direction, from another key starts ascending |
 | `Ctrl+F4` | sort the active pane by extension; again reverses the direction, from another key starts ascending |
@@ -63,7 +64,7 @@ step is one row; first/last targeting is unchanged. The Locations, Settings and 
 their own declared movement behavior.
 
 `Ctrl+F3` and `Ctrl+F4` are declared for the file list and the navigation surface (ADR-0053). Plain
-`F3` opens the bounded visible-item picker from the file list; `F4` remains unassigned. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
+`F3` opens the bounded visible-item picker from the file list; `F4` opens the ordinary focused-item preview. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
 (ADR-0056); plain `F5` and `F6` keep copy and move in the file list and `F5` keeps refresh on the
 navigation surface, and the destructive-command repeat guard on `F5` and `F6` also ignores a held
 `Ctrl+F5` or `Ctrl+F6`. Directories always precede files; the order keeps the
@@ -488,3 +489,22 @@ another source; there is no in-place source-switch owner. Bookmarks show categor
 history preserves repeated visits, and unavailable commands explain their refusal.
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
+
+## Explicit ordinary-pane preview (ADR-0097 trial)
+
+F4 from FileList opens a read-only dock for the exact focused visible entry. It does
+not use all marked files and never follows a later focus automatically. The existing
+content lane, text/PNG policy, native preview controls and image renderer are shared
+with F3. A fresh request captures a fresh receipt; held F4 is consumed across contexts.
+Ctrl+F4 keeps extension sorting; F4 in native text editors remains undeclared.
+
+The dock starts with its close button focused while content may still be loading.
+Native Tab cycles the dock controls and reaches read-only text selection/copy/scroll.
+Native close/cancel Enter and Space presses retain the existing one-shot guard across
+return to a pane, so holding activation cannot open a file or change its selection.
+Escape within preview focus or its close button retires only that exact receipt,
+returns to its owning pane and leaves marks unchanged. File-list Escape retains the
+normal command precedence. Pane snapshots, active-side changes or another input owner
+invalidate the dock. F3 replaces it through the shared content owner. Retired callbacks
+cannot dismiss a newer receipt or detach its image. Closing never claims held native
+work has completed; the existing work owner still drains it at effect/stop boundaries.

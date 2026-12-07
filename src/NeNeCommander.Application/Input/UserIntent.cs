@@ -67,6 +67,16 @@ public abstract record UserIntent
         return new SelectionPickerOpening(source);
     }
 
+    /// <summary>Gets the host admission request to preview the exact ordinary focused entry.</summary>
+    public static UserIntent OpenPanePreview { get; } = new OpenPanePreviewIntent();
+
+    private sealed record OpenPanePreviewIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     /// <summary>Gets the intent to edit the active pane's loaded-name query.</summary>
     public static UserIntent OpenPaneFilter { get; } = new OpenPaneFilterIntent();
 

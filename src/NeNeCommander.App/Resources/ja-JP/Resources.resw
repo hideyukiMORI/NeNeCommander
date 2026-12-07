@@ -1095,4 +1095,7 @@
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
 </root>

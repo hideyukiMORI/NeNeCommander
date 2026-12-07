@@ -53,7 +53,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private DualPanePresentation? _presentation;
     private ColorScheme? _renderedScheme;
     private bool _stopping;
-    private SelectionPickerView? _picker;
+    private readonly CommanderSelectionView _selectionView;
 
     private CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible);
 
@@ -102,6 +102,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _renderedScheme = dependencies.Services.Session.Current.Settings.Settings.Display.ColorScheme;
         _placementAdapter.Initialize(_session.Current.Settings.Settings.WindowPlacement);
         _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
+        _selectionView = new CommanderSelectionView(InputSurface, _resources, _selection,
+            new CommanderSelectionViewActions(this, FocusFileList, ForwardIntent));
     }
 
     private ViewTextResources InitializeTextResources()
@@ -179,7 +181,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         KeyboardRoute.CharacterReceived(args);
     }
 
-    private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing || _picker is { OwnsInput: true, IsComposing: true };
+    private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing || _selectionView.IsComposing;
 
     private async Task<CommanderSnapshot> LoadInitialLocationsAsync(CancellationToken cancellationToken)
     {
@@ -253,7 +255,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         RenderPanes(snapshot.Panes, snapshot.Settings.Settings.Display.KeyHintVisibility);
         RenderSettingsSurfaces(snapshot.Settings);
         _paletteView.Render(snapshot);
-        _picker = _picker?.Render(snapshot, _presentation);
+        _selectionView.Render(snapshot, _presentation);
         _contextView.Render(snapshot);
         _addressView.Render(snapshot.Scopes.AddressEditor);
         _filterView.Render(snapshot);
@@ -333,7 +335,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
         return outcome switch
         {
-            MappedCommandPaletteAction paletteAction => _picker is { OwnsInput: true } picker ? picker.Forward(paletteAction.Action)
+            MappedCommandPaletteAction paletteAction => _selectionView.OwnsPickerInput ? _selectionView.Forward(paletteAction.Action)
                 : _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
@@ -384,9 +386,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             return;
         }
-        if (intent is SelectionPickerOpening opening)
+        if (_selectionView.Forward(intent))
         {
-            OpenSelectionPicker(opening.Source);
             return;
         }
         if (intent == UserIntent.FocusAddress && _addressView.IsOpen)
@@ -399,17 +400,6 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         if (!_selection.Host.Ordinary(forwarded, cancellationToken => RenderIntentAsync(forwarded, leavingFilter, cancellationToken)))
         {
             _pointerMapper.Reset();
-            _selection.Rendering.Render();
-        }
-    }
-
-    private void OpenSelectionPicker(SelectionSourceKind source)
-    {
-        SelectionPickerView? opened = SelectionPickerView.Open(SelectionPickerOverlay, _resources, _selection,
-            new SelectionPickerActions(this, FocusFileList, ForwardIntent, source));
-        if (opened is not null)
-        {
-            _picker = opened;
             _selection.Rendering.Render();
         }
     }
@@ -464,6 +454,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _windowAdjustmentView.Stop();
         _contextView.Stop();
         _filterView.Stop();
+        _selectionView.Retire();
         InputSurface.IsHitTestVisible = false;
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
         return _selection.Host.StopAsync(() => _session.StopAsync(placement, this));
@@ -474,7 +465,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         return _session.Current.Scopes switch
         {
             { Selection: SelectionPickerOpen or PendingSelectionAction or SelectionCancelling } =>
-                _picker?.KeyboardContext ?? KeyboardContext.SelectionPreview,
+                _selectionView.PickerContext,
             { WindowAdjustment: WindowAdjustmentOpen } => KeyboardContext.WindowAdjustment,
             { KeyboardHelp: KeyboardHelpOpen } => KeyboardContext.KeyboardHelp,
             { Locations: not LocationsClosed } => KeyboardContext.Locations,
@@ -485,6 +476,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             _ when _operationContext == KeyboardContext.Modal => _bookmarkView.OwnedKeyboardContext ?? KeyboardContext.Modal,
             { AddressEditor: not AddressEditorClosed } => KeyboardContext.AddressEntry,
             { NameFilter: PaneFilterEditing } => KeyboardContext.PaneFilter,
+            _ when _selectionView.PaneContext is KeyboardContext preview => preview,
             _ => CommanderFocusView.CurrentContext(InputSurface, _commandEntryView, _filterView),
         };
     }

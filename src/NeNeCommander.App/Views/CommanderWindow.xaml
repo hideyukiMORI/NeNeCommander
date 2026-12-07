@@ -226,6 +226,41 @@
         <Grid.Resources>
             <views:SemanticResourceConverter x:Key="SemanticResourceConverter" />
 
+            <DataTemplate x:Key="SelectionPreviewTemplate">
+                <Grid RowSpacing="{StaticResource SpacingPaneGap}">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="SelectionPreviewNotice" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SelectionPreviewReadNotice" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SelectionPreviewDisplayNotice" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBox Grid.Row="1" x:Name="SelectionPreviewText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                        FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                        AutomationProperties.AutomationId="SelectionPreviewText" Visibility="Collapsed"
+                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
+                    <ContentControl Grid.Row="1" x:Name="SelectionPreviewImageHost" IsTabStop="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="SelectionPreviewImage"
+                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="PanePreviewTemplate">
+                <Grid Background="{StaticResource SurfacePaneBrush}" Padding="{StaticResource SpacingWindowOuter}"
+                    RowSpacing="{StaticResource SpacingPaneGap}" TabFocusNavigation="Cycle" AutomationProperties.AutomationId="PanePreview">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                        views:LocalizedText.TextKey="PanePreviewTitle" />
+                    <TextBlock Grid.Row="1" x:Name="PanePreviewPath" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                        AutomationProperties.AutomationId="PanePreviewPath" />
+                    <ContentControl Grid.Row="2" x:Name="PanePreviewContent" IsTabStop="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    <Button Grid.Row="3" x:Name="PanePreviewClose" AutomationProperties.AutomationId="PanePreviewClose"
+                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="PanePreviewClose" />
+                </Grid>
+            </DataTemplate>
+
+
             <Style x:Key="PaneNavigationButtonStyle" TargetType="Button">
                 <Setter Property="AllowFocusOnInteraction" Value="False" />
                 <Setter Property="IsTabStop" Value="False" />
@@ -792,7 +827,8 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="{StaticResource SpacingPaneGap}">
+        <Grid ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPaneGap}">
+            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition x:Name="PanePreviewRow" Height="0" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -1126,6 +1162,8 @@
                         TextWrapping="Wrap" />
                 </Grid>
             </Border>
+            <ContentControl x:Name="PanePreviewDock" Grid.Row="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+                IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Grid>
 
         <Border
@@ -2329,20 +2367,8 @@
                                     <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" RowSpacing="{StaticResource SpacingPaneGap}">
                                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                                         <TextBlock x:Name="SelectionPickerPath" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
-                                        <StackPanel Grid.Row="1">
-                                            <TextBlock x:Name="SelectionPreviewNotice" TextWrapping="Wrap" />
-                                            <TextBlock x:Name="SelectionPreviewReadNotice" TextWrapping="Wrap" />
-                                            <TextBlock x:Name="SelectionPreviewDisplayNotice" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <TextBox Grid.Row="2" x:Name="SelectionPreviewText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
-                                            ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                            AutomationProperties.AutomationId="SelectionPreviewText" Visibility="Collapsed"
-                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
-                                        <ContentControl Grid.Row="2" x:Name="SelectionPreviewImageHost" IsTabStop="False"
-                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"
-                                            AutomationProperties.AutomationId="SelectionPreviewImage"
-                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
+                                        <ContentControl Grid.Row="2" x:Name="SelectionPreviewContent" IsTabStop="False"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                     </Grid>
                                 </Grid>
                                 <StackPanel Grid.Row="3" Spacing="{StaticResource SpacingPaneGap}">

@@ -31,12 +31,12 @@ internal sealed class SelectionPickerView
     private bool _rendering;
     private bool _visible;
 
-    private SelectionPickerView(Grid root, ViewTextResources resources,
+    private SelectionPickerView(Grid root, SelectionViewContent content,
         CommanderSelectionComposition composition, SelectionPickerBinding binding)
     {
         _root = root;
         _overlay = binding.Overlay;
-        _resources = resources;
+        _resources = content.Text;
         _composition = composition;
         _actions = binding.Actions;
         _state = new SelectionPickerViewState(binding.Projection);
@@ -46,30 +46,26 @@ internal sealed class SelectionPickerView
         _source = (TextBlock)root.FindName("SelectionPickerSource");
         _status = (TextBlock)root.FindName("SelectionPickerStatus");
         _path = (TextBlock)root.FindName("SelectionPickerPath");
-        _preview = new SelectionPreviewView(root, resources, composition.Image);
+        _preview = content.CreatePreview((ContentControl)root.FindName("SelectionPreviewContent"));
         ((ItemsControl)root.FindName("SelectionPickerHints")).ItemsSource = CommandPaletteKeyHintPresenter.Present();
         BindEvents();
     }
 
-    internal static SelectionPickerView? Open(ContentControl overlay, ViewTextResources resources,
+    internal static SelectionPickerView? Open(ContentControl overlay, SelectionViewContent content,
         CommanderSelectionComposition composition, SelectionPickerActions actions)
     {
         SelectionPickerProjection? projection = null;
         SelectionPickerOpen? open = composition.Host.Open(actions.Source, source =>
         {
-            projection = new SelectionPickerProjection(source, resources.GetString);
+            projection = new SelectionPickerProjection(source, content.Text.GetString);
             return projection.SearchText;
         });
         if (open is null || projection is null)
         {
             return null;
         }
-        if (overlay.Content is Grid previous && previous.FindName("SelectionPreviewImageHost") is ContentControl previousImage)
-        {
-            previousImage.Content = null;
-        }
         Grid root = (Grid)((DataTemplate)overlay.Resources["SelectionPickerTemplate"]).LoadContent();
-        SelectionPickerView view = new(root, resources, composition, new SelectionPickerBinding(projection, actions, overlay));
+        SelectionPickerView view = new(root, content, composition, new SelectionPickerBinding(projection, actions, overlay));
         overlay.Content = root;
         overlay.Visibility = Visibility.Visible;
         return view;
@@ -134,10 +130,20 @@ internal sealed class SelectionPickerView
 
     private void Close(CommanderSnapshot snapshot)
     {
-        if (!_visible)
+        Retire();
+        if (snapshot.Scopes.Selection is SelectionClosed closed)
         {
-            return;
+            PaneSide? target = closed.FileListFocusSide;
+            if (target is null && PanePointerMapper.CanReturnFocus(snapshot, snapshot.Panes.ActiveSide, KeyboardContext.FileList))
+            {
+                target = snapshot.Panes.ActiveSide;
+            }
+            _actions.Focus(target);
         }
+    }
+
+    internal void Retire()
+    {
         _visible = false;
         _root.Visibility = Visibility.Collapsed;
         IsComposing = false;
@@ -147,15 +153,6 @@ internal sealed class SelectionPickerView
         {
             _overlay.Visibility = Visibility.Collapsed;
             _overlay.Content = null;
-        }
-        if (snapshot.Scopes.Selection is SelectionClosed closed)
-        {
-            PaneSide? target = closed.FileListFocusSide;
-            if (target is null && PanePointerMapper.CanReturnFocus(snapshot, snapshot.Panes.ActiveSide, KeyboardContext.FileList))
-            {
-                target = snapshot.Panes.ActiveSide;
-            }
-            _actions.Focus(target);
         }
     }
 

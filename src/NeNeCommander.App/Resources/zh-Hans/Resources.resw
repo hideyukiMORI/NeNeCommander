@@ -1095,4 +1095,7 @@
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近位置</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>预览当前项目</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
 </root>

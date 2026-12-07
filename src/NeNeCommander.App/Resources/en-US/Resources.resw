@@ -1095,4 +1095,7 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>Recent locations</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
 </root>

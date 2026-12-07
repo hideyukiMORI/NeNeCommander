@@ -35,6 +35,7 @@ internal sealed class KeyboardRepeatGuard
                 mapped.Intent == UserIntent.OpenCurrentLocationInOtherPane ||
                 mapped.Intent == UserIntent.SelectAll || mapped.Intent == UserIntent.InvertSelection ||
                 mapped.Intent == UserIntent.OpenPaneFilter || mapped.Intent == UserIntent.OpenSelectionPicker ||
+                mapped.Intent == UserIntent.OpenPanePreview ||
                 input.Context == KeyboardContext.PaneFilter || input.Context == KeyboardContext.SelectionPreview,
             KeyboardPassThrough => IsNativeSingleShot(input),
             _ => false
@@ -52,7 +53,7 @@ internal sealed class KeyboardRepeatGuard
             _ when input.Context == KeyboardContext.ContextMenu =>
                 input.Key == KeyboardKey.Enter || input.Key == KeyboardKey.Space || input.Key == KeyboardKey.Escape,
             _ when input.Context == KeyboardContext.BookmarkDraft => input.Key == KeyboardKey.Enter,
-            _ => input.Context == KeyboardContext.CommandEntry &&
+            _ => (input.Context == KeyboardContext.CommandEntry || input.Context == KeyboardContext.SelectionPreview) &&
                 (input.Key == KeyboardKey.Enter || input.Key == KeyboardKey.Space),
         };
     }

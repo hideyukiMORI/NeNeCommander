@@ -22,6 +22,23 @@ public sealed class SelectionPickerInputTests
         _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F3, KeyboardContext.TextEntry)));
     }
 
+    /// <summary>F4 uses the shared preview entry without taking Ctrl+F4 or text-editor input.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-013")]
+    public void MapWhenF4OpensPreviewRetainsModifierAndRepeatBoundaries()
+    {
+        KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4), UserIntent.OpenPanePreview);
+        foreach (KeyboardContext owner in new[] { KeyboardContext.FileList, KeyboardContext.SelectionPicker, KeyboardContext.SelectionPreview })
+        {
+            _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(KeyboardMappingTestContext.Repeated(KeyboardKey.F4, owner)));
+        }
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardModifier.Control), UserIntent.SortByExtension);
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardContext.TextEntry)));
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardContext.NavigationSurface)));
+    }
+
     /// <summary>Arrows and admission use canonical palette actions while native editing keeps its modifiers.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
@@ -69,6 +86,23 @@ public sealed class SelectionPickerInputTests
         KeyboardMappingTestContext.AssertMaps(mapper,
             KeyboardMappingTestContext.Input(KeyboardKey.Escape, KeyboardContext.SelectionPreview), UserIntent.Escape);
         _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(KeyboardMappingTestContext.Repeated(KeyboardKey.Escape, KeyboardContext.FileList)));
+    }
+
+    /// <summary>Native close/cancel activation must not repeat as file open or selection after return.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-013")]
+    public void MapWhenNativePreviewActivationClosesConsumesRepeatsInPane()
+    {
+        KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
+        foreach (KeyboardKey key in new[] { KeyboardKey.Enter, KeyboardKey.Space })
+        {
+            _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(key, KeyboardContext.SelectionPreview)));
+            _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(KeyboardMappingTestContext.Repeated(key, KeyboardContext.FileList)));
+            _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(KeyboardMappingTestContext.Repeated(key, KeyboardContext.SelectionPreview)));
+            KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(key),
+                key == KeyboardKey.Enter ? UserIntent.OpenFocused : UserIntent.ToggleSelection);
+        }
     }
 
     /// <summary>Submit and IME-owned Enter cannot repeat into a restored pane.</summary>
