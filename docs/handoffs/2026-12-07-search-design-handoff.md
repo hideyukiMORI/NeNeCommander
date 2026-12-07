@@ -2,7 +2,7 @@
 
 Status: active under hide's December7 continue-until-stopped instruction. This supersedes the
 December4pause. Issue536/533/534 and DraftPR613 remain open; ADR0097 remains proposed.
-Main8f1c0f5 is unchanged. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
+Main is now6606e7 after independent614integration; this Draft imports that base. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
 branch docs/536-search-design. Renderer8b6b47f is published in Draft613. Save/publish the coherent localized projection unit normally.
 
 ## Current unit
@@ -58,3 +58,19 @@ was not Canvas advice. Physical keyboard/focus/IME requires an identified isolat
 session or VM. No shared input injection. Final layout, scrolling, DPI, accessibility and
 approved design remain unproved. All536work is unfinished: retain its worktree, outputs,
 unique failures and permanent evidence. No cleanup approval hold exists.
+
+## Latest callback checkpoint — 09:25 JST
+
+Main6606e7 is incorporated with both state histories preserved. Mandatory original dispatch
+callback preparation changes only CommanderSelectionHost/SelectionActionCoordinator and their
+direct tests.17cases pass, owning build clean; metric38b has0findings in201sources/4unresolved.
+The additional SelectionOrdinaryFailureTests case fails: ordinary and Escape both fault,
+observer sees both, but common AsyncWorkOwner.Fault keeps only the latter and final Stop loses
+the earlier error. That owner source is identical to main. Correct it as a separate focused
+main-based unit; preserve red38b and accepted17/source snapshots. Do not accept the complete
+callback boundary yet, and do not repeat unchanged ranking/native/parser/view-caption proof.
+
+No command is running at this checkpoint. The next commit only saves this coherent Draft and
+main reconciliation through normal hooks; no Ready/merge/design acceptance. Detailed plans,
+originals, successful17and failed1are in evidence/search-preview-20261207 and the
+[ordinary dispatch quality record](../quality/2026-12-07-selection-ordinary-dispatch.md).

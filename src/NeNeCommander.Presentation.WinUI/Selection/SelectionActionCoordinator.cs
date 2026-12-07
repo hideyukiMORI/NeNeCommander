@@ -57,40 +57,40 @@ internal sealed class SelectionActionCoordinator
         return started && admitted;
     }
 
-    internal bool Escape(ICommanderProgressObserver observer)
+    internal bool Escape(Func<CancellationToken, Task> dispatch)
     {
-        return !_callbacks.Stopped() && EscapeCurrent(observer);
+        return !_callbacks.Stopped() && EscapeCurrent(dispatch);
     }
 
-    private bool EscapeCurrent(ICommanderProgressObserver observer)
+    private bool EscapeCurrent(Func<CancellationToken, Task> dispatch)
     {
         return _ordinary is SelectionOrdinaryRequest ordinary
-            ? _pane.TryStartIntent(UserIntent.Escape, token => InterruptOrdinaryAsync(ordinary, observer, token))
+            ? _pane.TryStartIntent(UserIntent.Escape, token => InterruptOrdinaryAsync(ordinary, dispatch, token))
             : _pane.HasOwnedWork && State is SelectionClosed or CommandPaletteOpen
-            ? InterruptPane(observer)
-            : EscapeSelection(observer);
+            ? InterruptPane(dispatch)
+            : EscapeSelection(dispatch);
     }
 
-    private bool InterruptPane(ICommanderProgressObserver observer)
+    private bool InterruptPane(Func<CancellationToken, Task> dispatch)
     {
         return _pane.TryStartIntent(UserIntent.Escape,
-            token => RenderActionAsync(() => _commander.HandleAsync(UserIntent.Escape, observer, token)));
+            token => DispatchAsync(dispatch, token));
     }
 
-    private Task InterruptOrdinaryAsync(SelectionOrdinaryRequest ordinary, ICommanderProgressObserver observer,
+    private static Task InterruptOrdinaryAsync(SelectionOrdinaryRequest ordinary, Func<CancellationToken, Task> dispatch,
         CancellationToken cancellationToken)
     {
         ordinary.Cancelled = true;
-        return RenderActionAsync(() => _commander.HandleAsync(UserIntent.Escape, observer, cancellationToken));
+        return DispatchAsync(dispatch, cancellationToken);
     }
 
-    private bool EscapeSelection(ICommanderProgressObserver observer)
+    private bool EscapeSelection(Func<CancellationToken, Task> dispatch)
     {
         return State switch
         {
             PendingSelectionAction pending => _pane.TryStartIntent(UserIntent.Escape, _ => CancelPendingAsync(pending)),
             SelectionPickerOpen open => _pane.TryStart(_ => CancelOpenAsync(open)),
-            SelectionClosed or CommandPaletteOpen => Ordinary(UserIntent.Escape, observer),
+            SelectionClosed or CommandPaletteOpen => Ordinary(UserIntent.Escape, dispatch),
             _ => false,
         };
     }
@@ -122,19 +122,19 @@ internal sealed class SelectionActionCoordinator
         }
     }
 
-    internal bool Ordinary(UserIntent intent, ICommanderProgressObserver observer)
+    internal bool Ordinary(UserIntent intent, Func<CancellationToken, Task> dispatch)
     {
         if (intent == UserIntent.Escape &&
             (_pane.HasOwnedWork || State is SelectionPickerOpen or PendingSelectionAction or SelectionCancelling))
         {
-            return Escape(observer);
+            return Escape(dispatch);
         }
         _callbacks.Reconcile();
         return !_callbacks.Stopped() && !_pane.HasOwnedWork && _pane.Fault is null && _lanes.Available &&
-            State is SelectionClosed or CommandPaletteOpen && _pane.TryStartIntent(intent, token => OrdinaryAsync(intent, observer, token));
+            State is SelectionClosed or CommandPaletteOpen && _pane.TryStartIntent(intent, token => OrdinaryAsync(intent, dispatch, token));
     }
 
-    private async Task OrdinaryAsync(UserIntent intent, ICommanderProgressObserver observer, CancellationToken cancellationToken)
+    private async Task OrdinaryAsync(UserIntent intent, Func<CancellationToken, Task> dispatch, CancellationToken cancellationToken)
     {
         SelectionOrdinaryRequest pending = new(_commander.Current);
         _ordinary = pending;
@@ -158,12 +158,26 @@ internal sealed class SelectionActionCoordinator
             {
                 return;
             }
-            await RenderActionAsync(() => _commander.HandleAsync(intent, observer, cancellationToken));
+            await DispatchAsync(dispatch, cancellationToken);
         }
         finally
         {
             _ordinary = null;
         }
+    }
+
+    // The original host callback retains filter completion, pointer receipts and rendering.
+    // This wrapper owns its whole task, including all fault objects and ordinary cancellation.
+    private static async Task DispatchAsync(Func<CancellationToken, Task> dispatch, CancellationToken cancellationToken)
+    {
+        Task work = dispatch(cancellationToken);
+        ArgumentNullException.ThrowIfNull(work);
+        await work.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (work.Exception is AggregateException failure)
+        {
+            throw failure;
+        }
+        await work;
     }
 
     private bool IsPaneMovement(UserIntent intent)

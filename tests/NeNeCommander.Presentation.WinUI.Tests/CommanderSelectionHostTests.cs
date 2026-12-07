@@ -74,7 +74,7 @@ public sealed class CommanderSelectionHostTests
         context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out pixels));
         using SelectionTestImagePresentation presentation = new();
         context.Renderer.Prepare = _ => Task.FromResult<IPreviewImagePresentation>(presentation);
-        presentation.Attached = () => Assert.IsTrue(context.Host.Ordinary(UserIntent.MoveNext, context));
+        presentation.Attached = () => Assert.IsTrue(context.Forward(UserIntent.MoveNext));
         Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
         await context.Dispatcher.UntilAsync(() => presentation.Disposals == 1);
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
@@ -126,7 +126,7 @@ public sealed class CommanderSelectionHostTests
         await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
         SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
-        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Escape(context)));
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Escape));
         read.SetResult(ContentPreviewReadOutcome.Cancelled());
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
 

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Preview;
 using NeNeCommander.Application.Sessions;
@@ -71,6 +72,16 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         return Assert.IsInstanceOfType<SelectionPickerOpen>(Dispatcher.Invoke(() =>
             Host.Open(SelectionSourceKind.VisibleItems, static _ => static candidate =>
                 Assert.IsInstanceOfType<PaneSelectionCandidate>(candidate).Entry.Name)));
+    }
+
+    internal bool Forward(UserIntent intent)
+    {
+        return Host.Ordinary(intent, token => Commander.HandleAsync(intent, this, token));
+    }
+
+    internal bool Escape()
+    {
+        return Host.Escape(token => Commander.HandleAsync(UserIntent.Escape, this, token));
     }
 
     internal Task Stop()

@@ -124,7 +124,7 @@ public sealed class SelectionObservationTests
         using PreviewImageLease finalCleanup = pixels;
         await context.Dispatcher.UntilAsync(() => context.Host.CurrentPreview is not null);
         SelectionPreviewImage retained = Assert.IsInstanceOfType<SelectionPreviewImage>(context.Dispatcher.Invoke(context.Host.Observe).Preview);
-        Assert.IsFalse(context.Dispatcher.Invoke(() => context.Host.Ordinary(UserIntent.MoveNext, context)));
+        Assert.IsFalse(context.Dispatcher.Invoke(() => context.Forward(UserIntent.MoveNext)));
         SelectionPickerOpen changed = Assert.IsInstanceOfType<SelectionPickerOpen>(
             context.Dispatcher.Invoke(() => context.Host.Query(open, "beta")));
         _ = Assert.IsInstanceOfType<SelectionQueryWaiting>(context.Dispatcher.Invoke(context.Host.Observe).Query);

@@ -176,16 +176,18 @@ internal sealed class CommanderSelectionHost
         return _actions.Submit(open, results, candidate, observer);
     }
 
-    internal bool Ordinary(UserIntent intent, ICommanderProgressObserver observer)
+    internal bool Ordinary(UserIntent intent, Func<CancellationToken, Task> dispatch)
     {
         AssertContext();
-        return _actions.Ordinary(intent, observer);
+        ArgumentNullException.ThrowIfNull(dispatch);
+        return _actions.Ordinary(intent, dispatch);
     }
 
-    internal bool Escape(ICommanderProgressObserver observer)
+    internal bool Escape(Func<CancellationToken, Task> dispatch)
     {
         AssertContext();
-        return _actions.Escape(observer);
+        ArgumentNullException.ThrowIfNull(dispatch);
+        return _actions.Escape(dispatch);
     }
 
     internal void Reconcile()

@@ -88,3 +88,14 @@ case, unrelated suite, independent review or CI. See
 for exact commands, durations, source/binary retention and limits. Normal save/publication
 follows; main/ADR/design/input acceptance remains unchanged. Continue the remaining
 composition preparation under the same active instruction.
+
+## Original callback preparation and common-owner defect
+
+The main614Help correction and closing records are reconciled from6606e7; cleanup14 confirms
+the separate614worktree/output absent with all442files preserved. Original callback preparation
+now passes17cases/0skips and a clean owning build; metrics201sources has0findings/4unresolved.
+One additional ordinary-plus-Escape failure reproduces loss of the earlier exception through
+the unchanged common owner. Keep this unit incomplete and correct that owner in a separate
+main-based Issue before acceptance. No new view/input/design is activated. Original metadata,
+diagnostic-output and timestamp-comparison attempts are retained and explained in the
+[quality record](../quality/2026-12-07-selection-ordinary-dispatch.md).
