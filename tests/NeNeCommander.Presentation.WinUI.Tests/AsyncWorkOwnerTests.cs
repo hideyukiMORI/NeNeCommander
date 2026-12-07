@@ -40,7 +40,7 @@ public sealed class AsyncWorkOwnerTests
         Assert.IsTrue(owner.TryStart(_ => Task.CompletedTask));
         await checkedAdmission.Task;
         replacement.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsFalse(ordinaryAccepted);
         Assert.IsFalse(intentAccepted);
@@ -108,7 +108,7 @@ public sealed class AsyncWorkOwnerTests
             return Task.CompletedTask;
         }));
         context.ExecuteOne();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.AreEqual(2, starts);
     }
@@ -123,8 +123,8 @@ public sealed class AsyncWorkOwnerTests
         Assert.IsTrue(owner.TryStart(_ => completion.Task));
         Assert.IsFalse(owner.TryStart(_ => Task.CompletedTask));
         completion.SetResult();
-        await owner.StopAsync();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsNull(owner.Fault);
     }
@@ -200,7 +200,7 @@ public sealed class AsyncWorkOwnerTests
 
         Assert.IsTrue(owner.TryStart(_ => Task.CompletedTask));
         await disposed.Task;
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsFalse(owner.HasOwnedWork);
         _ = Assert.ThrowsExactly<ObjectDisposedException>(() => _ = cancellation.Token);

@@ -41,7 +41,7 @@ public sealed class OtherPaneNavigationHostTests
             token => session.HandleAsync(UserIntent.Escape, observer, token));
         Assert.IsNotNull(command);
         CommanderSnapshot returned = await command.WaitAsync(TimeSpan.FromSeconds(5));
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsTrue(accepted);
         Assert.IsFalse(tab);

@@ -146,3 +146,14 @@ ADR-0061 selects focused lifecycle, settings-boundary, architecture, build, and
 runtime evidence. No provider mutation algorithm, filesystem trust boundary,
 dependency, or gate changes; unrelated provider suites, all-layer mutation, full
 quality CI, and deep review are not selected. Reuse unchanged successful evidence.
+
+## Terminal drain refinement — December 7, 2026 (Issue 620)
+
+[ADR-0098](0098-terminal-drain-state-and-run-ownership.md) revises the terminal contract
+atomically with its callers. Stop returns one WorkDrainState after observation/cleanup;
+normal close requires NoObservedTaskDefect. Observed worker defects retain their existing
+immediate notification and diagnostics without being republished by an outer owner.
+Independent cancellation callback failures still propagate after both admitted runs drain.
+Completed runs release their own Task/CTS references; the parent retains at most two
+completed handles until replacement/release and admission uses their completion boundary.
+All other ordering, reentry, cancellation and host-lifetime guarantees above remain.

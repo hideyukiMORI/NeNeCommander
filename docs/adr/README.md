@@ -147,3 +147,4 @@ Number allocation includes these reservations as well as the records already in 
 - [ADR-0094: Filter loaded pane names through the existing visible-state owner](0094-pane-name-filter.md)
 
 - [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md) — file-overwrite implementation integrated by PR #591 and shipped in Preview beta.6; directory merge is specified separately in ADR-0096.
+- [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md)
