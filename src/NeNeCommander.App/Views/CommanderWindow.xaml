@@ -251,7 +251,8 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <TextBlock FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                         views:LocalizedText.TextKey="PanePreviewTitle" />
-                    <TextBlock Grid.Row="1" x:Name="PanePreviewPath" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Grid.Row="1" x:Name="PanePreviewPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                        ToolTipService.ToolTip="{Binding Text, ElementName=PanePreviewPath}" Foreground="{StaticResource TextSecondaryBrush}"
                         AutomationProperties.AutomationId="PanePreviewPath" />
                     <ContentControl Grid.Row="2" x:Name="PanePreviewContent" IsTabStop="False"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
@@ -2366,7 +2367,8 @@
                                     </Grid>
                                     <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" RowSpacing="{StaticResource SpacingPaneGap}">
                                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                                        <TextBlock x:Name="SelectionPickerPath" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock x:Name="SelectionPickerPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerPath}" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <ContentControl Grid.Row="2" x:Name="SelectionPreviewContent" IsTabStop="False"
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                     </Grid>

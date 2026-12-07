@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, connected Issue #536 trial after #623. This is the current checkpoint and navigation map.
+Updated: 2026-12-08, connected Issue #536 trial after #625. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -24,35 +24,31 @@ at 16:57 JST on December 7; permanent evidence and branches/commits remain. The
 native limits. Final cleanup is confirmed by the existing task's cleanup receipt,
 superseding that handoff's earlier pending-closing-document sentence.
 
-The rule audit completed through PR #624, main `75bb180`, with its worktree removed.
-hide then explicitly requested connecting the unfinished work. Issue #536 now resumes
-with connected visible-item search, shared text/PNG preview and the existing qualified
-open/cancel routes, followed by the bounded source-entry extension described below. The [connection record](quality/2026-12-07-search-connection.md)
-owns this unit and its selected proof. The ordinary F3 input, native query/results,
-text/PNG display, qualified open, cancellation and view retirement are connected in
-the Draft build. Its Search menu now also connects configured bookmarks, recent
-locations and commands through the same picker and existing action owners; F3 keeps
-visible-item search. The connection record retains the 29 focused and 33 native
-conditions for this source-entry extension, including the original incomplete probes. Its next acceptance unit maps the existing search/preview threats and adds ten passing preview-admission cases; product behavior is unchanged. The record identifies its trial executable and remaining native/design
-acceptance; this does not change main or the published beta.6 package. The [rule audit](quality/2026-12-07-rules-audit.md)
-continues to govern scope/reuse. Other unfinished features are not silently resumed.
+The rule audit completed through PR #624, main `75bb180`. Its
+[audit record](quality/2026-12-07-rules-audit.md) owns that completed scope.
+hide resumed milestone development on December 8. Search/shared preview #536 is
+connected for a bounded trial in Draft #613, including F3 and ordinary-pane F4;
+this does not make it a feature on main or change the published package.
 
-## Active continuation — December 8, 07:19 JST
+hide then requested the Canvas consultation procedure in Issue #625. The
+[design handoff](DESIGN_HANDOFF.md#claude-canvas-consultation) owns the interactive,
+skill-enabled route and links the actual proposed Canvas. A successful design
+consultation is separate from final design acceptance and feature integration.
 
-hide explicitly resumed milestone development until a new stop. Continue #536's connected
-search/shared-preview work, starting with the bounded ordinary-pane F4 connection described
-in the [current task record](quality/2026-12-08-pane-preview-connection.md). Main and beta.6
-remain unchanged until their separate acceptance/integration. The following stop is historical.
+## Active connected trial
 
-## Historical stopped checkpoint — December 8, 01:07 JST
+hide's December 8 07:19 resumption remains active until a new stop. The
+[current task record](quality/2026-12-08-pane-preview-connection.md) owns F4's exact
+receipt, shared content-view connection and selected proof. It now also owns the
+actual six-board Canvas, the original native long-path failure and its corrected
+45-condition geometry/tooltip/peer result. Accepted main is `ce3143a`; F3/F4 trial
+behavior remains on Draft #613 and the beta.6 package is unchanged.
 
-hide requested a bounded stop plus a daily report and handoff. The connected search/
-preview trial is published at Draft #613 head `3f69803`; its exact commit/PR-text approval
-was fulfilled. The [daily report](reports/2026-12-08-search-connection-daily-report.md) and
-[handoff](handoffs/2026-12-08-search-connection-handoff.md) are the current local reporting
-checkpoint. Feature development is paused until a new hide instruction. The considered
-F4 ordinary-pane preview remains an unimplemented proposal; no F4 behavior or tests were
-added. Retain unfinished work and its evidence; no completed-task cleanup is pending.
+The preceding F3/source-entry and threat mapping results remain in the
+[connection record](quality/2026-12-07-search-connection.md). The earlier 01:07 stop,
+[daily report](reports/2026-12-08-search-connection-daily-report.md) and
+[handoff](handoffs/2026-12-08-search-connection-handoff.md) are historical checkpoints,
+not an active pause or claim that F4 is still unimplemented.
 
 ## Product and release boundary
 
@@ -80,9 +76,10 @@ an unperformed mandatory matrix; later affected native/UI proof is selected by i
 
 - Search/preview #536 with #533/#534 remains in
   [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613), on
-  `docs/536-search-design`. ADR-0097 accepts the bounded visible-item and source-entry connection trials; later expansion remains proposed. The connected ordinary-input trial has focused mapper/control/content proof.
-  Physical keyboard/IME, final design and full feature/release acceptance remain.
-  Use the connection record and actual current diff for the next bounded acceptance unit.
+  `docs/536-search-design`. Its ADR-0097 accepts bounded connection trials in the
+  Draft. Direct control/component proof does not establish physical keyboard/IME,
+  final design, complete feature acceptance or release. Continue from the current
+  Draft task record and reuse unchanged relevant proof under the current rules.
 - Retain `D:/NeNeCommander/worktrees/issue-536-search-design` and its unfinished
   outputs. Other retained worktrees/older PRs are not an automatic development queue:
   inspect their actual source/Issue/PR state before use or cleanup. Open PR metadata

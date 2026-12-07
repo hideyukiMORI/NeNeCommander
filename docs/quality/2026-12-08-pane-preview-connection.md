@@ -154,3 +154,85 @@ The retained `prepare-native.py` records fixture/source preparation. Native-02 a
 layout observation and native-03 fixes the test SearchRoot; product code is unchanged.
 This is a usable connected Draft trial, not main integration, final design, full feature
 acceptance or release. Preserve #536/#533/#534 and Draft #613 until their remaining acceptance.
+
+## Interactive Canvas correction and rule integration
+
+hide corrected the consultation mode at 07:52 JST: use the real design skills in a
+skill-enabled session. The noninteractive `/design` results above establish only
+that earlier mode's limitation, not general Canvas unavailability.
+
+The installed artifact skill's headless note identifies `claude -p` as missing its
+artifact interface. A dedicated interactive CLI session (terminal attached, no
+`--print`, default tools, session-only installed design plugin, normal automatic
+permission checking and no Chrome integration) successfully invoked
+`Skill(design:design-system)` and `Skill(design:design-handoff)`. Its current Claude
+Artifacts guide returned the account's Design type. Creation and version-qualified
+`publish_files` updates produced the real private [Canvas](https://claude.ai/artifact/7NBsXh8uRr84eb7HJqPwcQ),
+with six boards and a design-system extension/handoff. Final publication version
+`1796684818-bf4b` reports seven content files (index plus six boards), owner audience,
+and successful application over the preceding version. All six indexed board files
+exist locally. The interactive session exited normally after its final response.
+
+The synthetic brief supplied behavior, not repository source. Engineering corrected
+illustrative limits, non-file source behavior, F3 selection following versus explicit
+F4, close-button initial focus and movement retirement before the final handoff.
+The resulting requirements are labelled separately from proposed styling. The design
+has text/structure checks, but no rendered visual inspection; neither that inspection
+nor final user/design acceptance is claimed. No new token values or proposed visual
+layout are adopted by this receipt.
+
+Files remain under `design-consult/interactive` in this task's D output: request,
+`design-system-extend.md`, `design-handoff.md`, six `.dc.html` boards, `canvas.json`,
+`session-receipt.json` (public skill/publish facts, no internal reasoning) and
+`final-response.txt`. Session: `b0955f68-7f09-49ad-ac4b-8690bd30e906`.
+
+hide then requested durable Canvas rules. Issue #625 / PR #626 adds the sole procedure
+in [DESIGN_HANDOFF](../DESIGN_HANDOFF.md#claude-canvas-consultation). It is squash-merged
+as accepted main `ce3143a`, with doc-only diff/link review and normal Commit checks;
+no product suite/CI was selected for that rule change. Main is synchronized. This
+Draft takes in that accepted documentation; the product changes remain on Draft #613.
+
+## Long-path layout refusal and correction
+
+A directly affected native layout gap remained after the F4 connection: a long
+wrapped path could consume the content viewport. The selected outcome is to keep
+the exact path available while retaining the close button and read-only body inside
+the picker/dock. The existing two TextBlocks remain the only display mechanism.
+No focus/input handler, model, read/decoder/provider policy or final style changes.
+
+`layout-result-01` measures eight cells: F3/F4 × short/510-unit synthetic path ×
+1200x800/800x600 physical window size, at the unchanged observed scale 1.25. Path
+text is assigned only after the actual preview loads, so this measures display
+geometry rather than claiming a real 510-unit filesystem-path read. Two narrow/
+long-path cells fail: the F4 text starts at y=456.8 with height 32 beyond its dock;
+the F3 text starts at y=499.2 beyond a 472.8-high client. Close controls remain inside.
+The original 27-pass/2-fail facts and all measured rectangles are retained.
+
+The two path labels now use existing native one-line character ellipsis. Their full
+Text is unchanged and explicitly bound to the tooltip. `layout-result-02` passes
+45/45 conditions across the same eight cells, adding full-tooltip and native
+TextBlockAutomationPeer-name equality. Narrow long-path content now matches the
+short-path viewport (F4 y=326.4, F3 y=368.8, each height 32). This proves those native
+bounds and peer values, not physical Tab, actual tooltip popup, screen-reader speech,
+all scales or final visual acceptance. The original target/control test bodies are
+unchanged and reused; there is no replay of the preceding 33 successful conditions.
+
+Selected commands and original timing/results are in `layout-restore-01.json`,
+`layout-build-01/02.json`, `layout-run-01/02.json` and `app-build-04.json`:
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LayoutProbe.ps1 -Label 01
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LayoutProbe.ps1 -Label 02
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+```
+
+Both native builds and the normal App build pass with zero warnings/errors. Normal
+App build 04 took 45.61 s; native final run 02 took 19.82 s and exited 0 with no worker defects.
+These are total verification durations, not UI latency guarantees. `prepare-layout.py`
+retains the initial probe preparation; the final probe source adds tooltip/peer assertions.
+`layout-input-binding.json` matches the same 17 bounded App/resource/inward-DLL inputs,
+including the final XAML. Original native 03 source/build and layout 01 facts are retained.
+A later read-only Git status used the wrong working directory and failed; the corrected
+explicit repository read follows. This was a metadata-discovery error, not a product test.

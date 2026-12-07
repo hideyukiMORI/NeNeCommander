@@ -38,7 +38,7 @@ This paragraph supersedes older not-connected/proposed statements only in this s
 
 The trial uses existing semantic resources and native controls with neutral layout.
 It accepts no final visual styling or Canvas handoff. The earlier requested Claude
-Canvas destination is still unresolved; this does not block a reviewable neutral
+Canvas destination was unresolved at this trial; the December 8 consultation below resolves the route. This did not block a reviewable neutral
 trial under ADR-0099. The next section accepts source entry; normal pane preview, broader formats,
 recursive traversal and final design remain separate acceptance, so #536/#533/#534
 must not be silently closed by this slice. Preserve all original findings and proof
@@ -89,6 +89,22 @@ automatic following, persistence, editing or new command/effect execution route 
 The existing work owner still drains cancelled native work before shutdown or effectful
 commands; hiding a view never claims its worker has finished. Selected proof and original
 attempts belong to the [pane connection record](../quality/2026-12-08-pane-preview-connection.md).
+
+## Current Canvas and bounded path layout — December 8, 2026
+
+The real design skills now run in an interactive session and have produced the
+[proposed six-board Canvas](https://claude.ai/artifact/7NBsXh8uRr84eb7HJqPwcQ) and
+handoff. Follow the accepted [Canvas procedure](../DESIGN_HANDOFF.md#claude-canvas-consultation)
+from Issue #625 / PR #626; earlier access failures remain evidence of their mode only.
+The Canvas is not yet rendered/reviewed for final visual acceptance. Its proposed
+colors, dimensions, behavior additions and wording are not accepted product changes.
+
+A native failure in the neutral trial establishes that an unbounded wrapped path can
+push the preview body outside a narrow dock/picker. Bound the two existing path labels
+to a native single line with ellipsis; retain the exact full Text in the tooltip and
+native accessibility name. No command/focus/read policy changes. The [current task
+record](../quality/2026-12-08-pane-preview-connection.md) owns the failed/corrected
+geometry facts and their limits. Other unchanged connection proof remains applicable.
 
 ## Historical prerequisite ledger — December 7, 17:38 JST
 
