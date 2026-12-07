@@ -11,6 +11,12 @@ historical. Later sorting and Locations additions retain their established order
 Accepted for Issue #101 on 2026-09-09 by the NeNe Commander design owner under hide's delegated
 authority, after hide accepted visual direction B on 2026-09-08.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 The application has a closed `UserIntent` vocabulary, one `KeyboardIntentMapper`, and one

@@ -6,6 +6,12 @@ Date: 2026-10-09
 
 ADR-0065 supersedes only the UNC-launch prohibition: file activation uses the existing path-based Shell contract and does not grant a filesystem mutation or identity capability. ADR-0061 governs verification cadence.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 The charter's mission names UNC shares beside local paths and WSL distributions. The Domain parses

@@ -4,6 +4,10 @@ Status: accepted
 
 Date: 2026-10-12
 
+Clarified by [ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) on
+2026-12-07: the development workflow owns bounded completion, within-layer proof
+selection/reuse and current-state documentation. Protected gates and thresholds remain.
+
 ## Context
 
 Issue #218. hide explicitly requested that documentation changes start no CI,
@@ -31,7 +35,7 @@ commands/results in the PR:
 | Small behavior fix or isolated feature | Build the affected code and run its behavior tests plus directly affected boundary/consumer tests. No automatic full suite. |
 | Substantial feature, shared execution path or cross-layer contract | Run the full canonical gate once on the integration candidate when focused proof cannot establish the wider impact; explain that impact in the PR. |
 | Security-sensitive behavior | Run the affected threat cases. Request deep review when identity, containment, deletion, credentials or another trust boundary needs broader proof. |
-| Tooling, CI or policy only | Run the affected tool's positive/negative proofs and configuration checks. This is not by itself a reason to run unrelated product tests or mutation. |
+| Executable tooling, CI or check change | Run the affected tool's positive/negative proofs and configuration checks. Policy wording without such an executable change uses the documentation row. Neither is a reason to run unrelated product tests or mutation. |
 | Release | Run the required release/environmental proof and obtain deep-review evidence within the existing 96-hour freshness bound. |
 
 `eng/check.ps1` remains the sole full orchestrator, with full `Merge` mode as its
