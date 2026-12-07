@@ -463,3 +463,29 @@ The whole-lifetime review is adopted; the remaining search work can use this sin
 contract. Actual window/view composition still requires its selected proof and ADR0097/design
 prerequisites before ordinary activation. Physical input needs the previously requested
 isolated destination. Keep all unfinished search sources/output/evidence; no cleanup is due.
+
+## December 7, 17:38 JST — actual window composition candidate verified
+
+The normal consumer migration is saved locally as e55e5da, with112conformance/security24/message
+checks passing and a clean search worktree. Main remains f63f2fc. The next unit changes no
+repository engineering source: isolated App candidate197 composes the existing pane/selection/
+render mechanisms and preserves original command callbacks and typed terminal drain.
+
+Current actual-project build200 and dedicated native build202 pass without warnings/errors.
+Seven203owned-window processes pass156conditions: four actual closes and three controlled
+worker-defect refusals after cleanup. Held preview blocks dispatch; Escape/failure prevents it;
+real bitmap retirement, both-work drain, final settings and reentrant paint/read fault ownership
+are verified. No physical input or normal view activation is inferred.
+
+Original191nullable/XAML build failure,196four complexity findings and199stale-plan preflight
+are retained. The revised window is296logical lines, constructor40;198has55sources/0findings
+with six generated-XAML/nameof observations.204format retains five generated duplicates.
+Binding205 matches2,027unchanged repository inputs,1,006normal/68native handwritten PDB sources,
+12consumer pairs and all55App source mappings; candidate/binaries are permanently retained.
+
+[Window composition quality](../quality/2026-12-07-selection-window-composition.md) owns exact
+commands, elapsed times, original/current scopes and limits. Native source201 uses test entry,
+scripted ports and recording observers. Final design/ADR0097, normal activation, native input
+and feature/security adoption remain. Separate research publication139 is still held; no push
+or PR-body update is attempted. Keep all unfinished search evidence/output. No process or
+cleanup hold is pending.

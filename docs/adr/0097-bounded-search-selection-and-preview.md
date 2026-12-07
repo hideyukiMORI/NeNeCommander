@@ -8,7 +8,21 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 This proposal enables no production behavior and does not accept a visual design.
 
-## Current prerequisite ledger — December 3, 21:26 JST
+## Current prerequisite ledger — December 7, 17:38 JST
+
+Accepted ADR0098/Issue620 supplies the single terminal result. Draft e55e5da reconciles all
+selection callers with it, backed by31normal-assembly consumer cases. The actual App
+composition is now isolated candidate197: existing host/render owners, original callbacks,
+explicit policy dependencies and one shared pane owner. Seven current203native cases pass
+156conditions with source/consumer correspondence205. See [window evidence](../quality/2026-12-07-selection-window-composition.md).
+
+This establishes the recorded composition boundaries only. The neutral detached Image has no
+approved visible layout or normal input entry. Canvas/design, physical input, final normal
+source/threat/conformance adoption and required feature/security gates remain. This ADR stays
+proposed. Earlier candidate and prerequisite statements below retain their historical scope.
+
+## December 3 prerequisite ledger — historical
+
 
 The working Draft now contains the Application foundation and existing consumer migration.
 CommanderSession.Selection composes observation/transition coordination; final action dispatch

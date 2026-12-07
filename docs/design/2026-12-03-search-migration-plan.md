@@ -7,7 +7,19 @@ experimental source is App692 with port690; product main8f1c0f5 remains unchange
 [contract](2026-12-03-search-contract-proposal.md) and
 [API](2026-12-03-preview-api-proposal.md) own the proposed behavior.
 
-## Exact current-source inventory
+## December 7 composition checkpoint
+
+The opening inventory describes its December3baseline. Current normal Draft sources are
+e55e5da over accepted main620/f63f2fc. The selection drain migration is complete locally;
+actual window composition remains isolated candidate197, not normal activation. App/native
+builds and seven203cases/156conditions pass; [the quality record](../quality/2026-12-07-selection-window-composition.md)
+binds all current sources and preserves original failures and static-analysis limitations.
+The candidate groups immutable command/content dependencies and composes the existing pane,
+selection and render owners in App; it adds no input/view/design acceptance. Complete the
+pending design/ADR0097 and final feature/security prerequisites before normal adoption.
+
+## Original source inventory
+
 
 Read-only685 verifies all950pre-build App679 inputs and1,787product inputs, with zero product
 diff. It compares actual files, rather than treating a successful experimental build as
