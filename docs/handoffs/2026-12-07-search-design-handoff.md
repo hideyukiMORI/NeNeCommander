@@ -337,3 +337,24 @@ per-case outcomes and limits. All6processes exited0; none pending. ADR0098 stays
 normal implementation Issue/migration and final acceptance remain. Publication question139
 is still unanswered and covers exact11d3397/body139 only; these later records remain local
 and must not be silently added to that payload. No publication retry or cleanup hold.
+
+## December 7, 13:58 JST — main-based migration prepared
+
+The isolated main5c29c03 candidate now limits product migration to five files, preserving
+main's palette/composition and excluding unfinished search sources. Seven test files are
+prepared, including two main-specific signature/result adaptations found outside the earlier
+prototype. Original assertions remain. Patch149 passes apply-check without changing main.
+
+150 verifies six project Compile/output mappings.151 builds actual main App and Presentation
+tests with0warnings/errors;86focused cases pass,0failed/skipped. This run is justified by
+main's different Application/dependency inputs. Binding153 matches954handwritten PDB sources,
+seven normal consumer pairs and1,786current engineering hashes;26accepted files are retained.
+App Stop/Shutdown method text matches native143's candidate after newline normalization,
+but its different dependencies mean143remains separate candidate runtime evidence.
+
+[Main preparation](../quality/2026-12-07-async-drain-main-proposal.md) owns commands, scope and
+reuse limits. A concrete implementation Issue draft152 exists locally, with no Issue yet
+created. Final main/Draft adoption, normative reconciliation and selected branch/mutation
+proof remain. Both product trees stay unchanged; only research documentation is saved.
+Publication139 stays fixed to11d3397/body139 and does not cover this later record/new Issue.
+No external retry, active process, cleanup hold or completed-task deletion is pending.

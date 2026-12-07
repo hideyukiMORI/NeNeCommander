@@ -151,5 +151,15 @@ OS shutdown or process-kill test is required by this proposal.
 
 Select verification under ADR-0061 for a shared public contract. Focused proof must account
 for every affected consumer; if it cannot establish the wider impact, run the canonical
-full gate. This document starts no CI, changes no gate/threshold and does not claim native
+full gate. This document starts no CI, changes no gate/threshold and does not claim normal-product native
 close, fatal-callback survival, release acceptance or an accepted replacement.
+
+## Main-specific migration preparation
+
+The [main-based preparation](../quality/2026-12-07-async-drain-main-proposal.md) now isolates
+five production and seven test files against main5c29c03. Normal main project compilation
+succeeds with86affected boundary cases;954handwritten PDB sources and seven normal consumer
+pairs are bound. This leaves main's palette and unrelated composition intact. The previous
+native proof remains separate because the main dependencies differ, even though both shutdown
+method texts match. A local implementation Issue draft is prepared; no Issue or final product
+adoption is claimed. This proposed decision remains unaccepted.
