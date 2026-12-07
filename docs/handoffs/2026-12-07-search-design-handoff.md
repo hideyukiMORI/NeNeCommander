@@ -358,3 +358,28 @@ created. Final main/Draft adoption, normative reconciliation and selected branch
 proof remain. Both product trees stay unchanged; only research documentation is saved.
 Publication139 stays fixed to11d3397/body139 and does not cover this later record/new Issue.
 No external retry, active process, cleanup hold or completed-task deletion is pending.
+
+## December 7, 14:23 JST — selected lifetime measurement completed
+
+The main-based candidate remains outside both product trees. It is now13files:5product and
+8tests.157owner114/114 and shutdown4/4branches pass; its missing Combine0/4 prompts5newcases159,
+allpassing0skips and Combine4/4.86unchanged cases are reused.160's case-sensitive XML attribute
+error remains;161corrects derived counts only. No product source changed during this unit.
+
+Complete/VSTest mutation163 reports123/125=98.40% at original90aggregate threshold:
+107Killed/16Timeout/2Survived, with20selectedCompileError/42Ignored and zero scored outside
+three selected sources.166 explains the reachable equivalent coalescing order and duplicate
+null guard without removing either survivor.76initial VSTest entries are not relabelled as
+91MTPcases. Normal producer/consumer hashes restore;762inputs are unchanged at that point.
+
+167format fails on new-test LF endings;168corrects CRLF only and passes the affected file.
+Referenced production projects were skipped by that test-project formatter, explicitly
+leaving final product format/conformance for adoption.170binds150current test PDB inputs,
+5unchanged normal product DLLs,761unchanged mirror inputs and1newline-only change;31files
+are permanently retained. No successful behavior/mutation test repeats for that correction.
+
+[Main candidate evidence](../quality/2026-12-07-async-drain-main-proposal.md) owns raw outcomes,
+per-file subtotals, commands and limits. Local Issue draft152 is updated; no Issue is created.
+Read-only165 confirms Draft613still00fd867/main5c29c03. Publication139 remains exact11d3397/
+body139, unanswered and excluding later records/new Issue. Formal atomic main/Draft adoption
+still remains; ADR0098 is proposed. All unfinished sources/outputs stay; no cleanup hold.

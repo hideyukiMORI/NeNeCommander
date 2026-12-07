@@ -66,7 +66,7 @@ case is rerun for this recording step.
 
 All main tracked files remain unchanged and main stays5c29c03. The existing research branch
 also receives only this documentation; the product candidate is outside the repository.
-No current run failed. Earlier failed trial and recording attempts remain retained separately.
+No149–153 build/test run failed. Earlier failed trial and recording attempts remain retained separately.
 
 ## Concrete implementation preparation
 
@@ -76,8 +76,8 @@ reconciliation, directly affected consumers, verification and excluded work. No 
 created and no Issue number or implementation branch is invented.
 
 Before adoption, create that separate Issue, migrate main atomically with its proposed ADR,
-run the applicable final format/conformance/record closure and selected branch/mutation proof,
-and bind all final source/consumer inputs. Reconcile the unfinished search selection callers
+verify the applicable final format/conformance/record closure and selected branch/mutation proof,
+reusing successful units when their relevant inputs match, and bind final source/consumer inputs. Reconcile the unfinished search selection callers
 with that same accepted contract before additional feature connection. Focused evidence must
 account for the whole public-contract impact under ADR-0061; otherwise select the full gate.
 No new coverage/mutation, CI, full gate, release or accepted ADR is asserted here.
@@ -101,3 +101,99 @@ inventory are preserved. None of this changes pending publication question139: i
 11d3397/body139 payload excludes these later documents and the new implementation Issue.
 The prior automatic publication rejection has not been retried. Keep all unfinished536
 work, output and original evidence. No cleanup rejection or due deletion exists.
+
+## Focused branch and mutation proof (157–170)
+
+The final research candidate is now13files:five production files and eight test files.
+All production content is unchanged from149. New WorkDrainCombinationTests adds four valid
+copied-record combinations through the actual WindowShutdownOwner and a two-argument null
+boundary case. This preserves known-case record value equality and proves either worker
+defect withholds normal close without republishing it. No test Boolean mode is introduced.
+
+157 collects the first branch evidence from the existing86cases. It finds the owner/shutdown
+branches covered but Combine unexecuted.159 builds only the added tests and executes their
+five cases, zero failures/skips; it does not repeat the unchanged86cases. Distinct behavioral
+evidence is86+5, not one91case main test run. No test assertion or production method is weakened.
+
+| Source | Evidence | Covered branches |
+| --- | --- | ---: |
+| AsyncWorkOwner, including its owned-run helper | 157 | 114/114 |
+| WindowShutdownOwner | 157 | 4/4 |
+| WorkDrainState.Combine | 159 | 4/4 |
+
+Original157's0/4Combine result remains. Original160 incorrectly derives0/0counts because its
+helper compares branch=true while the collector emits branch=True.161 normalizes this XML
+attribute and rejects zero totals; raw coverage and tests do not change or rerun. The new
+record's RestrictDerivation methods stay compile-time closure structure, never invoked or
+excluded merely to cover their bodies.
+
+162 creates a D-only research mirror of759tracked main source/config/resource files, with
+11exact candidate replacements/additions and762final inputs. It keeps the original project
+references, lock files and tool pin. There is no Git worktree, product branch or new dependency.
+The focused config changes only the mutation file list to the three sources above.
+
+163 runs Complete mutation through the original VSTest runner and90% aggregate threshold.
+The selected result is123/125=98.40%, with107Killed,16Timeout and2Survived. No scored mutant
+is outside the three selected files. The tool also retains20selected CompileError and
+42selected Ignored statuses; these are not relabelled as kills. Individual subtotals are:
+
+| File | Killed | Timeout | Survived | Detected/scored |
+| --- | ---: | ---: | ---: | ---: |
+| AsyncWorkOwner | 96 | 12 | 1 | 108/109 |
+| WindowShutdownOwner | 4 | 4 | 1 | 8/9 |
+| WorkDrainState | 7 | 0 | 0 | 7/7 |
+
+The unchanged90threshold applies to this selected aggregate, not each table row. No whole-layer
+score is claimed. Stryker reports76initial test entries; the MTP91distinct case evidence has a
+different count and is not substituted into that log. Its earlier candidate-generation phase
+reports an existing unrelated WindowAdjustmentKeyHintPresenter CS0165 safe-mode observation;
+166 verifies that no scored mutant escaped the explicit file selection.
+
+Both survivors remain in the raw score.1678 swaps the null-coalescing operands only after the
+both-nonnull case was handled, so the same original exception is selected in every reachable
+case.1765 removes an outer defectObserver null guard; the immediately called AsyncWorkOwner
+constructor rejects that same null with the same parameter name before any work/cancellation
+allocation. Stack origin can differ and is not a promised contract. No exclusion, baseline or
+claim of100%killed is added. Timeout retains the tool's detected classification, distinct from
+an assertion kill.
+
+The mutation process takes187.959s and its normal restoration build takes2.136s. All five
+stages succeed. Original normal Presentation producer and consumer hashes are restored and
+all762inputs remain unchanged at restoration. No further mutation is needed for the later
+newline-only test correction.
+
+## Final formatting and source retention
+
+167 requests formatting for the candidate files through the Presentation test project. The
+formatter skips referenced production projects; this is evidence for the eight test files,
+not a format claim for the three product types. It reports only the new test's LF endings.
+168 keeps that original file and corrects only CRLF in a separate final source and mirror copy.
+The corrected-file format check succeeds. The prior seven test inputs/diagnostics are unchanged.
+Final production format/conformance remains part of formal adoption, as already specified.
+
+169 binds the final13candidate files; normalized patch164 is unchanged and its apply-check
+remains valid.170 verifies150current handwritten test PDB inputs, all five unchanged normal
+product binaries from153,761unchanged mirror inputs and the single proven CRLF-only delta.
+The31-file permanent snapshot retains all13final sources, original LF source, normal main test
+DLL/PDB, four mirror DLL/PDB pairs, raw mutation/coverage/TRX and focused configuration. Original
+compiled source checksums remain tied to their original LF file; the final CRLF source is
+explicitly text-equivalent, not falsely claimed as the same byte checksum.
+
+Exact additional commands:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-main-combination-159.ps1
+python D:/NeNeCommander/evidence/search-preview-20261207/read-lifetime-main-coverage-161.py
+python D:/NeNeCommander/evidence/search-preview-20261207/prepare-lifetime-main-mutation-162.py
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-main-mutation-163.ps1
+python D:/NeNeCommander/evidence/search-preview-20261207/read-lifetime-main-mutation-166.py
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-lifetime-main-final-170.ps1
+```
+
+157/167/168 receipts preserve the exact direct coverage/format commands. The first format exit2
+and bad derived160summary remain; subsequent corrections do not replace them. Final snapshot
+is lifetime-main-accepted-170 under the evidence root. The local Issue draft152 now includes
+this13file scope and selected proof. Read-only165 confirms Draft613 still00fd867, main5c29c03;
+the exact open-issue AsyncWorkOwner query finds0matches without asserting no related Issue.
+Publication question139 remains unchanged and unanswered; none of this later work is included
+in its fixed payload. No external write, full gate, accepted ADR, product migration or cleanup.

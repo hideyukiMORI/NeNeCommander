@@ -163,3 +163,10 @@ pairs are bound. This leaves main's palette and unrelated composition intact. Th
 native proof remains separate because the main dependencies differ, even though both shutdown
 method texts match. A local implementation Issue draft is prepared; no Issue or final product
 adoption is claimed. This proposed decision remains unaccepted.
+
+The subsequent focused measurement adds five combination/close/null cases, retains86unchanged
+cases, and proves the selected owner/shutdown/result branches. Complete mutation reports
+123/125=98.40% at the original90aggregate threshold; two source-equivalent survivors remain
+scored. A test-only CRLF correction is recorded without rerunning behavior/mutation. These
+are still isolated research units, with final main/Draft adoption and normative validation
+pending; neither a full-layer score nor accepted replacement follows from them.
