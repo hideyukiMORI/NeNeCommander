@@ -78,3 +78,14 @@ Admission remains closed after the first observed defect. This clarifies the exi
 no-lost-defect guarantee without a second registry or dispatch route. Stop continues to
 await observation/disposal; it does not rethrow these already-observed worker defects.
 See the [focused evidence](../quality/2026-12-07-concurrent-work-faults.md).
+
+## Terminal drain refinement — December 7, 2026 (Issue 620)
+
+[ADR-0098](0098-terminal-drain-state-and-run-ownership.md) revises the terminal contract
+atomically with its callers. Stop returns one WorkDrainState after observation/cleanup;
+normal close requires NoObservedTaskDefect. Observed worker defects retain their existing
+immediate notification and diagnostics without being republished by an outer owner.
+Independent cancellation callback failures still propagate after both admitted runs drain.
+Completed runs release their own Task/CTS references; the parent retains at most two
+completed handles until replacement/release and admission uses their completion boundary.
+All other ordering, reentry, cancellation and host-lifetime guarantees above remain.
