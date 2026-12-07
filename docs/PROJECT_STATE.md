@@ -37,6 +37,16 @@ conditions for this source-entry extension, including the original incomplete pr
 acceptance; this does not change main or the published beta.6 package. The [rule audit](quality/2026-12-07-rules-audit.md)
 continues to govern scope/reuse. Other unfinished features are not silently resumed.
 
+## Stopped checkpoint — December 8, 01:07 JST
+
+hide requested a bounded stop plus a daily report and handoff. The connected search/
+preview trial is published at Draft #613 head `3f69803`; its exact commit/PR-text approval
+was fulfilled. The [daily report](reports/2026-12-08-search-connection-daily-report.md) and
+[handoff](handoffs/2026-12-08-search-connection-handoff.md) are the current local reporting
+checkpoint. Feature development is paused until a new hide instruction. The considered
+F4 ordinary-pane preview remains an unimplemented proposal; no F4 behavior or tests were
+added. Retain unfinished work and its evidence; no completed-task cleanup is pending.
+
 ## Product and release boundary
 
 The latest published Preview is
