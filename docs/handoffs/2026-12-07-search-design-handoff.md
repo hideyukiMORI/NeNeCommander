@@ -314,3 +314,26 @@ original corrections and limits, including unchanged App cleanup exception prece
 Normal local document save follows. Product/main stay unchanged. Publication55 remains
 held without retry; earlier pending approval does not cover these later commits. Keep
 all unfinished work/output. No cleanup hold or completed-task deletion is due.
+
+## December 7, 13:44 JST — actual host shutdown candidate verified
+
+Native build142 passes0warnings/errors using the existing fixed native-host lock.
+Six143 owned-window processes pass124facts: two actual final closes return the application
+loop; four worker/cancellation failures finish cleanup and withhold normal close before
+fixture cleanup. Every case receives2cancelled system-close events, starts1drain and
+saves1final settings document. Pane/settings/startup barriers preserve the ordering.
+Exact worker/cancellation causes are observed once, including cancellation containers.
+
+The actual candidate ShutdownAsync/StopAsync/final-close/Dispose methods are unchanged.
+Only test entry/construction/composition/observation differ; ports and observers are
+controlled. No normal production startup/settings/fatal-survival/physical-input claim.
+Source inventory140 records13flows/24lexical hits and3cleanup-only discards. Binding145
+matches64PDB sources,213host inputs,207unchanged mapped copies and every native consumer;
+2,024repository inputs remain unchanged.21native files plus permanent source141 are kept.
+Original144path comparison and146duration annotation change recording only; no test repeats.
+
+[Native evidence](../quality/2026-12-07-async-drain-native-proposal.md) owns commands,
+per-case outcomes and limits. All6processes exited0; none pending. ADR0098 stays proposed;
+normal implementation Issue/migration and final acceptance remain. Publication question139
+is still unanswered and covers exact11d3397/body139 only; these later records remain local
+and must not be silently added to that payload. No publication retry or cleanup hold.

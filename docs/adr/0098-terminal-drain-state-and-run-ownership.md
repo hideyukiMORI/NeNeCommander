@@ -133,18 +133,21 @@ consumer successes by explicit reuse, an actual App project build, one ownership
 architecture case and the new record's five external compiler probes. These are separate
 observations, not a combined final-product test run or whole-product acceptance.
 
-Before acceptance, complete the main/Draft consumer inventory and final product migration.
+Before acceptance, bind the reviewed source-level consumer inventory to the final main/Draft product migration.
 Prove the affected starting/admission/completion/cancellation/fault paths at the owner,
 worker-defect continuation refusal at each action/close consumer, and preservation of
 independent cleanup exceptions within the stated contracts. Run changed-source format,
 normal affected builds, canonical conformance and new-record closure. Apply existing
 branch/mutation thresholds to the selected owner/consumer impact without suppressions.
 
-Execute affected actual App/window shutdown and settings/gateway ordering boundaries,
-including a held drain, observed worker defect, cooperative cancellation and cancellation
-failure. Identify native-system-close facts separately from controlled observer facts;
-reuse unchanged adapter evidence only when its relevant inputs match. No shared keyboard
-injection, OS shutdown or process-kill test is required by this proposal.
+The [actual host trial](../quality/2026-12-07-async-drain-native-proposal.md) now covers six
+scoped App/window shutdown cases and124facts through real system-close events. Held pane,
+settings and startup barriers, normal/cooperative close, observed worker defects and each
+independent cancellation failure pass. Two cases use actual final close; four refusal cases
+are subsequently closed by fixture cleanup. Recording observers and scripted ports remain
+explicit; production startup and fatal survival are not inferred. Bind this evidence to the
+final normal migration and reuse it while relevant inputs match. No shared keyboard injection,
+OS shutdown or process-kill test is required by this proposal.
 
 Select verification under ADR-0061 for a shared public contract. Focused proof must account
 for every affected consumer; if it cannot establish the wider impact, run the canonical

@@ -4,8 +4,9 @@ Status: review / proposal。Issue #536 接続前レビューの続き。製品�
 
 比較後の提案は [ADR-0098](../adr/0098-terminal-drain-state-and-run-ownership.md)。
 三分割は採らず、一つの owner の参照解放と型付き停止結果を、呼び出し側と一緒に改める。
-以下には初期仮説と試行も残す。実際の App プロジェクトでの試作ビルドまで確認したが、
-実ウィンドウの終了動作と製品への採用は未確認・未受理である。
+以下には初期仮説と試行も残す。実 App の試作ビルドに加え、記録用 observer と試験用 port を使う
+実ウィンドウの終了6ケースまで確認した。通常の製品起動や致命的通知後の生存は別であり、
+製品への採用はまだ未受理である。
 
 [最初のレビュー](2026-12-07-async-work-lifetime-review.md) を、現行ソースと既存テストへ
 対応する表にした。初期仮説は、**所有と入力受付を分離する案を優先するが、ファイル分割だけでは
@@ -343,3 +344,21 @@ The comparison phase has a concrete outcome. Product adoption still requires the
 implementation Issue, complete caller inventory and actual host-boundary evidence.
 App cleanup exception precedence is unchanged, not promoted to an all-causes guarantee.
 The proposal is local and unaccepted; publication55 remains held without retry.
+
+## Actual host behavior after the comparison (140–146)
+
+The [native trial](../quality/2026-12-07-async-drain-native-proposal.md) now reaches the
+unchanged candidate App/window shutdown methods through a real system-close adapter.
+Six fresh owned-window processes pass124facts: normal/cooperative cases close after
+pane/settings/startup barriers and return the loop; four worker/cancellation-failure
+cases finish cleanup but withhold normal close and retain one exact notification.
+The fixture then terminates those four refusal cases explicitly.
+
+This closes the stated controlled-host execution gap for the proposal, not final product
+adoption. Test-only construction/OnLaunched, scripted ports and recording observers remain
+explicit substitutions. Source review140 maps13 flows/24 lexical hits and three cleanup-only
+discards; it is not a new analyzer. Binding145 matches64PDB sources,213host inputs and all
+actual dependency consumers while2,024repository engineering inputs remain unchanged.
+Original144 recording failure and146 duration correction remain without repeating tests.
+Normal main/Draft migration and final acceptance are still required. Publication question139
+is fixed to11d3397/body139; these later local records do not expand its scope.

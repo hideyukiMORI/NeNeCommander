@@ -85,3 +85,10 @@ Each succeeds in its selected scope. Expanded commands, cwd, timestamps, results
 hashes are in the numbered JSON/logs. No repository publication was attempted; the
 separate publication55 hold remains unresolved. Keep all unfinished source/output and
 original failures. No cleanup approval hold or due completed-task deletion exists.
+
+## Subsequent actual host proof
+
+The later [native candidate trial](2026-12-07-async-drain-native-proposal.md) now verifies
+six scoped actual App/window shutdown cases and124facts. It does not change what build126
+or architecture127 established. Source-level consumer inventory140 and native binding145
+supply additional, separately labelled evidence. Product adoption remains unaccepted.
