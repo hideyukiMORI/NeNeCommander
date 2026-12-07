@@ -12,6 +12,8 @@ public sealed class PreviewPngProfileTests
 {
     /// <summary>Unadmitted color/bit/interlace profiles remain distinct from corruption.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(9, 0)]
     [DataRow(9, 3)]
     [DataRow(9, 4)]
@@ -30,6 +32,8 @@ public sealed class PreviewPngProfileTests
 
     /// <summary>Malformed decoded byte lengths and invalid row filters cannot reach native decoding.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void InspectRejectsRawSizeAndFilterMismatch()
     {
         PreviewPngFixture fixture = PreviewPngSamples.Create(3, 2, 0, 3);
@@ -42,6 +46,8 @@ public sealed class PreviewPngProfileTests
 
     /// <summary>Dimensions and pixel-count caps are observed before raw or native allocation.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(0, 2, typeof(ContentPreviewImageInvalid))]
     [DataRow(4097, 2, typeof(ContentPreviewImageDimensionLimit))]
     [DataRow(1024, 1024, typeof(ContentPreviewImagePixelLimit))]

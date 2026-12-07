@@ -43,6 +43,36 @@ count or ordering and detach completed effects from progress/outcome publication
 This is an in-process ownership guarantee, not a filesystem identity lock,
 concurrent caller-input mutation guarantee, or new provider admission rule.
 
+### Connected search and content preview (ADR-0097)
+
+The bounded Draft trial treats source labels, query text and file bytes as untrusted.
+SelectionSession owns the exact source/query/result/candidate authority; matching
+text or a row index never authorizes an action. ADV-014 now also maps the connected
+picker's A-B-A query, foreign candidate, cancellation and drain-before-dispatch cases.
+ADV-013 maps the picker editor/preview/composition input guards; direct mapper tests
+are not proof of physical keyboard, focus or IME behavior.
+
+| Threat | Canonical defense and executable mapping |
+| --- | --- |
+| ADV-025: ranking exhaustion or incomplete results admitted as current | SelectionRankingPipeline and source preparation retain explicit source/label/query/work limits, exact owner and cancellation. SelectionRankingPipelineTests and SelectionSourcePreparationTests map the boundary cases. |
+| ADV-026: automatic preview crosses provider/path admission or trusts a stale length hint | WindowsContentPreviewPort uses the existing WindowsTransferPathLease/drive boundary; WindowsPreviewReadTests and WindowsPreviewAdmissionTests cover provider/path refusal, real byte counts, drive refusal/remap and handle closure. |
+| ADV-027: hostile text/PNG reaches an unbounded or permissive decoder | The single preview interpreter validates text beyond display caps and the bounded PNG profile before native acquisition. PreviewTextDecoderTests, PreviewPngProfile/Metadata/CompressionTests, WindowsPreviewDecoderAdmissionTests and native image/failure tests retain explicit refusal, cancellation and complete retirement. |
+| ADV-028: stale asynchronous results or reentrant attachment retain resources or dispatch early | SelectionWorkLaneTests and CommanderSelectionHostTests prove exact request authority, replacement, resource ownership, real drain and original fault retention. ADV-014 separately maps action qualification. |
+
+These cases carry exact ThreatId and Adversarial metadata for the existing security
+runner. The [connection record](quality/2026-12-07-search-connection.md) identifies
+selected execution, reused unchanged proof and native limits; registration alone is
+not a new successful security run or feature acceptance.
+
+Preview reads admit no UNC/WSL payload and no mapped-network/unknown drive fallback;
+explicit ordinary UNC navigation/activation retains its separate credential boundary.
+Observed content is a completed held read, not a promise that listing bytes were
+unchanged before opening or remain current when painted. Byte/pixel/ranking caps are
+not whole-process, native/GPU memory, native-call cancellation or latency guarantees.
+Native codec defects remain an external boundary; no sandbox or arbitrary-format
+support is claimed. Final design, isolated physical input and impact-required final
+integration/security evidence remain outside these bounded trials.
+
 ### SEC-002 — Untrusted input is bounded before use
 
 - Status: **active**

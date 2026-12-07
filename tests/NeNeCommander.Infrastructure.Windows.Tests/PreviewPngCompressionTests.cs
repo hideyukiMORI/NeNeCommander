@@ -16,6 +16,8 @@ public sealed class PreviewPngCompressionTests
 
     /// <summary>Rejects trailing bytes, checksum damage, truncation and concatenated streams.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(3, 2)]
     [DataRow(128, 64)]
     public void InspectRequiresExactlyOneCompleteCompressedStream(int width, int height)
@@ -46,6 +48,8 @@ public sealed class PreviewPngCompressionTests
 
     /// <summary>Every short prefix fails and every byte boundary remains a valid segmented stream.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void InspectPreservesEverySegmentSplitAndRejectsEveryIncompletePrefix()
     {
         PreviewPngFixture fixture = PreviewPngSamples.Create(3, 2);
@@ -63,6 +67,8 @@ public sealed class PreviewPngCompressionTests
 
     /// <summary>The guarded stream batches the prefix, preserves exact bytes and throws after exhaustion or cancellation.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void CompressedInputPreservesBytesAndExplicitTermination()
     {
         byte[] bytes = [.. Enumerable.Range(0, 20000).Select(i => (byte)i)];

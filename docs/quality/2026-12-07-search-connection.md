@@ -180,3 +180,76 @@ The previous decoder/ranking/lifecycle proof remains applicable: these implement
 policies and task owners did not change. Changed view/input consumers use the proof above.
 The normal Commit hook is retained. No full/deep CI, mutation or unrelated transfer suite
 runs merely for this connection. Draft #613 remains open, with no main/release claim.
+
+## Threat mapping and preview admission proof — December 8, 2026
+
+Baseline: `7fa48d6`. This bounded acceptance unit connects the existing search/preview
+proof to the canonical adversarial registry and fills two consumer-boundary gaps.
+No production source, dependency, checker, workflow, threshold or visual behavior changes.
+SelectionSession, the existing drive/held-path boundary, shared content interpreter and
+owned work lanes remain the only mechanisms.
+
+ADV-013/014 now explicitly include picker input and exact admission. New ADV-025/026/027/028
+name bounded ranking, local held preview reads, hostile text/PNG and asynchronous resource
+retirement. The existing security runner discovers 51 newly mapped methods (126 expanded
+cases); 14 existing files change only TestCategory/TestProperty metadata. The saved
+`verify-threat-metadata.py` compares their complete normalized bodies/data rows with the
+baseline and verifies each method's expected expanded count against actual discovery.
+It also confirms zero product/checker changes and 28 distinct registry entries.
+
+Two new owning test classes prove the gaps, with ten cases passing and zero skips:
+
+- WindowsPreviewAdmissionTests uses real test-owned files and the existing injected
+  drive query: network, unknown, absent and invalid drive kinds cannot read payload;
+  a simulated remap after a real read rejects content and closes the held handle.
+  It changes no OS drive mapping and makes no network request.
+- WindowsPreviewDecoderAdmissionTests supplies failing native-acquisition callbacks.
+  Invalid expanded PNG shape, encoded byte cap, dimension/pixel caps and cancellation
+  return the expected closed result before any native stream/decoder is acquired.
+  Existing real valid-PNG/native retirement proof supplies the positive counterpart.
+
+Selected results under `D:/NeNeCommander/outputs/search-connection-20261207`:
+
+| Unit | Result |
+| --- | --- |
+| Locked restore and changed test-project builds | Application 13.78 s, Presentation 8.59 s, Infrastructure 11.02 s; each build zero warnings/errors. |
+| Adversarial discovery only | Application 21, Presentation 16, Infrastructure 99 cases, including the ten additions. These 136 discoveries are not reported as 136 executions. |
+| `threat-boundaries-01` | The ten new cases pass, zero failures/skips; runner 318 ms. |
+| `threat-metadata-verification.json` | Exact existing bodies/data rows unchanged after removing the two new metadata attributes; all 126 expected existing case names/counts discovered. |
+| `threat-format-02` | Targeted whitespace verification passes (exit 0), retaining the known workspace-loading warning. |
+| Direct diff and CS-013 review | New tests remain within the existing responsibility/size limits; no product trust policy or owner changed. |
+
+The first Application `--no-restore` build failed NETSDK1004 because its normal-output
+assets file was absent. Locked restore generated that file without dependency changes;
+all three final builds pass. Initial whitespace verification reported only ENDOFLINE
+(1,868 observations); the 16 changed C# files are normalized to required CRLF without a
+token/body change. Original attempts and logs are retained; successful behavior proof
+is not repeated for this formatting correction.
+
+Exact build/discovery/test arguments, start/end times and exits are in the corresponding
+`threat-restore-*-02.json`, `threat-build-*-02.json`, `threat-discovery-*.json` and
+`threat-boundaries-01.json`. The executable commands are:
+
+```powershell
+foreach ($tier in @('Application', 'Presentation.WinUI', 'Infrastructure.Windows')) {
+    $testProject = "tests/NeNeCommander.$tier.Tests/NeNeCommander.$tier.Tests.csproj"
+    dotnet restore $testProject --locked-mode -p:Configuration=Release -nr:false
+    dotnet build $testProject -c Release --no-restore -nr:false
+}
+# Discovery uses --list-tests with exact per-tier DLL/class filters in its receipts.
+dotnet tests/NeNeCommander.Infrastructure.Windows.Tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Infrastructure.Windows.Tests.dll --filter 'FullyQualifiedName~WindowsPreviewAdmissionTests|FullyQualifiedName~WindowsPreviewDecoderAdmissionTests' --report-trx --report-trx-filename threat-boundaries-01.trx --results-directory D:/NeNeCommander/outputs/search-connection-20261207/test-results
+python D:/NeNeCommander/outputs/search-connection-20261207/verify-threat-metadata.py
+$files = @((Get-Content D:/NeNeCommander/outputs/search-connection-20261207/threat-mappings.json -Raw | ConvertFrom-Json -AsHashtable).Keys | ForEach-Object { "tests/$_" })
+$files += @('tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewAdmissionTests.cs', 'tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewDecoderAdmissionTests.cs')
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include $files --verbosity minimal
+```
+
+Reuse follows actual unchanged inputs: the ranking implementation is unchanged from
+`5b3ad38`; preview/drive/held-path sources and compiler/dependency inputs are unchanged
+from `c022166`. Original ranking 747, preview 770/772, accepted drain-consumer 185 and
+later directly affected connection tests remain in their linked records above. This
+unit changes no producer behavior and preserves every existing test assertion. It
+therefore runs new boundary cases and metadata discovery, not all previously successful
+bodies, native windows, unrelated transfers, full CI or all-layer mutation. It does not
+claim a fresh deep-review result or complete #536/#533/#534. The normal Commit hook
+checks registry/conformance; its actual outcome and publication are recorded on Draft #613.

@@ -33,7 +33,7 @@ text/PNG display, qualified open, cancellation and view retirement are connected
 the Draft build. Its Search menu now also connects configured bookmarks, recent
 locations and commands through the same picker and existing action owners; F3 keeps
 visible-item search. The connection record retains the 29 focused and 33 native
-conditions for this source-entry extension, including the original incomplete probes. The record identifies its trial executable and remaining native/design
+conditions for this source-entry extension, including the original incomplete probes. Its next acceptance unit maps the existing search/preview threats and adds ten passing preview-admission cases; product behavior is unchanged. The record identifies its trial executable and remaining native/design
 acceptance; this does not change main or the published beta.6 package. The [rule audit](quality/2026-12-07-rules-audit.md)
 continues to govern scope/reuse. Other unfinished features are not silently resumed.
 

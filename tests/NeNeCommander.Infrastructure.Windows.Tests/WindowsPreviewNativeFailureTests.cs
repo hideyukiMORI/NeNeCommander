@@ -14,6 +14,8 @@ public sealed class WindowsPreviewNativeFailureTests
 {
     /// <summary>Reviewed payload failures never excuse decoder creation or an unknown HRESULT.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void NativeResultsKeepCallQualifiedRefusals()
     {
         WindowsPreviewNativeCall[] payload = [WindowsPreviewNativeCall.Initialize, WindowsPreviewNativeCall.FrameCount, WindowsPreviewNativeCall.Frame, WindowsPreviewNativeCall.Size, WindowsPreviewNativeCall.PixelFormat, WindowsPreviewNativeCall.CopyPixels];
@@ -39,6 +41,8 @@ public sealed class WindowsPreviewNativeFailureTests
 
     /// <summary>Unexpected cancellation exceptions retain their original identity alongside cleanup failures.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public async Task DecodeAsyncRetainsOriginalBodyAndRetirementFailures()
     {
         OperationCanceledException original = new("Unexpected native cancellation.");
@@ -57,6 +61,8 @@ public sealed class WindowsPreviewNativeFailureTests
 
     /// <summary>A sole callback defect is rethrown unchanged after the already-owned stream retires.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public async Task DecodeAsyncPreservesSingleOriginalFault()
     {
         InvalidOperationException original = new("Original acquisition fault.");

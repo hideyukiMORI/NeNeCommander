@@ -72,6 +72,8 @@ public sealed class SelectionBoundaryContractTests
 
     /// <summary>Cancellation and Stop each retire a fresh pending action before the real launcher can receive it.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task CompleteSelectionAsyncWhenCancellationOrStopWinsNeverDispatchesAsync()
     {
         await AssertRetiredActionAsync(static (session, pending) => session.Selection.CancelSelection(pending));

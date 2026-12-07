@@ -12,6 +12,8 @@ public sealed class PreviewTextDecoderTests
 {
     /// <summary>Invalid or unsupported tails cannot be hidden by an earlier display cap.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow("6162FF", typeof(ContentPreviewTextInvalid))]
     [DataRow("616200", typeof(ContentPreviewTextBinary))]
     [DataRow("6162C080", typeof(ContentPreviewTextInvalid))]
@@ -49,6 +51,8 @@ public sealed class PreviewTextDecoderTests
 
     /// <summary>Partial signatures and trailing scalar prefixes differ from final invalid bytes.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow("EF")]
     [DataRow("EFBB")]
     [DataRow("FF")]
@@ -61,6 +65,8 @@ public sealed class PreviewTextDecoderTests
 
     /// <summary>Truncation never splits a surrogate pair or CRLF and does not skip validation.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void DecodeKeepsScalarAndLineBoundaries()
     {
         byte[] bytes = Encoding.UTF8.GetBytes("a😀b");
@@ -78,6 +84,8 @@ public sealed class PreviewTextDecoderTests
 
     /// <summary>An already-cancelled interpreter has no content outcome.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void DecodeReturnsExplicitCancellation()
     {
         using CancellationTokenSource cancellation = new();

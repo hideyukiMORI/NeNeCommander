@@ -70,6 +70,8 @@ public sealed class SelectionRankingPipelineTests
 
     /// <summary>Every whole-query limit is explicit and exposes no partial ranking.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(2)]
@@ -95,6 +97,8 @@ public sealed class SelectionRankingPipelineTests
 
     /// <summary>The exact final work tick publishes; one fewer tick retains no result.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     public async Task AdvanceWhenBudgetEndsAtPublicationKeepsExactBoundaryAsync()
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha", "beta");
@@ -113,6 +117,8 @@ public sealed class SelectionRankingPipelineTests
 
     /// <summary>Cancellation takes authority before another tick and cannot expose unfinished results.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     public async Task AdvanceWhenCancellationArrivesStopsWithoutPublicationAsync()
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync(new string('q', 32767));
@@ -131,6 +137,8 @@ public sealed class SelectionRankingPipelineTests
 
     /// <summary>The maximum supported label is admitted in full and the next unit is rejected.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     [DataRow(32767)]
     [DataRow(32768)]
     public async Task AdvanceWhenLabelMeetsBoundaryKeepsWholeSourceAdmissionAsync(int length)

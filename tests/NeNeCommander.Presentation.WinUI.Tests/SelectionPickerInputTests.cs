@@ -24,6 +24,8 @@ public sealed class SelectionPickerInputTests
 
     /// <summary>Arrows and admission use canonical palette actions while native editing keeps its modifiers.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-013")]
     public void MapWhenPickerOwnsQueryUsesSelectionActionsAndNativeEditing()
     {
         KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
@@ -53,6 +55,8 @@ public sealed class SelectionPickerInputTests
 
     /// <summary>The preview preserves scroll/copy keys; Escape cannot leak to the restored file list.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-013")]
     public void MapWhenPreviewOwnsInputKeepsNativeKeysAndConsumesHeldEscape()
     {
         KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
@@ -69,6 +73,8 @@ public sealed class SelectionPickerInputTests
 
     /// <summary>Submit and IME-owned Enter cannot repeat into a restored pane.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-013")]
     public void MapWhenSubmitOrCompositionEndsConsumesHeldEnter()
     {
         KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();

@@ -19,6 +19,8 @@ public sealed class WindowsContentPreviewImageTests
 {
     /// <summary>Preserves all five filters, packed RGB expansion and actual native retirement.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(1, 0, 3)]
     [DataRow(2, 0, 3)]
     [DataRow(3, 0, 3)]
@@ -68,6 +70,8 @@ public sealed class WindowsContentPreviewImageTests
 
     /// <summary>Preserves provisional resource cleanup when the native acquisition phase is cancelled.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(1)]
     [DataRow(2)]
     public async Task DecodeAsyncRetiresAcquisitionsBeforeReturningCancellation(int stage)
@@ -98,6 +102,8 @@ public sealed class WindowsContentPreviewImageTests
 
     /// <summary>Retains every exact retirement fault and still releases subsequent native wrappers.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public async Task DecodeAsyncPreservesAllRetirementFailures()
     {
         InvalidOperationException frame = new("frame");

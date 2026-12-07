@@ -14,6 +14,8 @@ public sealed class PreviewPngMetadataTests
 {
     /// <summary>Known chunks are admitted once before IDAT for both supported channel widths.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow(3)]
     [DataRow(4)]
     public async Task MetadataRetainsExactPixelsAndRejectsWrongPlacement(int channels)
@@ -37,6 +39,8 @@ public sealed class PreviewPngMetadataTests
 
     /// <summary>Profile disagreements are distinct from malformed metadata and unsupported chunks.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     [DataRow("sRGB", "04", typeof(ContentPreviewImageInvalid))]
     [DataRow("gAMA", "00000000", typeof(ContentPreviewImageUnadmitted))]
     [DataRow("gAMA", "80000000", typeof(ContentPreviewImageInvalid))]
@@ -66,6 +70,8 @@ public sealed class PreviewPngMetadataTests
 
     /// <summary>CRC corruption and ancillary chunks between IDAT segments cannot reach native decoding.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
     public void InspectRejectsCorruptCrcAndInterruptedImageData()
     {
         PreviewPngFixture fixture = PreviewPngSamples.Create(3, 2, 0, 3);

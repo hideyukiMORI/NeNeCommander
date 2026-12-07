@@ -35,6 +35,8 @@ public sealed class SelectionResultContractTests
 
     /// <summary>A limit refuses every partial result without replacing the current published snapshot.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
@@ -73,6 +75,8 @@ public sealed class SelectionResultContractTests
 
     /// <summary>Equal candidate record copies never gain membership in the original captured source.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task PublishSelectionWhenCandidateIsCopiedRejectsForeignReferenceAsync()
     {
         using CommanderContextTestContext context = CommanderContextTestContext.Create();
@@ -91,6 +95,8 @@ public sealed class SelectionResultContractTests
 
     /// <summary>Caller list mutation cannot change the exact references retained in a published result.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task PublishSelectionWhenCallerChangesListPreservesCapturedReferencesAsync()
     {
         using CommanderContextTestContext context = CommanderContextTestContext.Create();
@@ -110,6 +116,8 @@ public sealed class SelectionResultContractTests
 
     /// <summary>Returning to equal query text cannot revive an earlier query identity or result.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task ChangeSelectionQueryWhenTextReturnsToOriginalRefusesStaleResultAsync()
     {
         using CommanderContextTestContext context = CommanderContextTestContext.Create();

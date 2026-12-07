@@ -15,6 +15,8 @@ public sealed class CommanderSelectionHostTests
 {
     /// <summary>Proves query A-B-A creates new authority while retaining one captured source.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task QueryWhenTextReturnsToPriorValueRejectsOldResultsAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -38,6 +40,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves Stop waits for prepared native presentation before retirement and finalization.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task StopAsyncWhenImagePreparationHeldWaitsAndRetiresWithoutAttachmentAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -67,6 +71,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves an image is already owned when native attachment reenters movement.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task SelectPreviewWhenAttachmentMovesPaneRetiresBeforeReplacementAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -89,6 +95,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves selected dispatch stays behind an old pane read and consumes one exact candidate.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task SubmitWhenPriorPanePreviewHeldWaitsThenDispatchesOnceAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -115,6 +123,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves Escape revokes pending dispatch while both lanes finish their actual work.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
     public async Task EscapeWhenSubmissionDrainingPreventsLaunchAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -137,6 +147,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves content faults become terminal observations and do not skip finalization.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task StopAsyncWhenPreviewAndFinalizeFaultRetainsBothOriginalsAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
@@ -166,6 +178,8 @@ public sealed class CommanderSelectionHostTests
 
     /// <summary>Proves a failing renderer releases producer pixels before its exact failure reaches Stop.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task StopAsyncWhenPreparationFaultsRetiresProvisionalPixelsAsync()
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();

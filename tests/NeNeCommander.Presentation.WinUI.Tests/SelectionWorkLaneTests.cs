@@ -13,6 +13,8 @@ public sealed class SelectionWorkLaneTests
 {
     /// <summary>Proves a cancelled active result retires and only the latest pending reference starts.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task OfferWhenRequestsReplaceHeldWorkPublishesOnlyLatestAsync()
     {
         SelectionTestDispatcher dispatcher = new();
@@ -51,6 +53,8 @@ public sealed class SelectionWorkLaneTests
 
     /// <summary>Proves retirement reentry owns the replacement before the outer offer returns.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task OfferWhenRetirementReentersKeepsNestedRequestAsync()
     {
         SelectionTestDispatcher dispatcher = new();
@@ -83,6 +87,8 @@ public sealed class SelectionWorkLaneTests
 
     /// <summary>Proves Stop cannot finish while an already-owned asynchronous publication is held.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task StopAsyncWhenPublicationReentersAndRemainsPendingWaitsForItAsync()
     {
         SelectionTestDispatcher dispatcher = new();
@@ -115,6 +121,8 @@ public sealed class SelectionWorkLaneTests
 
     /// <summary>Proves cancellation, work and terminal-notice defects all survive actual work drain.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task StopAsyncWhenCallbacksAndWorkFaultPreservesAllOriginalsAsync()
     {
         SelectionTestDispatcher dispatcher = new();
@@ -149,6 +157,8 @@ public sealed class SelectionWorkLaneTests
 
     /// <summary>Proves a foreign completion retires its resource and never publishes it.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task CompleteWhenRequestIsForeignRetiresAndFaultsAsync()
     {
         SelectionTestDispatcher dispatcher = new();
@@ -168,6 +178,8 @@ public sealed class SelectionWorkLaneTests
     }
     /// <summary>Proves awaiting a producer task does not collapse its multiple original exceptions.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
     public async Task CompleteWhenProducerTaskHasMultipleFaultsPreservesEveryOriginalAsync()
     {
         SelectionTestDispatcher dispatcher = new();

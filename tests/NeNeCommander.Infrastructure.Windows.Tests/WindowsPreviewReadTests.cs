@@ -19,6 +19,8 @@ public sealed class WindowsPreviewReadTests
 {
     /// <summary>Length hints never replace EOF and the extra cap byte is observed but not interpreted.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-026")]
     [DataRow(0, 0, 4)]
     [DataRow(2, 8, 4)]
     [DataRow(8, 0, 8)]
@@ -43,6 +45,8 @@ public sealed class WindowsPreviewReadTests
 
     /// <summary>Provider roots are syntax-only; remote nonroots refuse before any payload read.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-026")]
     [DataRow("C:\\", typeof(ContentPreviewReadNotApplicable))]
     [DataRow("\\\\server\\share\\", typeof(ContentPreviewReadNotApplicable))]
     [DataRow("\\\\server\\share\\file", typeof(ContentPreviewReadFailed))]
@@ -61,6 +65,8 @@ public sealed class WindowsPreviewReadTests
 
     /// <summary>A live directory and link use the canonical held-path admission and never read payload.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-026")]
     public async Task ReadAsyncClassifiesDirectoryAndExcludedPath()
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
@@ -76,6 +82,8 @@ public sealed class WindowsPreviewReadTests
 
     /// <summary>Unexpected read callback failures stay original and the actual held file closes.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-026")]
     public async Task ReadAsyncRetainsOriginalCallbackFailureAndClosesHandle()
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();

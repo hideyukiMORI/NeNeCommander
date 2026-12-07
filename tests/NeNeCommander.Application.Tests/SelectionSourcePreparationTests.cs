@@ -28,6 +28,8 @@ public sealed class SelectionSourcePreparationTests
 
     /// <summary>Reusing preparation preserves whole-query limits as well as complete publication.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     public async Task AdvanceWhenBudgetChangesPreservesWarmBoundaryAsync()
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha", "beta");
@@ -47,6 +49,8 @@ public sealed class SelectionSourcePreparationTests
 
     /// <summary>Changed source limits and equal labels in a different source cannot reuse preparation.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     public async Task AdvanceWhenSourceContractChangesRejectsOldPreparationAsync()
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha", "beta");
@@ -69,6 +73,8 @@ public sealed class SelectionSourcePreparationTests
 
     /// <summary>A retired ticket cannot recapture data even when the new source has the same identity.</summary>
     [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
     public async Task RetainWhenTicketIsRetiredRejectsLatePreparationAsync()
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha");
