@@ -1068,4 +1068,13 @@
   <data name="PreviewProviderUnavailable" xml:space="preserve"><value>此位置无法使用内容预览。</value></data>
   <data name="PreviewIdentityChanged" xml:space="preserve"><value>读取预览时目标已发生变化。</value></data>
   <data name="PreviewReadFailed" xml:space="preserve"><value>无法读取预览内容。</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>正在搜索…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>搜索失败。未显示结果。</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>此搜索来源中没有匹配项。</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>匹配项: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>已达到搜索处理量上限。未显示结果。</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>此搜索来源的项目过多。未显示结果。</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>搜索来源中有标签过长。未显示结果。</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>搜索来源的文本总量过大。未显示结果。</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>搜索词过长。未显示结果。</value></data>
 </root>

@@ -119,3 +119,19 @@ consumer pairs,9source files,4normal binaries and the TRX. Original17pass/1failu
 This accepts only callback preparation. Actual window/view/input composition, design,
 final ADR0097/security adoption and isolated native-key/focus/IME proof remain unfinished.
 Normal-hook save and Draft613publication follow; no searchReady/merge or added Preview.
+
+## Query-caption preparation — 10:36 JST
+
+The original callback unit is saved/published through00fd867 in Draft613. The next bounded
+unit now distinguishes waiting, failure, completed empty/count and five whole-query limits
+using the existing exact-current host observation. Eleven cases/zero skips and owning/App
+builds pass. Nine keys in each shipped catalog preserve all old values and count placeholders.
+Canonical subset metrics:202sources,0findings,4unresolved observations. Binding53matches2017
+inputs and7normal consumer pairs, with sources/DLLs/resource index/TRX preserved. Original48
+style and50test-API compile failures remain; final52passes without repeated successful tests.
+
+Exact commands, original attempts, durations and reuse limits are in
+[query-caption quality](../quality/2026-12-07-selection-query-captions.md). Normal hooks and
+Draft publication follow; this does not connect the actual window or activate an input/view,
+accept Canvas/ADR0097 or replace final shared/security adoption. Continue the remaining actual
+composition preparation. Retain every unfinished search output; no cleanup hold or due deletion.

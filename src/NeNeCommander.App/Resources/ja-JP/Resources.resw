@@ -1068,4 +1068,13 @@
   <data name="PreviewProviderUnavailable" xml:space="preserve"><value>この場所では内容プレビューを利用できません。</value></data>
   <data name="PreviewIdentityChanged" xml:space="preserve"><value>プレビューの読み込み中に対象が変わりました。</value></data>
   <data name="PreviewReadFailed" xml:space="preserve"><value>プレビュー対象の内容を読み込めませんでした。</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>検索中…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>検索に失敗しました。結果は表示されません。</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>この検索元に一致する項目はありません。</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>一致する項目: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>検索の処理量上限に達しました。結果は表示されません。</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>検索元の項目数が上限を超えています。結果は表示されません。</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>検索元に長すぎるラベルがあります。結果は表示されません。</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>検索元のテキスト総量が上限を超えています。結果は表示されません。</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>検索語が長すぎます。結果は表示されません。</value></data>
 </root>

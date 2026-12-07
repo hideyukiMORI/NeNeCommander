@@ -1068,4 +1068,13 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="PreviewProviderUnavailable" xml:space="preserve"><value>Content preview is unavailable at this location.</value></data>
   <data name="PreviewIdentityChanged" xml:space="preserve"><value>The target changed while its preview was being read.</value></data>
   <data name="PreviewReadFailed" xml:space="preserve"><value>The preview content could not be read.</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>Searching…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>Search failed. No results are shown.</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>No matches in this source.</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>Matches: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>Search work limit reached. No results are shown.</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>Too many items in this source. No results are shown.</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>A source label is too long. No results are shown.</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>The source contains too much text. No results are shown.</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>The query is too long. No results are shown.</value></data>
 </root>
