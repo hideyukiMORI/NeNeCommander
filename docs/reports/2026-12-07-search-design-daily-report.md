@@ -99,3 +99,23 @@ the unchanged common owner. Keep this unit incomplete and correct that owner in 
 main-based Issue before acceptance. No new view/input/design is activated. Original metadata,
 diagnostic-output and timestamp-comparison attempts are retained and explained in the
 [quality record](../quality/2026-12-07-selection-ordinary-dispatch.md).
+
+## Main617 reconciliation and completed ordinary callback unit
+
+The independent main-based617correction now retains both ordinary/Escape run failures.
+ProductPR618/mainc28fe0a and closingPR619/main5c29c03 are exactly tree-equal to their
+reviewed candidates. All1522files/423119807bytes are permanently retained; verified
+cleanup25 removes only completed617worktree/output, keeping branches/commits/evidence.
+The initial closing24helper mis-replaced an evidence-date string and failed before
+any integration stage; its original and bounded correction are retained and described
+in the ordinary-dispatch quality record. No product retest followed that tooling typo.
+
+Search reconciliation40 preserves both state histories and imports exactly617's owner
+and one owning-test file. All other2013non-document inputs are unchanged. Dependent41
+passes18cases/0skips and a clean owning build; the original dual-fault regression now
+retains both exceptions and finalizes once. Binding42records2015currentinputs,3normal
+consumer pairs,9source files,4normal binaries and the TRX. Original17pass/1failure remain.
+
+This accepts only callback preparation. Actual window/view/input composition, design,
+final ADR0097/security adoption and isolated native-key/focus/IME proof remain unfinished.
+Normal-hook save and Draft613publication follow; no searchReady/merge or added Preview.

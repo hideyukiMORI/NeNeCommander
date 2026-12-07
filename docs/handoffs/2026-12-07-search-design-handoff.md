@@ -2,8 +2,8 @@
 
 Status: active under hide's December7 continue-until-stopped instruction. This supersedes the
 December4pause. Issue536/533/534 and DraftPR613 remain open; ADR0097 remains proposed.
-Main is now6606e7 after independent614integration; this Draft imports that base. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
-branch docs/536-search-design. Renderer8b6b47f is published in Draft613. Save/publish the coherent localized projection unit normally.
+Main is now5c29c03 after independent617integration; this Draft imports that base. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,
+branch docs/536-search-design. Renderer8b6b47f and localized4457bd1 are published in Draft613. The accepted ordinary callback preparation follows through normal Draft publication.
 
 ## Current unit
 
@@ -74,3 +74,22 @@ No command is running at this checkpoint. The next commit only saves this cohere
 main reconciliation through normal hooks; no Ready/merge/design acceptance. Detailed plans,
 originals, successful17and failed1are in evidence/search-preview-20261207 and the
 [ordinary dispatch quality record](../quality/2026-12-07-selection-ordinary-dispatch.md).
+
+## Latest accepted callback unit — 10:14 JST
+
+Main617is complete throughPR618/619, main5c29c03;1522files/423119807bytes retained and
+completed617worktree/output removed. The closing24helper's initial path typo stopped
+before any integration stage and is recorded in the current quality/daily report.
+
+Reconciliation40resolves onlyPROJECT_STATE, preserving both exact histories. Imported
+owner/newtest hashes equal617final15. Dependent41passes18cases/0skips, owningbuild0warnings/
+errors; original38bdual-fault failure now keeps both originals and finalizes once.
+Binding42matches2015inputs and3normal consumer pairs, with9sources/4binaries/TRX retained
+in ordinary-main-source-42. Only one existing owner changed and one accepted test was
+added since the clean332fffdcheckpoint. Reuse unrelated source proof within its recorded
+consumer limits; do not infer current App/native binary equivalence from these test DLLs.
+
+Next: save this completed main reconciliation and callback unit with normal hooks,
+publish to existing Draft613, then continue the actual window/view composition preparation.
+The prior09:25owner-blocked state is superseded. Search remains unfinished; no normal input
+activation, design/ADR0097acceptance, native-key proof or final shared/security gate is claimed.

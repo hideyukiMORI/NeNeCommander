@@ -89,3 +89,47 @@ The correction belongs in a separate focused main-based Issue, preserving single
 identity, each per-completion observer notification and one task owner. Preserve this red
 case and all17successful cases; do not substitute a last-error-only assertion or duplicate
 fault owner. No search activation or final unit acceptance has occurred.
+
+## Accepted main owner and completed callback proof — 10:14 JST
+
+Issue617 independently corrects the shared owner. ProductPR618 integrates05543b3 as
+mainc28fe0a; closingPR619 integrates3b8d333 as5c29c03. Both merged trees exactly equal
+their reviewed candidates. Final617proof is8revised/70reused cases, changed method10/10,
+1788matched inputs and3normal consumers. Retention21 preserves1522files/423119807bytes
+through10checked same-volume moves; cleanup25 confirms the617worktree/originaloutput absent,
+branches/commits/evidence retained and no cleanup hold. See
+[the independent quality record](2026-12-07-concurrent-work-faults.md).
+
+The617closing helper's first24attempt accidentally changed the evidence date while
+replacing its attempt suffix. Opening the first stderr log failed before any integration
+stage ran. Its original helper and failure receipt remain. Restoring the exact evidence
+root allowed the same4-document PR619to complete; no product/test/PR payload changed or
+successful product test was repeated. This records the bounded trial as promised by that
+failure receipt.
+
+Reconciliation40 imports5c29c03. One PROJECT_STATE conflict retains both histories;
+removing the incoming main entries reproduces the prior search state text exactly.
+The only existing non-document input changed is AsyncWorkOwner; one accepted owning-test
+file is added. Both exact source hashes match617's final acceptance15. No new search
+implementation, dependency, resource or visual change is made by this reconciliation.
+
+41builds the owning test project with0warnings/errors (reported29.07s) and passes18cases,
+0skips (test-reported1.470s). This refreshes all17direct callback cases plus the retained
+original dual-fault regression. Both callback exception objects now survive final Stop,
+which still finalizes once. The same41input set remains unchanged. Binding42matches2015
+inputs and3normal Domain/Application/Presentation test-consumer DLL pairs, retaining9
+relevant source files,4normal binaries and the TRX in ordinary-main-source-42.
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-ordinary-main-41.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-ordinary-main-42.ps1
+```
+
+41plan/stages contain exact expanded commands, filter, environment and start/end times.
+No successful unrelated model/ranking/parser/renderer/localized test was repeated. Their
+source inputs remain unchanged, with proof bounded to the original recorded consumers;
+new test-build metadata does not establish current App/native-DLL equivalence. The
+exact imported owner and test reuse617's format/complexity/owner proof; no merge-only
+formatter/metric/full-gate repetition is selected. Current App composition, normal input
+and view activation, Canvas approval, isolated focus/IME/native key proof and final
+ADR0097/shared-contract/security adoption remain separate unfinished work.
