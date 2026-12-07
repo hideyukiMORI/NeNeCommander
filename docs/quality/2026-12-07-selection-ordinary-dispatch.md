@@ -1,7 +1,7 @@
 # Original window dispatch through shared selection work — December 7, 2026
 
-Status: seventeen selected cases pass; one additional dual-fault case fails on the unchanged
-common AsyncWorkOwner. Preparation remains incomplete for Issue536. This unit does not activate a search
+Status: all eighteen selected callback cases pass on the separately accepted common owner.
+This preparatory unit is locally accepted for Issue536. It does not activate a search
 entry, connect the final native view, accept ADR0097/design, or update a dependency.
 
 ## Invariant and change
@@ -133,3 +133,7 @@ exact imported owner and test reuse617's format/complexity/owner proof; no merge
 formatter/metric/full-gate repetition is selected. Current App composition, normal input
 and view activation, Canvas approval, isolated focus/IME/native key proof and final
 ADR0097/shared-contract/security adoption remain separate unfinished work.
+
+Save44left the earlier summary unchanged because the replacement expected uniform CRLF
+while this document retained mixed line endings.45corrects only that summary; the detailed
+18-case acceptance already matched42. No source/test input or result changed.
