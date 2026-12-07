@@ -1,5 +1,56 @@
 # Search and shared preview handoff — December 7, 2026
 
+Status: paused at hide's request after approved publication. Resume development only on hide's instruction.
+
+## 再開時に最初に読む状態 — 2026年12月7日 18:32 JST
+
+hideは公開217を承認したうえで、区切りで停止し日報と引き継ぎを書くよう指示した。
+公開と読み戻しは完了し、この停止記録のローカル保存を最後の作業とする。
+
+| 対象 | 確定状態 |
+| --- | --- |
+| main | f63f2fcb17abb73bd824cb16c3729b5a6c65fff7、変更なし。Issue620/PR621/622完了 |
+| 公開Draft613 | f8121aec64a17ae2a6e83df90a71d99bc4b6a1ce、OPEN/Draft、body217完全一致を218で確認 |
+| 検索worktree | D:/NeNeCommander/worktrees/issue-536-search-design、branch docs/536-search-design |
+| 停止記録 | このhandoff・日報・PROJECT_STATEの3文書のみローカル追加保存。HEADはclosing-save-220.json参照 |
+| 証拠 | D:/NeNeCommander/evidence/search-preview-20261207、番号付き原本を全て保持 |
+| 未完了出力 | D:/NeNeCommander/outputs/search-preview-20261207と以前の検索成果物を保持 |
+
+218のpublication-approval/push/body/readback記録が今回の公開の正本。旧139の保留は解消済み。
+GitHub連携は本文更新403のため同じ承認済み内容だけをCLIで反映した。今回の自動承認拒否はない。
+停止記録は固定した217に含まれないため未push。再開時にこの文書差分を確認し、既存の公開を
+やり直したり、後続HEADを今回の固定承認と同一扱いしたりしない。
+
+守る不変条件は、SelectionSessionが選択状態を所有し、実行直前の再確認と実行は既存CommanderSession
+経路だけを通ること。非同期処理は既存AsyncWorkOwner/SelectionWorkLaneが実drainまで所有する。
+accepted ADR0098の型付きWorkDrainStateを一つの停止結果とし、既に通知した障害を停止時に再送しない。
+
+再利用する証拠は185の通常consumer31件、209の描画所有者3件と不変の独立11件、212/213の表示14件
+（13件再利用＋旧期待1行の修正1件）、203の実ウィンドウ7シナリオ/156条件。214はテスト1行以外の
+2,027入力・製品DLL/PDBの不変と173テストPDBソース/7consumerを確認した。修正前の212失敗を残す。
+実ウィンドウ候補197は通常製品コードではなく、D側に6ソースを保持。200/202ビルド、205のsource/PDB/
+consumer照合、207の古い結果ラベル注記をまとめて読む。原191/196/199失敗を新しい成功で上書きしない。
+正確なコマンドと制約は[consumer品質](../quality/2026-12-07-async-drain-consumers.md)、
+[描画品質](../quality/2026-12-07-render-cycle-preparation.md)、
+[実ウィンドウ品質](../quality/2026-12-07-selection-window-composition.md)にある。
+
+再開後の残作業は次の順で条件を確認する。今は着手しない。
+
+1. hideからの再開指示とローカル停止文書の扱いを確認する。
+2. Claudeの/design Canvas相談先と隔離した物理入力環境の未解決条件を確認する。
+   相談や実キー/IME検証を済んだものとして扱わず、既に失敗した経路を根拠なく繰り返さない。
+3. 設計とproposed ADR0097を整合し、実ウィンドウ候補と通常画面/入力の最終接続を選定する。
+4. 実際に変わる境界のthreat/conformanceと必要な機能・安全性検証を選び、Draftの最終受理へ進む。
+   既存成功は関連入力が変わらなければ再利用し、試験工程が変わるだけでは再実行しない。
+
+検索Issue536/533/534は未完了、Ready/merge・通常検索有効化・releaseなし。main620の証拠/cleanup23は完了。
+停止に伴う新しい削除は行わない。未完了worktree/output/原失敗/バイナリを保持する。
+実行中の検証コマンドと後片付けの承認待ちはない。[日報](../reports/2026-12-07-search-design-daily-report.md)も参照。
+
+以下は各時点の履歴。古いactive/head/held記述は上の停止状態を優先する。
+
+## 開始時点の記録
+
 Status: active under hide's December7 continue-until-stopped instruction. This supersedes the
 December4pause. Issue536/533/534 and DraftPR613 remain open; ADR0097 remains proposed.
 Main is now5c29c03 after independent617integration; this Draft imports that base. Worktree D:/NeNeCommander/worktrees/issue-536-search-design,

@@ -1,5 +1,55 @@
 # Search development daily report — December 7, 2026
 
+Status: paused at hide's request after the approved Draft publication completed. No further development until instructed.
+
+## 停止時点の要約 — 2026年12月7日 18:32 JST
+
+hideの「承認。区切りのいいところで、止めて日報と引き継ぎ書を書いて」に従い、
+承認された公開を読み戻しまで終え、この日報・引き継ぎの保存を区切りとして停止する。
+
+- mainはf63f2fcb17abb73bd824cb16c3729b5a6c65fff7で変更なし。
+  独立した停止契約のIssue620/PR621/622は統合・恒久証拠保存・完了worktree整理まで完了。
+- [Draft PR613](https://github.com/hideyukiMORI/NeNeCommander/pull/613)へ、承認済みの固定HEAD
+  f8121aec64a17ae2a6e83df90a71d99bc4b6a1ce（未公開だった20コミット・62ファイル）と
+  body217を反映。218の読み戻しでHEAD、4,910文字の本文の完全一致、OPEN/Draftを確認した。
+  旧publication139の保留は今回の明示承認と公開で解消。Ready・mergeは行っていない。
+- GitHub連携の本文更新は403（Resource not accessible by integration）だったため、
+  同じ承認済み本文を既存CLIで反映した。これはサービス権限エラーで、今回の自動承認拒否ではない。
+- 検索側はaccepted ADR0098の一つの停止結果契約へ統一。通常構成の対象31件が成功。
+  追加のホスト依存表示14件は13件の成功を再利用し、旧停止例外の期待1行を修正して残る1件も成功。
+  描画再入は変更非依存11件を再利用し、所有者依存3件を現行構成で確認した。
+- 隔離した実ウィンドウ接続候補197は、実App/nativeビルド警告0・エラー0、7シナリオ・156条件成功。
+  実close4件と障害通知・後処理後のclose拒否3件を区別。候補6ソースは通常製品へ未収載。
+- 最終214は2,027入力中の差分がテスト1行だけで、173テストPDBソース、7consumer、
+  5つの不変製品DLL/PDBペアを確認。元の失敗・修正・再利用範囲は下記の記録とD側に保存済み。
+
+検索機能・共有プレビューのIssue536/533/534は未完了。ADR0097とCanvas設計相談・受理、
+通常画面と入力の接続、隔離した物理キー/フォーカス/IME、最終のthreat/conformanceと
+影響範囲に必要な機能・安全性検証が残る。今回の成功を製品全体の受理やrelease証拠とはしない。
+
+この停止記録3文書はローカル保存する。承認された217の固定公開内容に後から混ぜてpushしない。
+保存後のローカルHEADはD側のclosing-save-220.jsonを正本とし、公開HEADとの差を引き継ぐ。
+再開時にこの文書差分の扱いを先に確認し、既に完了した製品pushや不変入力の試験を繰り返さない。
+
+主な品質記録: [停止consumerと追加表示14件](../quality/2026-12-07-async-drain-consumers.md)、
+[描画再入](../quality/2026-12-07-render-cycle-preparation.md)、
+[実ウィンドウ候補](../quality/2026-12-07-selection-window-composition.md)。
+各記録に正確な試験コマンド・原失敗・開始/終了・所要時間と環境上の限界を残している。
+今回の公開コマンドは次のとおりで、両方exit0。公開や停止記録のための製品再試験は行っていない。
+
+```powershell
+git push origin f8121aec64a17ae2a6e83df90a71d99bc4b6a1ce:refs/heads/docs/536-search-design
+gh pr edit 613 --repo hideyukiMORI/NeNeCommander --body-file D:/NeNeCommander/evidence/search-preview-20261207/pr613-body-217.md
+```
+
+未完了のD:/NeNeCommander/worktrees/issue-536-search-design、同outputs/search-preview-20261207、
+同evidence/search-preview-20261207と以前の全検索成果物を保持する。620の完了整理はreceipt23で確認済み。
+実行中の検証コマンドはなく、新たな削除は不要。後片付けの承認待ちはない。
+
+以下は各時点の試行と判断の履歴で、古いactive/head/publication-hold記述はこの停止要約で更新される。
+
+## 開始時点の記録
+
 Status: resumed under hide's December 7 instruction to continue milestone work until stopped.
 Issue #536 and shared preview #533/#534 remain unfinished. Draft PR #613 is open at
 8b6b47f157b5e12102b28af85fb97c15846bb1e9; main remains 8f1c0f5. ADR-0097 remains proposed.
