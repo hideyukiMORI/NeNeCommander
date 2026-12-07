@@ -324,3 +324,94 @@ the four DLLs from normal App build 05. Only SelectionPreviewView differs from t
 original binding. Source review finds one small framework rendering cache, cleared on
 retirement, with no alternate reader or policy. Preserve all failed/incomplete originals,
 the active worktree and task output. Publication remains Draft #613; no new cleanup is due.
+
+## Remaining acceptance work started — December 8, 08:43
+
+The correction is published as `c1e3ca4` on Draft #613. Its normal hook passes 112
+conformance rules and 28 adversarial mappings, secret/supply-chain and message checks.
+The GitHub connector cannot update this PR body (`403 Resource not accessible by
+integration`); the existing authenticated CLI applies the prepared body and confirms
+that the PR is still Draft at the exact head. No merge or release occurs.
+
+The existing interactive Claude session invokes `design:design-handoff` again for
+render verification. Its actual Artifact guide/get/list interfaces confirm owner-only
+access and the same seven content hashes. The hosted type runtime changed independently:
+current version is `1796686533-1ba6`, while last content publication is `1796684818-bf4b`.
+No render/screenshot/export tool is exposed; `artifact-emulator` is absent from the active
+skills. A local search finds only a deleted/trash copy, which is not reactivated. No
+replacement runtime, browser/desktop action, new Canvas or content change is made.
+`design-consult/interactive/render-verification.md` records the actual tool names and
+unperformed visual checks. The interactive session exits normally, code 0.
+
+Physical-key/IME proof still needs an identified isolated Windows session/VM. Hyper-V's
+Get-VM command is installed, but its read-only inventory request is denied by the host's
+OS authorization policy. No VM is accessed, started or modified, and no permissions or
+shared-desktop input are changed. Authorization for the task does not establish this
+missing environmental capability.
+
+The completed bounded trials do not establish the entire new decoder/selection contract's
+coverage or security integration. The accepted migration plan identifies the new
+untrusted-content boundary and replacement of existing palette/context admission with
+the shared owner. Those real consumers justify one canonical/security integration run
+under ADR-0061, beyond the isolated view correction. The exact candidate includes main
+`ce3143a`; unchanged units will be reused, and failures will be repaired at their affected
+boundary before deciding whether broader rerun is necessary.
+
+```powershell
+gh workflow run security-deep-review.yml --repo hideyukiMORI/NeNeCommander --ref docs/536-search-design
+```
+
+[Deep review 47947049265](https://github.com/hideyukiMORI/NeNeCommander/actions/runs/47947049265)
+starts at 08:43:08 JST on `c1e3ca48bc85162ef872eaabcfefdbb101a2fe2f`. The immediate run-list
+lookup is empty before indexing; direct run readback confirms `in_progress` and the exact
+head. Deep review includes the full gate, so no separate quality workflow is dispatched.
+The run remains pending; starting it is not a successful result or acceptance of design,
+physical input, the unexplained native deadline, main integration or release.
+
+
+## Native image geometry — December 8, 08:51–08:57
+
+The remaining image-fit question selects six cells only: ordinary-pane F4 and picker
+F3 for portrait 1024x4096, landscape 4096x1024 and square 2048x2048 RGBA PNGs. Each
+has the accepted 4,194,304 pixels. `prepare-image.py` generates synthetic files under
+`image-fixtures`, copies the already-bound native text source without bin/obj, and
+replaces only the test startup/fixture. Actual held-file admission, PNG decoder,
+shared Image and renderer run at 800x600 physical window size and observed scale 1.25.
+No physical input, shared clipboard, user settings or external launcher is used.
+
+Locked restore passes (9.87 s), and the dedicated probe build passes with zero
+warnings/errors (101.54 s). `image-result-01` exits 1 after 8.59 s: 47/48 conditions
+pass, all six images/hosts/close controls stay inside their measured containers,
+all six requested reads complete, and no worker exception is observed. Original
+failure `picker-alpha.png-uniform-aspect` compares an absolute ratio difference
+against 0.01. Its tiny portrait layout box is 7.200012x27.200012 native units, for a
+1024x4096 source at 1.25 scale; the short-axis difference is 0.500011 physical pixels.
+
+`analyze-image-geometry.py` reanalyses those original rectangles in physical pixels,
+without replaying the native process or changing product code. All six short-axis
+errors are at most 0.500012 pixels and all use native `Stretch.Uniform`. The original
+01 failure remains intact; `image-geometry-analysis-01.json` is a separate geometry
+analysis, not a relabelled passing run or a measurement of rasterized content pixels.
+It supports containment and a layout box consistent within one physical pixel;
+visual pixel/aspect inspection, other scales/locales and final design are unproved.
+No protected coverage/mutation threshold or product limit changes.
+
+`image-input-binding-final.json` matches the preceding 17 source/resource/inward-DLL
+bindings, including the current text correction. The five directly relevant image/
+view sources were also compared to product before the build. `image-restore-01.json`,
+`image-build-01.json` and `image-run-01.json` retain exact arguments, start/end/duration
+and original exits; trace and result retain each observed extent and rectangle.
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-ImageProbe.ps1 -Label 01
+python D:/NeNeCommander/outputs/search-pane-preview-20261208/analyze-image-geometry.py
+```
+
+The previous text 03 deadline lacks transition-state observations; static path review
+cannot establish its cause after the fact. Existing 04/05 results stay separate and
+no further timing replay was selected. Deep review 47947049265 is still executing
+its main step at 08:56 JST, with no internal completed-unit count available. Physical
+input/IME still awaits an identified isolated environment; Canvas render remains
+unavailable. These limits keep Draft #613 open and the active artifacts retained.
