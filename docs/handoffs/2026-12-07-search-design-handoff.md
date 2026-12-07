@@ -144,3 +144,24 @@ Original57/59/60/61/62and pre-change63sources remain; old11-case source is not c
 [The updated quality record](../quality/2026-12-07-render-cycle-preparation.md) owns exact commands,
 durations and limits. Local save follows. Publication55is still held without retry, Draft613
 still00fd867; actual window/input/design/ADR0097/security acceptance and cleanup state are unchanged.
+
+## Captured source captions — 11:16 JST
+
+The local Issue #536 preparation now describes all four captured source kinds. Visible-item
+text uses the unchanged PaneCountsLine and exact retained active-pane identity; it distinguishes
+shown/loaded and partial/previous listings, names the source location and excludes subtree
+search. Query edits do not relabel source counts as matches. Four keys per locale preserve
+all 745 prior values.
+
+Original 73's IDE0046 failure and 74's three incorrect test-literal expectations remain.
+Final proof is ten unchanged passes from 74 plus three corrected cases from 76, zero skips;
+owning/App builds pass without warnings/errors. Binding 79 matches 2,024 inputs and seven
+normal consumer pairs; the only test correction and identical three product DLLs justify reuse.
+Canonical subset 77 has 204 sources and no findings. Diagnostic 78b explains all five unresolved
+observations as nameof syntax, without diagnostics; original diagnostic output-path failure 78
+is retained. See [source-caption quality](../quality/2026-12-07-selection-source-captions.md).
+
+Normal local save follows. Publication 55 remains held without another attempt, and the earlier
+pending question covers only query-caption 5fadfc8/body55. Render-cycle ed3dbab and this new unit
+are additional local work. Actual window/input/design/ADR-0097/security acceptance remains
+unfinished; no native or full-gate success is inferred. Keep the search worktree and outputs.
