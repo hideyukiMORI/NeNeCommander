@@ -21,7 +21,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `j` or `Down` | focus next visible item; from the last, cycle to the first |
 | `k` or `Up` | focus previous visible item; from the first, cycle to the last |
 | `h`, `Backspace`, or `Alt+Up` | navigate to parent |
-| `l` or `Enter` | open the focus item: navigate into a directory or hand a Windows local file to its Shell association |
+| `l` or `Enter` | open the focus item: navigate into a directory or hand an admitted local/UNC/WSL file to its Shell association |
 | `Alt+Left` | navigate to the previous successful location in the active pane |
 | `Alt+Right` | navigate to the next successful location in the active pane |
 | `g` then `g` | focus first visible item |
@@ -86,7 +86,8 @@ normal navigation still starts at its declared target or first item.
 
 A pending focused-file handoff freezes every pane intent and direct navigation or refresh entry
 point until its typed outcome arrives. The handoff never changes content, focus, selection, or
-history. Windows UNC and WSL files report an unavailable provider without reaching the Shell.
+history. The sole launcher admits local, UNC and compatible WSL files under ADR-0064/0065;
+roots, incompatible WSL names and excessive UNC/WSL lengths are refused before the Shell.
 
 The `gg` chord expires after 750 ms, measured through the injected monotonic clock. Whether a second key cancels the pending chord is decided by whether the current context declares that key with that modifier state: a declared second key cancels the pending chord and is then processed normally. A key the current context does not declare passes through without touching the chord; that includes the raw virtual-key event that precedes a produced character and keys that only another context declares, such as the window adjustment mode's `m`, `+`, and `-` in the file list. Auto-repeat is accepted for single-key movement and ignored for chord prefixes and destructive commands. When an initial Enter executes a palette candidate, the mapper consumes every repeated Enter from that physical press across later file-list, address-entry, and modal contexts. Other keys and context changes do not release that guard. The next initial Enter releases it and is mapped normally; an ordinary file-list Enter repeat remains unchanged when no palette guard is active.
 
@@ -174,17 +175,20 @@ context is `Settings` (ADR-0077), declared in the canonical table of `KeyboardIn
 |---|---|
 | `j` or `Down` | focus the next item; the focus stops at the last item |
 | `k` or `Up` | focus the previous item; the focus stops at the first item |
-| `Space` or `Enter` | toggle the focused check box, select the focused language or color scheme, or close |
+| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker, or close |
 | `Escape` | close the editor |
 
 The items are, in order, the hidden-at-launch check box, the footer-key-hint check box, the four
-language options (System, Japanese, English, Simplified Chinese), the theme search field, visible theme choices, and the close button. The footer preference (ADR-0082) changes immediately and saves through
+language options (System, Japanese, English, Simplified Chinese), the current-theme button,
+and the close button. Theme search and candidates belong to the separate settings-owned
+picker described under KBD-005. The footer preference (ADR-0082) changes immediately and saves through
 the same settings queue. Turning it off retains F1 and confirmation/name-entry Enter/Escape hints;
 all commands, warnings, results, progress and other surfaces keep their existing behavior.
 Movement only moves focus: passing over any radio option neither applies nor saves it. `Space` or
-`Enter` selects through the existing Checked forwarder. Language and scheme use separate native
-radio groups. The initial focus remains Close. Language choices save through the same queue and
-apply only at the next launch; the current process retains its language (ADR-0086). A repeated `Space` or `Enter` is consumed so a
+`Enter` selects a language through the existing Checked forwarder. The initial focus
+remains Close. Language choices save through the same queue and immediately update
+application-owned text through the window-owned resource context (ADR-0088, superseding
+ADR-0086's next-launch timing). A repeated `Space` or `Enter` is consumed so a
 held key changes a setting at most once. Undeclared keys, including `Tab` and `Shift+Tab`, reach
 the native controls.
 

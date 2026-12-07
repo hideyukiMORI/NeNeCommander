@@ -1,6 +1,10 @@
 # CS-013 maintained measurement — 2026-10-18
 
-Status: measured findings; standalone tool, not a global gate.
+Status: historical measured findings; standalone tool, not a global gate.
+
+This is a dated census and its recorded follow-ups, not today's finding count or
+mandatory next-work list. Follow current CS-013 and ADR-0099 for affected measurement
+and evidence reuse; later accepted refactors are recorded in their owning tasks.
 
 ## Progress after the initial census
 

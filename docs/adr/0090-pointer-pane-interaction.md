@@ -1,6 +1,9 @@
 # ADR-0090: Qualify pointer pane interaction through the existing owners
 
-Status: accepted (technical mechanism; implementation and visible acceptance remain pending)
+Status: accepted
+
+The mechanism is integrated. Implementation/publication status is owned by
+PROJECT_STATE; the dated candidate and pending statements below retain their original scope.
 
 Date: 2026-11-24
 

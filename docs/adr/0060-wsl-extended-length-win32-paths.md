@@ -8,6 +8,12 @@ Accepted for Issue #190 on 2026-10-12 by the NeNe Commander design owner under t
 on 2026-10-09; the defect was confirmed by a read-only live diagnosis on hide's machine with writes
 only under the dedicated test root of ADR-0043.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 Every WSL provider component reaches a distribution through the Windows file API with the UNC text
