@@ -285,3 +285,32 @@ All sources and results remain on D; normal product/main are unchanged. Actual A
 consumer migration and normal App/native close proof, implementation Issue/replacement
 ADR and final public-record closure proof remain. Keep the architecture review ahead of
 additional feature connection. Publication55 remains held without retry.
+
+## December 7, 13:18 JST — actual App trial and proposed replacement
+
+The bounded candidate now compiles the actual App project with source substitutions:
+202 Presentation and52 App handwritten sources,0warnings/errors. Window returns pane
+state inside existing session cleanup; App combines window/startup states after its
+nested finally disposal. Existing ownership architecture case passes1/0skips. New
+WorkDrainState closure proves abstract-copy/known-copy allowed and3concrete attempts
+rejected, with2sealed known cases. No native window/shutdown execution is claimed.
+
+Binding133 matches254Compile/PDB inputs,224prior consumer sources,2,024unchanged repo
+engineering inputs and4normal producer/App/Architecture pairs. Snapshot133 retains289
+files. Dependency131 records source/method/field correspondence despite distinct binary
+hashes; it is not whole-PE identity. Helper132's automatic-variable mismatch occurs
+before snapshot creation;133 corrects the helper only. Original130/132 and annotation134
+remain. No successful behavior test is repeated for helper or document changes.
+
+[ADR-0098](../adr/0098-terminal-drain-state-and-run-ownership.md) is now proposed, not
+accepted. It keeps one owner, adopts retained-run completion and typed terminal state
+as one coherent migration, and rejects the full extraction/global notification ledger.
+Actual host shutdown proof, complete caller inventory, the separate implementation Issue
+and final adoption remain. Main must not import unfinished search sources; reconcile
+Draft selection callers with the same contract before feature activation.
+
+See [App evidence](../quality/2026-12-07-async-drain-app-proposal.md) for exact commands,
+original corrections and limits, including unchanged App cleanup exception precedence.
+Normal local document save follows. Product/main stay unchanged. Publication55 remains
+held without retry; earlier pending approval does not cover these later commits. Keep
+all unfinished work/output. No cleanup hold or completed-task deletion is due.

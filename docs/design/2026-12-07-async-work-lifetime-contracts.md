@@ -2,6 +2,11 @@
 
 Status: review / proposal。Issue #536 接続前レビューの続き。製品変更・ADR 受理ではない。
 
+比較後の提案は [ADR-0098](../adr/0098-terminal-drain-state-and-run-ownership.md)。
+三分割は採らず、一つの owner の参照解放と型付き停止結果を、呼び出し側と一緒に改める。
+以下には初期仮説と試行も残す。実際の App プロジェクトでの試作ビルドまで確認したが、
+実ウィンドウの終了動作と製品への採用は未確認・未受理である。
+
 [最初のレビュー](2026-12-07-async-work-lifetime-review.md) を、現行ソースと既存テストへ
 対応する表にした。初期仮説は、**所有と入力受付を分離する案を優先するが、ファイル分割だけでは
 複雑さは減らない**。必要な開始予約・完了観測・drain は残る。減らす対象は、同じ状態を
@@ -316,3 +321,25 @@ It does not finish the whole migration: actual App/window signatures and consume
 normal close behavior, the implementation Issue and replacement ADR remain. Task<T>
 upcasting can still discard a state, so consumption is a caller obligation. The recorded
 cleanup-only discards cannot be used as a precedent for an action that proceeds afterward.
+
+## Actual App compilation and coherent replacement proposal (124–134)
+
+The [App trial](../quality/2026-12-07-async-drain-app-proposal.md) migrates the two actual
+App sources in an isolated compilation. The existing nested finally blocks remain;
+window and startup states reach the typed close coordinator. The actual App project
+builds with zero warnings/errors, the existing ownership architecture case passes,
+and the new WorkDrainState passes the canonical external-record closure probes.
+
+Binding133 verifies254 handwritten Compile/PDB inputs,224 unchanged prior consumer
+sources,2,024 unchanged repository engineering inputs and four normal consumer pairs.
+Domain/Application binary hashes differ because of generated revision metadata;
+131 establishes source/selected method-and-field correspondence, not whole-PE identity.
+Original130/132 helper attempts and annotation134 remain; no behavior tests repeated.
+
+[Proposed ADR-0098](../adr/0098-terminal-drain-state-and-run-ownership.md) now records the
+bounded owner/result/caller revision as one decision, including the deliberate API
+change, rejected extraction and notification-ledger alternatives, and main/Draft migration.
+The comparison phase has a concrete outcome. Product adoption still requires the separate
+implementation Issue, complete caller inventory and actual host-boundary evidence.
+App cleanup exception precedence is unchanged, not promoted to an all-causes guarantee.
+The proposal is local and unaccepted; publication55 remains held without retry.

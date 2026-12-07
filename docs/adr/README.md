@@ -24,6 +24,8 @@ Number allocation includes these reservations as well as the records already in 
 
 ## Proposed decisions
 
+- [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md) — proposed; lifecycle comparison only, no product adoption.
+
 - [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — proposed; no production activation or design acceptance.
 
 - [ADR-0091: Share command selection between the palette and context menu](0091-context-menu-through-command-selection.md)
