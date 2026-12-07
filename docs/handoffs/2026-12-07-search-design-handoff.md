@@ -463,3 +463,14 @@ scripted ports and recording observers. Final design/ADR0097, normal activation,
 and feature/security adoption remain. Separate research publication139 is still held; no push
 or PR-body update is attempted. Keep all unfinished search evidence/output. No process or
 cleanup hold is pending.
+
+## December 7, 17:44 JST — direct render-owner dependency refreshed
+
+Accepted main620 changed a direct dependency of the three existing render-cycle ownership
+cases.209 runs only those three against the already-built normal185test DLL:3passed,0failed,
+0skipped, process3.588s/runner762ms. Eleven unchanged standalone cases reuse64/67; no rebuild,
+other suite or native rerun.210 verifies2,027engineering inputs, test DLL/PDB and three normal
+consumer pairs against187, and retains the original TRX. [Render-cycle quality](../quality/2026-12-07-render-cycle-preparation.md)
+records the command and reuse boundary. Separate research publication remains held; a new
+fixed payload is being prepared because the earlier139request excludes these later commits.
+All unfinished search work and evidence remain retained; no cleanup is due.

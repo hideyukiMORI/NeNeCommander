@@ -1,8 +1,9 @@
 # Serialized rendering cycle preparation — December 7, 2026
 
-Status: fourteen selected cases are accepted locally for Issue536, thirteen from64 and one
-from67 on unchanged production inputs. CommanderWindow is not connected yet. Normal input,
-final design/ADR0097 and shared security adoption remain pending. Publication is separately held.
+Status: fourteen selected cases are accepted locally for Issue536. Eleven independent cases
+reuse64/67; three owner-dependent cases pass209 against the accepted main620 contract. Normal
+CommanderWindow activation remains pending; isolated composition is recorded separately.
+Normal input, final design/ADR0097 and shared security adoption remain pending. Publication is held.
 
 ## Invariant and migration
 
@@ -101,3 +102,23 @@ NeNeCommander destination and Draft613. This later rendering unit is independent
 Normal local saving follows. Actual window/view composition, Canvas consultation, isolated
 physical keyboard/focus/IME and final adoption remain unfinished. Keep all unfinished output and
 original evidence. This is a publication hold, not a cleanup rejection; no cleanup is due.
+
+## Main620 dependency refresh — December 7, 17:44 JST
+
+The original64/67 results above retain their original scope. Accepted main620 changes the
+AsyncWorkOwner consumed directly by the three CommanderRenderCycleOwnershipTests cases;
+those three successes cannot be carried forward using source identity of the render cycle alone.
+209 therefore runs only these three cases against the already-built normal185 test assembly.
+They all pass, with zero failures/skips; process3.588s and runner762ms. No rebuild is performed.
+The remaining eleven standalone cases use unchanged relevant inputs and reuse64/67.
+
+```powershell
+dotnet D:/NeNeCommander/worktrees/issue-536-search-design/tests/NeNeCommander.Presentation.WinUI.Tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Presentation.WinUI.Tests.dll --filter FullyQualifiedName~CommanderRenderCycleOwnershipTests --report-trx --report-trx-filename render-owner-209.trx --results-directory D:/NeNeCommander/outputs/search-preview-20261207/render-owner-209
+```
+
+Exit0. Receipt209 records the expanded arguments, exact test DLL/PDB and start/end. Binding210
+confirms all2,027engineering inputs and three actual normal test-consumer pairs still match187;
+it hashes and retains the original three-case TRX in the permanent evidence root. The exact
+production/test binaries and sources remain in187's existing snapshot. No unrelated tests,
+full gate, performance result or new feature acceptance is inferred. Separate actual-window
+composition proof is recorded in [its quality record](2026-12-07-selection-window-composition.md).

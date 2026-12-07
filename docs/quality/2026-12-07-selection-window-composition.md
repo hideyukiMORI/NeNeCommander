@@ -144,3 +144,11 @@ receipt. Normal local document saving follows with the existing commit hook. No 
 publication is attempted: the earlier research publication139 remains a separate fixed
 unanswered payload. Main620is complete and cleaned; all search work remains unfinished and
 retained. No active native process or completed-task cleanup hold remains.
+
+## Direct render-owner dependency check
+
+After main620 changed the shared owner,209 reruns the three existing render-cycle ownership
+cases against normal185's already-built assemblies:3passed,0failed,0skipped. The other eleven
+standalone render-cycle cases reuse unchanged64/67inputs. [Render-cycle evidence](2026-12-07-render-cycle-preparation.md#main620-dependency-refresh--december-7-1744-jst)
+records the exact command and210binding. This supplements the seven203actual-window cases;
+it does not repeat them or broaden their stated native limits.
