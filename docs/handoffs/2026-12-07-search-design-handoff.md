@@ -109,3 +109,38 @@ Exact commands, original attempts, durations and reuse limits are in
 Draft publication follow; this does not connect the actual window or activate an input/view,
 accept Canvas/ADR0097 or replace final shared/security adoption. Continue the remaining actual
 composition preparation. Retain every unfinished search output; no cleanup hold or due deletion.
+
+## Rendering cycle and publication hold — 10:50 JST
+
+Query-caption5fadfc8 is saved locally with112conformance/security24/message checks passing.
+Automatic review55rejects its push/PR-body update before execution, citing missing specific
+payload/destination approval despite the standing normal-publication authorization. The pending
+question names that9-file commit/body55 and existing Draft613 destination. No alternate retry.
+Draft613 remains00fd867; current local development is not a successful public update.
+
+Independent render-cycle preparation adds one internal ordering class and three test files.
+Eleven cases/0skips pass with a clean owning build. Current snapshot capture follows reconcile;
+finite reentry coalesces; every deferred caller retains the exact frame outcome; existing work
+ownership survives immediate/held success/held failure and reentrant Stop. Static58:203sources,
+0findings/4unresolved. Binding61:2021inputs, all2017old inputs unchanged,3normal consumer pairs.
+Original57ignored-return and59assertion-order build failures remain;60is the first behavior run.
+
+See [render-cycle quality](../quality/2026-12-07-render-cycle-preparation.md) for commands,
+durations, source bindings and limits. The actual window is still unconnected, and unchanged
+App/native tests are not repeated. Normal local saving follows; publication stays pending.
+Keep all unfinished work/output. No cleanup rejection or deletion is due.
+
+## Final render-cycle preparation — 11:01 JST
+
+Normal save62rejects the initial broad catch underCS-017 before any commit.63replaces it with
+the existing completed-Task exception-boundary approach; original synchronous error/aggregate
+identity and existing render-cancellation semantics remain. Conformance64passes112rules.
+Current proof is13cases64plus1new aggregate-container case67,0skips, clean builds. All2021inputs
+for64and its3normal production DLLs remain unchanged, so its13cases are reused. Metric68has
+203sources/0findings/4unresolved;69binds2022inputs with2017pre-unit inputs unchanged and5newfiles.
+The console's old4-file label is separate from the verified5-entry JSON/source snapshot.
+Original57/59/60/61/62and pre-change63sources remain; old11-case source is not current evidence.
+
+[The updated quality record](../quality/2026-12-07-render-cycle-preparation.md) owns exact commands,
+durations and limits. Local save follows. Publication55is still held without retry, Draft613
+still00fd867; actual window/input/design/ADR0097/security acceptance and cleanup state are unchanged.
