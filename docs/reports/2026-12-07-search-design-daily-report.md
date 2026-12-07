@@ -209,3 +209,27 @@ No product changes or build/test/CI reruns are made for this review. New source-
 is saved as1e0ff13 with normal112/security24/message checks passing. Publication55remains held
 without retry; prior pending approval does not include later local commits. Search536is still
 unfinished and its worktree/evidence remain retained.
+
+## Lifetime state and contract comparison
+
+The [contract comparison](../design/2026-12-07-async-work-lifetime-contracts.md) maps the
+current run phases, two-slot admission, callback/lock boundaries and distinct failure
+channels to existing sources and named tests. It favors separating one-run ownership
+from Presentation input admission, conditional on reducing repeated decisions across
+callers; a file split alone is not an improvement. Real-task completion admission stays
+in the initial proposal because the current window does not queue a rejected input.
+Immediate fatal notification remains separate from the final diagnostic result, with
+no duplicate notification inferred from reading that result. No incidence measurement,
+new reproduction, product edit, build/test/CI, accepted ADR or publication is claimed.
+Record83 binds the inspected inputs and main/Draft heads; engineering inputs remain
+unchanged from79. Next specify the candidate API/result/lock contract before a separate
+implementation Issue and replacement ADR. Publication55 remains held without retry.
+
+The exact document check was
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-lifetime-contract-83.ps1
+(exit 0):30 inspected inputs,2,024 unchanged engineering inputs,6 named test declarations
+and9 local links. This checks correspondence, not execution of those tests. Local save85
+uses the normal commit hook (eng/check.ps1 -Mode Commit); its receipt records the result.
+
+Original preflight84 rejected trailing spaces in these two record paragraphs before
+starting the commit hook. The original documents are retained;85 removes those spaces.
