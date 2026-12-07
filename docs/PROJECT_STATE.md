@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-07, Issue #623. This is the current checkpoint and navigation map.
+Updated: 2026-12-08, Issue #625. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -24,10 +24,16 @@ at 16:57 JST on December 7; permanent evidence and branches/commits remain. The
 native limits. Final cleanup is confirmed by the existing task's cleanup receipt,
 superseding that handoff's earlier pending-closing-document sentence.
 
-hide paused general feature development on December 7, then explicitly authorized
-this rule audit in Issue #623. The audit does not resume feature work. Its
-[audit record](quality/2026-12-07-rules-audit.md) owns the scope, full rule inventory,
-changes and verification. Follow a new hide instruction for the next work unit.
+The rule audit completed through PR #624, main `75bb180`. Its
+[audit record](quality/2026-12-07-rules-audit.md) owns that completed scope.
+hide resumed milestone development on December 8. Search/shared preview #536 is
+connected for a bounded trial in Draft #613, including F3 and ordinary-pane F4;
+this does not make it a feature on main or change the published package.
+
+hide then requested the Canvas consultation procedure in Issue #625. The
+[design handoff](DESIGN_HANDOFF.md#claude-canvas-consultation) owns the interactive,
+skill-enabled route and links the actual proposed Canvas. A successful design
+consultation is separate from final design acceptance and feature integration.
 
 ## Product and release boundary
 
@@ -55,11 +61,10 @@ an unperformed mandatory matrix; later affected native/UI proof is selected by i
 
 - Search/preview #536 with #533/#534 remains in
   [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613), on
-  `docs/536-search-design`. Its reserved ADR-0097 is proposed. Shared-owner
-  migration and isolated component/window proof do not establish final design,
-  normal input, complete feature acceptance or release. On resumption, reconcile
-  the current rules and accepted main, reuse unchanged relevant proof, and choose
-  one connected usable slice before further prerequisites or measurements.
+  `docs/536-search-design`. Its ADR-0097 accepts bounded connection trials in the
+  Draft. Direct control/component proof does not establish physical keyboard/IME,
+  final design, complete feature acceptance or release. Continue from the current
+  Draft task record and reuse unchanged relevant proof under the current rules.
 - Retain `D:/NeNeCommander/worktrees/issue-536-search-design` and its unfinished
   outputs. Other retained worktrees/older PRs are not an automatic development queue:
   inspect their actual source/Issue/PR state before use or cleanup. Open PR metadata
