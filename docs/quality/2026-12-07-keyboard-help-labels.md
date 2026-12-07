@@ -1,7 +1,7 @@
 # Keyboard help label classification — December 7, 2026
 
-Status: Issue #614 selected proof accepted locally at 08:51 JST; normal save, PR review and
-integration follow. Base main is 8f1c0f5. This is a one-method behavior-preserving refactor.
+Status: Issue #614 is integrated through PR #615 as main cc72e25. Selected proof was
+accepted at 08:51 JST from base 8f1c0f5. This is a one-method behavior-preserving refactor.
 
 ## Problem, invariant and change
 
@@ -90,3 +90,28 @@ series were only inspected and remain preserved.
 Technical acceptance does not itself claim main integration or cleanup. After normal
 squash integration, preserve all raw/generated evidence and remove only the verified
 completed task worktree/output. Keep branches/commits and unrelated unfinished work.
+
+## Publication, integration and preservation
+
+Normal save07 passed Commit-mode conformance112/security24 and the commit-message rule,
+producing 2641e0a. Draft [PR #615](https://github.com/hideyukiMORI/NeNeCommander/pull/615)
+was created with that exact five-file diff. Publication08 verifies its body, base, head and
+Draft state. Root review09 found no additional correction. Ready and ordinary squash
+completed at 09:00:52 JST; main cc72e25beb910b873e6d9827acacf1edc3083d5c has exactly the
+accepted candidate tree 10d4bdee70456dfc06e19a16243642b06119a543. Local main was fast-forwarded
+and verified clean. No CI or unchanged product proof was repeated.
+
+Retention10 checks the absolute D targets, clean tracked/untracked state, zero ignored
+files, zero links, zero active task executables and zero external build references before
+one same-volume directory rename. All 442 raw/generated files (134,830,391 bytes) remain
+under D:/NeNeCommander/evidence/help-labels-20261207/completed-raw-10/output. Every retained
+relative entry, size and last-write time matches the saved inventory. The original output
+root is absent. The previously accepted source/TRX/DLL hashes and all source/log records
+remain; rename verification is not described as a new hash pass. An earlier sandboxed
+process-reference read was denied by the OS; the permitted read succeeded before any move.
+No automatic cleanup rejection occurred.
+
+Only this closing-document PR and removal of the clean completed worktree remain.
+Keep source branches/commits, permanent evidence and all unfinished search/clipboard/native
+work. The directory relocation map is retention-result-10.json; older recorded output paths
+resolve through it. No release, search design or ADR0097 acceptance follows from this unit.

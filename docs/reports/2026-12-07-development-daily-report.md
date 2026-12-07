@@ -35,8 +35,13 @@ Record05 binds 1,774 inputs, the single changed source and three normal consumer
 
 Exact commands, all selected durations, source/engine correspondence and exclusions are in
 [the help quality record](../quality/2026-12-07-keyboard-help-labels.md).
-Normal save/PR review/integration and completed-task cleanup follow. No new visual design,
-product performance claim, dependency update, broad test run or CI is requested.
+Normal hooks and root review passed. [PR #615](https://github.com/hideyukiMORI/NeNeCommander/pull/615)
+is squash-integrated at 09:00:52 JST as main cc72e25, exactly tree-equal to accepted2641e0a;
+local main is synchronized clean. Successful proof was reused. No product performance claim,
+dependency update, broad test run or CI was added.
 
-Evidence is D:/NeNeCommander/evidence/help-labels-20261207. The dedicated worktree/output
-remain until integration and verified preservation. No cleanup rejection exists.
+Evidence is D:/NeNeCommander/evidence/help-labels-20261207. Retention10 preserves all442
+raw/generated files (134,830,391 bytes) by one checked same-volume directory rename, with
+zero links/active references/ignored files and the original output root absent. Only this
+closing-document integration and clean614worktree removal remain. Branches, commits,
+permanent evidence and unfinished work stay. No cleanup approval hold exists.

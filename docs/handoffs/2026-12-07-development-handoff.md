@@ -2,24 +2,25 @@
 
 Status: active under hide's continue-until-stopped instruction. Work in one current agent.
 
-## Current independent unit
+## Completed independent product unit
 
-Issue614, branch refactor/614-help-labels, worktree D:/NeNeCommander/worktrees/issue-614,
-base main8f1c0f5. One method now uses a flat guarded switch for the unchanged help resource
-keys. Selected proof is accepted: one existing scoped-help case/zero skips, owning build
-zero warnings/errors, nesting4->1/cognitive10->1, zero final findings in155metric sources
-with one unresolved observation. Record05 binds1774inputs/one product source/three normal
-consumer pairs. Reuse it unless relevant inputs change.
+Issue614 is integrated through [PR615](https://github.com/hideyukiMORI/NeNeCommander/pull/615),
+main cc72e25, exactly tree-equal to accepted2641e0a; local main was synchronized clean.
+The one-method guarded switch retains the five labels and canonical binding projection.
+One affected case/zero skips, owning build zero warnings/errors and canonical nesting4->1/
+cognitive10->1 are accepted. Record05 binds1774inputs/one product source/three consumer pairs.
+Do not rerun unchanged tests for publication, main movement or cleanup.
 
-Next save through normal hooks, publish a Draft PR, review exact diff/evidence, Ready and
-squash under standing normal publication authority. No unrelated App/native/full CI,
-coverage or mutation is required. Preserve evidence and clean only this completed task
-after actual main integration and the mandatory absolute-path/content/live-reference
-audit. No cleanup hold exists. Source branches/commits stay.
+All442raw/generated files/134,830,391bytes are preserved under
+D:/NeNeCommander/evidence/help-labels-20261207/completed-raw-10/output; retention-result-10.json
+maps the old output root. It is absent, with zero links, ignored files, active references
+and external build references. Original sources/logs and accepted hashes remain.
 
-Permanent evidence D:/NeNeCommander/evidence/help-labels-20261207; temporary outputs
-D:/NeNeCommander/outputs/help-labels-20261207. See
-[quality](../quality/2026-12-07-keyboard-help-labels.md) and
+Only the closing-document branch docs/614-completion in
+D:/NeNeCommander/worktrees/issue-614 remains to integrate, then remove that clean completed
+worktree after its bounded path/content/reference preflight. Keep both source branches,
+commits, permanent evidence and all unfinished work. No cleanup approval hold exists.
+See [quality](../quality/2026-12-07-keyboard-help-labels.md) and
 [report](../reports/2026-12-07-development-daily-report.md).
 
 ## Unfinished feature work
