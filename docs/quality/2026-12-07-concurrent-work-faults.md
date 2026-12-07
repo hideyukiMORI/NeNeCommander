@@ -1,7 +1,7 @@
 # Independent work-fault retention — December 7, 2026
 
 Issue: [617](https://github.com/hideyukiMORI/NeNeCommander/issues/617).
-Status: selected technical proof complete; normal save, publication, integration and cleanup pending.
+Status: product integrated and raw evidence retained; closing documentation and clean worktree removal follow.
 
 ## Problem and invariant
 
@@ -97,3 +97,30 @@ pwsh -NoProfile -File D:/NeNeCommander/evidence/concurrent-work-faults-20261207/
 build reports9.11s, test reports9.952s, format18.516s and metric26.233s. These are engineering
 run durations, not product latency or an ETA. The final guard/case correction changes no
 product input. Normal-hook save and final exact-diff review still precede publication.
+
+## Integrated product and permanent evidence
+
+Normal save17 passes conformance112/security24/commit-message rules and records05543b3.
+The GitHub connector cannot create PRs (403Resource not accessible by integration); the
+same authorized payload uses the existing CLI. Draft/readiness/exact-head merge receipts
+18-20 confirm [PR618](https://github.com/hideyukiMORI/NeNeCommander/pull/618) integrated as
+mainc28fe0ac5b5b9cd5243dc16d503f1199fcea5424 at09:59:14JST, exactly tree-equal to accepted
+05543b3. Local main is synchronized clean; Issue617 is closed. Root review20 checks the
+published7-file diff and all1788inputs. No successful behavior test was repeated for
+publication; no automatic approval rejection or additional CI is involved.
+
+Retention21 preserves all1522raw/generated files/423119807bytes through10checked
+same-volume directory renames to
+`D:/NeNeCommander/evidence/concurrent-work-faults-20261207/completed-raw-21`.
+The original output and9ignored build directories are absent. Preflight records0links,
+0active references,0external search build references and no unsaved/untracked work.
+Original failures, source snapshots, reports and binaries remain; old-to-new prefixes,
+file counts and byte checks are in retention-moves-21/retention-result-21. Historical
+commands/paths above are immutable evidence references, not directions to rerun them.
+
+The clean617worktree is used only for these closing documents, then removed after their
+normal PR integration and bounded path/content/reference preflight. Keep both source
+branches, commits, permanent evidence and unfinished search536/other work. The removal
+receipt under this evidence root is the final task-cleanup record. No cleanup hold exists.
+The next work is composing the corrected main owner into search536's dependent callback
+unit; this product completion does not accept search/ADR0097/design or native input.

@@ -78,3 +78,19 @@ RecordFault10/10branches;70unchanged cases from03are reused. Final14format/metri
 and15binds1788currentinputs plus3unchanged normal consumer DLL pairs. Earlier96/96owner
 coverage remains labelled03's original source; it is not combined with13. No product
 input changed during the test-form correction. Normal save/integration follows.
+
+## Issue617 integration and retained raw output
+
+[PR618](https://github.com/hideyukiMORI/NeNeCommander/pull/618) is squash-integrated as
+mainc28fe0a at09:59:14JST, exactly tree-equal to reviewed05543b3. Normal conformance112,
+security24 and commit-message checks pass. Issue617 is closed and local main synchronized
+clean. The connector's PR-write403 uses the existing CLI with the same authorized payload;
+no approval hold or extra CI exists. Successful behavior proof is reused.
+
+Retention21 preserves1522files/423119807bytes by10checked same-volume directory moves,
+including every failed original and generated binary. Originaloutput/9ignored roots are
+absent, with0links/active references/external search build references. Permanent evidence
+is `D:/NeNeCommander/evidence/concurrent-work-faults-20261207/completed-raw-21`.
+Only this closing-document integration and clean617worktree removal remain. Branches,
+commits, permanent evidence and unfinished536remain; no cleanup approval hold. Continue
+with the search callback unit after composing the corrected common owner.

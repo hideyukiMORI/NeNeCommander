@@ -2,54 +2,49 @@
 
 Status: active under hide's continue-until-stopped instruction. Work in one current agent.
 
-## Current bounded product correction
+## Completed bounded product correction
 
-Issue617 is technically accepted locally in `D:/NeNeCommander/worktrees/issue-617`,
-branch `fix/617-concurrent-work-faults`, based on main6606e75. The existing AsyncWorkOwner
-retains independently observed ordinary/Escape failures together under its existing lock.
-The first exception and each observer argument stay original. Success/cancellation of a
-sibling, admission closure, observation/disposal and Stop draining are preserved.
+Issue617 is integrated through [PR618](https://github.com/hideyukiMORI/NeNeCommander/pull/618),
+mainc28fe0a, exactly tree-equal to accepted05543b3; local main synchronized clean. The existing
+AsyncWorkOwner keeps both independently observed ordinary/Escape failures under its lock,
+while preserving original single-fault identity, each notification and actual cleanup/drain.
 
-Original02 has4intended failures and4passing controls. Fixed03 passes78cases/0skips,
-build0warnings/errors, owner96/96branches and RecordFault10/10. Static04's LF-only failure
-is retained and normalized05; behavior is unchanged, so reuse03. Canonical CS-013 has
-0findings with unresolved-invocation limits. Binding06 matches1788inputs and3normal
-consumer pairs. Exact tested bytes and original logs remain in
-`D:/NeNeCommander/evidence/concurrent-work-faults-20261207`.
+Original02 reproduces4failures. Initial03passes78cases/0skips and owner96/96branches.
+Commit08 correctly rejects test Boolean modes; build10/format11 reject3missing test guards.
+Final13passes8revised cases/0skips with RecordFault10/10;70unchanged cases from03are reused.
+Final14format/CS-013 pass. Binding15matches1788inputs with only that test changed since06;
+3normal consumer DLL pairs stay unchanged. Earlier96/96coverage remains labelled with
+03's original test source, not combined with13. Final normal hooks and root review pass.
+All failed originals and limitations remain in
+[quality](../quality/2026-12-07-concurrent-work-faults.md).
 
-Final correction: commit08 rejected Boolean mode parameters; build10/format11 rejected
-three missing test argument null guards. Original failures remain. Final13 passes only
-the8changed cases/0skips and RecordFault10/10;70unchanged cases from03are reused. Final14
-format/CS-013 pass, and15matches1788inputs with only the test changed since06 and3normal
-consumer pairs unchanged. Use accepted-final-15 as the current binding. Earlier96/96
-coverage stays labelled with03's original test source; do not combine reports.
+All1522raw/generated files/423119807bytes are permanently retained through10checked
+same-volume directory moves under
+`D:/NeNeCommander/evidence/concurrent-work-faults-20261207/completed-raw-21`.
+Retention21 maps old paths; originaloutput and9ignored roots are absent, with0links and
+0active/external search references. Only this closing-document integration and removal
+of clean `D:/NeNeCommander/worktrees/issue-617` remain. Keep product and completion
+branches/commits and all permanent evidence. The final removal receipt under the evidence
+root determines completion after this checkpoint. No cleanup approval hold exists.
 
-Next: normal-hook save, exact diff/evidence review, Draft -> Ready -> squash integration,
-clean main synchronization, permanent raw retention and bounded completed-work cleanup.
-Do not repeat unchanged successful tests or run unrelated App/native/provider/fullCI.
-Keep branches/commits/evidence and unfinished work. No cleanup approval hold exists.
-See [quality](../quality/2026-12-07-concurrent-work-faults.md) and
-[report](../reports/2026-12-07-development-daily-report.md).
+Help614 productPR615/closingPR616 and verified cleanup14 are already complete; its
+442files/134830391bytes remain under the separate permanent help-labels evidence root.
+Do not revive older pending records for614.
 
-## Completed earlier unit
-
-Help614 product PR615 and closing PR616 are integrated; main6606e75 is the clean base.
-Its completed worktree was removed by verified cleanup14. All442raw/generated files /
-134,830,391bytes remain under `D:/NeNeCommander/evidence/help-labels-20261207/completed-raw-10`.
-No Help cleanup remains. Do not revive the older pending614 closing record.
-
-## Unfinished feature work
+## Continue the unfinished feature
 
 Search536/shared previews533/534 stay in `D:/NeNeCommander/worktrees/issue-536-search-design`,
-branch `docs/536-search-design`. Draft613 last published4457bd1 contains renderer and
-localized projection preparation. The subsequent ordinary-dispatch checkpoint332fffd is
-local:17cases pass, while the additional dual-fault case38reproduces the common owner loss.
-After617integration, compose the exact corrected owner and rerun only that dependent unit.
-The detailed source/reuse/limits remain on the search branch. No normal search input/view
-activation or final ADR0097/design acceptance is claimed. Keep all failed originals/output.
+branch `docs/536-search-design`. Draft613 last published4457bd1 contains renderer/localized
+projection preparation. Local checkpoint332fffd includes main6606e75 and the next ordinary
+callback preparation:17cases pass, while its additional dual-fault case38reproduces the
+now-corrected common owner loss. Next, reconcile main including617, preserve any documented
+state history conflicts, and rerun only the dependent ordinary-callback unit on the exact
+corrected owner. Reuse unrelated model/ranking/native parser/renderer proof when inputs
+match. Keep all unfinished sources/outputs and failed originals.
 
+No normal search input/view activation or final ADR0097/design/security acceptance exists.
 Canvas consultation still needs its already-requested destination and an available browser
-host; the dedicated tab attempt failed before a tab/brief was created. Physical input needs
-an identified isolated environment; no shared keyboard/mouse injection. Existing clipboard561,
-AppSDK514 and F6 comparison work remains unfinished with its own restrictions. No new
-authorization is inferred from old reports, and no rejected action is retried.
+host; the dedicated tab attempt failed before any tab/brief. Physical keyboard/focus/IME
+proof requires an identified isolated environment, with no shared input injection.
+Clipboard561, AppSDK514 and F6 comparison work remain unfinished under their own restrictions.
+No old temporary authorization is broadened, and no rejected action is retried.
