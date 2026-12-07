@@ -135,11 +135,14 @@ public static class KeyboardHelpPresenter
 
     private static string HelpLabelOf(UserIntent intent)
     {
-        return intent == UserIntent.MoveNext ? "KeyboardHelpScrollDown"
-            : intent == UserIntent.MovePrevious ? "KeyboardHelpScrollUp"
-            : intent == UserIntent.MoveHalfPageDown ? "KeyboardHelpPageDown"
-            : intent == UserIntent.MoveHalfPageUp ? "KeyboardHelpPageUp"
-            : "KeyboardHelpClose";
+        return intent switch
+        {
+            _ when intent == UserIntent.MoveNext => "KeyboardHelpScrollDown",
+            _ when intent == UserIntent.MovePrevious => "KeyboardHelpScrollUp",
+            _ when intent == UserIntent.MoveHalfPageDown => "KeyboardHelpPageDown",
+            _ when intent == UserIntent.MoveHalfPageUp => "KeyboardHelpPageUp",
+            _ => "KeyboardHelpClose"
+        };
     }
 
     /// <summary>Collects caps under their action label, keeping the first-seen order of actions.</summary>
