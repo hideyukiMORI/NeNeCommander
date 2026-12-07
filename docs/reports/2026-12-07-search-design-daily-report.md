@@ -233,3 +233,19 @@ uses the normal commit hook (eng/check.ps1 -Mode Commit); its receipt records th
 
 Original preflight84 rejected trailing spaces in these two record paragraphs before
 starting the commit hook. The original documents are retained;85 removes those spaces.
+
+## Isolated lifetime ownership prototype
+
+The [isolated prototype](../quality/2026-12-07-async-lifetime-prototype.md) tests whether
+completion must clear its parent's ordinary/Escape references. The candidate retains
+at most two completed run handles, clears Work/CTS after observation, and uses the
+existing Completion for ownership. It removes the two parent-reference release paths.
+Existing75cases pass with zero skips and a clean prototype build. Original87's20IDE0130
+layout errors remain;88 fixes only lab namespace/directory placement. Binding90 verifies
+20PDB source checksums,18unchanged test/helper files,2normal dependency pairs and2,024
+unchanged repository engineering inputs. This is no normal App/Presentation build,
+new defect reproduction, performance result or final architecture acceptance.
+The candidate still retains the current input policy, locks and Fault/Stop split; do not
+merge this small delta alone. Use it to complete one ownership/admission/result proposal
+and caller migration with ADR-0030/0058/0071. Keep the unfinished lab and original evidence.
+Publication55 remains held without retry; no new public payload or accepted ADR exists.
