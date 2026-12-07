@@ -39,7 +39,7 @@ internal sealed class SelectionPickerView
         _resources = resources;
         _composition = composition;
         _actions = binding.Actions;
-        _state = new SelectionPickerViewState(binding.Source);
+        _state = new SelectionPickerViewState(binding.Projection);
         _query = (TextBox)root.FindName("SelectionPickerQuery");
         _rows = (ListView)root.FindName("SelectionPickerRows");
         _cancel = (Button)root.FindName("SelectionPickerCancel");
@@ -54,9 +54,13 @@ internal sealed class SelectionPickerView
     internal static SelectionPickerView? Open(ContentControl overlay, ViewTextResources resources,
         CommanderSelectionComposition composition, SelectionPickerActions actions)
     {
-        SelectionPickerOpen? open = composition.Host.Open(SelectionSourceKind.VisibleItems,
-            static _ => static candidate => ((PaneSelectionCandidate)candidate).Entry.Name);
-        if (open is null)
+        SelectionPickerProjection? projection = null;
+        SelectionPickerOpen? open = composition.Host.Open(actions.Source, source =>
+        {
+            projection = new SelectionPickerProjection(source, resources.GetString);
+            return projection.SearchText;
+        });
+        if (open is null || projection is null)
         {
             return null;
         }
@@ -65,7 +69,7 @@ internal sealed class SelectionPickerView
             previousImage.Content = null;
         }
         Grid root = (Grid)((DataTemplate)overlay.Resources["SelectionPickerTemplate"]).LoadContent();
-        SelectionPickerView view = new(root, resources, composition, new SelectionPickerBinding(open.Source, actions, overlay));
+        SelectionPickerView view = new(root, resources, composition, new SelectionPickerBinding(projection, actions, overlay));
         overlay.Content = root;
         overlay.Visibility = Visibility.Visible;
         return view;
@@ -170,7 +174,10 @@ internal sealed class SelectionPickerView
         {
             _previewed = selected;
             _rows.ScrollIntoView(selected);
-            _ = _composition.Host.SelectPreview(selected.Open, selected.Results, selected.Candidate);
+            if (selected.Candidate is PaneSelectionCandidate candidate)
+            {
+                _ = _composition.Host.SelectPreview(selected.Open, selected.Results, candidate);
+            }
         }
     }
 

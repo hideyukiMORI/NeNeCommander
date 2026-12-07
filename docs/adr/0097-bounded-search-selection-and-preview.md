@@ -1,6 +1,6 @@
 # ADR-0097: Bound picker generations and share selection and preview ownership
 
-Status: accepted for the bounded connection trial below; later expansion remains proposed
+Status: accepted for the bounded connection trials below; later expansion remains proposed
 
 Date: 2026-11-30
 
@@ -39,10 +39,31 @@ This paragraph supersedes older not-connected/proposed statements only in this s
 The trial uses existing semantic resources and native controls with neutral layout.
 It accepts no final visual styling or Canvas handoff. The earlier requested Claude
 Canvas destination is still unresolved; this does not block a reviewable neutral
-trial under ADR-0099. Additional sources, normal pane preview, broader formats,
+trial under ADR-0099. The next section accepts source entry; normal pane preview, broader formats,
 recursive traversal and final design remain separate acceptance, so #536/#533/#534
 must not be silently closed by this slice. Preserve all original findings and proof
 limits below. Current implementation and proof are in the [connection record](../quality/2026-12-07-search-connection.md).
+
+## Accepted source-entry connection — December 8, 2026
+
+Within hide's resumed connection request, the next bounded trial connects the already
+implemented bookmark, recent-location and command sources. A native Search menu in
+the existing command-entry region chooses a source before the picker opens. F3 keeps
+its current-visible-items entry. Close the current picker before opening another
+source; this unit adds no in-place source-switch state or second asynchronous owner.
+
+All four source kinds retain SelectionSession admission, source/query/result identity,
+shared ranking and drain-before-action. Bookmark names show their category; history
+keeps duplicate visits; commands reuse localized catalog captions, shortcuts,
+availability and exact existing dispatch. Non-file sources show no file preview and
+perform no content read. Existing bookmark/history navigation and command safety
+remain the only effects. Neutral native controls and semantic resources are used;
+final Canvas, physical-input acceptance and normal-pane preview remain outstanding.
+
+Selected proof covers source projection, entry forwarding, row authority and native
+opening/selection/cancellation through the normal composition. Unchanged parser,
+decoder, work lanes and destructive-operation proof are reused. The existing
+[connection record](../quality/2026-12-07-search-connection.md) owns the result.
 
 ## Historical prerequisite ledger — December 7, 17:38 JST
 

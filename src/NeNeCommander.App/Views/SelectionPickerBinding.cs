@@ -1,19 +1,19 @@
 using Microsoft.UI.Xaml.Controls;
-using NeNeCommander.Application.Sessions;
+using NeNeCommander.Presentation.WinUI.Selection;
 
 namespace NeNeCommander.App.Views;
 
 // One native surface keeps its source identity for its entire lifetime.
 internal sealed class SelectionPickerBinding
 {
-    internal SelectionPickerBinding(SelectionSource source, SelectionPickerActions actions, ContentControl overlay)
+    internal SelectionPickerBinding(SelectionPickerProjection projection, SelectionPickerActions actions, ContentControl overlay)
     {
-        Source = source;
+        Projection = projection;
         Actions = actions;
         Overlay = overlay;
     }
 
     internal ContentControl Overlay { get; }
-    internal SelectionSource Source { get; }
+    internal SelectionPickerProjection Projection { get; }
     internal SelectionPickerActions Actions { get; }
 }

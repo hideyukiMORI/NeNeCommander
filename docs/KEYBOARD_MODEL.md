@@ -361,7 +361,7 @@ first side/listing/entry, the current snapshot and visible entry, and consumes t
 candidate once. Other intents/owners/work/listings invalidate it. No click timer,
 framework selection owner or direct Shell route is added.
 
-Unmodified initial F10 from ordinary pane input enters the Bookmarks/Settings/Help
+Unmodified initial F10 from ordinary pane input enters the Bookmarks/Settings/Help/Search
 button group. CommandEntry context exists only while those native controls own
 focus and loses precedence to every existing modal/editor/window scope. Native
 Tab/Shift+Tab cycles the three buttons; when transfer-result evidence is visible,
@@ -478,3 +478,13 @@ The source is the visible loaded list at open, including its existing filter,
 hidden-item and incomplete-list restrictions. Cancel preserves pane state. Submit
 drains preview work and revalidates the exact current candidate before the existing
 open route. It adds no recursive traversal or content search.
+
+The command-entry Search button opens a native source menu for visible items,
+bookmarks, recent locations and commands. F10 reaches that existing button group;
+Tab and native activation reach Search. While its flyout is open, the existing
+ContextMenu input context retains native arrows/activation/Escape instead of pane
+commands. A source is chosen before opening the picker. Close it before choosing
+another source; there is no in-place source-switch owner. Bookmarks show categories,
+history preserves repeated visits, and unavailable commands explain their refusal.
+Non-file sources perform no content-preview read. All accepted actions use the
+existing post-drain source validation and navigation/command dispatch.

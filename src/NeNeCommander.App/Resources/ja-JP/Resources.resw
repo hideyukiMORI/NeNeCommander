@@ -1082,12 +1082,17 @@
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>検索元: 保存済みブックマーク {0:N0} 件。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>検索元: 最近使った場所の訪問記録 {0:N0} 件。同じ場所への再訪を含みます。</value></data>
   <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>検索とプレビュー</value></data>
-  <data name="SelectionPickerTitle" xml:space="preserve"><value>表示中の項目を検索</value></data>
-  <data name="SelectionPickerQuery" xml:space="preserve"><value>表示中の項目名を絞り込み…</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>検索とプレビュー</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>候補を絞り込み…</value></data>
   <data name="SelectionPickerResults" xml:space="preserve"><value>検索結果</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>ファイル内容の読み取り専用プレビュー</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>プレビューの終了を待っています…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>取り消しています…</value></data>
-  <data name="SelectionPickerScope" xml:space="preserve"><value>現在表示中の項目が対象です。フォルダー内を再帰検索しません。</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>候補を選んで確定します。名前が対象で、再帰検索・ファイル内容検索は行いません。</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>表示中の項目</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>ブックマーク</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
 </root>

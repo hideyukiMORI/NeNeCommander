@@ -1082,12 +1082,17 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>Bookmarks: {0:N0} saved entries.</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>Recent locations: {0:N0} recorded visits, including repeated visits.</value></data>
   <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>Search and preview</value></data>
-  <data name="SelectionPickerTitle" xml:space="preserve"><value>Search visible items</value></data>
-  <data name="SelectionPickerQuery" xml:space="preserve"><value>Filter visible item names…</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>Search and preview</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>Filter candidates…</value></data>
   <data name="SelectionPickerResults" xml:space="preserve"><value>Search results</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>Read-only file preview</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>Waiting for preview to close…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>Cancelling…</value></data>
-  <data name="SelectionPickerScope" xml:space="preserve"><value>Only currently visible items; folders are not searched recursively.</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>Choose a result to open it. Names only; no recursive or file-content search.</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>Visible items</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>Bookmarks</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>Recent locations</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
 </root>

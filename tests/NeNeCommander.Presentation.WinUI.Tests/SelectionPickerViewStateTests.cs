@@ -19,7 +19,7 @@ public sealed class SelectionPickerViewStateTests
         _ = context.Dispatcher.Invoke(() => context.Forward(UserIntent.MoveNext));
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
         SelectionPickerOpen open = context.Open();
-        SelectionPickerViewState state = new(open.Source);
+        SelectionPickerViewState state = new(new SelectionPickerProjection(open.Source, PresentationResourceCatalog.English.Get));
         await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
         state.Observe(context.Dispatcher.Invoke(context.Host.Observe));
         Assert.HasCount(2, state.Rows);
@@ -42,7 +42,7 @@ public sealed class SelectionPickerViewStateTests
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
         SelectionPickerOpen open = context.Open();
-        SelectionPickerViewState state = new(open.Source);
+        SelectionPickerViewState state = new(new SelectionPickerProjection(open.Source, PresentationResourceCatalog.English.Get));
         await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
         state.Observe(context.Dispatcher.Invoke(context.Host.Observe));
         SelectionPickerRow old = state.Rows[0];
@@ -57,7 +57,7 @@ public sealed class SelectionPickerViewStateTests
         Assert.HasCount(1, state.Rows);
         Assert.AreEqual("beta.txt", state.Selected?.Name);
         Assert.IsFalse(state.Select(old));
-        Assert.IsFalse(state.Select(new SelectionPickerRow(changed, state.Results!, state.Rows[0].Candidate)));
+        Assert.IsFalse(state.Select(new SelectionPickerRow(changed, state.Results!, state.Rows[0].Candidate, new SelectionPickerProjection(changed.Source, PresentationResourceCatalog.English.Get))));
         await context.Dispatcher.CompleteAsync(context.Stop());
     }
 
@@ -71,7 +71,7 @@ public sealed class SelectionPickerViewStateTests
         Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
         await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
         SelectionPickerOpen open = context.Open();
-        SelectionPickerViewState state = new(open.Source);
+        SelectionPickerViewState state = new(new SelectionPickerProjection(open.Source, PresentationResourceCatalog.English.Get));
         await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
         state.Observe(context.Dispatcher.Invoke(context.Host.Observe));
         SelectionPickerRow row = state.Rows[0];
@@ -99,7 +99,7 @@ public sealed class SelectionPickerViewStateTests
     {
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
         SelectionPickerOpen open = context.Open();
-        SelectionPickerViewState state = new(open.Source);
+        SelectionPickerViewState state = new(new SelectionPickerProjection(open.Source, PresentationResourceCatalog.English.Get));
         await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
         state.Observe(context.Dispatcher.Invoke(context.Host.Observe));
         SelectionPickerRow old = state.Rows[0];

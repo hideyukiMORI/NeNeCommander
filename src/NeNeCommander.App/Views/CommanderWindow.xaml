@@ -177,6 +177,9 @@
                         Height="{StaticResource DensityKindIconSize}" Width="{StaticResource DensityKindIconSize}"
                         Data="F0 M8,0 A8,8 0 1 0 8,16 A8,8 0 1 0 8,0 Z M8,1.5 A6.5,6.5 0 1 1 8,14.5 A6.5,6.5 0 1 1 8,1.5 Z M5,5.5 C5,2 11,2 11,5.5 C11,7 9,7.5 8.75,8.5 V9.5 H7.25 V8.25 C7.25,6.5 9.5,6.5 9.5,5.5 C9.5,3.75 6.5,3.75 6.5,5.5 Z M7.25,11 H8.75 V12.5 H7.25 Z" />
                 </Button>
+                <Button x:Name="CommandEntrySearch" AutomationProperties.AutomationId="CommandEntrySearch" Style="{StaticResource CommandEntryButtonStyle}">
+                    <SymbolIcon Symbol="Find" AutomationProperties.AccessibilityView="Raw" />
+                </Button>
             </StackPanel>
             <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal">
                 <Button

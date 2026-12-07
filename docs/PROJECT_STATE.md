@@ -26,11 +26,14 @@ superseding that handoff's earlier pending-closing-document sentence.
 
 The rule audit completed through PR #624, main `75bb180`, with its worktree removed.
 hide then explicitly requested connecting the unfinished work. Issue #536 now resumes
-with one usable unit: the current visible-item picker, shared text/PNG preview and
-existing qualified open/cancel routes. The [connection record](quality/2026-12-07-search-connection.md)
+with connected visible-item search, shared text/PNG preview and the existing qualified
+open/cancel routes, followed by the bounded source-entry extension described below. The [connection record](quality/2026-12-07-search-connection.md)
 owns this unit and its selected proof. The ordinary F3 input, native query/results,
 text/PNG display, qualified open, cancellation and view retirement are connected in
-the Draft build. The record identifies its trial executable and remaining native/design
+the Draft build. Its Search menu now also connects configured bookmarks, recent
+locations and commands through the same picker and existing action owners; F3 keeps
+visible-item search. The connection record retains the 29 focused and 33 native
+conditions for this source-entry extension, including the original incomplete probes. The record identifies its trial executable and remaining native/design
 acceptance; this does not change main or the published beta.6 package. The [rule audit](quality/2026-12-07-rules-audit.md)
 continues to govern scope/reuse. Other unfinished features are not silently resumed.
 
@@ -60,7 +63,7 @@ an unperformed mandatory matrix; later affected native/UI proof is selected by i
 
 - Search/preview #536 with #533/#534 remains in
   [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613), on
-  `docs/536-search-design`. ADR-0097 accepts the bounded visible-item connection trial; later expansion remains proposed. The connected ordinary-input trial has focused mapper/control/content proof.
+  `docs/536-search-design`. ADR-0097 accepts the bounded visible-item and source-entry connection trials; later expansion remains proposed. The connected ordinary-input trial has focused mapper/control/content proof.
   Physical keyboard/IME, final design and full feature/release acceptance remain.
   Use the connection record and actual current diff for the next bounded acceptance unit.
 - Retain `D:/NeNeCommander/worktrees/issue-536-search-design` and its unfinished

@@ -384,9 +384,9 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             return;
         }
-        if (intent == UserIntent.OpenSelectionPicker)
+        if (intent is SelectionPickerOpening opening)
         {
-            OpenSelectionPicker();
+            OpenSelectionPicker(opening.Source);
             return;
         }
         if (intent == UserIntent.FocusAddress && _addressView.IsOpen)
@@ -403,10 +403,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
     }
 
-    private void OpenSelectionPicker()
+    private void OpenSelectionPicker(SelectionSourceKind source)
     {
         SelectionPickerView? opened = SelectionPickerView.Open(SelectionPickerOverlay, _resources, _selection,
-            new SelectionPickerActions(this, FocusFileList, ForwardIntent));
+            new SelectionPickerActions(this, FocusFileList, ForwardIntent, source));
         if (opened is not null)
         {
             _picker = opened;

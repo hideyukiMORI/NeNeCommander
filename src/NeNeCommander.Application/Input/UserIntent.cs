@@ -59,7 +59,13 @@ public abstract record UserIntent
     public static UserIntent OpenCurrentLocationInOtherPane { get; } = new OpenCurrentLocationInOtherPaneIntent();
 
     /// <summary>Gets the host admission request for the current visible-item search and preview.</summary>
-    public static UserIntent OpenSelectionPicker { get; } = new OpenSelectionPickerIntent();
+    public static UserIntent OpenSelectionPicker { get; } = OpenSelectionSource(SelectionSourceKind.VisibleItems);
+
+    /// <summary>Requests the existing host to open one explicitly selected candidate source.</summary>
+    public static SelectionPickerOpening OpenSelectionSource(SelectionSourceKind source)
+    {
+        return new SelectionPickerOpening(source);
+    }
 
     /// <summary>Gets the intent to edit the active pane's loaded-name query.</summary>
     public static UserIntent OpenPaneFilter { get; } = new OpenPaneFilterIntent();
@@ -658,13 +664,6 @@ public abstract record UserIntent
         {
         }
     }
-    private sealed record OpenSelectionPickerIntent : UserIntent
-    {
-        private protected override void RestrictDerivation()
-        {
-        }
-    }
-
     private sealed record OpenPaneFilterIntent : UserIntent
     {
         private protected override void RestrictDerivation()

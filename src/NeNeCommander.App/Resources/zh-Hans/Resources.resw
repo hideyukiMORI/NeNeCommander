@@ -1082,12 +1082,17 @@
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>搜索来源：{0:N0} 个已保存的书签。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>搜索来源：最近位置的 {0:N0} 条访问记录，包含重复访问。</value></data>
   <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>搜索和预览</value></data>
-  <data name="SelectionPickerTitle" xml:space="preserve"><value>搜索当前可见项目</value></data>
-  <data name="SelectionPickerQuery" xml:space="preserve"><value>筛选可见项目名称…</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>搜索和预览</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>筛选候选项…</value></data>
   <data name="SelectionPickerResults" xml:space="preserve"><value>搜索结果</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>文件内容只读预览</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>正在等待预览关闭…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>正在取消…</value></data>
-  <data name="SelectionPickerScope" xml:space="preserve"><value>仅搜索当前可见项目，不递归搜索文件夹。</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>选择结果并确认。仅搜索名称，不递归搜索或搜索文件内容。</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>可见项目</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>书签</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近位置</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
 </root>

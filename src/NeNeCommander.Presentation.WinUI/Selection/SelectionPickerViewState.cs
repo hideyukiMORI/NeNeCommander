@@ -9,13 +9,15 @@ namespace NeNeCommander.Presentation.WinUI.Selection;
 // Presentation selection is a view of exact admitted rows, never application authority.
 internal sealed class SelectionPickerViewState
 {
-    internal SelectionPickerViewState(SelectionSource source)
+    private readonly SelectionPickerProjection _projection;
+
+    internal SelectionPickerViewState(SelectionPickerProjection projection)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        Source = source;
+        ArgumentNullException.ThrowIfNull(projection);
+        _projection = projection;
     }
 
-    internal SelectionSource Source { get; }
+    internal SelectionSource Source => _projection.Source;
     internal SelectionPickerOpen? Open { get; private set; }
     internal SelectionResults? Results { get; private set; }
     internal IReadOnlyList<SelectionPickerRow> Rows { get; private set; } = Array.Empty<SelectionPickerRow>();
@@ -36,8 +38,7 @@ internal sealed class SelectionPickerViewState
         }
         Results = results;
         Rows = open is not null && results is not null
-            ? Array.AsReadOnly(results.Candidates.OfType<PaneSelectionCandidate>()
-                .Select(row => new SelectionPickerRow(open, results, row)).ToArray())
+            ? Array.AsReadOnly(results.Candidates.Select(row => new SelectionPickerRow(open, results, row, _projection)).ToArray())
             : Array.Empty<SelectionPickerRow>();
         Selected = InitialSelection();
     }
@@ -46,7 +47,7 @@ internal sealed class SelectionPickerViewState
     {
         PaneSnapshot pane = Source.Side == PaneSide.Left ? Source.Left : Source.Right;
         return Open?.Query.Text.Length == 0 && pane.Content is PaneContentListed listed
-            ? Rows.FirstOrDefault(row => ReferenceEquals(row.Candidate.Entry.Path, listed.State.FocusItem)) ?? (Rows.Count == 0 ? null : Rows[0])
+            ? Rows.FirstOrDefault(row => row.Candidate is PaneSelectionCandidate candidate && ReferenceEquals(candidate.Entry.Path, listed.State.FocusItem)) ?? (Rows.Count == 0 ? null : Rows[0])
             : (Rows.Count == 0 ? null : Rows[0]);
     }
 
