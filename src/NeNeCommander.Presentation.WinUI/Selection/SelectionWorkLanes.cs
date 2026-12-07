@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using NeNeCommander.Presentation.WinUI.Lifecycle;
 using NeNeCommander.Application.Search;
 using NeNeCommander.Application.Sessions;
 
@@ -92,13 +93,14 @@ internal sealed class SelectionWorkLanes
         _preview?.RequestStop();
     }
 
-    internal async Task DrainAsync()
+    internal async Task<WorkDrainState> DrainAsync()
     {
         RetireProjection();
         SelectionWorkFaults faults = new();
-        Task rank = faults.ObserveAsync(() => _rank?.StopAsync() ?? Task.CompletedTask);
-        Task preview = faults.ObserveAsync(() => _preview?.StopAsync() ?? Task.CompletedTask);
-        await Task.WhenAll(rank, preview);
+        WorkDrainState state = await faults.DrainAsync(
+            () => _rank?.StopAsync() ?? Task.FromResult(WorkDrainState.NoObservedTaskDefect),
+            () => _preview?.StopAsync() ?? Task.FromResult(WorkDrainState.NoObservedTaskDefect));
         faults.ThrowIfAny();
+        return state;
     }
 }

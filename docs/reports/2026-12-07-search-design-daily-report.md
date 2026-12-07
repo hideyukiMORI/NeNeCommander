@@ -438,3 +438,28 @@ remains separate; no overall acceptance or new release is inferred.
 
 Retain the unfinished worktrees, all candidate/mutation outputs, original failures and permanent
 snapshots. There is no active command, cleanup rejection or completed-task deletion due.
+
+## December 7, 17:10 JST — accepted main contract reconciled with search consumers
+
+hide approved the fixed implementationIssue174; Issue620/PR621/622 are complete at
+mainf63f2fc. All1,641raw/generated files/313,508,326bytes are retained, and620worktree/output
+are removed with zero active references. No cleanup hold remains. Research publication139
+is independent and still held; do not send this later HEAD under that fixed approval request.
+
+Reconciliation183 imports acceptedADR0098 and all main callers/tests, preserving both state
+histories. Migration184 moves five selection callers/seven test-helper files to that same
+contract. Normal App/owning test builds pass0warnings/errors.185passes31selected cases with
+0failures/skips across the real production/test assembly boundary; six generic trial cases
+remain owned by main's existing state tests.186format passes both actual workspaces.
+Binding187 matches2,027inputs,1,176handwritten PDB sources and7normal consumer pairs;
+17sources/sixDLL-PDBpairs/TRX are retained. Five product files reuse byte-identical118metrics.
+
+[Consumer quality](../quality/2026-12-07-async-drain-consumers.md) records exact commands,
+original failures, source mapping and limits. Main core/source proof is reused; no broad
+suite, native execution, full CI or release proof is inferred. Normal local merge-save189
+records its own result. No external research publication is attempted.
+
+The whole-lifetime review is adopted; the remaining search work can use this single result
+contract. Actual window/view composition still requires its selected proof and ADR0097/design
+prerequisites before ordinary activation. Physical input needs the previously requested
+isolated destination. Keep all unfinished search sources/output/evidence; no cleanup is due.

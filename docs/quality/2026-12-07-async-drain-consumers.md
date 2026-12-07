@@ -1,7 +1,11 @@
 # Typed drain consumers — December 7, 2026
 
 Issue: #536 lifecycle design review.
-Status: isolated proposal evidence; no product implementation or ADR acceptance.
+Status: normal Draft consumer migration verified under accepted ADR-0098; search remains unfinished.
+
+The earlier sections retain the isolated proposal at its original time. The final section
+records normal-project adoption after main Issue #620; it supersedes the earlier pending
+core-implementation/ADR statements without promoting the search feature to acceptance.
 
 ## Problem and proposed boundary
 
@@ -118,3 +122,67 @@ exact109/114 transformations, helper116 failure and empty-output cleanup receipt
 
 No publication was attempted. The separate publication55 approval hold remains unanswered;
 the previously rejected push/PR operation was not retried.
+
+## Normal Draft adoption after main Issue620 — December 7, 17:10 JST
+
+Issue620 is complete through PR621/622, mainf63f2fc, with retained evidence and its completed
+worktree removed. Accepted [ADR-0098](../adr/0098-terminal-drain-state-and-run-ownership.md)
+is imported exactly. Main reconciliation183 preserves both PROJECT_STATE histories; its
+only other conflict was the proposed versus accepted ADR0098. All main product/test changes
+merge together. The three core lifecycle sources are byte-identical to accepted main.
+
+Migration184 adopts the same five selection product files and seven test/helper files from
+the verified consumer candidate. Six generic state-combination/null cases are omitted from
+the new SelectionDrainStateTests because accepted main WorkDrainCombinationTests owns them.
+The three remaining selection-specific method bodies are unchanged. Existing failure tests
+now inspect the typed result and original observed causes, preserving identity, notification,
+held work and finalization assertions. No defect is silently converted into successful action.
+
+The invariant is one owned lifetime through actual completion and one terminal control result.
+SelectionWorkFaults preserves independent cleanup exceptions; WorkDrainState.Combine remains
+the only state combination rule. Submit and nonmovement Ordinary check the result before
+continuing. CompleteCancellationAsync, CancelOpenAsync and the unavailable-lane movement path
+discard the result only while terminating cleanup. Remaining Fault reads are live admission
+or diagnostics, with no post-drain reconstruction. App still uses the existing pane owner;
+this migration does not connect or activate the search host in the normal window.
+
+The normal assembly boundary changed from the isolated combined product/test prototype,
+so31selected cases run once against the actual Presentation producer and owning test assembly:
+28existing consumer cases plus3selection-specific cases. They all pass,0failed/0skipped.
+This is a31-case normal run, not a reclassification of the37-case isolated evidence above.
+
+| Unit | Result |
+| --- | --- |
+| 185conformance | Existing Commit mode passes112rules;28.509s |
+| 185App | Locked restore2.653s, actual Release build40.242s;0warnings/errors |
+| 185owning tests | Locked restore2.208s, Release build7.003s;0warnings/errors |
+| 185behavior |31passed/0failed/0skipped;5.799s process,1.917s runner |
+| 186format | Relative project arguments with Release configuration load actual workspaces;5product/7test sources; both exit0,11.553s and19.507s; no source changes |
+| 187binding |2,027current engineering inputs,1,176handwritten Compile/PDB sources,7normal producer/consumer pairs and all31TRX outcomes match |
+| 187metric reuse | Five changed product files are byte-identical to118; all canonical engine hashes match. Reuse that selected source result only, without a new whole-assembly claim |
+
+Binding187 retains17source files, six normal DLL/PDB pairs and the TRX in
+D:/NeNeCommander/evidence/search-preview-20261207/selection-drain-accepted-187.
+There are no source substitutions. Generated PDB entries are retained but not all checked
+against generated files. Actual App/build correspondence does not imply native execution.
+Main's core behavioral/branch/mutation evidence remains separately accepted in Issue620;
+no successful test is repeated merely for merge, format, recording or local save.
+
+Exact commands:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-selection-drain-normal-185.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-selection-drain-format-186.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/bind-selection-drain-187.ps1
+```
+
+All exit0. Expanded commands, cwd, start/end/duration and source hashes are in185–187.
+Original isolated failures remain retained. The final root review188 records the result-use
+inventory, accepted-core correspondence and merge review. Normal local save189 uses existing
+commit/message hooks; its receipt is authoritative for the resulting commit and hook result.
+
+hide approved the fixed new-Issue174 payload; Issue620 publication/integration is complete.
+Earlier research publication139 remains separately held for exact11d3397/body139 and does
+not include this later HEAD. No held Draft push/body update is attempted. Search/design/
+ADR0097, actual window activation, native input and final feature/security adoption remain
+unfinished. Keep all search work/output. No completed-task cleanup or cleanup hold is due.

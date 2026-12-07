@@ -15,9 +15,9 @@ public sealed class NullGuardTests
     public void ConstructWhenWindowShutdownCallbackIsNullThrowsArgumentNullException()
     {
         ConstructorInfo constructor = typeof(WindowShutdownOwner).GetConstructor(
-            [typeof(Func<Task>), typeof(Action), typeof(Action<Exception>)]) ??
+            [typeof(Func<Task<WorkDrainState>>), typeof(Action), typeof(Action<Exception>)]) ??
             throw new AssertFailedException("The public window shutdown constructor was not found.");
-        Func<Task> drain = static () => Task.CompletedTask;
+        Func<Task<WorkDrainState>> drain = static () => Task.FromResult(WorkDrainState.NoObservedTaskDefect);
         Action close = static () => { };
         Action<Exception> observer = static _ => { };
         object?[] valid = [drain, close, observer];

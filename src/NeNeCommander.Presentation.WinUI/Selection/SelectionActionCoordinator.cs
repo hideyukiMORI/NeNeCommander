@@ -44,7 +44,13 @@ internal sealed class SelectionActionCoordinator
             admitted = true;
             try
             {
-                await _lanes.DrainAsync();
+                WorkDrainState state = await _lanes.DrainAsync();
+                if (state == WorkDrainState.TaskDefectObserved)
+                {
+                    _commander.Selection.CancelSelection(pending);
+                    CompleteCancelled();
+                    return;
+                }
                 await RenderActionAsync(() => _commander.CompleteSelectionAsync(pending, observer, token));
             }
             catch
@@ -106,7 +112,7 @@ internal sealed class SelectionActionCoordinator
         _commander.Selection.CancelSelection(open);
         try
         {
-            await _lanes.DrainAsync();
+            _ = await _lanes.DrainAsync();
         }
         finally
         {
@@ -145,13 +151,17 @@ internal sealed class SelectionActionCoordinator
                 _lanes.InvalidatePreview();
                 if (!_lanes.Available)
                 {
-                    await _lanes.DrainAsync();
+                    _ = await _lanes.DrainAsync();
                     return;
                 }
             }
             else
             {
-                await _lanes.DrainAsync();
+                WorkDrainState state = await _lanes.DrainAsync();
+                if (state == WorkDrainState.TaskDefectObserved)
+                {
+                    return;
+                }
             }
             if (_callbacks.Stopped() || cancellationToken.IsCancellationRequested || pending.Cancelled ||
                 !pending.Retains(_commander.Current))

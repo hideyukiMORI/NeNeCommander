@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using NeNeCommander.Presentation.WinUI.Lifecycle;
 
 namespace NeNeCommander.Presentation.WinUI.Selection;
 
@@ -53,6 +54,29 @@ internal sealed class SelectionWorkFaults
         SelectionWorkFaults faults = new();
         await faults.ObserveAsync(callback);
         faults.ThrowIfAny();
+    }
+
+    // Retains independent cleanup failures while returning only the worker-observation state.
+    // Callers decide when final cleanup is complete and then use the existing ThrowIfAny.
+    internal async Task<WorkDrainState> DrainAsync(
+        Func<Task<WorkDrainState>> first, Func<Task<WorkDrainState>> second)
+    {
+        WorkDrainState firstState = WorkDrainState.NoObservedTaskDefect;
+        WorkDrainState secondState = WorkDrainState.NoObservedTaskDefect;
+        Task firstWork = ObserveAsync(async () =>
+        {
+            WorkDrainState state = await first();
+            ArgumentNullException.ThrowIfNull(state);
+            firstState = state;
+        });
+        Task secondWork = ObserveAsync(async () =>
+        {
+            WorkDrainState state = await second();
+            ArgumentNullException.ThrowIfNull(state);
+            secondState = state;
+        });
+        await Task.WhenAll(firstWork, secondWork);
+        return WorkDrainState.Combine(firstState, secondState);
     }
 
     internal async Task ObserveAsync(Func<Task> callback)

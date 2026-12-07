@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Presentation.WinUI.Lifecycle;
@@ -20,7 +19,7 @@ internal sealed class SelectionWorkLane<TRequest, TPublication>
     private TaskCompletionSource _wake = Signal();
     private TRequest? _pending;
     private ActiveSelectionWork<TRequest>? _active;
-    private Task? _stop;
+    private Task<WorkDrainState>? _stop;
     private Exception? _terminalFault;
 
     internal SelectionWorkLane(
@@ -73,7 +72,7 @@ internal sealed class SelectionWorkLane<TRequest, TPublication>
         CloseOnFailure();
     }
 
-    internal Task StopAsync()
+    internal Task<WorkDrainState> StopAsync()
     {
         AssertContext();
         if (_stop is not null)
@@ -87,14 +86,10 @@ internal sealed class SelectionWorkLane<TRequest, TPublication>
         return _stop;
     }
 
-    private async Task StopCoreAsync(Task admitted)
+    private async Task<WorkDrainState> StopCoreAsync(Task admitted)
     {
         await admitted;
-        await Owner.StopAsync();
-        if (Owner.Fault is Exception failure)
-        {
-            ExceptionDispatchInfo.Capture(failure).Throw();
-        }
+        return await Owner.StopAsync();
     }
 
     internal void RequestStop()

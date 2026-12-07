@@ -143,7 +143,7 @@ public sealed class SelectionOrdinaryDispatchTests
         InvalidOperationException expected = new("Original window callback failed.");
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Ordinary(UserIntent.MoveNext, _ => throw expected)));
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
 
         CollectionAssert.AreEqual(new Exception[] { expected }, actual.Flatten().InnerExceptions);
         Assert.HasCount(1, context.Defects);
@@ -161,7 +161,7 @@ public sealed class SelectionOrdinaryDispatchTests
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Ordinary(UserIntent.MoveNext, _ => completion.Task)));
         completion.SetException([first, second]);
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
 
         CollectionAssert.AreEquivalent(new Exception[] { first, second }, actual.Flatten().InnerExceptions);
         Assert.HasCount(1, context.Defects);
@@ -288,7 +288,7 @@ public sealed class SelectionOrdinaryDispatchTests
         using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Ordinary(UserIntent.MoveNext, static _ => null!)));
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
 
         Assert.HasCount(1, actual.Flatten().InnerExceptions);
         _ = Assert.IsInstanceOfType<ArgumentNullException>(actual.Flatten().InnerExceptions[0]);

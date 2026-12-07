@@ -18,7 +18,7 @@ internal sealed class CommanderSelectionHost
     private readonly SelectionWorkLanes _lanes;
     private readonly SelectionActionCoordinator _actions;
     private readonly SynchronizationContext _context;
-    private Task? _stop;
+    private Task<WorkDrainState>? _stop;
 
     internal CommanderSelectionHost(CommanderSession commander, AsyncWorkOwner pane,
         SelectionWorkContent content, SelectionHostRendering rendering)
@@ -224,7 +224,7 @@ internal sealed class CommanderSelectionHost
     {
         try
         {
-            await _lanes.DrainAsync();
+            _ = await _lanes.DrainAsync();
         }
         finally
         {
@@ -232,7 +232,7 @@ internal sealed class CommanderSelectionHost
         }
     }
 
-    internal Task StopAsync(Func<Task> finalize)
+    internal Task<WorkDrainState> StopAsync(Func<Task> finalize)
     {
         AssertContext();
         if (_stop is not null)
@@ -240,25 +240,21 @@ internal sealed class CommanderSelectionHost
             return _stop;
         }
         SelectionWorkFaults faults = new();
-        TaskCompletionSource<Task> admitted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<Task<WorkDrainState>> admitted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _stop = StopCoreAsync(admitted.Task, faults, finalize);
         _commander.Selection.StopSelection();
         _lanes.RetireProjection();
-        Task pane = faults.ObserveAsync(_pane.StopAsync);
-        Task lanes = faults.ObserveAsync(_lanes.DrainAsync);
-        admitted.SetResult(Task.WhenAll(pane, lanes));
+        admitted.SetResult(faults.DrainAsync(_pane.StopAsync, _lanes.DrainAsync));
         return _stop;
     }
 
-    private async Task StopCoreAsync(Task<Task> admitted, SelectionWorkFaults faults, Func<Task> finalize)
+    private static async Task<WorkDrainState> StopCoreAsync(
+        Task<Task<WorkDrainState>> admitted, SelectionWorkFaults faults, Func<Task> finalize)
     {
-        await await admitted;
-        if (_pane.Fault is Exception defect)
-        {
-            faults.Add(defect);
-        }
+        WorkDrainState state = await await admitted;
         await faults.ObserveAsync(finalize);
         faults.ThrowIfAny();
+        return state;
     }
 
     private async Task PublishViewAsync()

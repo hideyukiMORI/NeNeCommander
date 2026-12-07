@@ -24,7 +24,8 @@ public sealed class SelectionOrdinaryFailureTests
         ordinary.SetException(first);
         await context.Dispatcher.UntilAsync(() => context.Defects.Count == 1);
         interrupt.SetException(second);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(stopping));
+        Assert.AreSame(stopping, context.Stop());
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
 
         Assert.HasCount(2, context.Defects);
         CollectionAssert.AreEquivalent(new Exception[] { first, second }, actual.Flatten().InnerExceptions);

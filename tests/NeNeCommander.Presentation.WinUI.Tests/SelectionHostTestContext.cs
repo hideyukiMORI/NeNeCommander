@@ -84,7 +84,7 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         return Host.Escape(token => Commander.HandleAsync(UserIntent.Escape, this, token));
     }
 
-    internal Task Stop()
+    internal Task<WorkDrainState> Stop()
     {
         return Dispatcher.Invoke(() => Host.StopAsync(() =>
         {

@@ -156,7 +156,9 @@ public sealed class CommanderSelectionHostTests
         }));
         AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(stopping));
 
-        CollectionAssert.AreEquivalent(new Exception[] { readFailure, secondReadFailure, finalizeFailure }, actual.Flatten().InnerExceptions);
+        Assert.AreSame(finalizeFailure, actual.Flatten().InnerExceptions.Single());
+        AggregateException observed = Assert.IsInstanceOfType<AggregateException>(context.Defects[0]);
+        CollectionAssert.AreEquivalent(new Exception[] { readFailure, secondReadFailure }, observed.Flatten().InnerExceptions);
         Assert.AreEqual(1, finalizations);
         Assert.HasCount(1, context.Defects);
         Assert.IsFalse(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
@@ -173,7 +175,7 @@ public sealed class CommanderSelectionHostTests
         context.Renderer.Prepare = _ => throw failure;
         Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
         await context.Dispatcher.UntilAsync(() => context.Host.PreviewFailure is not null);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
 
         Assert.AreSame(failure, actual.Flatten().InnerExceptions.Single());
         Assert.IsNotNull(pixels);

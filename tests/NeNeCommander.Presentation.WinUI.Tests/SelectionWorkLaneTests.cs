@@ -137,7 +137,8 @@ public sealed class SelectionWorkLaneTests
         Task stopping = dispatcher.Invoke(lane.StopAsync);
         Assert.IsFalse(stopping.IsCompleted);
         released.SetResult();
-        AggregateException failures = await Assert.ThrowsExactlyAsync<AggregateException>(() => dispatcher.CompleteAsync(stopping));
+        Assert.AreSame(stopping, dispatcher.Invoke(lane.StopAsync));
+        AggregateException failures = await SelectionDrainAssertions.ObserveLaneAsync(lane, dispatcher);
 
         CollectionAssert.AreEquivalent(new Exception[] { cancellation, work, notice }, failures.Flatten().InnerExceptions);
         Assert.HasCount(1, observed);
@@ -159,7 +160,7 @@ public sealed class SelectionWorkLaneTests
                 static () => { }, static () => Task.CompletedTask, static _ => { }));
         Assert.IsTrue(dispatcher.Invoke(() => lane.Offer(new object())));
         await dispatcher.UntilAsync(() => lane.Failure is not null);
-        _ = await Assert.ThrowsExactlyAsync<AggregateException>(() => dispatcher.CompleteAsync(dispatcher.Invoke(lane.StopAsync)));
+        _ = await SelectionDrainAssertions.ObserveLaneAsync(lane, dispatcher);
 
         Assert.AreEqual(0, publication.Publications);
         Assert.AreEqual(1, publication.Disposals);
@@ -179,8 +180,7 @@ public sealed class SelectionWorkLaneTests
                 static () => { }, static () => Task.CompletedTask, static _ => { }));
         Assert.IsTrue(dispatcher.Invoke(() => lane.Offer(new object())));
         await dispatcher.UntilAsync(() => lane.Failure is not null);
-        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() =>
-            dispatcher.CompleteAsync(dispatcher.Invoke(lane.StopAsync)));
+        AggregateException actual = await SelectionDrainAssertions.ObserveLaneAsync(lane, dispatcher);
         CollectionAssert.AreEquivalent(new[] { first, second }, actual.Flatten().InnerExceptions);
         Assert.IsFalse(lane.Owner.HasOwnedWork);
     }

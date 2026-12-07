@@ -11,16 +11,16 @@ namespace NeNeCommander.Presentation.WinUI.Lifecycle;
 public sealed class WindowShutdownOwner
 {
     private readonly Action _close;
-    private readonly Func<Task> _drain;
+    private readonly Func<Task<WorkDrainState>> _drain;
     private readonly AsyncWorkOwner _work;
     private readonly Lock _sync = new();
     private bool _requested;
 
     /// <summary>Creates the sole owner of the drain and successful final-close callback.</summary>
     /// <param name="drain">Completes admitted work and cleanup before the window can close.</param>
-    /// <param name="close">Requests final close after a successful drain.</param>
+    /// <param name="close">Requests final close only after a drain with no observed worker defect.</param>
     /// <param name="defectObserver">Publishes an unexpected drain or close defect.</param>
-    public WindowShutdownOwner(Func<Task> drain, Action close, Action<Exception> defectObserver)
+    public WindowShutdownOwner(Func<Task<WorkDrainState>> drain, Action close, Action<Exception> defectObserver)
     {
         ArgumentNullException.ThrowIfNull(drain);
         ArgumentNullException.ThrowIfNull(close);
@@ -50,7 +50,11 @@ public sealed class WindowShutdownOwner
 
     private async Task DrainAndCloseAsync()
     {
-        await _drain();
-        _close();
+        WorkDrainState state = await _drain();
+        ArgumentNullException.ThrowIfNull(state);
+        if (state == WorkDrainState.NoObservedTaskDefect)
+        {
+            _close();
+        }
     }
 }

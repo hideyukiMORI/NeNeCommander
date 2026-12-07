@@ -201,27 +201,30 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
         }
     }
 
-    private async Task ShutdownAsync()
+    private async Task<WorkDrainState> ShutdownAsync()
     {
+        WorkDrainState window = WorkDrainState.NoObservedTaskDefect;
+        WorkDrainState startup = WorkDrainState.NoObservedTaskDefect;
         try
         {
             if (_window is not null)
             {
                 _window.ColorSchemeChanged -= OnColorSchemeChanged;
-                await _window.StopAsync().ConfigureAwait(true);
+                window = await _window.StopAsync().ConfigureAwait(true);
             }
         }
         finally
         {
             try
             {
-                await _startupWork.StopAsync().ConfigureAwait(true);
+                startup = await _startupWork.StopAsync().ConfigureAwait(true);
             }
             finally
             {
                 Dispose();
             }
         }
+        return WorkDrainState.Combine(window, startup);
     }
 
     private static void ReportDefect(Exception defect)

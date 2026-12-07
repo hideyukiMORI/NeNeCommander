@@ -23,7 +23,7 @@ public sealed class AsyncWorkOwner
     private OwnedRun? _interrupt;
     private OwnedRun? _run;
     private bool _stopped;
-    private Task? _stopTask;
+    private Task<WorkDrainState>? _stopTask;
 
     /// <summary>Initializes an owner that reports every observed defect through one host callback.</summary>
     /// <param name="defectObserver">Host callback that publishes an unexpected task defect.</param>
@@ -64,7 +64,7 @@ public sealed class AsyncWorkOwner
         {
             lock (_sync)
             {
-                return _run is not null || _interrupt is not null;
+                return _run is { Completion.Task.IsCompleted: false } || _interrupt is { Completion.Task.IsCompleted: false };
             }
         }
     }
@@ -92,7 +92,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
-            if (_stopped || _fault is not null || _run is not null || _interrupt is not null)
+            if (_stopped || _fault is not null || HasOwnedWork)
             {
                 return false;
             }
@@ -132,7 +132,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
-            if (_stopped || _fault is not null || _interrupt is not null)
+            if (_stopped || _fault is not null || _interrupt is { Completion.Task.IsCompleted: false })
             {
                 return false;
             }
@@ -173,7 +173,8 @@ public sealed class AsyncWorkOwner
     /// Closes admission, cancels both runs and awaits their cleanup and token disposal. Repeated or
     /// reentrant calls share one terminal task, retaining every cancellation callback failure.
     /// </summary>
-    public Task StopAsync()
+    /// <returns>The observed-worker-defect state after cleanup; cancellation failures fault this same task.</returns>
+    public Task<WorkDrainState> StopAsync()
     {
         lock (_sync)
         {
@@ -204,7 +205,7 @@ public sealed class AsyncWorkOwner
         }
     }
 
-    private static async Task AwaitStoppedAsync(Task cancelled, OwnedRun? run, OwnedRun? interrupt)
+    private async Task<WorkDrainState> AwaitStoppedAsync(Task cancelled, OwnedRun? run, OwnedRun? interrupt)
     {
         try
         {
@@ -221,6 +222,7 @@ public sealed class AsyncWorkOwner
                 await AwaitCompletionAsync(interrupt);
             }
         }
+        return Fault is null ? WorkDrainState.NoObservedTaskDefect : WorkDrainState.TaskDefectObserved;
     }
 
     private static Exception? CancelRunning(OwnedRun? run)
@@ -280,14 +282,9 @@ public sealed class AsyncWorkOwner
             {
                 lock (_sync)
                 {
-                    if (ReferenceEquals(run, _run))
-                    {
-                        _run = null;
-                    }
-                    if (ReferenceEquals(run, _interrupt))
-                    {
-                        _interrupt = null;
-                    }
+                    // A completed run releases its heavy inputs, never the parent's admission slots.
+                    run.Work = null;
+                    run.Cancellation = null;
                     run.Completion.SetResult();
                 }
             }
