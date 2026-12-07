@@ -383,3 +383,32 @@ per-file subtotals, commands and limits. Local Issue draft152 is updated; no Iss
 Read-only165 confirms Draft613still00fd867/main5c29c03. Publication139 remains exact11d3397/
 body139, unanswered and excluding later records/new Issue. Formal atomic main/Draft adoption
 still remains; ADR0098 is proposed. All unfinished sources/outputs stay; no cleanup hold.
+
+## December 7, 14:34 JST — formal Issue publication blocked
+
+Measurement documents are saved asae08923 with the normal112conformance/security24/message
+checks passing. The separate main-based implementation Issue was prepared as the exact
+lifecycle-implementation-issue-payload-174.json and submitted through GitHub create_issue.
+Automatic approval rejected it before creation: internal project details and evidence-derived
+claims require explicit trusted approval of this specific external payload/destination.
+This was a distinct main implementation Issue under the standing publication authorization,
+not a retry of the denied query-caption push/PR update. No Issue was created or alternate
+submission attempted. The14:27:43JST question for this exact payload is still unanswered.
+
+Question139 remains separately fixed to11d3397/body139 for existingDraft613. Approval of174
+alone does not authorize pushing later research HEAD; approval of139 alone does not create
+the new Issue. Neither pending payload has been changed after its question. All later local
+records remain outside139. Once174is approved, read back for duplicates and create only the
+fixed Issue, then use its actual number for the normal main-based implementation branch.
+Do not apply product changes on main or invent an Issue number while creation is blocked.
+
+Unaffected static work completes:175 directly checks the three lifecycle product sources.
+App176/177 return0but reveal four absentDebugdependencyDLLs, so they are not clean workspace
+proof.178 selects the already-builtReleaseconfiguration, resolves those four references and
+returns0. Five duplicate generatedXAMLdocument observations remain explicit. No source,
+behavior/native/mutation test or build is changed/repeated for these static checks.179verifies
+all five normal product DLLs still match153. Final normal migration/conformance/ADR adoption
+remains separate; no overall acceptance or new release is inferred.
+
+Retain the unfinished worktrees, all candidate/mutation outputs, original failures and permanent
+snapshots. There is no active command, cleanup rejection or completed-task deletion due.
