@@ -3,7 +3,7 @@
 Status: review / proposal。Issue #536 接続前レビューの続き。製品変更・ADR 受理ではない。
 
 [最初のレビュー](2026-12-07-async-work-lifetime-review.md) を、現行ソースと既存テストへ
-対応する表にした。結論は、**所有と入力受付を分離する案を優先するが、ファイル分割だけでは
+対応する表にした。初期仮説は、**所有と入力受付を分離する案を優先するが、ファイル分割だけでは
 複雑さは減らない**。必要な開始予約・完了観測・drain は残る。減らす対象は、同じ状態を
 呼び出し側が読み直す箇所と、失敗を後から寄せ集める手順である。
 
@@ -114,7 +114,8 @@ pane の Stop と Fault を合流させる。異なる集約方針を機能ご�
 | #607 の再発防止 | caller の結合契約は別に必要 | 同じ。一件所有へ渡す Task が全子処理を含むことを、composition の責任として残す |
 | 変更面 | 小さいが、分散した結果取得までは解消しない | App の起動・pane・shutdown、検索 Draft、architecture proof と三つの ADR が影響を受ける |
 
-B を優先する。ただし「class を二つにした」「行数が減った」を受理理由にしない。
+初期比較では B を優先した。101–105 後の現行判断は末尾の Comparison decision に記録する。
+「class を二つにした」「行数が減った」を受理理由にしない。
 現行の nullable 状態を二つの class に移して同じ判定を重複させるだけなら採用しない。
 同じ一件所有が持つ状態を、入力調整側がもう一度持たない設計にする。
 Task / CTS / Task.WhenAll を使用し、汎用 scheduler、registry、新しい依存は加えない。
@@ -245,3 +246,45 @@ App の全失敗経路や native close を証明したとは扱わない。
 この結果契約は一件所有と入力調整の分離を置き換えない。次は、開始前予約・同じロック・
 一度だけの完了観測を一件所有へ閉じ込め、二枠側が Task / CTS の状態を読み直さずに済む
 形を比較する。結果契約と caller 移行を同じ置換 ADR に含め、試作だけ先に製品へ入れない。
+
+## Comparison decision after the third prototype (101–105)
+
+The initial preference for a full one-run/input split was a hypothesis. The concrete
+three-class candidate passes the same 79 cases, but does not remove a lifecycle state.
+It adds a shared scope object and references, and its core still depends on the same
+caller-held lock protocol. It confines Task/CTS operations successfully; that alone does
+not justify adopting the extracted WorkLifetime architecture.
+
+**Prefer a bounded contract-and-ownership revision over the full extraction at this
+stage.** Keep one canonical owner. Use the retained-run completion protocol to remove
+child writes to admission slots, and use the typed drain state to remove post-drain Fault
+rethrow/collection from consumers. Apply both with the actual caller migration and a
+single replacement decision. Do not ship the laboratory deltas as successive isolated
+main fixes, and do not add another scheduler, notification ledger or exception registry.
+
+This recommendation is narrower than the initial B preference, based on evidence rather
+than a commitment to class separation. It does not claim the existing design is proven
+minimal, or that the proposed caller migration already reduces a measured branch count.
+
+| Concern | Decision for the next coherent proposal |
+| --- | --- |
+| One-run implementation | Keep the ownership boundary explicit; a private nested run is sufficient unless extraction shows a concrete consumer benefit. Do not copy Task/CTS state into an input facade |
+| Admission | Preserve the current ordinary/Escape table and immediate observation of completed work. No queued-input contract or context restriction is introduced |
+| Completion | Each run releases its own Task/CTS and completion barrier; it does not clear a parent's possibly replaced slot |
+| Terminal outcome | Return the observed-task-defect state once, preserving independent cancellation Task faults after cleanup. Do not use diagnostic Fault as a second terminal control channel |
+| Caller composition | Include all started work and render work before owner completion. The owner cannot infer an omitted child Task; the #607 composition contract remains necessary |
+| Publication | Preserve fatal observer/context behavior; the drain state neither promises process survival nor globally deduplicates errors |
+| Locking | Preserve the existing single-lock protocol for this proposal. A callback-outside-lock redesign would need a separate start/cancel/dispose protocol and is not justified by this comparison |
+
+The concrete migration table above remains the acceptance boundary. Before product
+implementation, demonstrate the change with the actual window/startup shutdown and
+selection lane/action/host consumers, including worker-defect continuation refusal and
+independent cleanup failures. Keep the currently successful owner assertions. The
+two post-drain reads in SelectionWorkLane.StopCoreAsync and CommanderSelectionHost.StopCoreAsync
+are explicit removal targets; live admission/diagnostic reads have a different purpose.
+
+An implementation Issue and one proposed replacement ADR must cover ADR-0030, ADR-0058
+and ADR-0071 together, including the deliberate public Task return/delegate change.
+The current experiment neither accepts that ADR nor authorizes a second production
+path. Further feature connection remains behind this review. The pending publication55
+rejection is unchanged and has not been retried.

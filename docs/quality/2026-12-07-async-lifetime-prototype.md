@@ -124,3 +124,60 @@ pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-l
 一件所有と二枠受付の責任分離、実際の App / selection caller の移行、public record の
 本番採用時の閉包証明、ADR-0030/0058/0071 の置換は未完了。79ケースを最終設計や
 通常 product build / native UI / 全gateの受理へ拡張しない。製品・テスト・依存の本体は未変更。
+
+## Third prototype: separate responsibilities without adding lifecycle states (101–105)
+
+The third isolated candidate extracts OwnedWorkRun and WorkLifetime from the second
+prototype. AsyncWorkOwner now selects the ordinary/Escape slots and reserves a run
+before Start. OwnedWorkRun alone reads the actual Task and CTS, claims observation,
+disposes, publishes, clears its heavy references and releases Completion. WorkLifetime
+holds the single shared lock, ordered fault observation and terminal stop/drain policy.
+
+This is a concrete comparison, not a product replacement. All internal mutable operations
+still require the same shared-lock protocol. Moving fields into classes does not eliminate
+reentry or make the core independently reusable. The candidate does not move external
+callbacks outside the lock, add a child lock or add a per-run stopped flag.
+
+| Unit | Result |
+| --- | --- |
+| 101 | Three candidate sources and the previous accepted-98 baseline retained; no test changes |
+| Initial 102 | Build stops on one IDE0032 automatic-property diagnostic before tests; original source and logs retained |
+| 103 | Expresses the same stopped state as a private-set automatic property; no additional lifecycle state or assertion change |
+| 104 | Build: zero warnings/errors, process 2.414 seconds. Tests: 79 passed, zero failures/skips, process 2.141 seconds, runner 365ms |
+| 105 | Actual DLL defines all five candidate/consumer types and does not reference normal Presentation. All 24 PDB sources match; all 19 test/helper files and two unchanged lifecycle consumer/result files match accepted-98 |
+| 105 | Both normal dependency pairs and all 2,024 repository engineering inputs remain unchanged |
+
+The comparison keeps one shared stopped state, fault reference, terminal task, lock and
+two admission slots. Each run still needs its CTS reference, actual Task reference,
+completion barrier and completing state. No mutable lifecycle state is removed or added.
+It adds one WorkLifetime instance, one coordinator-to-lifetime reference and one
+run-to-lifetime reference per run. These are source-structure facts, not a measured heap
+or performance result.
+
+Physical source lines, including comments and blanks, change from 316 in the second
+prototype's owner to 352 across the three extracted files (111 + 128 + 113).
+They are not CS-013 logical lines or a complexity score; different comments alone can
+affect this count. The useful change is confinement of Task/CTS handling, while total
+state and the caller-held lock convention remain.
+
+The 79 cases preserve the previous assertions unchanged. This is new verification
+because the actual lifecycle implementation changed. It does not establish actual App
+or selection caller migration, native close, arbitrary scheduling, public record closure,
+full gate, coverage, mutation or a performance improvement.
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-split-102.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-lifetime-split-104.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/record-lifetime-split-105.ps1
+```
+
+102 is the original failed build, not a request to rerun it. Expanded commands, timing and
+exit values are in lifetime-prototype-stages-102/104.json. Candidate inputs101, style
+change103 and binding105 remain under the existing permanent evidence root. Accepted
+source/configuration/lock/DLL/PDB/TRX are in lifetime-split-accepted-105. Earlier accepted-90
+and accepted-98 remain intact; the mutable lab now contains this third candidate.
+
+The resulting design recommendation is recorded in the contract comparison: do not adopt
+the three-class extraction merely because its tests pass. Prefer a bounded change to the
+terminal consumer contract and reference-release protocol, migrating callers coherently.
+The full extraction has not shown a reduction in total coordination cost.

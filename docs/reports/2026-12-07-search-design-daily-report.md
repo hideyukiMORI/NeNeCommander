@@ -266,3 +266,24 @@ separate. Existing assertions remain. The old18file console label is explicitly 
 [Quality](../quality/2026-12-07-async-lifetime-prototype.md) retains both candidate versions.
 Actual App/selection caller migration, single-run/input separation and replacement ADR remain.
 Publication55remains held without retry; no product/dependency or accepted ADR changed.
+
+## December 7, 12:30 JST — responsibility split compared, recommendation narrowed
+
+The isolated three-class candidate passes 79 cases with zero failures/skips and a clean
+build. Original102's IDE0032 failure remains;103 changes only the same stopped-state
+property form. Binding105 matches24 PDB sources,19 unchanged test/helper files from98,
+two normal dependency pairs and2,024 unchanged repository engineering inputs.
+
+The split confines Task/CTS behavior but removes no lifecycle states, adds a shared scope
+and references, and retains the caller-held lock protocol. Physical lines316->352 are
+labelled source size, not complexity or performance. Do not adopt the full extraction
+only because it passes. The recommendation now favors the typed terminal contract and
+retained-run reference protocol together with actual caller migration, in one bounded
+replacement decision. Actual App/selection consumer proof and the implementation
+Issue/replacement ADR remain necessary before product adoption.
+
+See [contract comparison](../design/2026-12-07-async-work-lifetime-contracts.md) and
+[prototype evidence](../quality/2026-12-07-async-lifetime-prototype.md).
+All three accepted experiments remain separately retained. The mutable lab now contains
+the split candidate; do not infer earlier source from it. Product/main are unchanged;
+publication55 remains held without retry. No native input, additional CI or cleanup.
