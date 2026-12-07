@@ -191,3 +191,21 @@ Normal local save follows. Publication 55 remains held without another attempt, 
 pending question covers only query-caption 5fadfc8/body55. Render-cycle ed3dbab and this new unit
 are additional local work. Actual window/input/design/ADR-0097/security acceptance remains
 unfinished; no native or full-gate success is inferred. Keep the search worktree and outputs.
+
+## Async lifetime architecture review — 11:26 JST
+
+hide relays Claude's concern that #601 → #604 → #607 → #617 indicates excessive lifetime
+complexity. Investigation now takes priority over further window/search connection. The
+[design review](../design/2026-12-07-async-work-lifetime-review.md) groups #601/#607 as ownership
+composition and #604/#617 as independent-failure retention; #607 changed the caller, not the
+AsyncWorkOwner class. No observed production incidence rate is asserted.
+
+Main and Draft owner hashes match. Record81 binds the13read inputs and both heads. The review
+identifies generic run ownership, Escape-specific admission and split Stop/Fault/observer
+outcomes in one mechanism. Preferred comparison separates one-run lifetime from Presentation
+input admission while preserving a single execution/ownership path. A state/ownership/error
+contract comparison precedes any replacement ADR or implementation. Existing fixes remain.
+No product changes or build/test/CI reruns are made for this review. New source-caption work
+is saved as1e0ff13 with normal112/security24/message checks passing. Publication55remains held
+without retry; prior pending approval does not include later local commits. Search536is still
+unfinished and its worktree/evidence remain retained.
