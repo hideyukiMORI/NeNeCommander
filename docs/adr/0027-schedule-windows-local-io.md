@@ -4,6 +4,12 @@ Status: accepted
 
 Date: 2026-09-05
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 `IDirectoryReadPort` and `IFileOperationPort` are asynchronous contracts, but their Windows local implementations performed synchronous `System.IO` work before returning `Task.FromResult`. Because `CommanderWindow` invokes pane and operation work on the UI thread, a slow enumeration, inspection, tree copy, verification, deletion, directory creation, or rename could prevent input and rendering until that step returned. ADR-0010 and ADR-0014 deliberately recorded this limitation and require a scheduling decision before it changes.

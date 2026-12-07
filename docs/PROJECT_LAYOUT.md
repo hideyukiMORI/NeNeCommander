@@ -2,7 +2,7 @@
 
 Status: normative
 
-`eng/architecture.json` is the machine-readable project and reference allowlist. When implementation begins, the repository uses exactly this shape:
+`eng/architecture.json` is the machine-readable project and reference allowlist. The implementation uses exactly this project shape:
 
 ```text
 src/

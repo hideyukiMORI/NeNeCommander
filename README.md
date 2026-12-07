@@ -11,14 +11,27 @@ The repository is in its implementation stage; production code is permitted. Mos
 - Session-owned transient surfaces: settings editor, command palette, bookmarks with fixed slots, window adjustment mode, and a Locations picker for drives and WSL distribution roots. The palette can open settings, Locations, Bookmarks and window adjustment through their existing commands.
 - Providers: Windows local paths (reads, mutations, transfers, launch), WSL distributions reached through `\\wsl.localhost` (reads, mutations and same- or cross-distribution transfers, Windows association launch for compatible names below 260 characters), UNC shares (directory reads and association launch for paths below 260 characters), and copy or move in both directions between a Windows local path and a WSL distribution.
 
-Not yet on `main`: UNC mutations and network-drive-specific provider behavior. On 2026-11-19, hide reported completing the one-time on-screen confirmation defined by ADR-0054; narrow-window footer clipping remains a known finding in Issue #454. See the [manual-check record](docs/quality/2026-11-19-manual-screen-and-f6-check.md) for its scope and limits. The single current truth, including the verified baseline, deep-review scores, and the next focused work, is [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md); numbers are deliberately not repeated here.
+Main also includes qualified local NTFS content overwrite and directory merge, empty
+text-file creation, pointer/context-menu entry, visible-name filtering, a searchable
+theme picker and immediate interface-language switching. Each retains the same owners
+and provider-specific admission. UNC mutation and recursive search/content preview are
+not accepted features on main. Mapped network drives already have explicit read/status
+and mutation-refusal behavior; they are not treated as local NTFS.
+
+hide reported completing the one-time ADR-0054 screen confirmation on 2026-11-19;
+see the [manual-check record](docs/quality/2026-11-19-manual-screen-and-f6-check.md) for
+its scope and limits. The current baseline, released-versus-main distinction and
+unfinished work are in [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md). Historical
+measurements and implementation checkpoints are linked from there rather than
+presented as today's work queue.
 
 ## Beta packaging
 
-Issue #454's current candidate adds wrapping footer information and a saved setting for normal key
-hints. Off retains F1 and confirmation/name-entry guidance. It writes settings schema 4; valid older
-settings migrate in memory without a write. Older binaries reject schema 4 rather than overwrite it.
-Native acceptance and main integration are tracked in [project state](docs/PROJECT_STATE.md).
+The wrapping footer and normal key-hint setting are integrated. Off retains F1 and
+confirmation/name-entry guidance. Current settings use schema 6 with strict legacy
+reads and no migration writes; the [glossary](docs/GLOSSARY.md) owns the complete
+settings contract. The latest published beta and later main changes are distinguished
+in [project state](docs/PROJECT_STATE.md); a newer main commit is not a new release.
 
 The Windows 11 x64 beta uses one unpackaged, self-contained folder distribution.
 See [publishing instructions](docs/release/PUBLISHING.md) and the

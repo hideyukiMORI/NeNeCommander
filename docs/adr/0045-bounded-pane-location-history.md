@@ -6,6 +6,12 @@ Date: 2026-09-08
 
 Accepted for Issue #109 on 2026-09-08 by the NeNe Commander design owner under hide's delegated authority.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 The first usable release requires address and history navigation. Address entry, focused-directory

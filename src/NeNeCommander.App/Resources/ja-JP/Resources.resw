@@ -1081,4 +1081,13 @@
   <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>検索元: コマンド一覧の候補 {0:N0} 件。</value></data>
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>検索元: 保存済みブックマーク {0:N0} 件。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>検索元: 最近使った場所の訪問記録 {0:N0} 件。同じ場所への再訪を含みます。</value></data>
+  <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>検索とプレビュー</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>表示中の項目を検索</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>表示中の項目名を絞り込み…</value></data>
+  <data name="SelectionPickerResults" xml:space="preserve"><value>検索結果</value></data>
+  <data name="SelectionPickerPreview" xml:space="preserve"><value>ファイル内容の読み取り専用プレビュー</value></data>
+  <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SelectionActionWaiting" xml:space="preserve"><value>プレビューの終了を待っています…</value></data>
+  <data name="SelectionActionCancelling" xml:space="preserve"><value>取り消しています…</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>現在表示中の項目が対象です。フォルダー内を再帰検索しません。</value></data>
 </root>

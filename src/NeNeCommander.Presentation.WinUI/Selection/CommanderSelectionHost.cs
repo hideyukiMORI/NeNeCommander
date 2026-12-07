@@ -230,6 +230,7 @@ internal sealed class CommanderSelectionHost
         {
             _commander.Selection.CompleteSelectionCancellation(cancelling);
         }
+        await PublishViewAsync();
     }
 
     internal Task<WorkDrainState> StopAsync(Func<Task> finalize)

@@ -8,6 +8,12 @@ Accepted for Issue #111 on 2026-09-08 by the NeNe Commander design owner under h
 
 ADR-0064 supersedes this decision's WSL rejection and Windows-local-only port type. ADR-0065 adds UNC activation and moves all path admission to the existing Shell adapter. Its existing handoff, lifecycle, cancellation and pane-state contracts remain active. ADR-0061 governs verification cadence.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 The first usable release requires `l` and `Enter` to open the focus item. `PaneSession` already

@@ -20,7 +20,7 @@ After a fresh clone, run `pwsh -NoProfile -File ./eng/bootstrap.ps1` once to ver
 
 ## Required reading order
 
-Read these documents before editing the corresponding area:
+Read this file, the current `docs/PROJECT_STATE.md` and `docs/DEVELOPMENT_WORKFLOW.md` completely. Then read the documents governing the affected area in the order below. This is an index, not an instruction to reread every ADR, report or unrelated rule for each task. Follow relevant links when a decision or dependency requires them; reuse unchanged context within the session.
 
 1. [Project charter](docs/PROJECT_CHARTER.md) — product intent and non-goals.
 2. [Project state](docs/PROJECT_STATE.md) — what may truthfully be changed now.
@@ -45,12 +45,16 @@ Architectural decisions live under [docs/adr](docs/adr/README.md). Temporary exc
 1. Read this file and `docs/PROJECT_STATE.md` completely.
 2. Read the normative documents relevant to the requested change.
 3. Inspect the current tree and existing changes before editing; preserve unrelated work.
-4. State the invariant and the single canonical mechanism affected by the change.
-5. Add or update tests and conformance proof in the same change.
+4. State one usable outcome, its acceptance boundary, the invariant and the single canonical mechanism affected. Finish that unit before expanding into adjacent improvements.
+5. Add or update the affected behavior and conformance proof in the same change. Documentation-only work needs text/link/diff review, not product tests.
 6. Run affected behavior and dependency-impact tests. Before merge, verify the evidence required by the selected ADR-0061 scope; request the full canonical gate only when the wider impact requires it.
 7. For security-sensitive behavior, update and run the affected threat cases; request `./eng/deep-review.ps1` when the trust-boundary impact requires it. Do not run all-layer mutation for minor changes or tooling-only edits.
 8. Report the exact commands run, their result, and any remaining environmental proof that cannot run locally.
 9. When automatic approval blocks cleanup of completed work, follow [the cleanup handoff procedure](docs/DEVELOPMENT_WORKFLOW.md#blocked-cleanup-and-daily-reports): end the daily report and its delivery summary with `! hide実行待ち：後片付け`, exact targets and one ready-to-run command for hide. Carry the pending record into the handoff until deletion is confirmed; do not retry a rejected action through another mechanism.
+
+The [workflow](docs/DEVELOPMENT_WORKFLOW.md) is the single owner of execution scope, evidence reuse, stop conditions and completion reporting (ADR-0099). Keep one current task/evidence record and link it; do not create a new reporting Issue, four parallel reports, a whole-repository hash census or another review loop at every step. Add stronger provenance or independent review only for a concrete unresolved risk. Read-only features still prove their actual input, resource and lifecycle boundaries; unrelated destructive suites are not inherited by proximity.
+
+Work directly as the current agent by default. Use delegation only within hide's applicable instruction; no fixed model assignment or mandatory multi-agent stage is implied by old reports. Choose the most token-efficient approach that preserves quality. Historical state, old approvals and completed evidence are context, not new authorization or today's work queue.
 
 ## Absolute prohibitions
 

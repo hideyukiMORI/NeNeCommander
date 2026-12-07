@@ -14,6 +14,12 @@ Run `pwsh -NoProfile -File ./eng/bootstrap.ps1`. It verifies the exact SDK, conf
 4. Identify the owning layer, canonical mechanism, invariant, and required proof.
 5. If no canonical mechanism exists, write an ADR before production code.
 
+`PROJECT_STATE.md` is a compact current checkpoint, not an append-only session log.
+Read historical records only to resolve a relevant question. Current hide instructions,
+accepted rules and actual source/Issue/PR state take precedence over old task assignments,
+approvals, stop requests and pending-work lists. This workflow owns the execution procedure;
+compatibility files and task records link here instead of creating competing procedures.
+
 Every implementation change cites one focused GitHub Issue with acceptance criteria. The directly authorized 2026-09-02 policy bootstrap and initial vertical slice in Issue #1 are the sole repository-initialization exception to branching from an existing `main`.
 
 ## Change shape
@@ -27,6 +33,34 @@ A complete change contains, in one atomic review unit:
 - lock-file updates when an approved dependency changes;
 - design-token or resource updates when UI presentation changes;
 - no compatibility wrapper or second path unless a time-bounded migration ADR requires it.
+
+## Work unit and stop conditions
+
+Choose the smallest coherent outcome that can be used or reviewed end to end through
+the existing mechanism. State its acceptance criteria and excluded work before editing.
+For a feature, connect input, state, effect or query, presentation and affected proof
+within that unit; a collection of disconnected prerequisites is not a usable feature.
+Necessary architecture or safety prerequisites stay in scope and must be explained.
+
+Finish the unit when its selected acceptance proof passes and its required review is
+resolved, then integrate or deliver the requested trial. Do not expand it into general
+cleanup, speculative redesign, repository-wide metrics, additional mutation rounds or
+unrelated defects. Record a discovered nonblocking issue for later. A new failure,
+changed relevant input, uncovered dependency, violated invariant or material security
+finding can justify more work; state the specific gap before expanding. SEC-013 still
+governs critical/high findings. An unresolved required check remains a blocker, not a pass.
+
+Before a performance experiment, name the decision it will change, the baseline and
+observable outcome, the representative workload and the stopping condition. Measure
+the actual disputed boundary. Once the decision is supported, stop; extra precision,
+unrelated optimization or a new measurement framework needs a separate purpose.
+Report observed scope and uncertainty without converting API timing into UI latency.
+
+The current agent owns investigation, design, implementation and verification unless
+hide assigns work differently. Do not require a new agent/model for each stage. Where
+authorized, an independent review should answer a concrete high-impact or unresolved
+question; it is not a mandatory ritual for small changes. Reuse completed review when
+its relevant inputs and conclusions remain valid.
 
 ## Decision protocol
 
@@ -42,7 +76,22 @@ Do not create parallel `V2`, `Legacy`, `New`, `Alternative`, or temporary implem
 
 ## Verification
 
-Select the scope from ADR-0061 before running tests. Documentation/comment-only work receives text/link/diff review and no automatic CI, build, product test, coverage or mutation. For a behavior change, build and test its owning code and directly affected consumers; use selected projects and filters. A substantial feature or shared contract requires the full gate only when focused evidence cannot establish the wider impact. Explain that impact in the PR. Tool/CI/policy changes use the affected tool's positive/negative proof rather than unrelated product suites.
+Select the scope from ADR-0061 and ADR-0099 before running tests. Documentation/comment-only work, including policy wording without an executable-check change, receives text/link/diff review and no automatic CI, build, product test, coverage or mutation. For a behavior change, build and test its owning code and directly affected consumers; use selected projects and filters. A substantial feature or shared contract requires the full gate only when focused evidence cannot establish the wider impact. Explain that impact in the PR. An executable tool/CI/check change uses that tool's positive/negative proof rather than unrelated product suites.
+
+Select proof by what can change, including indirect consumers of changed contracts:
+
+| Actual impact | Select |
+|---|---|
+| Read/query/search/preview | Result correctness, malformed or bounded input, applicable provider errors, cancellation/stale completion and the changed rendering/input lifecycle. Add parser/decoder/resource or credential threat cases where those boundaries change. |
+| Copy/move/overwrite/delete or shared mutation admission | The affected identity, containment, consent, collision, partial-effect, verification and source-deletion boundaries, including other operations that consume the changed mechanism. |
+| UI/resource/layout | Changed states and direct input/focus/localization/token consumers; actual native/layout checks where lower-layer proof cannot establish them. |
+| Common type, scheduler, runtime, dependency or checker | Identify all real consumers; broaden to full/deep validation when the remaining impact cannot be established by focused proof. |
+
+Read-only work does not automatically select destructive suites, and a destructive
+operation does not automatically select every provider and feature. The matrix in
+TEST_STRATEGY is an applicability checklist, not an every-command replay list.
+Preserve every applicable invariant and required negative case; do not merely
+classify work by directory or by calling it small.
 
 Commits keep `pwsh -NoProfile -File ./eng/check.ps1 -Mode Commit`, a local policy/security/whitespace check. Draft/Ready controls review state, not full-test execution. Dependency-review CI runs at readiness only for dependency inputs. A relevant dependency change after readiness needs a fresh Draft-to-Ready transition; documentation-only updates do not. Keep work coherent and use squash PR integration; a daily integration branch is optional.
 
@@ -89,6 +138,23 @@ only between projects. Use this procedure under ADR-0061 before an expensive run
    If the current runner provides no intermediate counts, report that limitation
    explicitly instead of presenting a prior run's duration as a current forecast.
 
+For reuse, identify the successful result and tested revision, compare the candidate
+diff and relevant dependency/tool/configuration inputs, and explain why the selected
+behavior is unchanged. This normally needs a revision/diff and a short rationale,
+not hashes of every repository file or PDB/source/binary correspondence reports.
+Use hashes or stronger provenance when a copied/native binary, external artifact,
+uncommitted input or a concrete stale-build concern makes that binding necessary.
+Release artifacts retain their separate manifest requirements. An old date alone
+does not invalidate ordinary proof; a relevant environment change does. Release
+freshness and current vulnerability/CodeQL checks retain their explicit requirements.
+
+After a failure, fix and rerun the failed/affected unit first. Keep successful independent
+units. Do not repeat a full project, full gate, all-layer mutation or the same native
+walk solely because of a commit, push, base movement, reviewer change or documentation
+update. Keep the original failure and the corrective result distinct. A changed shared
+test helper or runner can invalidate multiple units; explain the dependency instead
+of assuming either universal reuse or universal rerun.
+
 This is an execution and evidence-selection procedure, not a new gate or an
 implemented mutation checkpoint facility. The canonical commands, protected
 thresholds and required destructive-boundary proof remain unchanged. Focused
@@ -98,20 +164,44 @@ success. Splitting the canonical mutation runner or changing its aggregation
 requires its own ADR and focused positive/negative tooling proof; it must not
 start unrelated product suites merely to validate the tooling change.
 
-## Review evidence
+## Review evidence and completion
 
-Every handoff states:
+Maintain one task record in the Issue/PR or, when durable detail is needed, one linked
+quality record. It states the outcome, invariant/canonical owner, changed scope,
+selected proof and reason, exact commands/results (including relevant failures),
+reused evidence and why it remains valid, unresolved limits and the next required step.
+Use existing report/handoff documents when requested or when a real interruption
+needs them; link the task record rather than copying it into several new files.
+Integration and cleanup may be recorded on the existing task, without a new Issue or
+closure PR solely for each lifecycle event. A later documentation correction still
+uses the normal Issue/PR path. Update current state when the actual checkpoint changes.
 
-- the invariant and canonical mechanism affected;
-- files changed;
-- behavior and negative cases proved;
-- exact gate command and exit result;
-- environmental tests run or still required;
-- ADR or waiver identifier, if applicable.
+Keep these outcomes distinct:
+
+- A testable component has bounded proof but may not be connected to normal input.
+- A usable trial connects the intended path and identifies its build, safe scope and
+  remaining acceptance checks; it does not claim full acceptance or release.
+- Technical acceptance has all proof required for the selected change and no unresolved
+  blocking review finding. User/design acceptance remains separate when required.
+- Main integration requires the normal reviewed squash PR. Release additionally follows
+  `docs/release/PUBLISHING.md`, including its freshness and artifact requirements.
+
+Do not postpone an authorized usable trial merely to finish unrelated measurements,
+but do not expose an unsafe or unproved destructive path as accepted. An environmental
+limit does not create an automatic new project; identify whether it blocks this unit,
+belongs to release, or is outside the current claim.
 
 ## Git lifecycle and generated output
 
-Issue, branch, commit, and pull-request rules are defined only in `docs/COMMIT_CONVENTIONS.md`. Do not commit build output, secrets, local paths, signing material, generated intermediates, or editor state. Regeneration must be deterministic and leave a clean working tree.
+Issue, branch, commit, and pull-request rules are defined only in `docs/COMMIT_CONVENTIONS.md`. Do not commit build output, secrets, machine-specific generated configuration, signing material, generated intermediates, or editor state. Authorized evidence references may name their D-drive location. Regeneration must be deterministic and leave a clean working tree.
+
+Keep additional worktrees/clones and temporary outputs under the project's D-drive
+area; do not fall back to C. Preserve decision-relevant raw failures/results, commands,
+source identity and unique evidence. Regenerable build/cache output need not be archived
+in full unless the proof depends on those exact bytes. Once integration and required
+reflection are complete, use the bounded cleanup procedure below. Retain unfinished
+or actively referenced work and record the exact reason; do not create per-file archival
+machinery or duplicate evidence merely because earlier reports did so.
 
 ## Blocked cleanup and daily reports
 

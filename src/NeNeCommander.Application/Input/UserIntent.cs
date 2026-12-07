@@ -58,6 +58,9 @@ public abstract record UserIntent
     /// <summary>Gets the intent to open the current listed location in the opposite pane without activating it.</summary>
     public static UserIntent OpenCurrentLocationInOtherPane { get; } = new OpenCurrentLocationInOtherPaneIntent();
 
+    /// <summary>Gets the host admission request for the current visible-item search and preview.</summary>
+    public static UserIntent OpenSelectionPicker { get; } = new OpenSelectionPickerIntent();
+
     /// <summary>Gets the intent to edit the active pane's loaded-name query.</summary>
     public static UserIntent OpenPaneFilter { get; } = new OpenPaneFilterIntent();
 
@@ -655,6 +658,13 @@ public abstract record UserIntent
         {
         }
     }
+    private sealed record OpenSelectionPickerIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record OpenPaneFilterIntent : UserIntent
     {
         private protected override void RestrictDerivation()

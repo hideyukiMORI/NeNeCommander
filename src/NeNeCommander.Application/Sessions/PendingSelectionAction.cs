@@ -10,6 +10,9 @@ public sealed record PendingSelectionAction : SelectionState
         Candidate = candidate;
     }
 
+    /// <summary>Gets the immutable source identity retained while owned work drains.</summary>
+    public SelectionSource Source => Open.Source;
+
     internal SelectionPickerOpen Open { get; }
     internal SelectionResults Results { get; }
     internal SelectionCandidate Candidate { get; }

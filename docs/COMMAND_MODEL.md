@@ -244,10 +244,10 @@ the existing XAML template into fresh controls for a new owner, so a delayed ges
 or UIAutomation callback retains its old owner and checkbox. Native forwarding requires
 the current owner, child and completed render. Native reentry cannot restore old
 readiness. Same-owner rendering retains focus and the selected scope; a new owner
-starts on Cancel with current-conflict scope. This preparation adds no Replace/Merge
-provider capability and does not change ADR-0039's supported transfer decisions.
+starts on Cancel with current-conflict scope. Modal ownership itself grants no provider
+capability; available decisions come from the qualified transfer preflight below.
 
-## Accepted content-overwrite design, activation pending
+## Qualified content overwrite through the existing transfer — ADR-0095
 
 ADR-0095 extends this same conflict/preflight/CopyAsync/verification route with an
 exact-target OverwriteContents choice. A source/target identity alias is refused;
@@ -257,28 +257,20 @@ uncertain target effects must remain in the one typed provider/outcome receipt o
 success, failure and cancellation; after an artifact exists, an effects-empty
 AwaitingConflict cannot discard it. Move retains the existing verification and
 source-provider deletion path with stream/attribute admission added to its receipt.
-This is an implementation contract, not an enabled command or product-proof claim.
+This contract is implemented on main through PR #591. Release inclusion and current
+evidence are recorded in PROJECT_STATE, not inferred from the design's acceptance.
 
 
 The internal verified-file prerequisite now requires a closed FileVerificationRequirements
 value on every VerifiedCopyEntry.File. Ordinary producers explicitly retain DefaultStream;
 OverwriteContents requests the stricter native observations at the shared verifier and
 final source-deletion admission. This uses the same VerifiedCopyReceipt and deletion
-route. The November 27 internal provider integration produces strict overwrite evidence
+route. The provider produces strict overwrite evidence
 and the gateway rejects downgraded requirements, directories or substituted objects
 before deletion. Resumed preflight preserves the exact original target and both the
-gateway and provider refuse atomic move. The initial production preflight still supplies
-explicit Unavailable(Unconfirmed). The unexposed consent/result view and internal
-qualification have focused proof; production connection and full destructive
-acceptance remain pending after the recorded automatic-approval rejection.
-
-## Locally connected overwrite qualification — November 27
-
-hide approved the unpublished local activation at15:41. The sole initial preflight
-now uses WindowsOverwriteEligibility, with original/alternate destination reservations
-owned by the existing set. No reserved or later undisclosed object inherits overwrite
-consent. Complete acceptance remains in progress; earlier unconnected descriptions
-above are dated implementation checkpoints, not the current branch state.
+gateway and provider refuse atomic move. The sole initial preflight uses
+WindowsOverwriteEligibility, with original/alternate destination reservations owned
+by the existing set. No reserved or later undisclosed object inherits overwrite consent.
 
 TransferConflictChoice's sole factory guarantees qualified evidence for any accepted
 OverwriteContents decision. Plan validation retains decision and exact target checks
@@ -287,9 +279,8 @@ Transfer or Skip plans. The existing receipt and native provider revalidation re
 
 ## Qualified directory merge through the existing transfer — ADR-0096
 
-The earlier dated overwrite checkpoints describe their own stages; ADR-0095 file
-overwrite is integrated by PR #591. Directory merge follows ADR-0096 and its current
-acceptance state is recorded in PROJECT_STATE and the directory-merge quality record.
+Directory merge follows ADR-0096 and is integrated by PR #598. Current release
+inclusion and evidence are recorded in PROJECT_STATE and the directory-merge quality record.
 
 Copy and Move keep FileOperationGateway, the one TransferExecution, the provider
 router and WindowsLocalIoExecutionBoundary. MergeContents is a conflict decision,
@@ -321,3 +312,19 @@ pending action, qualify current panes/settings/input, then immediately enter the
 command/pane/history/bookmark route without an intervening await or external callback.
 The old palette owner is replaced atomically; its existing palette/context surface remains.
 This foundation does not add a search entry key or activate the unfinished picker view.
+
+## Bounded search and preview connection
+
+ADR-0097's current-visible-items trial connects the ordinary F3 input to the existing
+SelectionSession through CommanderSelectionHost. The host owns ranking and the
+shared content lane under AsyncWorkOwner; CommanderRenderCycle owns current painting.
+Each rendered row retains its exact source, query and results. A stale native row
+cannot acquire a later query's execution authority. The view projects facts and
+forwards input; CommanderSession revalidates admitted actions after actual drain
+and uses the existing pane/open owners. Successful cancellation publishes the final
+closed state before releasing its work, and the native view releases its source.
+
+The App composition supplies the existing WindowsContentPreviewPort and the explicit
+bounded text/PNG policy in ADR-0097. No second reader, decoder, executor or independent
+pane state is introduced. This connected trial does not accept recursive search,
+other sources/formats or final design/release.

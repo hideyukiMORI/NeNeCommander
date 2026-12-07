@@ -5,6 +5,8 @@ using System.Runtime.ExceptionServices;
 using Microsoft.UI.Xaml;
 using NeNeCommander.App.Themes;
 using NeNeCommander.App.Views;
+using NeNeCommander.App.Preview;
+using NeNeCommander.Infrastructure.Windows.Preview;
 using NeNeCommander.App.Windowing;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
@@ -156,7 +158,9 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
         TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new WindowsDriveCatalog(ioExecutionBoundary), new WslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
         CommanderSession session = new(panes, settingsSession, scopes, new CommanderBookmarkCommands(panes, settingsSession));
         CommanderWindowDependencies dependencies = CommanderWindowDependencies.Create(
-            keyboardIntentMapper, session, ReportDefect, TimeZoneInfo.Local);
+            keyboardIntentMapper,
+            CommanderWindowServices.Create(session, new WindowsContentPreviewPort(), ContentPreviewDefaults.Create()),
+            ReportDefect, TimeZoneInfo.Local);
         return new CommanderWindow(
             dependencies,
             ParseInitialLocation(InitialLeftLocationText),

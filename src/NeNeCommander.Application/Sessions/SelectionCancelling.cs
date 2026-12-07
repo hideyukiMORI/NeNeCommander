@@ -7,6 +7,9 @@ public sealed record SelectionCancelling : SelectionState
     {
         return new SelectionCancelling(open, pending);
     }
+    /// <summary>Gets the immutable source identity retained while owned work drains.</summary>
+    public SelectionSource Source => Open.Source;
+
     internal SelectionPickerOpen Open { get; }
     internal PendingSelectionAction? Pending { get; }
     private protected override void RestrictDerivation() { }

@@ -68,7 +68,12 @@ one-time hide-owned screen check in #94/ADR-0054. ADR-0079 permits the first Pre
 to be published before that screen check, with its unperformed status disclosed;
 this does not change the automatic release requirements. Record every unrun environmental
 tier honestly. Reuse unchanged applicable evidence under ADR-0061 and do not run
-a second full quality workflow when deep review already includes it.
+a second full quality workflow when deep review already includes it. The #94 confirmation
+was reported on 2026-11-19 with the limits in its
+[manual record](../quality/2026-11-19-manual-screen-and-f6-check.md); it is not a repeated
+every-release matrix. Select later affected UI proof by actual changes. ADR-0099's
+lighter ordinary-task provenance does not remove this publisher's artifact manifest,
+accepted-source binding, freshness or public-download verification requirements.
 
 The published ZIP must be downloaded again and checked against its recorded hash.
 The shipping candidate is generated from the accepted source, never copied from

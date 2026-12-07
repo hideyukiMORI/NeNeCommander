@@ -23,6 +23,8 @@ public sealed class KeyboardIntentMapper
     /// </summary>
     private static readonly IReadOnlyList<KeyBinding> DeclaredBindings =
     [
+        new(KeyboardContext.FileList, KeyboardKey.F3, KeyboardModifier.None, UserIntent.OpenSelectionPicker),
+        new(KeyboardContext.SelectionPreview, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
         new(KeyboardContext.FileList, KeyboardKey.Slash, KeyboardModifier.None, UserIntent.OpenPaneFilter),
         new(KeyboardContext.PaneFilter, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
         new(KeyboardContext.PaneFilter, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
@@ -244,6 +246,9 @@ public sealed class KeyboardIntentMapper
         {
             KeyboardContext context when context == KeyboardContext.ContextMenu => KeyboardRepeatGuard.MapNativeMenu(input),
             KeyboardContext context when context == KeyboardContext.CommandPalette => MapCommandPaletteKey(input),
+            KeyboardContext context when context == KeyboardContext.SelectionPicker => input.Modifier == KeyboardModifier.None
+                ? MapCommandPaletteKey(input) : new KeyboardPassThrough(),
+            KeyboardContext context when context == KeyboardContext.SelectionPreview => MapOwnedKey(input),
             KeyboardContext context when context == KeyboardContext.WindowAdjustment => WindowAdjustmentKeyMap.Map(input),
             KeyboardContext context when context == KeyboardContext.Locations => MapLocationsKey(input),
             KeyboardContext context when context == KeyboardContext.KeyboardHelp => MapKeyboardHelpKey(input),
@@ -421,7 +426,7 @@ public sealed class KeyboardIntentMapper
             binding.Key == input.Key &&
             binding.Modifier == input.Modifier);
         return binding is null ? KeyboardFocusMap.Map(input)
-            : (binding.Intent == UserIntent.OpenContextMenu || binding.Intent == UserIntent.OpenPaneFilter ||
+            : (binding.Intent == UserIntent.OpenContextMenu || binding.Intent == UserIntent.OpenPaneFilter || binding.Intent == UserIntent.OpenSelectionPicker ||
                 binding.Intent == UserIntent.SelectAll ||
                 binding.Intent == UserIntent.InvertSelection) && input.RepeatState == KeyRepeatState.Repeated
                 ? new KeyboardConsumed() : new MappedKeyboardIntent(binding.Intent);

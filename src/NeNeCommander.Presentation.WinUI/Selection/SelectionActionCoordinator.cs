@@ -118,6 +118,7 @@ internal sealed class SelectionActionCoordinator
         {
             CompleteCancelled();
         }
+        await _callbacks.Render();
     }
 
     private void CompleteCancelled()

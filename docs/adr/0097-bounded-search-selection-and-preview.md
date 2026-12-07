@@ -1,14 +1,50 @@
 # ADR-0097: Bound picker generations and share selection and preview ownership
 
-Status: proposed
+Status: accepted for the bounded connection trial below; later expansion remains proposed
 
 Date: 2026-11-30
 
 Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538.
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
-This proposal enables no production behavior and does not accept a visual design.
+The bounded connection trial below is accepted; historical proposal text does not authorize later expansion or final visual design.
 
-## Current prerequisite ledger — December 7, 17:38 JST
+## Accepted connection trial — December 7, 2026
+
+hide explicitly requested connecting the unfinished work after ADR-0099. The design
+owner accepts the existing shared SelectionSession, ranking/preview lanes, exact
+candidate admission and terminal drain for one usable current-visible-items trial.
+This paragraph supersedes older not-connected/proposed statements only in this scope.
+
+- `F3` from the file list opens the current visible-items picker. The native query
+  editor narrows the captured list; `/` pane filtering and `Ctrl+P` retain their paths.
+- Query/results use the existing palette navigation actions through the sole keyboard
+  mapper: Up/Down select, Enter admits one selected candidate, Escape cancels. Tab and
+  native text editing/copy remain native. Preview focus keeps arrows/scrolling native;
+  composition retains Enter/Escape/arrows. Repeated submit/cancel cannot affect a later
+  owner or underlying pane.
+- Only the active pane's visible loaded items are searched, with the existing omission/
+  retained-list qualifiers. No recursion, hidden-item bypass, content search or index.
+- The single content lane shows strict supported UTF-8/BOM UTF-16 text and the existing
+  narrow PNG policy. Other formats/providers, changed or denied targets and byte/display/
+  pixel limits remain explicit. Querying names itself performs no filesystem read.
+- Existing candidate defaults are adopted for this trial: 10,000 candidates, 32,767
+  UTF-16 units per label, 128 query units, 4,194,304 total label units, 50,000,000 logical
+  ranking ticks/2,048 per slice; 8 MiB preview input, 65,536 display units/4,096 lines,
+  4,096 pixels per dimension/4,194,304 pixels and 512 PNG chunks. These are admission
+  policies, not whole-process memory, native-call cancellation or latency guarantees.
+- Submit retires preview and drains actual work before the existing qualified pane
+  open route. Cancel preserves original pane location/selection. Close uses accepted
+  ADR-0098 and the same settings finalization. No alternate executor/owner/decoder.
+
+The trial uses existing semantic resources and native controls with neutral layout.
+It accepts no final visual styling or Canvas handoff. The earlier requested Claude
+Canvas destination is still unresolved; this does not block a reviewable neutral
+trial under ADR-0099. Additional sources, normal pane preview, broader formats,
+recursive traversal and final design remain separate acceptance, so #536/#533/#534
+must not be silently closed by this slice. Preserve all original findings and proof
+limits below. Current implementation and proof are in the [connection record](../quality/2026-12-07-search-connection.md).
+
+## Historical prerequisite ledger — December 7, 17:38 JST
 
 Accepted ADR0098/Issue620 supplies the single terminal result. Draft e55e5da reconciles all
 selection callers with it, backed by31normal-assembly consumer cases. The actual App

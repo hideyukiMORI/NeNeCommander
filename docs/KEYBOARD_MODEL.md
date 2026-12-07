@@ -21,7 +21,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `j` or `Down` | focus next visible item; from the last, cycle to the first |
 | `k` or `Up` | focus previous visible item; from the first, cycle to the last |
 | `h`, `Backspace`, or `Alt+Up` | navigate to parent |
-| `l` or `Enter` | open the focus item: navigate into a directory or hand a Windows local file to its Shell association |
+| `l` or `Enter` | open the focus item: navigate into a directory or hand an admitted local/UNC/WSL file to its Shell association |
 | `Alt+Left` | navigate to the previous successful location in the active pane |
 | `Alt+Right` | navigate to the next successful location in the active pane |
 | `g` then `g` | focus first visible item |
@@ -37,6 +37,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `Shift+PageUp` / `Shift+PageDown` | replace the anchored range half a visible page up/down, clamped |
 | `Shift+Home` / `Shift+End` | replace the anchored range to the first/last visible entry |
 | produced `/` | edit the active pane name filter over its loaded visible entries |
+| `F3` | open search and preview over the active pane's currently visible items (ADR-0097 bounded trial) |
 | `Ctrl+H` | toggle hidden and system entries in the active pane |
 | `Ctrl+F3` | sort the active pane by name; again reverses the direction, from another key starts ascending |
 | `Ctrl+F4` | sort the active pane by extension; again reverses the direction, from another key starts ascending |
@@ -62,7 +63,7 @@ step is one row; first/last targeting is unchanged. The Locations, Settings and 
 their own declared movement behavior.
 
 `Ctrl+F3` and `Ctrl+F4` are declared for the file list and the navigation surface (ADR-0053). Plain
-`F3` and `F4` are unassigned and pass through. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
+`F3` opens the bounded visible-item picker from the file list; `F4` remains unassigned. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
 (ADR-0056); plain `F5` and `F6` keep copy and move in the file list and `F5` keeps refresh on the
 navigation surface, and the destructive-command repeat guard on `F5` and `F6` also ignores a held
 `Ctrl+F5` or `Ctrl+F6`. Directories always precede files; the order keeps the
@@ -86,7 +87,8 @@ normal navigation still starts at its declared target or first item.
 
 A pending focused-file handoff freezes every pane intent and direct navigation or refresh entry
 point until its typed outcome arrives. The handoff never changes content, focus, selection, or
-history. Windows UNC and WSL files report an unavailable provider without reaching the Shell.
+history. The sole launcher admits local, UNC and compatible WSL files under ADR-0064/0065;
+roots, incompatible WSL names and excessive UNC/WSL lengths are refused before the Shell.
 
 The `gg` chord expires after 750 ms, measured through the injected monotonic clock. Whether a second key cancels the pending chord is decided by whether the current context declares that key with that modifier state: a declared second key cancels the pending chord and is then processed normally. A key the current context does not declare passes through without touching the chord; that includes the raw virtual-key event that precedes a produced character and keys that only another context declares, such as the window adjustment mode's `m`, `+`, and `-` in the file list. Auto-repeat is accepted for single-key movement and ignored for chord prefixes and destructive commands. When an initial Enter executes a palette candidate, the mapper consumes every repeated Enter from that physical press across later file-list, address-entry, and modal contexts. Other keys and context changes do not release that guard. The next initial Enter releases it and is mapped normally; an ordinary file-list Enter repeat remains unchanged when no palette guard is active.
 
@@ -174,17 +176,20 @@ context is `Settings` (ADR-0077), declared in the canonical table of `KeyboardIn
 |---|---|
 | `j` or `Down` | focus the next item; the focus stops at the last item |
 | `k` or `Up` | focus the previous item; the focus stops at the first item |
-| `Space` or `Enter` | toggle the focused check box, select the focused language or color scheme, or close |
+| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker, or close |
 | `Escape` | close the editor |
 
 The items are, in order, the hidden-at-launch check box, the footer-key-hint check box, the four
-language options (System, Japanese, English, Simplified Chinese), the theme search field, visible theme choices, and the close button. The footer preference (ADR-0082) changes immediately and saves through
+language options (System, Japanese, English, Simplified Chinese), the current-theme button,
+and the close button. Theme search and candidates belong to the separate settings-owned
+picker described under KBD-005. The footer preference (ADR-0082) changes immediately and saves through
 the same settings queue. Turning it off retains F1 and confirmation/name-entry Enter/Escape hints;
 all commands, warnings, results, progress and other surfaces keep their existing behavior.
 Movement only moves focus: passing over any radio option neither applies nor saves it. `Space` or
-`Enter` selects through the existing Checked forwarder. Language and scheme use separate native
-radio groups. The initial focus remains Close. Language choices save through the same queue and
-apply only at the next launch; the current process retains its language (ADR-0086). A repeated `Space` or `Enter` is consumed so a
+`Enter` selects a language through the existing Checked forwarder. The initial focus
+remains Close. Language choices save through the same queue and immediately update
+application-owned text through the window-owned resource context (ADR-0088, superseding
+ADR-0086's next-launch timing). A repeated `Space` or `Enter` is consumed so a
 held key changes a setting at most once. Undeclared keys, including `Tab` and `Shift+Tab`, reach
 the native controls.
 
@@ -459,3 +464,17 @@ ClearSelection only clears marks. A pending chord, work, modal or another scope 
 its prior precedence. Both panes keep independent queries. No per-key enumeration,
 recursive search, settings persistence or additional footer shortcut is introduced.
 Localized inline key captions, palette labels and F1 read the canonical mapper/catalog.
+
+## Bounded visible-item picker (ADR-0097 trial)
+
+F3 uses the sole KeyboardIntentMapper to request the shared selection host. The
+query and result list use its existing Up/Down, Enter and Escape actions. Tab,
+modified editing keys and composition remain native; the read-only preview keeps
+native scrolling/text selection/copy and owns Escape. Accepted one-shot presses
+remain consumed across the return to the pane. Native IME/physical-key acceptance
+is still separate from mapper/direct-control proof.
+
+The source is the visible loaded list at open, including its existing filter,
+hidden-item and incomplete-list restrictions. Cancel preserves pane state. Submit
+drains preview work and revalidates the exact current candidate before the existing
+open route. It adds no recursive traversal or content search.

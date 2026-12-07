@@ -34,10 +34,15 @@ Allowed types are `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, and 
 ### GIT-004 — Pull requests are the integration boundary
 
 - Status: **active**
-- Enforcement: pull-request template, required checks, and repository settings.
+- Enforcement: pull-request template, selected verification evidence, and repository settings.
 
 Each pull request contains purpose, change summary, canonical path, rule IDs, verification results, waivers, remaining risks, and `Closes #<issue-number>`. It contains one focused work unit. Squash is the only merge method. After merge, return local `main` to the clean synchronized remote state.
 
 Use draft PRs during implementation and review. Under QLT-015 and ADR-0061, Ready means review-ready and does not request full CI. Issue PRs may target main directly; a daily integration branch is optional. Documentation-only PRs start no CI. Dependency inputs receive dependency review at readiness. Before merge, review the chosen scope, commands, results and any reuse justification. Request full/deep validation only for the impact that requires it; only changed relevant inputs invalidate successful evidence. Local commits keep lightweight checks.
 
 The initial direct `main` publication exists only because no remote default branch was available. It must use the Issue #1 commit form and pass the complete canonical gate before push.
+
+One Issue and PR may own implementation, verification, integration and cleanup for the
+same coherent outcome. Separate reporting Issues or closure PRs are not required for
+each event. Keep durable detail in one linked task record as defined by the workflow;
+do not duplicate the same evidence across report, handoff, quality and state documents.

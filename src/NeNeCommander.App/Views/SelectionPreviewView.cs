@@ -1,0 +1,58 @@
+using System;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using NeNeCommander.Presentation.WinUI.Selection;
+
+namespace NeNeCommander.App.Views;
+
+// Renders immutable content facts; the shared renderer alone owns its image resource.
+internal sealed class SelectionPreviewView
+{
+    private readonly TextBox _text;
+    private readonly TextBlock _notice;
+    private readonly TextBlock _readNotice;
+    private readonly TextBlock _displayNotice;
+    private readonly ContentControl _imageHost;
+    private readonly ViewTextResources _resources;
+
+    internal SelectionPreviewView(Grid root, ViewTextResources resources, Image image)
+    {
+        _resources = resources;
+        _text = (TextBox)root.FindName("SelectionPreviewText");
+        _notice = (TextBlock)root.FindName("SelectionPreviewNotice");
+        _readNotice = (TextBlock)root.FindName("SelectionPreviewReadNotice");
+        _displayNotice = (TextBlock)root.FindName("SelectionPreviewDisplayNotice");
+        _imageHost = (ContentControl)root.FindName("SelectionPreviewImageHost");
+        image.Stretch = Stretch.Uniform;
+        _imageHost.Content = image;
+    }
+
+    internal bool ContainsFocus(object? focused)
+    {
+        return ReferenceEquals(focused, _text) || ReferenceEquals(focused, _imageHost);
+    }
+
+    internal void Render(SelectionPreviewObservation observation)
+    {
+        SelectionPreviewCaption caption = SelectionPreviewPresenter.Present(observation, _resources.GetString);
+        _notice.Text = caption.Title;
+        _readNotice.Text = caption.ReadNotice;
+        _displayNotice.Text = caption.DisplayNotice;
+        _readNotice.Visibility = caption.ReadNotice.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _displayNotice.Visibility = caption.DisplayNotice.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        string text = observation is SelectionPreviewText ready ? ready.Text.Text : string.Empty;
+        if (!string.Equals(_text.Text, text, StringComparison.Ordinal))
+        {
+            _text.Text = text;
+        }
+        _text.Visibility = observation is SelectionPreviewText ? Visibility.Visible : Visibility.Collapsed;
+        _imageHost.Visibility = observation is SelectionPreviewImage ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    internal void Detach()
+    {
+        _imageHost.Content = null;
+        _text.Text = string.Empty;
+    }
+}

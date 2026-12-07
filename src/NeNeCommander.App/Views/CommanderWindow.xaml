@@ -2272,6 +2272,90 @@
                 </Grid>
             </Border>
         </Grid>
+        <ContentControl x:Name="SelectionPickerOverlay" Grid.RowSpan="3" Canvas.ZIndex="20"
+            Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+            IsTabStop="False" Margin="{StaticResource SpacingWindowOuter}">
+            <ContentControl.Resources>
+                <DataTemplate x:Key="SelectionPickerTemplate">
+                    <Grid x:Name="SelectionPickerRoot" Background="{ThemeResource SmokeFillColorDefaultBrush}">
+                        <Border Background="{StaticResource SurfacePaneBrush}" BorderBrush="{StaticResource FocusRingBrush}"
+                            BorderThickness="{StaticResource BorderOperationBarThickness}" CornerRadius="{StaticResource RadiusPane}"
+                            Padding="{StaticResource SpacingWindowOuter}" TabFocusNavigation="Cycle">
+                            <Grid RowSpacing="{StaticResource SpacingPaneGap}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" /><RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Spacing="{StaticResource SpacingPaneGap}">
+                                    <TextBlock FontWeight="Bold" FontSize="{StaticResource TypographyBodySize}"
+                                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerTitle" />
+                                    <TextBlock x:Name="SelectionPickerSource" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerScope" />
+                                </StackPanel>
+                                <TextBox Grid.Row="1" x:Name="SelectionPickerQuery" AutomationProperties.AutomationId="SelectionPickerQuery"
+                                    views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                                    views:LocalizedText.NameKey="SelectionPickerQuery" views:LocalizedText.PlaceholderKey="SelectionPickerQuery" />
+                                <Grid Grid.Row="2" ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPaneGap}">
+                                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup>
+                                            <VisualState x:Name="SelectionPickerWide">
+                                                <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="{StaticResource DensityBookmarkManagerMaxWidth}" /></VisualState.StateTriggers>
+                                                <VisualState.Setters>
+                                                    <Setter Target="SelectionPickerListRegion.(Grid.RowSpan)" Value="2" />
+                                                    <Setter Target="SelectionPickerListRegion.(Grid.ColumnSpan)" Value="1" />
+                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.Row)" Value="0" />
+                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.RowSpan)" Value="2" />
+                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.Column)" Value="1" />
+                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.ColumnSpan)" Value="1" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Grid x:Name="SelectionPickerListRegion" Grid.ColumnSpan="2">
+                                        <ListView x:Name="SelectionPickerRows" SelectionMode="Single" IsItemClickEnabled="True"
+                                            AutomationProperties.AutomationId="SelectionPickerRows"
+                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerResults">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Path}" /></DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </Grid>
+                                    <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" RowSpacing="{StaticResource SpacingPaneGap}">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                        <TextBlock x:Name="SelectionPickerPath" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <StackPanel Grid.Row="1">
+                                            <TextBlock x:Name="SelectionPreviewNotice" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SelectionPreviewReadNotice" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SelectionPreviewDisplayNotice" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBox Grid.Row="2" x:Name="SelectionPreviewText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                                            ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                            AutomationProperties.AutomationId="SelectionPreviewText" Visibility="Collapsed"
+                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
+                                        <ContentControl Grid.Row="2" x:Name="SelectionPreviewImageHost" IsTabStop="False"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"
+                                            AutomationProperties.AutomationId="SelectionPreviewImage"
+                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerPreview" />
+                                    </Grid>
+                                </Grid>
+                                <StackPanel Grid.Row="3" Spacing="{StaticResource SpacingPaneGap}">
+                                    <TextBlock x:Name="SelectionPickerStatus" TextWrapping="Wrap" />
+                                    <ItemsControl x:Name="SelectionPickerHints" ItemTemplate="{StaticResource KeyHintTemplate}" IsTabStop="False">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingKeyHintGap}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                    <Button x:Name="SelectionPickerCancel" AutomationProperties.AutomationId="SelectionPickerCancel"
+                                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="SelectionPickerCancel" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ContentControl.Resources>
+        </ContentControl>
     </Grid>
     </Grid>
 </Window>

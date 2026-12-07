@@ -12,6 +12,12 @@ authority. This acceptance covers the behavior, storage, command, and navigation
 functional UI structure was reconciled with the Claude Design handoff and accepted by the design
 owner; this does not claim that hide separately approved the generated screen or its visual details.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 NeNe Commander can navigate only through the active pane's provider-neutral directory-read route.

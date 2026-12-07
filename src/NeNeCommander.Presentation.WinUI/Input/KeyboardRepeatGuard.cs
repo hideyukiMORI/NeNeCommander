@@ -34,7 +34,8 @@ internal sealed class KeyboardRepeatGuard
             MappedKeyboardIntent mapped => mapped.Intent == UserIntent.OpenContextMenu ||
                 mapped.Intent == UserIntent.OpenCurrentLocationInOtherPane ||
                 mapped.Intent == UserIntent.SelectAll || mapped.Intent == UserIntent.InvertSelection ||
-                mapped.Intent == UserIntent.OpenPaneFilter || input.Context == KeyboardContext.PaneFilter,
+                mapped.Intent == UserIntent.OpenPaneFilter || mapped.Intent == UserIntent.OpenSelectionPicker ||
+                input.Context == KeyboardContext.PaneFilter || input.Context == KeyboardContext.SelectionPreview,
             KeyboardPassThrough => IsNativeSingleShot(input),
             _ => false
         };

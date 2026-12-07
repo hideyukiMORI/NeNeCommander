@@ -26,4 +26,7 @@ Describe the atomic migration and what obsolete path will be deleted. Give an ex
 
 ## Executable proof
 
-Name the tests, conformance rule, negative fixture, and canonical-gate change.
+Name the affected tests and existing conformance rules, the selected execution scope
+and reusable evidence under ADR-0061/0099. If an executable check changes, name its
+positive/negative proof and canonical-gate wiring. If none changes, say so; a prose
+decision does not require inventing a checker or running unrelated product suites.
