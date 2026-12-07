@@ -17,6 +17,7 @@ internal sealed class SelectionPreviewView
     private readonly ViewTextResources _resources;
     private readonly Grid _root;
     private readonly SelectionPreviewAttachment _attachment;
+    private string _renderedText = string.Empty;
 
     internal SelectionPreviewView(Grid root, ViewTextResources resources, SelectionPreviewAttachment attachment)
     {
@@ -54,9 +55,11 @@ internal sealed class SelectionPreviewView
         _readNotice.Visibility = caption.ReadNotice.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _displayNotice.Visibility = caption.DisplayNotice.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         string text = observation is SelectionPreviewText ready ? ready.Text.Text : string.Empty;
-        if (!string.Equals(_text.Text, text, StringComparison.Ordinal))
+        // WinUI normalizes line endings; compare the last model value to avoid resetting native selection.
+        if (!string.Equals(_renderedText, text, StringComparison.Ordinal))
         {
             _text.Text = text;
+            _renderedText = text;
         }
         _text.Visibility = observation is SelectionPreviewText ? Visibility.Visible : Visibility.Collapsed;
         _imageHost.Visibility = observation is SelectionPreviewImage ? Visibility.Visible : Visibility.Collapsed;
@@ -66,5 +69,6 @@ internal sealed class SelectionPreviewView
     {
         _attachment.Detach(_imageHost);
         _text.Text = string.Empty;
+        _renderedText = string.Empty;
     }
 }

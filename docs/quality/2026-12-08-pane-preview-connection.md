@@ -236,3 +236,91 @@ retains the initial probe preparation; the final probe source adds tooltip/peer 
 including the final XAML. Original native 03 source/build and layout 01 facts are retained.
 A later read-only Git status used the wrong working directory and failed; the corrected
 explicit repository read follows. This was a metadata-discovery error, not a product test.
+
+## Native text retention — December 8, 08:26 onward
+
+hide reaffirmed authorization for all necessary responses during this unit. The selected
+outcome is to preserve native selection and scroll position when the unchanged preview
+is rendered again, and to clear/replace the display when content actually changes.
+SelectionPreviewView remains the single native content owner shared by F3 and F4.
+No reader, parser, resource policy, keyboard route, visual token or dependency changes.
+
+A fresh browser-only Canvas attempt reported `The browser access host is unavailable`
+before creating a usable tab. The artifact remains created/published, with visual review
+unperformed. Local boards depend on the artifact runtime; a partial static HTML rendering
+is not substituted for proof of the published Canvas. No shared-desktop input was used.
+
+`prepare-text.py` copies the already-bound native layout App into `native-text-source`
+and creates a separate D-owned UTF-8 file containing 156,100 UTF-16 units. The real reader
+admits 65,536 units with its character-limit result. The native TextBox and its actual
+ScrollViewer are observed through direct APIs, at the unchanged 1.25 scale and 1200x800
+physical window size. The copied 17 App/resource/inward-DLL inputs match the prior binding
+before the product correction (`text-input-binding.json`). Listing/settings/launcher remain
+scripted. No physical keyboard, clipboard, popup, screen reader or visible-DPI proof is claimed.
+
+Original results remain separate:
+
+- `text-result-01`: 26/30 conditions pass. Both pane and picker lose their 20-unit selection
+  and shift horizontal scroll by 12 native layout units after an unchanged Render.
+- `text-result-02`: 28/32 pass. Added pre-render observations prove that native scrolling
+  itself retains selection. The control has 293 CR and no LF, while the admitted model has
+  293 LF and no CR; raw strings differ although normalized display content is identical.
+  The existing `_text.Text` comparison consequently assigns the same logical text again.
+- The shared view now remembers the last successfully assigned model string. It compares
+  that string before assigning native Text, and clears the reference on detach. Native
+  line-ending normalization no longer triggers an unnecessary setter. This adds no text
+  transformation or second content reader.
+- `text-result-03` proves the corrected pane/picker selection and scroll checks, including
+  unchanged-render retention. Its additional text-to-PNG transition does not complete.
+  The external runner records `timeout-retained` after 49.82 s; a later process result at
+  08:32:03 records a transition TimeoutException and no worker faults. The exact process
+  is absent at 08:32:15. This whole run is not labelled a pass, crash or successful drain.
+  The earlier completed condition facts remain available; the unresolved transition is
+  narrowed into a separate diagnostic instead of replaying all successful conditions.
+
+All three text builds so far and normal `app-build-05` pass with zero warnings/errors.
+The normal App build takes 47.32 s, reusing unchanged inward builds. `text-format-01`
+passes with the known workspace-load warning, without suppression. Original sources are
+saved as `text-probe-01/02/03.cs`, `text-product-before.cs` and `text-fixture-03.cs` in the
+existing task output. `prepare-text-diagnostic.py`, `correct-text-render.py` and
+`prepare-transition.py` retain the exact preparation/correction steps. The fourth probe
+build adds transition-stage/read diagnostics and omits successful scroll-condition replay.
+
+Exact arguments, timestamps and outcomes remain in `text-restore-01.json`,
+`text-build-*.json`, `text-run-*.json`, `app-build-05.json` and `text-format-01.json`:
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 01
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 02
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 03
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.App/Views/SelectionPreviewView.cs --verbosity minimal
+```
+
+The following diagnosis and final source review determine the Draft checkpoint for this correction.
+Unchanged ranking, parser/native decoder and work-owner proof is reused. No full/deep CI,
+unrelated transfer test or additional mutation is selected for this native text setter fix.
+
+The narrowed transition diagnosis completes as `text-result-04` (10/10, process exit 0,
+10.57 s). Its real reader logs text, PNG, then text, and the native surface clears and
+restores the expected body. `text-result-05` restores the original F4/read/scroll/close
+and F3/read/scroll sequence before that transition: 12/12 pass, exit 0, 3.42 s. These
+are distinct diagnostic scopes, not retries relabelling 03. No further product change
+occurred after the model-string comparison correction. Both diagnostic builds pass
+with zero warnings/errors. Their original commands are the same build/probe paths
+above with labels 04 and 05; `prepare-transition-prelude.py` retains the sequence change.
+
+The original 03 timeout's exact cause is not established. Its run overlapped the formatter,
+while 04/05 did not, but that correlation is not a measured cause or a latency guarantee.
+It remains an unresolved native timing observation for whole-feature acceptance. The
+completed 27 condition facts in 03, the separate 04/05 transition results and normal App
+build support saving the narrow correction on the Draft; they are not combined into one
+synthetic complete native run. This does not claim final technical or feature acceptance.
+
+`text-input-binding-final.json` matches all 17 current product/native inputs, including
+the four DLLs from normal App build 05. Only SelectionPreviewView differs from the
+original binding. Source review finds one small framework rendering cache, cleared on
+retirement, with no alternate reader or policy. Preserve all failed/incomplete originals,
+the active worktree and task output. Publication remains Draft #613; no new cleanup is due.
