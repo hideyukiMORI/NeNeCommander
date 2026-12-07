@@ -1,7 +1,7 @@
 # Terminal drain-state migration — December 7, 2026
 
 Issue: [#620](https://github.com/hideyukiMORI/NeNeCommander/issues/620).
-Status: selected technical acceptance complete; normal PR integration and cleanup pending.
+Status: product integrated; evidence retained; closing-document integration and final clean-worktree removal remain.
 
 ## Authorization and scope
 
@@ -122,3 +122,24 @@ No test runner is invoked by these migration commands; behavior evidence is expl
 07's Presentation/App formatting takes10.218/17.031seconds in the formatter's own report;
 outer process timings remain separately recorded.06App metrics takes2.444seconds after the
 2.290second helper build. These are process observations, not product performance claims.
+
+## Integration and retained evidence — December 7, 16:53 JST
+
+[PR621](https://github.com/hideyukiMORI/NeNeCommander/pull/621) is squash-integrated as
+main5796fb1, exactly tree-equal to reviewedeca4699; local main synchronized clean and
+Issue620closed. PR title/body and all22files were read back exactly, with no unresolved
+review threads or failing checks. Normal112conformance/security24/message hooks passed.
+GitHub write integration403 used the existing CLI for the same authorized actions. No
+extra behavior test, full CI or release was run for publication/integration.
+
+Retention18 preserves every1,641raw/generated file (313,508,326bytes) through13checked
+same-volume directory moves under
+D:/NeNeCommander/evidence/terminal-drain-20261207/completed-raw-18.
+Original output and12ignored roots are absent. Preflight records0links,0active task
+executables and0external search build references. Receipt18 maps the original paths;
+all earlier research evidence and failed originals remain in their permanent locations.
+
+Only this four-document completion integration and removal of the clean
+D:/NeNeCommander/worktrees/issue-620 copy remain. The final cleanup receipt under the
+permanent evidence root determines removal after this checkpoint. Preserve product and
+completion branches/commits and all unfinished536work. No cleanup approval hold exists.
