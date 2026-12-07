@@ -147,7 +147,7 @@ public sealed class SelectionObservationTests
         Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
         await context.Dispatcher.UntilAsync(() => context.Host.PreviewFailure is not null);
         _ = Assert.IsInstanceOfType<SelectionPreviewWorkerFailed>(context.Dispatcher.Invoke(context.Host.Observe).Preview);
-        AggregateException failure = await Assert.ThrowsExactlyAsync<AggregateException>(() => context.Dispatcher.CompleteAsync(context.Stop()));
+        AggregateException failure = await SelectionDrainAssertions.ObserveHostAsync(context);
         CollectionAssert.Contains(failure.Flatten().InnerExceptions, original);
         _ = Assert.IsInstanceOfType<SelectionPreviewAbsent>(context.Dispatcher.Invoke(context.Host.Observe).Preview);
     }

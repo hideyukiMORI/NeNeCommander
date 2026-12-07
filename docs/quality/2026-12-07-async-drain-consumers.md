@@ -186,3 +186,42 @@ Earlier research publication139 remains separately held for exact11d3397/body139
 not include this later HEAD. No held Draft push/body update is attempted. Search/design/
 ADR0097, actual window activation, native input and final feature/security adoption remain
 unfinished. Keep all search work/output. No completed-task cleanup or cleanup hold is due.
+
+## Host-dependent presentation completion — December 7, 17:53 JST
+
+Final consumer review finds fourteen additional existing presentation cases that instantiate
+and use the changed host/terminal contract: six query-caption cases, six command-projection
+cases and two live observation cases.185's31cases and209's3render-owner cases did not cover
+these presentation consumers.212 selects only those fourteen; unchanged pure caption/source/
+observation transformations are excluded. The normal185 test DLL and three consumer hashes
+match187 before execution.212 passes13 and fails1, with0skips; the raw failure is retained.
+
+The failed ObserveWhenContentWorkerFailsProjectsDefectWithoutExceptionAsync still expects
+Stop to rethrow AggregateException. That expectation belongs to the superseded contract.
+The one-line correction invokes existing SelectionDrainAssertions.ObserveHostAsync: it verifies
+TaskDefectObserved and actual owner notification before returning those observed exceptions.
+The original identity assertion and post-stop hidden-preview assertion remain unchanged.
+No production code, decoder, UI, dependency or new helper is introduced.
+
+213 checks the changed file in the actual Release test workspace, builds only the owning tests
+with unchanged project references, and reruns only that one corrected case. Format22.483s,
+build10.932s and test2.452s all exit0; build has0warnings/errors,1case passes/0skips, runner421ms.
+The current fourteen therefore comprise13unchanged212successes plus1corrected213success.
+No old exception assertion is weakened into an unobserved success or used as current proof.
+
+```powershell
+dotnet D:/NeNeCommander/worktrees/issue-536-search-design/tests/NeNeCommander.Presentation.WinUI.Tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Presentation.WinUI.Tests.dll --filter 'FullyQualifiedName~SelectionQueryPresenterTests.PresentWhenQueryChanges|FullyQualifiedName~SelectionQueryPresenterTests.PresentWhenWholeQueryRefused|FullyQualifiedName~SelectionCommandProjectionTests|FullyQualifiedName~SelectionObservationTests.ObserveWhen' --report-trx --report-trx-filename selection-presentation-212.trx --results-directory D:/NeNeCommander/outputs/search-preview-20261207/selection-presentation-212
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/run-selection-presentation-213.ps1
+pwsh -NoProfile -File D:/NeNeCommander/evidence/search-preview-20261207/bind-selection-presentation-214.ps1
+```
+
+212's original nonzero test result and exact arguments remain in its plan/stage/raw logs.
+213/214exit0.214 compares2,027engineering inputs with187: only that one test line changes.
+All173handwritten test PDB sources match, five normal production DLL/PDB pairs remain identical,
+and all7normal consumer pairs match. Original/final TRX, final test/source/DLL/PDB are retained
+in D:/NeNeCommander/evidence/search-preview-20261207/selection-presentation-accepted-214;
+original212test source and failure logs remain beside it. Successful185/209/203and unchanged
+pure-projection evidence is reused. No product rebuild, full suite, CI or new native run.
+
+This closes the identified missing presentation dependency proof for the accepted drain
+migration; it does not accept ADR0097, activate search or remove the separate publication hold.

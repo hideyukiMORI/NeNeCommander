@@ -500,3 +500,16 @@ consumer pairs against187, and retains the original TRX. [Render-cycle quality](
 records the command and reuse boundary. Separate research publication remains held; a new
 fixed payload is being prepared because the earlier139request excludes these later commits.
 All unfinished search work and evidence remain retained; no cleanup is due.
+
+## December 7, 17:53 JST — remaining presentation consumers reconciled
+
+Final review identifies14existing host-dependent presentation cases outside185/209.212passes13
+and reproduces1old stop-exception expectation. A one-line test correction uses the existing
+helper to require typed TaskDefectObserved and the actual original owner notification; no
+product changes.213format/build pass0warnings/errors and the corrected1case passes0skips.
+Thirteen unchanged212successes are reused.214binds2,027inputs with one test-line delta,
+173test PDB sources, five unchanged productDLL/PDBpairs and7normal consumers. Raw failure,
+original/final TRX and current source/binary are retained. [Consumer quality](../quality/2026-12-07-async-drain-consumers.md)
+records the exact commands.185/209/203remain valid within their scopes; no broad/native rerun.
+Prepare a fixed updated Draft613payload after local save. Earlier139does not cover this HEAD;
+no external publication, final activation or cleanup is performed.
