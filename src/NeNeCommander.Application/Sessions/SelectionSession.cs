@@ -160,7 +160,7 @@ public sealed class SelectionSession
     internal static UserIntent? AdmitCommand(System.Collections.Generic.IReadOnlyList<CommandCandidate> candidates, UserIntent intent)
     {
         CommandCandidate? candidate = candidates.FirstOrDefault(item => item.Intent == intent);
-        return candidate?.Availability == CommandAvailability.Available ? candidate.Intent : null;
+        return candidate is not null && candidate.Availability == CommandAvailability.Available ? candidate.Intent : null;
     }
     internal SelectionState OpenPicker(SelectionSourceKind kind, SelectionContext context)
     {

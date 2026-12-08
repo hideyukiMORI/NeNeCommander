@@ -64,7 +64,7 @@ public sealed class PreviewImageLeaseContractTests
     [TestMethod]
     public void DisposeWhenCopyCompletedPreservesConsumerBytes()
     {
-        PreviewImageLease lease = PreviewImageLease.Create(Extent(), [1, 2, 3, 4]);
+        using PreviewImageLease lease = PreviewImageLease.Create(Extent(), [1, 2, 3, 4]);
         byte[] destination = new byte[4];
         lease.CopyTo(destination);
 

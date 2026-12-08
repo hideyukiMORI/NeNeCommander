@@ -81,6 +81,7 @@ internal sealed class CommanderSelectionHost
         try
         {
             _lanes.InvalidatePreview();
+            // Retiring the previous publication can reenter Stop before ranking starts.
             if (_stop is not null || !ReferenceEquals(State, open))
             {
                 return null;

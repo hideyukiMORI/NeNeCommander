@@ -42,6 +42,7 @@ internal static class PreviewNativePixels
             throw new InvalidOperationException("Native pixels violate the validated extent.");
         }
 
+        // Only a failed transfer retires here; a successful result must retain its live lease.
         PreviewImageLease? lease = PreviewImageLease.Create(accepted.Extent, pixels);
         try
         {

@@ -27,7 +27,8 @@ internal sealed class WindowsPreviewImageRead
     internal async Task<PreviewDecodeOutcome> RunAsync()
     {
         Task<PreviewDecodeOutcome> decoding = DecodeAsync();
-        await ((Task)decoding).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        Task completion = decoding;
+        await completion.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         Task<OperationCanceledException?> frame = ReleaseAsync(_frame);
         Task<OperationCanceledException?> decoder = ReleaseAsync(_decoder);
         Task<OperationCanceledException?> stream = ReleaseAsync(_stream);

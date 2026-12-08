@@ -526,3 +526,57 @@ At 09:32 JST hide prioritized aligning the Issue/branch/commit/push/PR/merge pol
 and operation with other NeNe repositories. Preserve this corrected Draft unit and
 its outputs; resume unfinished validation after that policy task. No main merge,
 release or completed-task cleanup is claimed.
+
+
+## CodeQL semantic review and narrow corrections — December 8, 10:09 JST
+
+The Git lifecycle task finished as PR #628 / main `6067c43`; normal merge `c7ef98b`
+incorporates its policy into this existing Draft without product changes. Search work
+continues under #536, with integration acceptance still blocked.
+
+The eleven alerts from analysis 2339879707 have now been read against their actual
+owners. The following is semantic review, not a dismissed-alert baseline or a claim
+that another CodeQL run passed. No alert, query, severity or compiler setting changes.
+
+| Alert | Finding and current treatment |
+| --- | --- |
+| 161 | The image-lease test could skip explicit Dispose if CopyTo/assertion throws. Add a using declaration while retaining the explicit early Dispose being tested. |
+| 162/163 | AsyncWorkOwner's second stopped checks follow CompleteRun, which calls disposal/defect callbacks. Existing ordinary/Escape disposal-reentry cases demonstrate Stop can occur there. Retain both guards and clarify their reason in comments. Removing them would reopen admission after Stop. |
+| 164 | InvalidatePreview can dispose a published native presentation and reenter host Stop. The new OpenWhenPreviewRetirementStopsHostRejectsBeforePreparingSourceAsync proves source preparation is refused, all resources retire and finalization runs once. Retain the stopped/exact-state check. This is a counterexample to the condition being constant, not proof that both disjuncts are individually indispensable. |
+| 165 | The null-conditional equality was already false for an absent candidate. State non-null explicitly before reading availability/intent, preserving unavailable and unlisted-command refusal. |
+| 166 | PreviewNativePixels deliberately nulls its provisional lease only after successful result construction. Its finally owns failure cleanup; an ordinary using would dispose the successfully transferred image. Retain the existing transfer and document it. Actual successful pixel-copy/retirement cases verify a live returned lease. |
+| 167 | Preserve the base Task await needed by SuppressThrowing and subsequent fault collection/retirement; use an implicitly converted named Task instead of an explicit cast. Do not apply SuppressThrowing to Task<T>. |
+| 168 | Optional Select suggestion in the compressed-input fixture's suffix allocation loop; no input-bound/resource defect identified. Unchanged, disposition pending. |
+| 169 | Optional Where suggestion in the native source-menu type-pattern loop. The current pattern validates the Tag and binds its typed value together. Unchanged, disposition pending. |
+| 170 | Optional Where suggestion in incremental reference-identity fault deduplication. Preserve progressive deduplication and original order; no lost-fault defect identified. Unchanged, disposition pending. |
+| 171 | Concatenation suggestion in the pre-existing long-path fixture, whose largest selected canonical length is 1,996. No production-path change or unbounded input was identified. Record separately; no unrelated path rewrite or destructive-suite expansion. |
+
+SEC-013 still requires a fix or constitutional decision for retained findings. The
+counterexamples and style observations above are review evidence for that decision,
+not a waiver, suppression or completed security gate. No new accepted rule is inferred.
+The available retained local CodeQL is 2.27.5; CI used 2.27.6. Version discovery only
+ran `codeql.exe version --format=json`; no old-tool analysis substitutes for current CI.
+
+Selected correction proof is 49 distinct passing cases with zero skips: image-lease/
+palette/selection 12 (`codeql-application-tests-01`, 35.18 s), explicit unknown/
+unavailable and accepted-command boundaries 2 (`codeql-command-boundary-tests-01`,
+3.43 s), host/reentry 12 (`codeql-presentation-tests-01`, 17.51 s), and native image/
+original-fault/retirement 23 (`codeql-native-tests-02`, 7.84 s). The last group follows
+its owning Infrastructure build (`codeql-native-build-01`, 4.51 s, zero warnings/errors).
+
+The initial `codeql-native-tests-01` passed 23 cases but used BuildProjectReferences=false
+before that owning source was rebuilt. It is preserved as an old-binary observation and
+is not evidence for the new conversion. The explicit build and 02 result correct this
+specific stale-input problem; this is not a blanket repeat of successful proof. The
+Application run built its production dependency; Presentation production changed only
+comments, and its newly compiled host test uses unchanged executable ownership behavior.
+
+The first targeted formatter (`codeql-format-01`, 14.92 s, process code 2) found LF where
+the repository requires CRLF. Only the seven edited C# files' line endings were corrected;
+`codeql-format-02` passes in 15.91 s with the existing workspace-loading warning. No behavior
+changed during that correction, so successful cases are reused. `git diff --check` passes.
+All exact dotnet argument arrays, start/end/elapsed and exits remain in the named JSON
+receipts and logs under the existing task output; the four successful test TRX files
+retain each case. No full/deep rerun, mutation, physical input or final design proof is
+claimed by this correction. Remaining coverage/security disposition and environmental
+acceptance still keep Draft #613 open.

@@ -93,6 +93,42 @@ public sealed class CommanderSelectionHostTests
         Assert.HasCount(0, context.Defects);
     }
 
+    /// <summary>Retiring a published pane image may close admission before picker source preparation.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
+    public async Task OpenWhenPreviewRetirementStopsHostRejectsBeforePreparingSourceAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        PreviewImageLease? pixels = null;
+        context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out pixels));
+        using SelectionTestImagePresentation presentation = new();
+        context.Renderer.Prepare = _ => Task.FromResult<IPreviewImagePresentation>(presentation);
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Host.CurrentPreview is not null);
+        Task stopping = Task.CompletedTask;
+        presentation.Retired = () => stopping = context.Stop();
+        int labelFactories = 0;
+
+        SelectionPickerOpen? opened = context.Dispatcher.Invoke(() => context.Host.Open(
+            SelectionSourceKind.VisibleItems, _ =>
+            {
+                labelFactories++;
+                return static candidate => Assert.IsInstanceOfType<PaneSelectionCandidate>(candidate).Entry.Name;
+            }));
+        await context.Dispatcher.CompleteAsync(stopping);
+
+        Assert.IsNull(opened);
+        Assert.AreSame(stopping, context.Stop());
+        Assert.AreEqual(0, labelFactories);
+        Assert.AreEqual(1, presentation.Disposals);
+        Assert.AreEqual(1, context.Finalizations);
+        Assert.IsNotNull(pixels);
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => pixels.CopyTo(new byte[4]));
+        Assert.IsNull(context.Host.CurrentPreview);
+        Assert.HasCount(0, context.Defects);
+    }
+
     /// <summary>Proves selected dispatch stays behind an old pane read and consumes one exact candidate.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
