@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, Issue #625. This is the current checkpoint and navigation map.
+Updated: 2026-12-08, Issue #627. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -34,6 +34,12 @@ hide then requested the Canvas consultation procedure in Issue #625. The
 [design handoff](DESIGN_HANDOFF.md#claude-canvas-consultation) owns the interactive,
 skill-enabled route and links the actual proposed Canvas. A successful design
 consultation is separate from final design acceptance and feature integration.
+
+Issue #627 aligns the Git lifecycle with the NeNe family through
+[ADR-0100](adr/0100-guarded-git-lifecycle.md) and the workflow's
+[standard sequence](DEVELOPMENT_WORKFLOW.md#standard-git-lifecycle). Normal integration
+uses the guarded expected-head squash entry. Verification scope/reuse and retained
+branches/commits remain unchanged; search/preview #536 stays unfinished in Draft #613.
 
 ## Product and release boundary
 

@@ -129,6 +129,8 @@ no longer have pending reservations.
 - [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md)
 - [ADR-0099: Complete bounded work with impact-scoped evidence](0099-complete-bounded-work-with-impact-scoped-evidence.md)
 
+- [ADR-0100: Align the Git lifecycle and guard reviewed squash integration](0100-guarded-git-lifecycle.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

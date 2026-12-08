@@ -4,7 +4,7 @@ param(
     [string] $RepositoryRoot = (Split-Path -Parent $PSScriptRoot),
 
     [Parameter()]
-    [ValidateSet('All', 'QLT-015', 'CS-010', 'CS-002', 'CS-023', 'ARC-012')]
+    [ValidateSet('All', 'QLT-015', 'CS-010', 'CS-002', 'CS-023', 'ARC-012', 'GIT-004')]
     [string] $Rule = 'All'
 )
 
@@ -12,6 +12,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = [System.IO.Path]::GetFullPath($RepositoryRoot)
+if ($Rule -eq 'GIT-004') {
+    & pwsh -NoProfile -File (Join-Path $root 'eng/prove-git-lifecycle.ps1')
+    if ($LASTEXITCODE -ne 0) { throw '[GIT-004] Git lifecycle proof failed.' }
+    return
+}
 $tempParent = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
 $proofRoot = Join-Path $tempParent ("NeNeCommander-GateProof-" + [Guid]::NewGuid().ToString('N'))
 $proofRoot = [System.IO.Path]::GetFullPath($proofRoot)
@@ -383,6 +388,10 @@ function Assert-ThemeCatalogProof {
 
 try {
     New-Item -ItemType Directory -Path $proofRoot | Out-Null
+    if ($Rule -eq 'All') {
+        & pwsh -NoProfile -File (Join-Path $root 'eng/prove-git-lifecycle.ps1')
+        if ($LASTEXITCODE -ne 0) { throw '[GIT-004] Git lifecycle proof failed.' }
+    }
     if ($Rule -eq 'All' -or $Rule -eq 'ARC-012') {
         Assert-ThemeCatalogProof
         if ($Rule -eq 'ARC-012') {
