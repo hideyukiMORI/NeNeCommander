@@ -1002,3 +1002,71 @@ unit does not claim complete gap acceptance, a new coverage percentage, CodeQL/m
 physical-input or final-design acceptance. Draft #613 remains blocked. Draft #632's
 inactive security-policy proposal still awaits hide's explicit response; no adoption
 or scanner-state change is attempted. No completed-task cleanup is due.
+
+## Native acquisition/output and metadata refusal — December 8, 12:04 JST
+
+Continue the same measured-gap review with no product or dependency change. First,
+try a managed implementation of the existing generated COM interfaces to observe
+individual ABI calls. native-call-boundaries-before-01 stops before executing tests
+at 11:57:23.487–11:57:27.294 JST (3.806 s) with SYSLIB1097. The required GeneratedComClass
+attributes are confirmed by the [official diagnostic reference](https://learn.microsoft.com/en-us/dotnet/fundamentals/syslib-diagnostics/syslib-cominterfacegenerator).
+Adding those declarations produces SYSLIB1062 in run before-02 at
+11:58:00.512–11:58:04.055 JST (3.543 s): its generated code requires AllowUnsafeBlocks.
+SEC-014 allows that only in Infrastructure.Windows, not its test project. No unsafe
+setting, suppression, native-interface option or security rule is changed. Preserve
+both attempted sources and failures under the existing output, then remove the two
+uncommitted trial files. None of their 13 intended cases executed, and they establish
+no product defect or pass. A future boundary redesign, if necessary, needs a separate
+ADR rather than silently widening SEC-014 for test convenience.
+
+The adopted alternative uses WindowsPreviewNativeApi's existing injection and real
+Windows COM wrappers, so no managed ABI implementation or second decoder is needed:
+
+- WindowsPreviewAcquisitionFailureTests: six cases prove absent stream, successful
+  HRESULT 0/1 without a decoder, failed decoder acquisition with a real provisional
+  wrapper (payload-specific and unknown HRESULTs), and unexpected stream-callback
+  cancellation. They assert original exception/type/HRESULT, stop-before-decoder,
+  and the exact actual-resource retirement sequence. No content can be published.
+- WindowsPreviewDecoderConsistencyTests: four cases substitute a real native stream
+  with different width/height, grayscale pixel format, or an invalid PNG header.
+  The input supplied to the managed validator stays valid. The actual native owner
+  returns ImageMismatch or ImageDecoderRefused and retires its acquired wrappers.
+  This is explicit native-boundary fault injection, not a claim that the normal
+  immutable-byte path substitutes streams or admits grayscale.
+- WindowsPreviewMetadataChangeTests: two cases change only Hidden attributes on
+  the test-owned file during the first actual payload read. Real same-handle facts
+  detect the change before publication. Text and fully decoded image both return
+  IdentityChanged, close the held handle, retain identical file bytes, and retire
+  all three acquired native wrappers for the image. No shared file or OS setting
+  is used; the existing isolated-root harness owns creation and removal.
+
+native-acquisition-failure-tests-01 fails compilation on one unused System.Linq
+import at 11:59:58.697–12:00:02.630 JST (3.932 s), with zero tests executed. Remove only
+that import. Run 02 passes 6/6 at 12:00:15.106–12:00:21.809 JST (6.702 s).
+native-decoder-consistency-tests-01 passes 4/4 at 12:01:52.522–12:01:59.104 JST (6.582 s).
+held-preview-metadata-tests-01 passes 2/2 at 12:02:44.715–12:02:51.699 JST (6.984 s).
+All have zero skips. native-refusal-proof-format-01 passes at
+12:03:43.624–12:03:56.250 JST (12.623 s), with the known workspace warning.
+
+Exact commands, also retained with full argument/time/exit receipts:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewAcquisitionFailureTests --report-trx --report-trx-filename native-acquisition-failure-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewDecoderConsistencyTests --report-trx --report-trx-filename native-decoder-consistency-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewMetadataChangeTests --report-trx --report-trx-filename held-preview-metadata-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewAcquisitionFailureTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewDecoderConsistencyTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewMetadataChangeTests.cs --verbosity minimal
+```
+
+These twelve successes add proof without repeating unchanged successes or inventing
+a whole-layer percentage. The original NativeResultsKeepCallQualifiedRefusals still
+proves accepted/recognized/unknown HRESULT classification for every call kind; the
+new real-initialization case establishes one composed refusal path. Individual
+later-call HRESULT/cancellation injection and malformed frame-wrapper output are
+not claimed executed by that combination. Their residual coverage assessment remains
+separate from the now-proved native dimensions/format/initialization, acquisition,
+retirement and actual metadata-change behavior. Existing exceptional-retirement and
+17 exact-pixel successes remain reusable. Feature acceptance, CodeQL policy decision,
+required mutation/adversarial work, physical input and Canvas/design remain open.
