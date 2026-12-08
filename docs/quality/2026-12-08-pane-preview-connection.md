@@ -1144,3 +1144,55 @@ coverage cutoff, new exclusion, suppression, unsafe setting or security acceptan
 rule is changed. Draft #613, CodeQL proposal #632 and environmental/design limits
 retain their existing status; no merge, release or completed-task cleanup occurs.
 text-display-boundary-format-01: start 12/08/2026 12:13:53, end 12/08/2026 12:14:05, 12.835 s, exit 0.
+
+## Real OS refusal and remaining native gap assessment — December 8, 12:23 JST
+
+WindowsPreviewOperatingSystemFailureTests adds two actual OS-boundary cases. A
+write-only File.OpenHandle causes the real RandomAccess adapter to return typed
+AccessDenied, preserves the sentinel buffer/file and leaves handle ownership with
+its caller. A missing leaf through the real port returns NotFound before any payload
+or decoder callback and does not create the leaf. No ACL, shared fixture, product,
+dependency or native interface changes are needed.
+
+native-os-refusal-tests-01 stops at IDE0230 before execution (12:19:56–12:19:59,
+3.299 s). Change the new fixture's byte literal to a UTF-8 literal. Run 02 executes
+two cases (12:20:14–12:20:21, 6.094 s): missing-leaf passes; the access case reaches
+all refusal/ownership/buffer assertions but its final File.ReadAllText conflicts
+with the fixture's still-open write handle. Explicitly dispose that caller-owned
+handle after asserting IsClosed == false, then verify file contents. Run 03 selects
+only that failed case and passes 1/1, zero skips (12:20:34–12:20:40, 5.980 s).
+The earlier missing-leaf success remains valid. Format 01 passes in 12.046 s with
+the known workspace-loading warning. Full receipts/logs/TRX remain in the task output.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewOperatingSystemFailureTests --report-trx --report-trx-filename native-os-refusal-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~NativeReadAsyncWhenHandleDeniesReadReturnsAccessDeniedAsync --report-trx --report-trx-filename native-os-refusal-tests-03.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewOperatingSystemFailureTests.cs --verbosity minimal
+```
+
+The remaining native gaps are assessed by contract, not percentage:
+
+- Pure parsing cancellation polls occur every 4,096 CRC bytes, 256 text input bytes,
+  bounded chunk/decompression iterations and 16,384 converted pixels. Private buffers
+  and request limits bound work. Mid-loop scheduling is not deterministically injected;
+  entry cancellation and cancellation after actual I/O/native acquisition/retirement
+  prove no canceled publication through the port. This supports cooperative bounded
+  cancellation, not a wall-clock deadline or interruption of a synchronous WIC call.
+- Every Initialize/FrameCount/Frame/Size/PixelFormat/CopyPixels result goes through the
+  same tested call-qualified HRESULT classifier before use. Actual initialization
+  refusal, dimensions/format mismatch and full successful pixel reads are composed
+  proof. Frame-count != 1, successful missing-frame wrappers and later per-call HRESULT
+  failures remain unexecuted native protocol defenses. The fixed PNG decoder consumes
+  validated immutable one-image input, and every acquired wrapper belongs to the same
+  unconditional retirement join. Retain the fail-closed branches and the explicit
+  injection limitation; no redesign or unsafe test setting is justified by a percentage.
+- Read failures use the existing OS classifier and held-resource scope; the new real
+  OS cases complement the already-proved typed refusal, actual metadata change and
+  final publication revalidation. Unexpected defects remain defects, not empty content.
+
+These gap dispositions accept the stated interpreter/reader behavior for the bounded
+trial; they do not discharge security analysis, required mutation/adversarial proof,
+physical input, final design or full feature acceptance. The source-specific action
+review next reuses existing Presentation command/source proofs and examines actual
+bookmark/history navigation gaps. Draft #613 and inactive policy Draft #632 remain
+blocked; no integration, release or completed-task cleanup occurs.
