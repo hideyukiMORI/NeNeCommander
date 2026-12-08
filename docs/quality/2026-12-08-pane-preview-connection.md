@@ -2338,3 +2338,62 @@ Successful unchanged behavioral proof is reused. Existing mutation, native input
 Canvas/design, text03 timing and pending inactive policy #632 blockers remain. This
 unit neither integrates the feature nor accepts the seven existing findings. Retain
 the unfinished worktree and raw output; no completed-task cleanup is due.
+
+## Adopted CodeQL policy and individual dispositions — December 8, 18:58 JST
+
+hide explicitly approved the concrete #632 adoption. That reviewed documentation
+unit is integrated as main a249677; #631 is closed, local main is synchronized and
+its completed worktree/output were cleaned after evidence retention. Permanent
+receipts are D:/NeNeCommander/evidence/issue-631/2026-12-08. The prior automatic
+approval rejection is resolved by this specific authorization, not bypassed.
+
+This Draft incorporates that main through a normal merge. The three documentation
+conflicts are resolved using the adopted ADR-0102 as canonical, retaining the
+connected-trial state and ADR-0097 scope. SEC-008/013 and the release/workflow/index
+migration remain identical in meaning to accepted main. No product, test, dependency,
+query or scanner configuration changes in this continuation.
+
+Review uses analysis 2342316532 at 6c4511690cb64552341b502cb99fbc41217c52c6, its
+unmodified run-03 SARIF and the complete API readback above. The seven retained
+finding sources are unchanged in current HEAD dce63f1. The only C# difference since
+that analyzed revision is the already-recorded purpose comment for alert 172.
+The following are individual nondefect dispositions under ADR-0102, not an analysis
+rerun, alert dismissal, permanent exception or whole-feature acceptance.
+
+| Alert / query / source location | Exact behavior and reviewer conclusion |
+| --- | --- |
+| 162 and 163, cs/constant-condition, AsyncWorkOwner.cs lines 96 and 137 | CompleteRun invokes disposal/defect callbacks while the owner's lock permits same-thread reentry. The ordinary and Escape rows of StartWhenPriorDisposalStopsOwnerRejectsReplacement reach those second checks and call Stop during retirement. They assert refusal, zero replacement calls, one/two exact disposals and drained ownership. Both rows are Passed in codeql-presentation-tests-01.trx. A prior false stopped value is therefore not invariant across the callback. Retain both guards; reviewed nondefects. |
+| 166, cs/missed-using-statement, PreviewNativePixels.cs line 46 | The provisional lease remains locally owned through ContentPreviewContent.Image and PreviewDecodeOutcome.Completed. Only after both constructions succeed is the local set to null, transferring the live lease to the returned result. Failure leaves it non-null for finally disposal. Image only aliases the lease and checks liveness; lease disposal clears the private byte storage. Native pixel/retirement proof establishes a live, exact returned image. An unconditional using would prematurely retire it; the prior catch/rethrow experiment failed CA2000 and was reverted. Construction-failure cleanup is established by this direct control/ownership argument, not by claiming a native wrapper test reached it. Reviewed nondefect. |
+| 168, cs/linq/missed-select, PreviewPngCompressionTests.cs line 27 | This test iterates 17 positive suffix sizes plus 11 fixed boundary sizes, at most 16,385 bytes each, allocates/fills one suffix and immediately asserts malformed compressed-input refusal. It has no external size input or retained sequence of suffix arrays. A Select projection is an optional expression of the same bounded fixture construction; the explicit allocation/fill/assert sequence keeps the corruption case visible and ordered. No safety, resource-bound or readability defect requires that projection. Reviewed nondefect. |
+| 169, cs/linq/missed-where, CommandEntryView.cs line 73 | RenderSourceMenu constructs the four fixed source entries once, then uses one Tag type-pattern read to both validate and capture SelectionPickerOpening before setting its localized text/automation identifier. A foreign Tag is skipped. The loop retains bounded native updates and the captured typed value; a separate Where predicate adds no admission or localization guarantee. The explicit pattern expresses the consumer contract directly. Reviewed nondefect. |
+| 170, cs/linq/missed-where, SelectionWorkFaults.cs line 20 | Add flattens aggregate exceptions and compares each original by reference against the accumulating list before appending it. This preserves distinct exception instances and suppresses repeated references progressively in original iteration order. Consumers use the accumulated originals after retirement; existing lane/ordinary-failure cases assert all original failures survive. A deferred Where could express the same check, but adds no correctness/resource guarantee and hides the relationship between the evolving predicate state and append. The present loop is the intended clear form. Reviewed nondefect. |
+| 171, cs/string-concatenation-in-loop, WindowsTransferPathObservationLongTests.cs line 70 | The private fixture is called only with fixed target lengths 256, 469 and 1,996. Each iteration increases its relative path by 151 characters, so the remaining length strictly decreases; even the largest case needs fewer than 14 appends and retains less than 1,996 characters. It then creates the owned directory and asserts exact canonical length. No untrusted or production-length loop exists here. StringBuilder is an optional optimization at this small bounded setup boundary and would still require materialization for Resolve. No measurement campaign or destructive-suite rerun is justified by this style finding. Reviewed nondefect. |
+
+The original ordinary/Escape and native result-ownership evidence is reused after
+git diff 7f62743 HEAD confirms no changes in the named owners, lease/content/outcome
+types, cleanup/image tests, their owner helper, Directory.Build.props,
+Directory.Packages.props or global.json. The raw TRX explicitly retains both passed
+reentry rows. The failed CA2000 alternative remains a failure. The earlier independent
+ownership review resolved the concrete guard-location and lease-transfer questions;
+these unchanged facts do not need another routine review round. The four style
+findings also match their exact bundled query descriptions; note severity alone
+does not establish any of the conclusions above.
+
+Current recorded counts are raw open 8, reviewed nondefects 7, pending fix/reanalysis
+1 (172), and unresolved reported findings 1. These categories are not eight closed
+alerts. The separate buildless model has 121 compilation notices, 20 affected-file
+diagnostics and 317 extraction messages, with no cs/extraction-error notification;
+none of the eight reported finding files has a compilation diagnostic. This supports
+review of those concrete locations but does not prove all other model boundaries
+fully resolved. Keep that analysis-scope limitation separate from finding disposition.
+
+Select one current-tree CodeQL refresh after the comment correction because the
+EmptyBlock query explicitly observes a comment child. Use the same existing CLI,
+whole checked-out source, canonical build-mode none/obj-only exclusion and complete
+security-and-quality suite, with the existing pinned-SDK references. Freeze the
+committed tree until extraction and analysis finish. Stop after original output,
+source/ref binding and API readback are recorded; preserve any diagnostics/failure
+without manufacturing a successful security result. No product tests, coverage,
+mutation or full/deep workflow are repeated for this comment/document correction.
+Existing mutation, isolated physical input/IME, Canvas/design and text03 timing
+boundaries remain unfinished; Draft #613 stays blocked and no release is attempted.

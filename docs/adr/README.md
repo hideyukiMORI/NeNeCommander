@@ -21,6 +21,10 @@ full-at-Ready, every-main-merge, periodic-deep and repeated unchanged-proof word
 ADR-0101 supersedes their preserved numeric coverage cutoffs with report integrity and reviewed behavioral acceptance; mutation thresholds and all other protected proof remain. Earlier initial-implementation proof lists retain their historical scope; they do not
 request the same whole suites for every later change. The development workflow is the
 single procedure. Applicable safety/behavior contracts and release requirements remain.
+[ADR-0102](0102-evidence-based-codeql-disposition.md) supersedes earlier raw-zero
+CodeQL acceptance wording with successful applicable analysis, complete readback and
+zero unresolved/actionable owned findings. All raw findings remain visible and need
+individual disposition; query/source scope and release freshness are unchanged.
 
 ## Reserved identifiers
 
@@ -132,9 +136,7 @@ current-visible-items connection trial; later source/design expansion remains pr
 
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
-## Proposed decisions
-
-- [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md) — pending review and acceptance; existing zero-open rules remain in force.
+- [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
 
 ## Superseded decisions
 
