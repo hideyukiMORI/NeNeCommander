@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, Issue #627. This is the current checkpoint and navigation map.
+Updated: 2026-12-08, Issue #629. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -40,6 +40,15 @@ Issue #627 aligns the Git lifecycle with the NeNe family through
 [standard sequence](DEVELOPMENT_WORKFLOW.md#standard-git-lifecycle). Normal integration
 uses the guarded expected-head squash entry. Verification scope/reuse and retained
 branches/commits remain unchanged; search/preview #536 stays unfinished in Draft #613.
+
+Issue #629 changes coverage acceptance under
+[ADR-0101](adr/0101-responsibility-based-coverage-review.md): the existing tool validates
+and preserves measurements/gaps; the existing PR review accepts behavior from its
+actual risk and required proof. Package percentage cutoffs are removed. Mutation
+thresholds, exclusions, critical boundaries and manual-only full/deep cadence remain.
+The [task record](quality/2026-12-08-coverage-policy.md) owns implementation evidence.
+The original #536 89.80% failure is retained and this policy does not accept that
+unfinished feature or its native/design limits.
 
 ## Product and release boundary
 
@@ -89,7 +98,7 @@ and [ADR-0099](adr/0099-complete-bounded-work-with-impact-scoped-evidence.md) go
 verification selection and reuse within layers, bounded completion and concise evidence.
 Full/deep workflows are manual-only; documents start no CI or product tests. Keep
 compiler/nullable/analyzer guarantees, one owner/path, dependency direction, typed
-boundaries, destructive safety, positive/negative checker proof and all thresholds.
+boundaries, destructive safety, positive/negative checker proof and protected mutation thresholds. ADR-0101 governs coverage gap review.
 
 CS-013 remains enforced by review and its standalone measurement tool, not a global
 CI gate. Historical census counts and completed refactor plans are not current findings.

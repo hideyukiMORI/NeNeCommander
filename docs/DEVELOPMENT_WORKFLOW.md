@@ -151,11 +151,48 @@ gh workflow run quality.yml --ref <candidate-branch>
 gh workflow run security-deep-review.yml --ref <candidate-branch>
 ```
 
-Choose quality for full validation, or deep review when security/mutation proof is necessary. Deep review already executes `pwsh -NoProfile -File ./eng/check.ps1`; do not run both for the same inputs. Both workflows are manual-only, with no schedule. The default full gate and protected thresholds remain unchanged. Release/environmental proof remains separately applicable.
+Choose quality for full validation, or deep review when security/mutation proof is necessary. Deep review already executes `pwsh -NoProfile -File ./eng/check.ps1`; do not run both for the same inputs. Both workflows are manual-only, with no schedule. The full gate remains the single entry; mutation thresholds remain protected and coverage acceptance follows ADR-0101. Release/environmental proof remains separately applicable.
 
 Before merge, inspect the final diff, the selected evidence and all applicable check failures. Main keeps PR/squash and force-push/deletion protections but does not require an always-present CI status, because documents intentionally have none. A relevant code, test, dependency or tooling input change invalidates the affected proof; a new commit hash, docs-only update, push or merge does not invalidate unchanged proof. Do not rerun a successful suite merely to reproduce it on another machine or at another workflow stage. Record unrelated existing failures separately instead of starting broad retries or unrelated fixes. Never claim skipped/unexecuted tiers passed.
 
 For verification-policy diagnostics, `eng/prove-gates.ps1 -Rule QLT-015` and `eng/prove-security.ps1 -Rule SEC-009` execute only those changed rules' negative fixtures. The default `All` still executes every fixture when the full gate is requested.
+
+## Coverage gap review
+
+ADR-0101 replaces package-wide coverage percentage cutoffs with report integrity and
+reviewed behavioral acceptance. Keep measurement success, test success, assertion
+strength, native proof and integration acceptance distinct. The full gate's successful
+collection is not a completed semantic review.
+
+1. Use the selected owning-layer coverage report or a successful measurement whose
+   relevant inputs are unchanged. Keep the raw report, measured revision and exact
+   command. A focused result is never a synthetic whole-layer percentage. Reports
+   from a failed collection remain partial; retain the original failure.
+2. Inspect gaps for the changed responsibility and directly affected contracts,
+   including uncovered nonbranch lines. Identify actual behavior and consumers;
+   directory membership alone does not establish relevance or independence.
+3. Critical success/refusal/boundary cases require meaningful assertions. This includes
+   applicable destructive consent/identity/containment/verification, untrusted input
+   and resource bounds, ownership, cancellation/stale completion and changed input/
+   focus behavior. Missing required proof blocks acceptance at any percentage.
+4. Explain structurally unreachable defenses using the actual type, invariant or
+   caller restriction and its evidence. Keep useful fail-closed tests; do not create
+   impossible private state or remove safeguards merely to increase coverage.
+5. For other relevant gaps, record the observable behavior, existing proof and why the
+   residual risk is acceptable. Unknown reachability or unexplained relevant gaps
+   remain unresolved. Group locations by the same behavior/invariant rather than
+   maintaining a row or permanent exemption for every branch.
+6. Put the scope, relevant gap dispositions and acceptance in the existing task record,
+   linked from the PR's existing verification/risk fields. Compare relevant source,
+   tests, dependency and tool changes before reusing it. A new percentage alone neither
+   accepts nor rejects a feature; a prior review is not a baseline for changed behavior.
+
+Use the same mechanism for all four layers. Review does not waive failed tests,
+compiler/analyzer rules, mutation thresholds, security findings or native/release
+requirements. No new standing gap registry, reporting Issue or routine independent
+review stage is required. Select additional review only for a concrete unresolved risk.
+Stop when the selected behavior and relevant gaps are resolved; do not pursue 100%
+solely to improve the aggregate figure.
 
 ## Verification units and reuse
 
@@ -205,7 +242,7 @@ test helper or runner can invalidate multiple units; explain the dependency inst
 of assuming either universal reuse or universal rerun.
 
 This is an execution and evidence-selection procedure, not a new gate or an
-implemented mutation checkpoint facility. The canonical commands, protected
+implemented mutation checkpoint facility. The canonical commands, protected mutation
 thresholds and required destructive-boundary proof remain unchanged. Focused
 mutation is diagnostic evidence for its stated scope, not a whole-project score.
 Do not combine incompatible or incomplete mutation reports into synthetic whole

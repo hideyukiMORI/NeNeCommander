@@ -95,7 +95,7 @@ try {
         & dotnet test --solution $solution --configuration Release --no-build --no-restore
         if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
 
-        Write-Host '==> Branch coverage thresholds'
+        Write-Host '==> Branch coverage collection and gap report'
         & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'verify-coverage.ps1') -RepositoryRoot $root
         if ($LASTEXITCODE -ne 0) { throw 'Coverage verification failed.' }
     }
