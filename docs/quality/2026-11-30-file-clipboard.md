@@ -434,3 +434,64 @@ gate, settings or user trial changed. The repository edit remains documents only
 with text/link/diff review and normal Commit checks. No CI or unrelated test/mutation
 tier runs. Retain the unfinished Draft #633 and both dated evidence roots; there is
 no completed-task cleanup.
+
+## Completion and replacement review — December 8, 17:24 JST
+
+Read-only review at current head 0eae374 follows the exact gateway owners and official
+OLE/Shell contracts to make the remaining clipboard decision concrete. This adds no
+production source or test result. The existing boundary proposal now specifies the
+whole-offer completion predicate, one candidate notification sequence and additional
+controlled cases; global clipboard activation remains blocked on isolated proof.
+
+TransferExecution.ExecuteEntryAsync records root and descendant Skip in
+NotTransferred. ExecutePlanAsync can still return Succeeded after those explicit
+choices. MoveOneAsync adds SourceDeleted for the original root only when the resolved
+plan does not retain it; successful atomic moves publish AtomicallyMoved. The current
+ProviderDirectoryRemovalValidation requires the exact selected removal inventory.
+These facts support requiring one terminal effect per offered Move root, as well as
+success/no-skip and the exact retained request/offer association. Neither a count nor
+arbitrary child effects establish whole-offer movement.
+
+The Copy predicate deliberately differs: AddTransferEffects publishes resolved-merge
+Copied/Verified effects on New/Overwrite plan entries, not necessarily on the original
+root. A root-effect requirement would reject legitimate completed merges, including
+empty child work. Use the existing gateway's complete successful no-skip outcome for
+that exact Copy request, without duplicating its receipt validation or claiming that
+all retained artifacts have disappeared. Read the existing
+ProviderDirectoryRemovalValidationTests, GatewaySkippedReceiptTests and
+TransferDirectoryContinuationTests as source evidence for the current contract;
+none is rerun or presented as a new execution result.
+
+The official sources consulted are linked in the proposal: OleSetClipboard,
+OleFlushClipboard, OleIsCurrentClipboard, OleUninitialize, WM_RENDERALLFORMATS,
+Shell data-transfer scenarios and Shell clipboard formats. A
+[July 2025 third-party report](https://stackoverflow.com/questions/79716748/is-windows-explorers-handling-of-delete-on-paste-buggy)
+claims source deletion after reporting PasteSucceeded despite no actual complete
+move. It is an unverified report without an accepted answer, not proof of current
+Explorer behavior. It motivates explicit partial-offer and recreated-source cases,
+without overriding the primary contract or implying that a completed optimized move
+is equivalent to the report's intentionally unmoved fixtures.
+
+The proposed Move sequence first sends PerformedDropEffect=None, then only on an
+accepted first call sends PasteSucceeded=Move. This is one candidate for the controlled
+matrix, not an accepted guarantee: concurrent consumers, a new clipboard publication,
+source recreation, failed or indeterminate callbacks still need actual native proof.
+Claim notification-attempt ownership before calling foreign code; do not retry an
+unknown side effect. The exact transfer outcome remains visible even when notification
+is rejected. The existing source-only ownership precheck does not settle the shutdown
+race; the WM_RENDERALLFORMATS after-open check explains why. No empty/flush/restore,
+clipboard listener, global format registration, native call or desktop input runs.
+
+The selected repository verification is text/local-link/diff review and the normal
+Commit hook. There is no product, mutation, build or CI execution for this document
+refinement. Relevant reads use Get-Content on the exact owner files and rg -n for
+Succeeded, NotTransferred, effect publication and current tests. Two exploratory
+reads use a wrong ADR filename and an unsupported literal Windows wildcard path;
+rg --files and -g locate the intended existing files. Those discovery failures change
+no source. The previous 12-condition apartment and 16-condition held-call results
+remain independent, unchanged evidence; they do not prove these newly specified cases.
+
+The pending 16:18 isolated-Windows question has no answer recorded. Do not infer
+permission from elapsed time or this proposal. Keep Draft #633, its transport ADR,
+actual Explorer/input/design acceptance unfinished. No completed-task cleanup is due. The
+existing output/worktree and raw earlier failures remain retained.

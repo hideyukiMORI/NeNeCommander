@@ -173,3 +173,66 @@ release owner. The present run does not test custom pUnkForRelease or failed Set
 OleIsCurrentClipboard is valid for our own published object only and does not make a
 following flush/clear atomic. No unconditional flush/clear or foreign restoration is
 approved. A safe proposed shutdown contract is still required.
+
+## Completion qualification and notification candidate — December 8
+
+Bind the decision to the exact acquired offer and the final outcome returned by
+its already-admitted gateway request, including every conflict continuation. Do
+not accept an arbitrary outcome with similar paths or reread the global clipboard.
+The following narrows the application predicate; it is not production behavior:
+
+- Refuse whole-offer completion if the outcome is not Succeeded, has a failure or
+  pending continuation/conflicts, or has any NotTransferred entry. Cancellation
+  observed before entering the notification phase also prevents that phase; preserve
+  all actual transfer effects. An already admitted native call still drains.
+- For Move, collect only the source-qualified AtomicallyMoved/SourceDeleted terminal
+  effects. Require exactly one for each original offered root, using the canonical
+  path identity comparer, with no missing, duplicate or foreign terminal source and
+  no SourcePartiallyDeleted effect. Child Copied/Verified effects are not substitute
+  root completion. The gateway keeps all verification/deletion authority.
+- For Copy, use the successful, no-skip outcome of the exact request and existing
+  gateway validation. Do not demand a Copied effect on every root: resolved directory
+  merge publishes Copied/Verified for selected child work, and an empty fully handled
+  merge can legitimately have no such child effects. Preserve provider/artifact facts;
+  this predicate must not introduce a second receipt validator or a cleanup-success claim.
+- Notification attempt ownership is claimed before the first native callback. A
+  rejection, exception or uncertain completion is terminal for that attempt, even
+  if the native call may already have changed the source. Never retry the transfer,
+  perform compensating deletion, or send duplicate completion automatically.
+
+For a qualified Move, the one sequence to evaluate in the isolated compatibility
+run is PerformedDropEffect=None, followed only after successful acceptance by
+PasteSucceeded=Move, on that same retained IDataObject. It never sends
+PerformedDropEffect=Move. For a qualified Copy, the candidate is
+PerformedDropEffect=Copy; no delete-on-paste Move completion is sent. Each SetData
+owns a separate four-byte HGLOBAL medium and follows its actual successful/failed
+ownership result. The source may reject formats; notification failure remains
+separate from the completed gateway effects. These are candidates, not a claim
+that any given Explorer build honors them safely.
+
+Microsoft's [Shell scenario contract](https://learn.microsoft.com/en-us/windows/win32/shell/datascenarios)
+uses None for a target-owned optimized move and distinguishes delete-on-paste
+completion. Its [format contract](https://learn.microsoft.com/en-us/windows/win32/shell/clipboard)
+assigns semantics to each callback. Neither format is a transaction identifier or
+a lock against another consumer. Do not call SetData a display-only/no-effect API:
+foreign code may execute, and the sender cannot enforce its implementation. A
+source pathname can also be recreated between the gateway outcome and callback;
+an extra path-existence precheck would not atomically remove that race.
+
+The controlled matrix must therefore retain the original complete offered set and
+add these explicit cases: partial/all Skip with no whole-offer callback; first-call
+rejection with no second call; lost/uncertain response without retry; another consumer
+interleaved between notifications; original source paths recreated before callback;
+and a newer foreign clipboard publication surviving all old-offer notifications and
+shutdown. Check actual bytes/identities of the task-owned fixtures and sentinel offer,
+not only a cut marker or HRESULT. These cases cannot run on the shared user clipboard.
+
+Shutdown still has an unresolved platform proof. The documented
+[WM_RENDERALLFORMATS rule](https://learn.microsoft.com/en-us/windows/win32/dataxchg/wm-renderallformats)
+checks current ownership after opening the clipboard, because replacement can occur
+before that lock. This is a requirement for that window-message handler, not evidence
+that this proposal can combine OleIsCurrentClipboard and OleFlushClipboard atomically.
+Keep persistence of our own data and preservation of a newer foreign offer in the
+same isolated test. Do not replace the requested behavior with unconditional clearing,
+a second raw-Win32 transport, or a weaker post-exit availability promise to avoid proof.
+No transport ADR is accepted by this refinement.
