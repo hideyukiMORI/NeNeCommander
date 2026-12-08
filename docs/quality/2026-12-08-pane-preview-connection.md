@@ -1840,3 +1840,49 @@ inactive pending the existing explicit approval request. Whole-feature mutation,
 isolated physical keyboard/IME, Canvas visual/design acceptance and the original
 native text-transition timing observation remain separate unfinished boundaries.
 Retain the unfinished worktrees/output; no completed-task cleanup is due.
+## Original-Task native transition diagnosis — December 8, 14:23 JST
+
+Read-only review of the unresolved text03 observation identifies two limits in its
+diagnostics: ProbeIdle observes only the ordinary-pane work owner, not completed
+selection/preview work, and later text04/05 introduced an async reader wrapper while
+adding trace output. Their success does not establish the original timeout's cause.
+No product defect is inferred from either difference alone.
+
+One bounded diagnostic preserves the original directly returned read Task and adds
+observations of that exact Task's status, preview outcome/failure, selected row and
+native image attachment. It uses the saved historical product baseline, not current
+feature acceptance: all 17 App/resource/inward-DLL bindings match the original final
+text record before copying to native-transition-diagnostic-source. Only its two
+probe files change. The earlier source/build/result artifacts are left intact. The
+workload keeps the original F4 long-text/scroll/render/close and F3 text/scroll/render
+prelude, then PNG selection and return to text. Previously successful scroll assertions
+are not replayed as a new suite. No formatter, other build or load generator overlaps.
+
+The plan names the decision and stops after one run, retaining the existing 12-second
+condition watchdog and 45-second external timeout. Restore succeeds in 1.278 s;
+build succeeds in 25.377 s with zero warnings/errors. At 14:22:21.995–14:22:25.979 JST,
+the diagnostic passes 12/12 conditions and exits 0 (3.984 s). All four original read
+Tasks complete; the observed preview reaches image with a connected native source,
+then text with that source removed, and normal cancellation/Stop finishes with no
+worker defects. No keyboard/mouse injection or user-owned trial process is involved.
+
+The direct-return path can therefore complete this sequence in the observed run.
+The original timeout is not reproduced or explained, and remains unresolved for
+whole-feature acceptance. This is not a replacement pass, a causal comparison of
+wrappers, a load experiment or a latency guarantee. Do not keep replaying it merely
+to accumulate successes. No production correction is justified by this observation.
+
+transition-diagnostic-plan-01.json preserves the decision, input correspondence,
+workload and stopping condition. transition-diagnostic-restore/build/run-01 and
+transition-diagnostic-result-01.json plus its trace preserve exact commands, times
+and facts. The native command is:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TransitionDiagnostic.ps1 -Label 01
+```
+
+The existing recorder runs dotnet restore --locked-mode and dotnet build -c Release
+--no-restore for native-transition-diagnostic-source/App/NeNeCommander.App.csproj,
+with EvidenceOutput set to native-transition-diagnostic-build; their JSON receipts
+retain the full argument arrays. No product source, normative rule or integration
+acceptance changes. Retain this diagnostic with the unfinished #536 evidence.
