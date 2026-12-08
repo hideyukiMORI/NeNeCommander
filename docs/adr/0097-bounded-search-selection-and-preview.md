@@ -106,6 +106,18 @@ native accessibility name. No command/focus/read policy changes. The [current ta
 record](../quality/2026-12-08-pane-preview-connection.md) owns the failed/corrected
 geometry facts and their limits. Other unchanged connection proof remains applicable.
 
+## Bounded source heading — December 8, 2026
+
+Native rendering of the narrow connected trial shows that a long source heading
+can consume the text body. Keep this existing heading to one native ellipsized
+line, with its entire Text retained in the tooltip and accessibility name. Put the
+source kind and canonical count/loaded-only/retained qualifiers before the path so
+that an arbitrarily long path cannot displace those qualifiers. The separate
+visible scope description still states names-only, no-recursion and no-content
+search. This changes display wording/geometry only, not capture, ranking, input,
+provider limits, execution, semantic token values or final visual acceptance.
+The current pane connection task record retains original and corrected evidence.
+
 ## Historical prerequisite ledger — December 7, 17:38 JST
 
 Accepted ADR0098/Issue620 supplies the single terminal result. Draft e55e5da reconciles all

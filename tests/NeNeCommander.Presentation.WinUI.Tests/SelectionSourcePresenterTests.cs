@@ -32,7 +32,11 @@ public sealed class SelectionSourcePresenterTests
         string caption = SelectionSourcePresenter.Present(open.Source, pane, catalog.Get);
         Assert.HasCount(1, open.Source.Candidates);
         Assert.Contains(@"C:\source", caption);
-        Assert.Contains(PaneCountsLine.Compose(pane, catalog.Get), caption);
+        string counts = PaneCountsLine.Compose(pane, catalog.Get);
+        Assert.Contains(counts, caption);
+        Assert.IsTrue(caption.IndexOf(counts, StringComparison.Ordinal) <
+            caption.IndexOf(pane.AddressText, StringComparison.Ordinal),
+            "Source qualifiers must precede a path that can be ellipsized.");
         SelectionPickerOpen changed = Assert.IsInstanceOfType<SelectionPickerOpen>(
             fixture.Session.Selection.ChangeSelectionQuery(open, "missing"));
         Assert.AreSame(open.Source, changed.Source);
@@ -67,8 +71,10 @@ public sealed class SelectionSourcePresenterTests
         PanePresentation pane = PaneListingTestContext.Present(open.Source.Left);
         string caption = SelectionSourcePresenter.Present(open.Source, pane, PresentationResourceCatalog.English.Get);
         Assert.Contains("Loaded entries only", caption);
-        Assert.Contains("Current visible items in C:\\partial", caption);
-        Assert.Contains("subfolders are not searched", caption);
+        Assert.Contains("Current visible items.", caption);
+        Assert.Contains(@"C:\partial", caption);
+        Assert.Contains("Names only; no recursive or file-content search",
+            PresentationResourceCatalog.English.Get("SelectionPickerScope"));
         Assert.HasCount(1, open.Source.Candidates);
         Assert.HasCount(1, fixture.Left.Tokens);
     }

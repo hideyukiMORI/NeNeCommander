@@ -1077,7 +1077,7 @@
   <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>搜索来源中有标签过长。未显示结果。</value></data>
   <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>搜索来源的文本总量过大。未显示结果。</value></data>
   <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>搜索词过长。未显示结果。</value></data>
-  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>搜索来源：{0} 中当前显示的项目。{1}。仅搜索显示的项目名称，不搜索子文件夹中的内容。</value></data>
+  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>当前显示的项目。{1}。搜索来源：{0}</value></data>
   <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>搜索来源：命令列表中的 {0:N0} 个候选项。</value></data>
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>搜索来源：{0:N0} 个已保存的书签。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>搜索来源：最近位置的 {0:N0} 条访问记录，包含重复访问。</value></data>

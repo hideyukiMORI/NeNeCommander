@@ -1077,7 +1077,7 @@
   <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>検索元に長すぎるラベルがあります。結果は表示されません。</value></data>
   <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>検索元のテキスト総量が上限を超えています。結果は表示されません。</value></data>
   <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>検索語が長すぎます。結果は表示されません。</value></data>
-  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>検索元: {0} の現在表示中の項目。{1}。表示中の項目名だけを検索します。サブフォルダー内は検索しません。</value></data>
+  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>現在表示中の項目。{1}。検索元: {0}</value></data>
   <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>検索元: コマンド一覧の候補 {0:N0} 件。</value></data>
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>検索元: 保存済みブックマーク {0:N0} 件。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>検索元: 最近使った場所の訪問記録 {0:N0} 件。同じ場所への再訪を含みます。</value></data>

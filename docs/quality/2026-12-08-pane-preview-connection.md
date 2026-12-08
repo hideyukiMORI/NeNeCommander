@@ -415,3 +415,75 @@ no further timing replay was selected. Deep review 47947049265 is still executin
 its main step at 08:56 JST, with no internal completed-unit count available. Physical
 input/IME still awaits an identified isolated environment; Canvas render remains
 unavailable. These limits keep Draft #613 open and the active artifacts retained.
+
+
+## Three-language layout and source heading — December 8, 09:02 onward
+
+The next actual acceptance boundary is native text/limit/close geometry and the
+accessible names in Japanese, English and Simplified Chinese. `prepare-locale.py`
+copies the existing bound text probe and chooses one closed InterfaceLanguage in
+its scripted in-memory settings. The real window-scoped ResourceContext reads the
+shipped PRI; OS language, persisted settings and shared clipboard are untouched.
+Each process owns an offscreen nonactivating 800x600 window at observed scale 1.25.
+The real UTF-8 reader again yields the 65,536-unit character-limit observation.
+
+Original `locale-result-ja/en/zh-01` each records 23/24 successful conditions and
+exit 1, solely because the probe compares `ja-JP`/`en-US`/`zh-Hans` case-sensitively
+against the PRI's `JA-JP`/`EN-US`/`ZH-HANS`. Their actual labels and peer names are
+localized correctly. Preserve these original results. Later probe comparison uses
+OrdinalIgnoreCase; this corrects the language-tag assertion, not product behavior.
+
+The raw rectangles also expose insufficient body space. `prepare-native-capture.py`
+adds only RenderTargetBitmap capture of the probe's own content. The separate
+`locale-result-capture-ja-01` passes 8 conditions and exits 0 in 4.12 s, producing
+782x591 pane/picker images. Visual inspection shows the F4 close control unobscured;
+its oversized text box is clipped by native layout, so box overlap alone is not
+proof of painted overlap. The narrow F3 text body, however, is almost entirely
+clipped after its long source description consumes multiple header lines. These
+are native view renders, not captures of hide's shared desktop or physical-input proof.
+
+The selected correction changes one existing TextBlock to native one-line ellipsis,
+with its full Text bound to the tooltip and retained in the TextBlock peer. Three
+existing source-format resources put source kind and canonical count/loaded-only/
+retained qualifiers before the path. The separate visible scope description keeps
+names-only, no-recursion and no-content-search wording. No source/session/ranking,
+reader, decoder, focus, command, token or dependency mechanism changes. ADR-0097
+records this bounded trial correction without accepting final visual design.
+
+The new count-before-path regression fails in all three locales before correction
+(`source-order-before-01`, 0/3); `source-tests-01` then passes all 13 source-caption
+cases, including filtered, partial, retained and other source kinds, zero skips.
+Normal `app-build-06` passes with zero warnings/errors in 28.50 s; probe build 03
+passes with zero warnings/errors in 27.09 s. Earlier locale builds 01/02 also pass.
+`locale-result-source-ja/en/zh-01` each passes 18/18 and exits 0. The three corrected
+native captures visibly retain the first full text line, all three preview notices
+and Cancel; the source label is ellipsized and its complete tooltip/peer value is
+proved. This remains a compact neutral layout, not final visual acceptance or a
+claim about all window sizes, scales, tooltips, IME or screen-reader speech.
+
+Unchanged F4 locale results are reused. The prior raw F3 geometry is not relabelled
+as the new geometry; the changed source heading's three new cells own that proof.
+`locale-input-binding-final.json` binds the same 17 App/resource/inward-DLL inputs;
+only the XAML and three locale files differ from the previous binding. All original
+sources, failures, captures, traces, exact commands and per-unit timestamps remain
+under the existing task output. The scripts retain preparation and original probe
+sources; no production or user file is used as a generated evidence destination.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionSourcePresenterTests --report-trx --report-trx-filename source-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-locale-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-locale-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-ja-01 -Language ja-JP
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-en-01 -Language en-US
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-zh-01 -Language zh-Hans
+```
+
+Deep review 47947049265 remains live in its main step at 09:18 JST. One attempt to
+read its running job log returns BlobNotFound; subsequent job reads still establish
+in_progress, so it is not restarted or treated as terminal. The pending run binds
+c1e3ca4. This later XAML/resource/test change has its affected App/source-caption/
+native proof above; unchanged C# production, dependency, parser and ownership
+inputs remain reusable. Do not claim the pending whole run passed the changed
+inputs, or restart unchanged full/mutation units solely for this new revision.
+Physical input/IME, Canvas rendering/final acceptance and text03's unexplained
+native timeout remain separate required limits. Preserve the active Draft and outputs.
