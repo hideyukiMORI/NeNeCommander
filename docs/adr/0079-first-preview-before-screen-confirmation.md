@@ -8,6 +8,8 @@ Historical one-release exception: beta.1 was published, and hide reported the #9
 confirmation on 2026-11-19 with the limits in the
 [manual record](../quality/2026-11-19-manual-screen-and-f6-check.md). The pending
 statements below record the original decision; they do not reopen that confirmation.
+Current CodeQL acceptance follows [ADR-0102](0102-evidence-based-codeql-disposition.md);
+the original raw-zero wording below does not override it or alter release freshness.
 
 ## Context
 

@@ -1,6 +1,8 @@
-# Proposed CodeQL acceptance boundary — December 8, 2026
+# CodeQL acceptance boundary — December 8, 2026
 
-Issue: #631. Base: main daf08b4. Status: proposal only; permanent adoption blocked.
+Issue: #631. Base: main daf08b4. Current status: hide explicitly approved PR #632's
+adoption. PR #632 owns current integration and cleanup status. Earlier proposal-only
+statements below record the original attempt and are superseded by the adoption section.
 
 ## Reviewable outcome
 
@@ -60,3 +62,49 @@ that untracked file. A premature publication attempt then pushes only the unchan
 base branch; GitHub refuses PR creation because no commits differ. Neither result
 is claimed as a completed commit or PR. All three proposal files are now normalized
 before staging and the cached whitespace check is selected explicitly.
+
+## Explicit approval and adoption — December 8, 18:43 JST
+
+hide answered "承認！" to the concrete question whether to adopt PR #632's change
+from zero raw detections to successful applicable analysis, complete API readback
+and zero actual defects/unresolved owned findings, with evidenced nondefects kept
+visible. This supplies the specific authorization missing from the original automatic
+approval rejection. The rejection and original failed attempts above remain historical.
+
+The inactive proposal was successfully committed as 434ff611 after the EOF correction:
+normal Commit checks completed at 11:39:40 JST with exit 0, then Draft #632 publication
+was read back at that head. The original proposal-commit-02 and proposal-publication
+receipts remain under D:/NeNeCommander/outputs/codeql-policy-20261208.
+
+The adopted unit aligns ADR-0102, SEC-008/013, ADR-0031 precedence, the publishing
+procedure, development workflow, ADR index and current state. ADR-0079 gains only a
+current-precedence link beside its explicitly historical first-Preview decision.
+Actual defects, unknown findings, missing semantic proof and pending reanalysis remain
+blocking regardless of severity. No executable checker, query, source scope, alert,
+dependency, product code or protected threshold is changed. The prior independent
+review's fixed-pending and all-owned-scope corrections are retained unchanged.
+
+Acceptance is the consistent single documented review path and normal PR integration.
+Select text/link/diff review and normal Commit hooks only. There is no applicable
+product build/test, coverage, mutation or full/deep CI for this documentation change.
+This unit accepts no individual #536 alert, prior failed check, native/design boundary,
+feature integration or release. Those decisions remain in the existing feature record.
+
+Direct final review confirms the adopted wording preserves both earlier independent
+review corrections, accounts for all owned findings and retains unchanged release
+freshness, source/query settings and non-CodeQL protections. No new unresolved policy
+finding requires another independent review. Prior source-ownership review remains
+evidence for its original feature scope only, not acceptance of current alerts.
+
+On December 8 at 18:48:14 JST, the exact command
+pwsh -NoProfile -File D:/NeNeCommander/outputs/codeql-policy-20261208/Review-Adoption.ps1
+passes in 0.219 seconds: nine Markdown files only, 135 local link targets exist, and
+git diff --check origin/main exits 0. Receipt: adoption-review-01.json. Initial
+read-only filename lookups were corrected; two orchestration input errors prevented
+their commands from starting, then were corrected before any mutation/validation.
+These are not product-test failures or evidence of a successful unexecuted check.
+
+The normal commit runs eng/check.ps1 -Mode Commit and validate-commit-message.ps1.
+Its exact timing/log/result, publication, guarded-merge readback and bounded cleanup
+are retained with the same task's receipts and PR #632. No separate closing Issue,
+product-test rerun or unrelated security workflow is selected.

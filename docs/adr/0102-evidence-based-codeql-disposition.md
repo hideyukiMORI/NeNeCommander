@@ -1,11 +1,13 @@
 # ADR-0102: Review nondefect CodeQL findings without hiding analysis
 
-Status: proposed — no policy or integration change is activated by this document
+Status: accepted
 
 Date: 2026-12-08
 
-Issue: #631; originating feature #536. This proposal addresses a concrete acceptance conflict discovered in the
-search/preview candidate; it does not accept that feature or any unresolved finding.
+Issue: #631; originating feature #536. hide explicitly approved adoption on
+2026-12-08 after reviewing PR #632's proposed acceptance boundary. This decision
+addresses the search/preview candidate's concrete acceptance conflict; it does
+not accept that feature or any unresolved finding.
 
 ## Context
 
@@ -29,14 +31,14 @@ Some warnings can contradict established callback/resource contracts:
 
 The [current task record](https://github.com/hideyukiMORI/NeNeCommander/blob/7f62743f608e50d3984fa71a31e9ab36f80906d9/docs/quality/2026-12-08-pane-preview-connection.md#codeql-location-review-and-source-label-reentry--december-8-1125-jst)
 owns the raw analysis, exact source, counterexamples, independent review and rejected
-experiment. Current alerts remain open. This proposal cannot relabel them as closed,
-represent a new analysis, or turn a failed build/deep review into success.
+experiment. Adoption does not close an alert, represent a new analysis, or turn a
+failed build/deep review into success. Individual findings need the review below.
 
 A blind raw-zero requirement can encourage deletion of necessary guards or changes
 that only obscure code from a query. Conversely, treating every warning as optional
-can conceal real defects. The proposed boundary must reject both outcomes.
+can conceal real defects. The acceptance boundary rejects both outcomes.
 
-## Proposed decision
+## Decision
 
 Keep the existing CodeQL configuration, all owned source, security-and-quality suite,
 successful analysis requirement and API alert readback. Accept the selected CodeQL
@@ -80,7 +82,7 @@ reporting Issue. If an upstream analysis fix becomes available, use the existing
 pinned-tool update path and affected proof; no ad hoc alternate scanner substitutes
 for canonical analysis.
 
-If accepted, this decision supersedes only ADR-0031's raw-zero interpretation for
+This decision supersedes only ADR-0031's raw-zero interpretation for
 proved nondefects and the matching release wording. The resulting requirement is
 successful applicable analysis plus zero unresolved/actionable owned findings,
 with every retained raw alert visible and specifically accounted for. Actual defects,
@@ -97,8 +99,8 @@ mutation thresholds and release freshness requirements remain unchanged.
   neither semantic equivalence nor safety.
 - Add a custom analyzer/model or retry unrelated deep suites for each finding:
   increases mechanism and execution scope without proving the disputed behavior.
-- Automatically accept these four alerts from this proposal: the ADR is not yet
-  accepted and the final candidate still needs applicable analysis and disposition.
+- Automatically accept the originating alerts by adopting this ADR: the final
+  candidate still needs applicable analysis and individual dispositions.
 
 ## Consequences
 
@@ -110,21 +112,25 @@ later contradiction. Normal release/native/design acceptance remains separate.
 
 ## Migration and removal
 
-Automatic approval rejected permanent adoption on December 8 because continuing
-development authorization did not explicitly cover this security acceptance change.
-This proposal remains inactive pending hide's specific approval. After that approval
-and normal reviewed ADR acceptance, update SEC-008/013, ADR-0031's precedence note and
-release wording and the existing workflow procedure/index/current-state references atomically to point here. Record reviewed dispositions in the same
-current task evidence and recheck actual selected analysis output. Remove the
-contradictory raw-zero interpretation; do not retain two acceptance routes.
+Automatic approval initially rejected adoption because continuing development
+authorization did not explicitly cover this security acceptance change. hide then
+approved the concrete PR #632 boundary with "承認！" on December 8. The existing
+[task record](../quality/2026-12-08-codeql-policy.md) preserves both events.
 
-Until that acceptance and migration, existing rules control. Draft #613 remains
-blocked. No configuration, rule, alert state or integration acceptance changes with
-this proposed document.
+Adoption aligns SEC-008/013, ADR-0031's precedence, release wording and the existing
+workflow/index/current-state references in one PR. This is the sole current CodeQL
+acceptance path; prior raw-zero wording records its historical decision only.
+Record individual dispositions in the same feature task evidence and inspect its
+actual applicable analysis/readback. The index's ADR-0061/0099 cadence and reuse
+precedence remains in effect.
+
+This policy change accepts no #536 finding, failed check, native/design proof or
+feature integration. It changes no scanner configuration, executable checker or
+alert state. Those separate unfinished boundaries remain explicit in Draft #613.
 
 ## Executable proof
 
-This proposal changes no executable checker and selects text/link/diff review plus
+This adoption changes no executable checker and selects text/link/diff review plus
 the normal Commit checks only. The current security-check/prove-security protection
 of suite, build mode and generated-only exclusion remains unchanged. Existing
 behavioral counterexamples are linked above; no new product run is selected merely
