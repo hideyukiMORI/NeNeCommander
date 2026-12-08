@@ -1070,3 +1070,77 @@ separate from the now-proved native dimensions/format/initialization, acquisitio
 retirement and actual metadata-change behavior. Existing exceptional-retirement and
 17 exact-pixel successes remain reusable. Feature acceptance, CodeQL policy decision,
 required mutation/adversarial work, physical input and Canvas/design remain open.
+
+## PNG termination, pixel order and text display gaps — December 8, 12:14 JST
+
+Resolve the remaining directly observable interpreter gaps in the original filtered
+Infrastructure report; production, shared fixtures and dependency inputs are unchanged.
+This adds 26 cases in three new test files, without collecting a synthetic percentage
+or replaying the 103 original successes and subsequent independent successful units.
+
+PreviewPngTerminationTests proves ten hostile-input outcomes before native acquisition:
+CRC-valid IHDR payload sizes 12/14, repeated header, missing IEND, IEND before IDAT,
+nonempty IEND, one trailing byte, repeated IEND, out-of-range cHRM and valid-but-unadmitted
+chromaticity. The native API fails the test if any resource is acquired or retired.
+PreviewNativePixelConversionTests proves exact BGR/BGRA → RGBA colors/alpha against
+the independent fixture oracle, including packed RGB expansion over its own source
+buffer, and cancellation after copying before image publication. Shape and policy
+come from normal successful PNG validation; no invalid private state is constructed.
+
+PreviewTextDisplayBoundaryTests proves thirteen text outcomes: preserve trailing CR
+at real EOF, defer it at ByteCap, retain neither half of CRLF when the character cap
+is crossed, count lone CR/NEL/U+2028/U+2029 as line breaks, reject DEL/C1 controls even
+beyond the display limit, and preserve Tab. Typed content/end assertions distinguish
+binary classification, complete text and display truncation. The ByteCap case uses
+an actual input-length cap, not inconsistent producer facts.
+
+png-termination-pixel-tests-01 passes 13/13 at 12:08:55.588–12:09:02.657 JST (7.068 s).
+text-display-boundary-tests-01 passes 13/13 at 12:11:56.279–12:12:03.478 JST (7.198 s).
+Both have zero skips. png-termination-pixel-format-01 passes at
+12:09:47.383–12:10:00.210 JST (12.824 s). The text-format receipt below retains its
+exact time and result. Both format checks keep the known workspace warning separate.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewNativePixelConversionTests|FullyQualifiedName~PreviewPngTerminationTests" --report-trx --report-trx-filename png-termination-pixel-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewTextDisplayBoundaryTests --report-trx --report-trx-filename text-display-boundary-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewNativePixelConversionTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngTerminationTests.cs --verbosity minimal
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextDisplayBoundaryTests.cs --verbosity minimal
+```
+
+The same review dispositions group structural gaps by actual producer/consumer:
+
+- PreviewPngCompressedInput's CanSeek/CanWrite and unsupported Length/Position/Flush/
+  Seek/SetLength/Write satisfy Stream's nonseekable read-only shape. Its sole product
+  consumer is ZLibStream in decompression mode; it uses Read/CanRead, not those write
+  or seek operations. Existing byte-preservation, suffix, every-split and incomplete-
+  prefix tests prove the input path. Do not invoke unused throwing overrides merely
+  to turn their nonbranch lines green.
+- PreviewPngMetadata.ValidateBody's default is excluded by Validate → IsKnown and
+  immutable chunk.Type. All six known kinds are explicitly mapped, and actual unknown
+  chunks are already refused. PreviewReadBuffer.Finish's nonterminal alternative is
+  excluded by its sole caller's progress != Continue condition, as recorded above.
+- PreviewTextScalars' unpaired-high/low/incomplete defenses consume only the strict
+  UTF8Encoding/UnicodeEncoding decoders constructed privately by PreviewTextEncoding.
+  Public malformed-byte, incomplete-prefix and scalar-limit tests retain those
+  boundaries. PreviewTextConversion's no-progress guard receives at most 256 input
+  bytes and a 256-char output span from those encodings; scalar output is bounded
+  and a complete scalar fits. No supplied decoder or alternate encoding can enter.
+  Keep these useful fail-closed guards; do not fabricate private decoder state.
+- PreviewNativePixels' extent rejection is excluded by the successfully validated
+  immutable PNG shape and the same request policy. The byte/pixel limits and native
+  size comparison execute before conversion. Its transfer-failure finally remains
+  visible and distinct from the now-proved successful live lease and cancellation.
+  This structural review does not individually resolve CodeQL alert 166.
+
+These are bounded gap dispositions, not complete Infrastructure/feature acceptance.
+Cancellation arriving inside synchronous parsing/CRC/pixel loops, exceptional native
+OS reads and later individual native-call responses still need their final semantic
+assessment alongside the recorded successful refusal/retirement evidence. There is
+no new promise that a synchronous Windows codec call can be interrupted. No global
+coverage cutoff, new exclusion, suppression, unsafe setting or security acceptance
+rule is changed. Draft #613, CodeQL proposal #632 and environmental/design limits
+retain their existing status; no merge, release or completed-task cleanup occurs.
+text-display-boundary-format-01: start 12/08/2026 12:13:53, end 12/08/2026 12:14:05, 12.835 s, exit 0.
