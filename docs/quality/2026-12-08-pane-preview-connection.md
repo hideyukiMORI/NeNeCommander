@@ -487,3 +487,42 @@ inputs remain reusable. Do not claim the pending whole run passed the changed
 inputs, or restart unchanged full/mutation units solely for this new revision.
 Physical input/IME, Canvas rendering/final acceptance and text03's unexplained
 native timeout remain separate required limits. Preserve the active Draft and outputs.
+
+## Whole-feature validation and corrected compatibility tests — December 8, 09:32 JST
+
+The explicitly selected deep review [47947049265](https://github.com/hideyukiMORI/NeNeCommander/actions/runs/47947049265)
+completed with failure. Its canonical run passed conformance, negative gate/security
+proofs, theme parity, locked restore, formatting, Release build and external record
+closure. Tests reported 5,001 total: 4,977 passed, four failed and 20 environmental
+skips. Coverage, dependency audit, repeated adversarial runs and mutation did not run.
+The original full-run failure is retained; no second full gate is dispatched.
+
+All four failed assertions describe the pre-connection shape: the direct window
+AsyncWorkOwner moved into CommanderSelectionComposition; the FileList binding count
+became 61; plain F3/F4 now enter the picker/preview and cancel a pending g chord.
+The tests now protect the one composition/one async owner with no raw Task fields,
+exact mappings, retained Ctrl sorting and NavigationSurface/editor pass-through.
+No production behavior changes. Focused keyboard classes pass 18/18 (14.30 s), and
+the architecture ownership test passes 1/1 (27.41 s), zero skips. Locked architecture
+restore passes (3.95 s); targeted whitespace passes (16.48 s) with the known design-time
+workspace warning. Successful unaffected tests and gate units remain reusable.
+
+Exact commands, arguments, start/end/elapsed values and exits are in
+`stale-keyboard-tests-01.json`, `stale-architecture-restore-01.json`,
+`stale-architecture-tests-01.json` and `stale-tests-format-01.json`, with their logs
+and TRX under the existing D task output. The commands use the existing recorded
+runner, `dotnet test --project <owning test project> -c Release --no-restore
+-p:BuildProjectReferences=false -- --filter <three Keyboard classes or
+AsyncLifecycleOwnershipTests>`, and targeted `dotnet format whitespace`.
+
+CodeQL completed successfully as an analysis, but API readback reports 11 open
+findings (six warnings and five notes; no reported security severity). Raw job log,
+deep-review report, analysis metadata and alerts are retained in
+`deep-review-47947049265`. Their semantic review is unfinished; analysis success does
+not clear findings or establish acceptance. Native physical-key/IME isolation,
+Canvas render acceptance and the earlier unexplained text03 timeout also remain.
+
+At 09:32 JST hide prioritized aligning the Issue/branch/commit/push/PR/merge policy
+and operation with other NeNe repositories. Preserve this corrected Draft unit and
+its outputs; resume unfinished validation after that policy task. No main merge,
+release or completed-task cleanup is claimed.
