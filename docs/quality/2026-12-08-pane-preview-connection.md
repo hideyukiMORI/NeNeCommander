@@ -648,3 +648,107 @@ Final `coverage-preview-contract-03` recompiles the corrected typed fixtures and
 it is a Preview-namespace diagnostic, not the protected whole-Application percentage.
 Final targeted whitespace (`preview-contract-format-03`, 15.41 s) passes. No further
 production/helper change is made after those results.
+
+## Coverage-policy consultation requested by hide (December 8, 10:30 JST)
+
+hide requested an expert-persona review of the policy behind 1,738 passing
+Application tests with 89.80% branch coverage. This is an advisory review, not
+acceptance of a lower threshold or an amendment to QLT-008/TST-009. The independent
+QA/test-design reviewer read the rules, checker and representative source without
+editing files or running tests. The current agent independently compared the same
+contracts and primary testing guidance.
+
+Both assessments recommend reconsidering a mechanical whole-layer 100% requirement,
+while retaining this candidate's unaccepted coverage result. The measured run took
+9.204 seconds; its immediate problem is not machine execution time. The tradeoff is
+whether every final branch warrants a durable test, particularly where a closed type
+or immutable identity already prevents the state. Coverage measures execution rather
+than assertion strength, interleaving combinations or physical native input.
+
+The actual gaps are mixed. Foreign/stale pane receipts, ranking cancellation/resource
+limits, malformed text and read/display count compatibility need meaningful owning
+behavior proof. The newly added Preview contracts are useful. The unknown ReadEnd
+case cannot be constructed by ordinary non-friend external code; its existing trusted
+friend fail-closed test still has value and is not recommended for deletion. History
+identity after exact immutable pane identity is a candidate for a reachability review,
+not an established unreachable branch or permission to remove a guard.
+
+The recommended policy direction is responsibility-based acceptance: prove all
+reachable critical success/refusal/boundary decisions; allow explicit compiler or
+invariant evidence for genuinely unreachable defenses; review remaining ordinary
+connection/presentation gaps against their actual risk. Keep raw coverage visible.
+A universal replacement percentage of 90% or 95% is not justified by this observation.
+A separate ADR must define any new acceptance mechanism and its positive/negative
+checker proof before an executable policy change. Existing destructive safety,
+resource/input bounds, ownership, cancellation and assertion-strength proof remain.
+
+Sources checked directly: [Google Testing Blog, Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) and
+[Martin Fowler, Test Coverage](https://martinfowler.com/bliki/TestCoverage.html).
+The first source's universal-number warning and the second's use of coverage to locate
+missing tests support the advice; neither establishes this repository's safe percentage.
+
+No gate, exclusion, threshold, product source or acceptance state changed for this
+consultation, and no product tests ran. The 89.80% figure belongs to revision 5471bb0;
+whole-Application coverage after the additional contract tests is not yet measured.
+The two pending Application authority/cancellation test files predate the consultation;
+selection-authority-tests-02 passed 14/14 in 5.84 seconds, with its original failed
+compilation attempt retained. They remain uncommitted pending the normal bounded
+verification and record update. The Draft remains blocked from integration.
+
+## Applied policy and Application authority/cancellation unit — December 8, 11:10 JST
+
+hide's subsequent instruction, "最適な運用条件に整えて", activates the reviewed
+coverage model through Issue #629 / PR #630 and accepted ADR-0101. Main daf08b4 is
+integrated into this Draft as 9ca442e. The earlier advisory-only consultation and
+100% cutoff failure retain their original dates; current acceptance follows the
+workflow's coverage gap review. No old result is relabeled and this policy does not
+accept the unfinished feature. The policy's own task record and Issue completion
+own its 48 tooling proofs, review, integration and completed cleanup.
+
+This bounded unit adds PanePreviewAuthorityTests and SelectionCancellationContractTests
+at the Application owner. The outcome is direct proof that ordinary preview follows
+only the focused visible entry under exact pane/input authority, and cancellation
+retains its source/action until the exact completion while Stop is permanent. It adds
+no production path, provider access, decoder, limit, dispatch or native behavior.
+
+| Responsibility | Evidence and acceptance |
+|---|---|
+| Capture focused entry without affecting marks or reading content | Focus/mark movement, empty/unlisted pane and active-side cases assert exact entry, unchanged pane references and no operation calls. |
+| Reject obsolete/foreign pane observations | Foreign commander, changed side/either pane, focus revision and help/adjustment/locations/palette/filter input owners reject old/new capture. A trusted malformed receipt also fails closed at the existing internal boundary. |
+| Own picker cancellation until its exact completion | Escape retains source, rejects copied/stale completion, blocks underlying pane input and restores focus only while that source remains current. |
+| Prevent retired action/owner reuse | Cancelled completion dispatches nothing, duplicate completion does not revive it, stale cancellation cannot close a replacement and Stop permanently rejects later admission. |
+
+The original selection-authority-tests-01 fails compilation on fixture expectations
+and unused symbols, before tests run; it remains in the output record. The corrected
+selection-authority-tests-02 passes 14/14, zero skips, at 10:30:21.524–10:30:27.367 JST
+(5.839 s). Exact command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PanePreviewAuthorityTests|FullyQualifiedName~SelectionCancellationContractTests" --report-trx --report-trx-filename selection-authority-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+The tested input was fc896e1 plus these two files. The only later committed change
+through 9ca442e imports policy/tools; the product/dependency diff is empty and the two
+local files remain unchanged. Reuse that test result rather than running it again for
+the policy merge. The new tests exercise actual public owner transitions; they do not
+call compile-time structural members or create uninitialized private state.
+
+The selected format command passes at 11:09:13.212–11:09:27.170 JST (13.955 s):
+
+```powershell
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PanePreviewAuthorityTests.cs tests/NeNeCommander.Application.Tests/SelectionCancellationContractTests.cs --verbosity minimal
+```
+
+It retains the known workspace-loading warning with exit 0; no file changes. Commands,
+raw logs, start/end/duration JSON and TRX remain under the existing pane-preview output.
+The current agent reviewed the exact tests against CommanderSelectionCommands,
+PanePreviewReceipt, SelectionSession and CommanderSession completion. No product or
+shared test helper changed, and the successful Preview/parser/lifecycle evidence is
+not rerun for these added owner assertions. Normal Commit checks remain required.
+
+This accepts only the named authority/cancellation test unit. It neither establishes a
+new whole-Application percentage nor closes ranking-session publication, remaining
+security/CodeQL/mutation, physical input/IME, Canvas or the original native timeout.
+The next actual gap is SelectionRankingSession's conversion of pipeline completion,
+limits and cancellation into the exact query-owned public result; pipeline ranking/
+preparation behavior already has owning tests and should be reused where unchanged.
