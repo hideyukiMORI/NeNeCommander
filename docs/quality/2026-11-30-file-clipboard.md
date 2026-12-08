@@ -1,8 +1,9 @@
 # File clipboard investigation — November 30, 2026
 
-Status: investigation/proposed design only. No product implementation or clipboard
-mutation has run. Issue #561 follows the basic-operation tracker #564. The current
-#560 directory-merge acceptance continues independently in its existing worktree.
+Status: investigation/proposed design only; resumed December 8, 2026. No product
+implementation or clipboard mutation has run. Issue #561 follows the basic-operation
+tracker #564. The dated sections preserve their original facts; the December 8
+continuation below owns the current checkpoint. #560 is now integrated on main.
 
 ## Scope and current facts
 
@@ -226,3 +227,127 @@ structured command/argument arrays separately. Actual executions, logs and exits
 unchanged, so no diagnostic is rerun. Text review17 first found one trailing blank
 line; CRLF/EOF-only normalization then passes diff-check. Local documentation commit
 eab9fd6 passes normal commit hooks (112rules/security24), without product tests or CI.
+
+## Source-generated COM apartment proof — December 8, 16:05 JST
+
+hide's current continuous-milestone instruction remains active. Search/preview
+#536 is saved independently on Draft #613; this clipboard work changes none of its
+source or evidence. Live Issue #561 still requests file-list Ctrl+C/X/V, Explorer
+copy/cut/paste in both directions, clear conflict/cancellation/failure outcomes and
+unchanged text editing. No GitHub milestone is assigned. The actual #560 directory
+merge is now accepted on main; its old pending state above is historical.
+
+The existing clean feat/561-file-clipboard tree was reconciled with accepted main
+daf08b4 through normal merge 600d7b3, without conflicts or product tests merely for
+base movement. The original branch contains four research documents and no product
+implementation. Current AGENTS/state/workflow, ownership/input/security and coding
+contracts govern the continuation. The old design-service quota is a November 30
+observation, not evidence of today's availability or permission to bypass a denial.
+
+### Decision and exact scope
+
+The next useful decision was whether the existing source-generated COM mechanism
+can support a dedicated STA IDataObject owner, instead of assuming that creating a
+managed object on an STA establishes callback affinity. The existing short-lived
+WindowsShellIoScheduler has no persistent message pump and is not extended by this
+experiment. One standalone, offline .NET diagnostic creates an owned source STA
+with a native message loop and a separate client STA. It marshals the IDataObject
+through CoMarshalInterThreadInterfaceInStream/CoGetInterfaceAndReleaseStream, then
+calls the real native vtable. It does not unwrap the object into a direct managed
+call. The declared IID and all nine method slots preserve the IDataObject ABI.
+
+The workload is two invented Unicode paths in one canonical 20-byte DROPFILES
+payload and two synthetic four-byte advisory values. The advisory format number
+is diagnostic-only; no Shell communication format is registered. The source owns
+an immutable byte copy; GetData creates a separate HGLOBAL for each successful
+request. The client releases returned media through ReleaseStgMedium. Successful
+SetData with fRelease=false borrows the caller's medium, while fRelease=true takes
+and releases it. All COM initialization, native references and the message pump
+remain within this one process. A task-owned WM_QUIT ends only its source thread.
+
+No global clipboard API, file lookup, Shell transfer, Explorer process, shared
+window-station change or desktop input is present. OLE initialization and normal
+COM marshaling do not establish clipboard publication/acquisition proof. This is
+a diagnostic outside the repository, not a second product transport or new dependency.
+
+### Original commands and results
+
+All artifacts are retained under D:/NeNeCommander/outputs/file-clipboard-20261208.
+The plan was written before execution; its stopping condition is one completed
+characterization or a concrete failure, not an open-ended runtime campaign.
+
+```powershell
+dotnet restore apartment-source-01/ApartmentProbe.csproj --configfile NuGet.Config
+dotnet build apartment-source-01/ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet apartment-source-01/bin/Release/net10.0/ApartmentProbe.dll apartment-result-01.json
+```
+
+The working directory for these exact commands is that output root. The recorder
+retains each command's argument array, start/end times, elapsed duration and exit.
+NuGet.Config has no package source; the pinned SDK/BCL need no new dependency.
+
+| Selected unit | Original result |
+| --- | --- |
+| Offline restore 01 | Exit 0; 1.895 s. |
+| Release build 01 | Exit 0, zero warnings/errors; 4.930 s. |
+| Native apartment run 01 | Twelve recorded conditions, no failure, exit 0; 16:05:43.998–16:05:44.308 JST, 0.305 s. |
+
+Three GetData and two SetData callbacks all execute on source thread 42300 while
+the client is thread 9564. IAgileObject and IMarshal queries both return E_NOINTERFACE
+(0x80004002); standard cross-apartment marshaling still succeeds. These are direct
+observations of this generated object/runtime, not a claim that every managed COM
+object has the same affinity. The two simultaneous returned media are distinct,
+contain the exact expected bytes and remain independent when the first is released.
+A later fresh read succeeds. Unsupported text format is refused. The borrowed
+advisory remains readable by its caller; the exact object records values [1, 2].
+Both apartments uninitialize after their owned client/reference/media cleanup.
+No COM-reference leak census, pUnkForRelease override, failed SetData ownership,
+concurrent foreign process or hanging/reentrant RPC is claimed by this run.
+
+apartment-plan-01, apartment-restore/build/run-01, the full logs and result JSON,
+original source and apartment-input-binding-01 retain the evidence. The last file
+binds only the diagnostic source/project/configuration, built DLL and result bytes;
+it is not a repository-wide fingerprint. No failed runtime attempt is omitted.
+A later exploratory rg call with a Windows wildcard in a literal path is rejected
+before reading product code; subsequent source discovery must use rg --files or
+--glob. This is a discovery error, not a product failure.
+
+### Consequence and remaining acceptance
+
+The source-generated IDataObject plus a dedicated pumping STA is now the single
+candidate for the next OLE lifetime proposal. This resolves the concrete callback-
+affinity feasibility question and stops this experiment. It does not accept an ADR,
+activate a port, add Ctrl+C/X/V, or establish Explorer compatibility. No concurrent
+WinRT/raw-Win32 implementation is started. The existing gateway remains the only
+filesystem-effect path and DualPaneSession retains transfer admission/lifetime.
+
+The [STA contract](https://learn.microsoft.com/en-us/windows/win32/com/single-threaded-apartments)
+requires message dispatch and marshaled cross-apartment pointers. The
+[SetData contract](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-setdata)
+transfers medium ownership only after successful reception with fRelease=true.
+[ReleaseStgMedium](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-releasestgmedium)
+must honor the returned medium/release owner; freeing every HGLOBAL directly is
+not equivalent. These requirements inform the remaining negative/lifetime proof.
+
+Keep three unresolved decisions explicit before product activation: native offered-
+object replacement and shutdown without clearing/flushing foreign content; retained
+ownership and drain when foreign RPC is still executing; and the exact source-
+qualified completion policy, including partial moves, rejected notifications and
+concurrent consumers. The documented OleIsCurrentClipboard check is a source-only
+observation, not an atomic claim-and-flush or an import identity check. A completed
+memory-only call does not establish safe teardown during a live foreign call.
+
+Shell's documented optimized-move sequence avoids PerformedDropEffect=Move and
+uses the exact acquired object's completion channel. It does not allow this app to
+turn a foreign callback into DeleteRequest or to infer complete movement from a
+Succeeded enum with Skip. External object behavior is not controlled by our sender;
+protocol-value safety and actual Explorer behavior remain separate proof claims.
+
+The native isolation failures from November 30 remain unchanged. Do not remove
+CREATE_ONLY, reuse that station, access/restore the user clipboard or infer new
+permission for shared-desktop input. Native/global clipboard and Explorer proof
+need an isolated environment or separately authorized controlled acceptance. Final
+input/design proof and the accepted transport/lifetime ADR are still outstanding.
+Only these research documents change; text/link/diff review and normal Commit
+checks are selected, with no product suite, coverage, mutation or CI. Retain the
+unfinished worktree, prior failures and new raw evidence; no cleanup is due.

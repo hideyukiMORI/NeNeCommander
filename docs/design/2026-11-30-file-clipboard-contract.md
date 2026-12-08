@@ -2,7 +2,7 @@
 
 Status: investigation proposal, not an accepted ADR or visual handoff.
 Issue: [#561](https://github.com/hideyukiMORI/NeNeCommander/issues/561).
-Depends on the accepted result and integration of #560's directory-merge contract.
+Resumed December 8 after #560's directory-merge contract was integrated on main.
 No production implementation, Explorer compatibility or new authorization is claimed.
 
 ## Invariant and existing owners
@@ -131,7 +131,38 @@ flush/clear, or restore a previously saved foreign clipboard as cleanup.
 7. Select coverage/mutation/security/conformance and composition from the changed
    owners and actual consumers under ADR-0061. Reuse unaffected successful evidence.
 
-The current environment cannot create the proposed new isolated window station with
-its token, and Claude consultation is usage-limited. These are separate unresolved
-proof/design conditions. Neither justifies touching the user's clipboard, weakening
-CREATE_ONLY, bypassing review, or claiming the feature complete.
+The November 30 environment could not create the proposed new isolated window
+station with its token. Its design-service quota result is historical, not a current
+availability finding. Native isolation and design acceptance remain separate unresolved
+conditions. Neither justifies touching the user's clipboard, weakening CREATE_ONLY,
+bypassing review, or claiming the feature complete.
+
+## December 8 candidate refinement
+
+The [current task evidence](../quality/2026-11-30-file-clipboard.md#source-generated-com-apartment-proof--december-8-1605-jst)
+resolves one feasibility question: an actual generated IDataObject, marshaled through
+a COM stream to a second STA, receives all observed GetData/SetData callbacks on its
+creating, pumping STA. Independent returned HGLOBALs and successful borrowed/owned
+SetData media survive the native calls and normal release. This is memory-only,
+same-process evidence; the diagnostic never calls the global clipboard APIs.
+
+Use this one OLE candidate for the next lifetime proposal: Infrastructure owns a
+clipboard-specific STA/message loop and its native objects/media; application state
+never escapes into callbacks. A callback returns bounded captured data or records
+an exact-publication advisory. It cannot perform file I/O, mutate pane/transfer state,
+wait synchronously for the UI, or create source-deletion authority. The current
+short-lived Shell scheduler remains unchanged. Do not start a parallel transport.
+
+Still resolve and prove the publication/foreign-replacement/shutdown sequence, live
+foreign-call cancellation/drain, and complete-outcome notification before accepting
+the ADR or activating production. Cancellation can retire an application's intent;
+it does not prove a synchronous foreign COM call has stopped. Keep the call and any
+late object/media owned until completion, without tearing down its apartment or
+publishing its stale result. A bounded stop claim needs additional evidence.
+
+For a successful SetData only, fRelease decides borrowed versus transferred ownership;
+a failed call leaves the caller responsible. GetData release must respect STGMEDIUM's
+release owner. The present run does not test custom pUnkForRelease or failed SetData.
+OleIsCurrentClipboard is valid for our own published object only and does not make a
+following flush/clear atomic. No unconditional flush/clear or foreign restoration is
+approved. A safe proposed shutdown contract is still required.

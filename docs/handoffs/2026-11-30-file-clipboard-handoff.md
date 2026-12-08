@@ -1,6 +1,6 @@
 # File clipboard investigation handoff — November 30, 2026
 
-Status: investigation only; overall milestone development remains active under hide's
+Status: historical November 30 handoff; see the current checkpoint below. Investigation only; overall milestone development remains active under hide's
 continuous instruction. No clipboard product implementation or visual decision exists.
 
 Worktree D:/NeNeCommander/worktrees/issue-561-clipboard, branch feat/561-file-clipboard,
@@ -54,3 +54,22 @@ source retention; transport/apartment/stop/live Explorer proof remains unresolve
 Reconciliation20corrects only joined display-command metadata for13/14by supplying
 structured arguments. Original results remain. Local docs checkpoint eab9fd6 uses
 normal hooks; later proposal/record additions await the next documentation commit.
+
+## Current checkpoint — December 8, 2026
+
+The existing branch now includes accepted main daf08b4 through merge 600d7b3.
+#560 is integrated; the original requirement to wait for it is complete. No product
+clipboard implementation exists. Continue from the single
+[task record](../quality/2026-11-30-file-clipboard.md#source-generated-com-apartment-proof--december-8-1605-jst)
+and its refined boundary proposal. The old Claude quota is historical.
+
+A bounded source-generated IDataObject/owned-STA memory experiment passes twelve
+conditions with all five observed callbacks on the source STA and normal process
+exit. Source, commands, bytes and results remain under
+D:/NeNeCommander/outputs/file-clipboard-20261208. It narrows the next proposal to
+one OLE lifetime candidate, without global clipboard, Explorer or user-input proof.
+Do not rerun it simply for a new commit or handoff. The next required work is the
+unresolved shutdown/replacement, live-call ownership and notification contract
+before an accepted ADR and product activation. Preserve the earlier native-isolation
+failures and their restrictions. Keep both dated output roots and the unfinished
+worktree; no completed-task cleanup is due.
