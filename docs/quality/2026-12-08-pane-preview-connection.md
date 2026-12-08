@@ -580,3 +580,71 @@ receipts and logs under the existing task output; the four successful test TRX f
 retain each case. No full/deep rerun, mutation, physical input or final design proof is
 claimed by this correction. Remaining coverage/security disposition and environmental
 acceptance still keep Draft #613 open.
+
+
+## Normal preview contract proof and first coverage result — December 8, 10:21 JST
+
+Correction `5471bb0` is pushed on the existing Draft after the normal hook passes 112
+rules and 28 threat mappings. The explicitly selected Application coverage unit then
+runs 1,738 tests successfully with zero skips, but the protected package branch rate
+is 0.8980244044160371, below 1.0. Test-process success does not make that coverage pass.
+`coverage-application-01` (9.20 s), its XML/TRX and `application-01-summary.json` preserve
+this original failure. The summary binds the tested revision and missing lines. The
+misses belong to the new selection/search/preview contract, not an old transfer suite.
+
+The next bounded unit ports the meaningful public preview-contract cases from the
+retained December 3 observation/outcome/text evidence into ordinary MSTest. It adds six
+test/helper files, with no production, policy, default or decoder change. Its acceptance
+is exact numeric admission, EOF/probe counts, retained policy, strict scalar/control
+text, byte/display/line compatibility, closed interpretation/read-end combinations,
+and provisional image ownership on rejected transfer. The original twelve impossible
+text facts remain separate readable cases. The existing ThreatId ADV-027 mapping now
+names the public content-contract proof as well as the decoder/adapter proof.
+
+Original `preview-contract-tests-01` stops at IDE0048 on a test constant (3.25 s); the
+required parentheses fix that test expression. Run 02 compiles but records 102 passes
+and three failures (7.31 s): isolated surrogate strings in DataRow metadata arrive as
+replacement text, so they are not the intended malformed UTF-16 input. The corrected
+three cases build their exact code units at runtime and assert the first unit before
+calling the public factory. `preview-scalar-tests-03` passes 3/3 (7.01 s). No production
+text parser is changed to accommodate the incorrect fixture; both originals remain.
+
+The first targeted coverage run, `coverage-preview-contract-01`, passes 112/112 in
+5.15 s. All measured Preview classes except ContentPreviewObservation have branch rate
+1.0; Observation is 11/12 branches. Its missing defense is the impossible trusted-friend
+read-end case. Following the existing Unsupported* test pattern, a test-only derived
+case proves this fails closed with InvalidOperationException. No external derivation or
+new production variant is enabled. The affected observation unit alone then passes
+19/19 and 12/12 branches in `coverage-preview-observation-02` (8.94 s). The other Preview
+units' production/test inputs are unchanged and their successful results are reused.
+These per-unit results do not create a synthetic whole-Application coverage percentage.
+
+Targeted whitespace passes on the first five files (`preview-contract-format-01`,
+15.31 s), then the two files touched by the final observation case
+(`preview-observation-format-02`, 15.21 s); both retain the known workspace warning.
+`git diff --check` passes. The named JSON files retain complete dotnet commands,
+arguments, start/end/duration and original exits, with XML and TRX beside them. Coverage
+uses the unchanged canonical `eng/coverage.settings`; no exclusion or threshold changes.
+
+All preview production sources are unchanged from `5471bb0`. Remaining Application
+selection/action/ranking proof is the next unit; whole-layer coverage is still unaccepted.
+The earlier CodeQL dispositions, remaining security/mutation work, physical input/IME,
+Canvas acceptance and unexplained native timeout remain open. Preserve the Draft and
+unfinished D-drive evidence; no release, main integration or cleanup is claimed.
+
+
+The first contract commit attempt stops at CS-002: boolean parameters in the new
+fixture/helpers violate the repository's closed-state rule, including test sources.
+Nothing is committed by that attempt. The fixtures now pass the existing typed
+ContentPreviewReadEnd and expected result Type, while the malformed scalar uses an
+actual suffix string as input. Original logs/results remain; this shared helper change
+requires a fresh affected contract run. The observation branch counts above are also
+corrected from an incorrectly doubled transcription to the XML's 11/12 then 12/12.
+
+
+Final `coverage-preview-contract-03` recompiles the corrected typed fixtures and passes
+113/113 cases, zero skips, in 8.90 s. All 60 measured Preview classes have branch rate
+1.0 in this single new report. This includes case records with no conditional branches;
+it is a Preview-namespace diagnostic, not the protected whole-Application percentage.
+Final targeted whitespace (`preview-contract-format-03`, 15.41 s) passes. No further
+production/helper change is made after those results.
