@@ -4,7 +4,7 @@ Status: normative
 
 Tests are executable specifications. Production code is not accepted because it appears correct; its applicable positive, negative, boundary, failure, concurrency and adversarial behavior must be proved at the owning layer. Applicability follows the [development workflow](DEVELOPMENT_WORKFLOW.md) and ADR-0061/0099; these categories do not require every feature to exercise unrelated operations.
 
-Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation is explicitly requested for necessary security integration or release proof, with no periodic run. Reuse successful proof whose relevant inputs are unchanged. Protected thresholds remain unchanged.
+Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation is explicitly requested for necessary security integration or release proof, with no periodic run. Reuse successful proof whose relevant inputs are unchanged. Protected mutation thresholds remain unchanged; coverage acceptance follows ADR-0101 and the workflow's gap review.
 
 ### TST-001 — Every behavior has an owning test tier
 
@@ -96,12 +96,24 @@ units. A focused diagnostic score is never presented as a whole-layer score.
 
 Stryker.NET runs with `test-runner: vstest` declared once in `stryker-config.json`, and every mutation test project references `Microsoft.NET.Test.Sdk` so the isolating VSTest host is present (ADR-0048). The pinned MTP runner reuses one host across mutants and does not isolate static mutants, so its verdicts depend on process scheduling rather than on assertion strength. Canonical test execution stays on Microsoft.Testing.Platform under ADR-0006; only the mutation tier uses the isolating host.
 
-### TST-009 — Coverage is branch-based and ratcheted
+### TST-009 — Coverage measures execution and exposes missing proof
 
 - Status: **active**
-- Enforcement: canonical implementation gate.
+- Enforcement: canonical report-integrity checks and acceptance review.
 
-Domain and Application require 100% branch coverage. Testable Infrastructure and Presentation logic requires at least 90%. Generated framework code is the only default exclusion. A new exclusion requires an ADR and cannot hide product logic.
+Collect raw branch coverage for Domain, Application, Infrastructure and Presentation
+through their owning test projects; retain uncovered lines as well as branch counts.
+The collector and report checks establish measurement integrity, not assertion quality.
+ADR-0101 removes the former package percentage cutoffs. The workflow's
+[coverage gap review](DEVELOPMENT_WORKFLOW.md#coverage-gap-review) decides the changed
+behavior from critical-case proof, actual reachability and explained residual risk.
+A passing test total or mutation score never substitutes for a missing critical case.
+
+Keep tests focused on observable contracts at their owner. Do not manufacture invalid
+private state, call compile-time structural members or duplicate suites only to reach
+100%. Useful trusted-producer fail-closed tests remain valuable. Existing central
+exclusions under ADR-0008 are unchanged; a new exclusion requires an ADR and cannot
+hide product logic. Original failed measurements remain historical facts.
 
 ### TST-010 — Adversarial cases are first-class tests
 

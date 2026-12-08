@@ -27,7 +27,7 @@ The canonical gate stops at the first failing stage:
 5. Release build with warnings as errors;
 6. external record-case compiler proof, then deterministic unit and contract tests;
 7. architecture and conformance tests;
-8. coverage threshold verification;
+8. coverage collection, report integrity and uncovered-location evidence;
 9. clean generated-output and dependency-lock proof.
 
 Both modes run secret, script-safety, workflow-supply-chain, NuGet-audit-policy and adversarial-registry checks. Full negative proofs/build/tests/coverage run only when the selected scope requires the full gate. Mutation and CodeQL run through explicitly requested `eng/deep-review.ps1` for justified security-sensitive integration or release proof. There is no periodic run. Deep review includes the full gate and satisfies it for unchanged inputs.
@@ -89,12 +89,29 @@ run through `eng/prove-gates.ps1 -Rule CS-002` and the full proof entry. These u
 the SDK-bundled compiler without a new package or project; Commit mode stays
 lightweight and does not invoke product builds or external compilation.
 
-### QLT-008 — Coverage cannot ratchet downward
+### QLT-008 — Coverage exposes gaps for acceptance review
 
 - Status: **active**
-- Enforcement: coverage report at implementation stage.
+- Enforcement: canonical report-integrity checks and PR acceptance review (ADR-0101).
 
-Initial implementation starts at 100% branch coverage for Domain and Application and 90% branch coverage for provider and presentation logic that can run without live UI or OS state. Exclusions are limited to generated code and framework startup, are listed centrally, and require an ADR. Thresholds may increase but not decrease.
+The four owning projects retain raw branch/line counts and uncovered source locations.
+Coverage percentage is a diagnostic, not a package-wide pass/fail threshold.
+`eng/verify-coverage.ps1` fails on failed test execution, missing current reports,
+missing/duplicate packages and invalid or inconsistent measurements. It reports
+measurement success separately from behavioral acceptance; even 100% requires review.
+
+Follow the workflow's [coverage gap review](DEVELOPMENT_WORKFLOW.md#coverage-gap-review)
+for the changed responsibility and directly affected consumers. Unproved critical
+success/refusal/boundary behavior or an unexplained relevant gap blocks acceptance.
+Concrete type/invariant proof may explain an unreachable defense; ordinary gaps need
+an explicit behavioral rationale. Keep that review in the existing task record and
+reuse only while relevant inputs remain unchanged. No per-branch permanent allowlist,
+baseline or arbitrary replacement percentage is introduced.
+
+This replaces the former numeric coverage enforcement; semantic sufficiency is a
+review responsibility, not an equivalent automated guarantee. Existing central
+coverage exclusions remain unchanged and require an ADR to alter. Mutation thresholds,
+compiler/analyzer guarantees and applicable native/release proof remain protected.
 
 ### QLT-009 — Environmental proof is named honestly
 

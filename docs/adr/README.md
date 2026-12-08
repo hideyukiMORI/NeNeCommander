@@ -18,7 +18,7 @@ suppression, silent destructive behavior or bypass of applicable proof.
 [ADR-0061](0061-impact-scoped-verification.md) and
 [ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede earlier
 full-at-Ready, every-main-merge, periodic-deep and repeated unchanged-proof wording.
-Earlier initial-implementation proof lists retain their historical scope; they do not
+ADR-0101 supersedes their preserved numeric coverage cutoffs with report integrity and reviewed behavioral acceptance; mutation thresholds and all other protected proof remain. Earlier initial-implementation proof lists retain their historical scope; they do not
 request the same whole suites for every later change. The development workflow is the
 single procedure. Applicable safety/behavior contracts and release requirements remain.
 
@@ -130,6 +130,8 @@ no longer have pending reservations.
 - [ADR-0099: Complete bounded work with impact-scoped evidence](0099-complete-bounded-work-with-impact-scoped-evidence.md)
 
 - [ADR-0100: Align the Git lifecycle and guard reviewed squash integration](0100-guarded-git-lifecycle.md)
+
+- [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 ## Superseded decisions
 
