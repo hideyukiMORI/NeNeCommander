@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, connected Issue #536 trial after #625. This is the current checkpoint and navigation map.
+Updated: 2026-12-08, connected Issue #536 trial after #627. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -35,13 +35,19 @@ hide then requested the Canvas consultation procedure in Issue #625. The
 skill-enabled route and links the actual proposed Canvas. A successful design
 consultation is separate from final design acceptance and feature integration.
 
+Issue #627 aligns the Git lifecycle with the NeNe family through
+[ADR-0100](adr/0100-guarded-git-lifecycle.md) and the workflow's
+[standard sequence](DEVELOPMENT_WORKFLOW.md#standard-git-lifecycle). Normal integration
+uses the guarded expected-head squash entry. Verification scope/reuse and retained
+branches/commits remain unchanged; search/preview #536 stays unfinished in Draft #613.
+
 ## Active connected trial
 
 hide's December 8 07:19 resumption remains active until a new stop. The
 [current task record](quality/2026-12-08-pane-preview-connection.md) owns F4's exact
 receipt, shared content-view connection and selected proof. It now also owns the
 actual six-board Canvas, the original native long-path failure and its corrected
-45-condition geometry/tooltip/peer result. Accepted main is `ce3143a`; F3/F4 trial
+45-condition geometry/tooltip/peer result. Accepted main is `6067c43`; F3/F4 trial
 behavior remains on Draft #613 and the beta.6 package is unchanged.
 
 The preceding F3/source-entry and threat mapping results remain in the
