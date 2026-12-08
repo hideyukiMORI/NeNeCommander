@@ -1495,3 +1495,63 @@ and no private state is fabricated. A discovery read for a guessed
 eng/verify-mutation.ps1 path fails because no such entry exists; the actual canonical
 entry remains eng/deep-review.ps1. This read failure executes no gate. All
 integration/native/design/security limits above remain unchanged.
+
+## Cancellation admission and exact native byte cap — December 8, 13:00 JST
+
+Continue from published f2be692. Residual mutation review identifies three actual
+entry-boundary gaps: cancellation before partial-PNG classification, cancellation
+before root/provider shortcuts, and PNG equality at the native decoder's input cap.
+The invariant is that cancelled admission returns cancellation without image/read
+acquisition, and an exactly fitting valid file reaches EOF and the one native
+decoder with unchanged pixels. PreviewContentDecoder, WindowsContentPreviewPort
+and WindowsPreviewImageDecoder remain the sole owners; no product changes.
+
+PreviewCancellationAdmissionTests adds two partial/full-signature ByteCap cases
+and three syntax-only root/provider cases, with payload/native callbacks forbidden.
+PreviewPngLimitBoundaryTests adds actual test-owned RGB and RGBA files exactly at
+the byte cap through WindowsContentPreviewPort. It proves exact pixels, EOF,
+admitted/observed byte equality and retirement of all three native wrappers.
+preview-admission-tests-01 passes 7/7 (12:58:52.693–12:59:03.673 JST, 10.980 s).
+Targeted format 01 passes (15.629 s) with the known workspace warning. Existing
+successful bodies, fixtures and production inputs are unchanged and reusable.
+
+Select one narrower assertion-strength diagnostic at only the three reported
+admission spans. The installed pinned tool's help confirms array glob patterns
+and span selection. Keep Complete/vstest and break-at 90; no baseline or gate
+configuration changes. Its result only answers whether the three prior incorrect
+entry decisions are now detected, not a whole-Preview/layer mutation claim. The
+same Preview tests run for meaningful positive and refusal consumers. New-case
+adversarial repetition follows binary restoration; the completed nine units above
+are not replayed. Two read-only discovery commands used an invalid Windows glob
+and a wrong relative security-policy path; both fail before any mutation/validation
+and are corrected by rg --files and the existing canonical config.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewCancellationAdmissionTests|FullyQualifiedName~ReadAsyncWhenPngExactlyFitsInputCapRetainsImageAsync" --report-trx --report-trx-filename preview-admission-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewCancellationAdmissionTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngLimitBoundaryTests.cs --verbosity minimal
+# From tests/NeNeCommander.Infrastructure.Windows.Tests:
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "['**/PreviewContentDecoder.cs{19..23}','**/WindowsContentPreviewPort.cs{37..37}','**/WindowsPreviewImageDecoder.cs{22..25}']" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-admission-01 --skip-version-check
+```
+
+The first restricted diagnostic tests zero mutants and cannot calculate a score,
+although it exits 0 after 54.092 s. It is invalid evidence, not a successful
+mutation unit. The CLI help's example was incorrectly treated as a command-line
+array and its spans as line numbers. The [official configuration reference](https://stryker-mutator.io/docs/stryker-net/configuration/)
+clarifies repeated --mutate arguments and character indices. Run 02 computes exact
+source-character spans from the three existing statements and records both source
+text and patterns in mutation-preview-admission-scope-02.json; no product change.
+
+Run 02 completes at 13:03:31.689 JST (55.747 s), exit 0: ten killed and one survived,
+90.91% for only those admission spans. Prior survivors 4512, 5206 and 5301 are now
+killed. The remaining 5210 changes ConfigureAwait(false) to true; these current
+worker/null-context observations do not distinguish that scheduler change. Retain
+its survived status and the production ConfigureAwait contract. No whole-Preview
+or whole-layer score is inferred, and the earlier 83.29% failure remains unchanged.
+The exact corrected command and selected character bounds are in the run receipt.
+
+The three new-case adversarial units each pass 7/7 with no skips; original commands,
+start/end/durations and results remain in adversarial-preview-admission-01/02/03.
+They execute only the added cases after restored binaries, so the prior successful
+76/39/221-case repeated units remain reused. No broader retry or CI dispatch occurs.
+A read-only ADR glob attempt also fails on Windows path syntax; rg --files then
+locates the exact ADR-0097/0098 owners. This does not change the validation outcome.

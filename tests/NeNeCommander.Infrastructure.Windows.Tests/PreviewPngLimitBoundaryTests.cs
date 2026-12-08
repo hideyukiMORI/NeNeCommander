@@ -1,8 +1,13 @@
 using System;
 using System.Buffers.Binary;
+using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Preview;
+using NeNeCommander.Domain.Paths;
+using NeNeCommander.Infrastructure.Windows.Drives;
+using NeNeCommander.Infrastructure.Windows.Execution;
 using NeNeCommander.Infrastructure.Windows.Preview;
 
 namespace NeNeCommander.Infrastructure.Windows.Tests;
@@ -30,6 +35,36 @@ public sealed class PreviewPngLimitBoundaryTests
         Assert.AreEqual((uint)height, shape.Height);
         Assert.AreEqual(4, shape.PixelBytes);
         Assert.AreEqual(((width * 4L) + 1) * height, shape.RawBytes);
+    }
+
+    /// <summary>An actual file at the exact byte cap reaches EOF and native decoding without losing pixels.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-027")]
+    [DataRow(3)]
+    [DataRow(4)]
+    public async Task ReadAsyncWhenPngExactlyFitsInputCapRetainsImageAsync(int channels)
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        PreviewPngFixture fixture = PreviewPngSamples.Create(3, 2, channels: channels);
+        byte[] bytes = fixture.Encoded;
+        string path = root.Resolve("exact-cap.png");
+        File.WriteAllBytes(path, bytes);
+        ContentPreviewPolicy policy = PreviewTestPolicy.Create(input: bytes.Length);
+        ContentPreviewReadRequest request = ContentPreviewReadRequest.Create(Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(path)).Path, policy);
+        WindowsPreviewNativeProbe native = new();
+        WindowsContentPreviewPort port = new(new WindowsDriveBoundary(), new WindowsLocalIoExecutionBoundary(), WindowsPreviewReadIo.Native, native.Api);
+
+        ContentPreviewReadObserved result = Assert.IsInstanceOfType<ContentPreviewReadObserved>(await port.ReadAsync(request, CancellationToken.None).ConfigureAwait(false));
+        using PreviewImageLease lease = Assert.IsInstanceOfType<ContentPreviewImage>(result.Content).Lease;
+        byte[] pixels = new byte[lease.ByteLength];
+        lease.CopyTo(pixels);
+
+        CollectionAssert.AreEqual(fixture.Pixels, pixels);
+        Assert.AreSame(ContentPreviewReadEnd.Eof, result.Observation.End);
+        Assert.AreEqual(bytes.Length, result.Observation.PayloadBytes);
+        Assert.AreEqual(bytes.Length, result.Observation.ObservedBytes);
+        Assert.HasCount(3, native.Released);
     }
 
     /// <summary>A zero side is invalid before dimension or pixel policy can obscure the classification.</summary>
