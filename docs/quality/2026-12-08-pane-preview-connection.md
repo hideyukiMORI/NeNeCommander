@@ -1372,3 +1372,126 @@ or manipulating the score. An unexecuted required acceptance tier remains pendin
 # Working directory: tests/NeNeCommander.Infrastructure.Windows.Tests
 dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/Preview/*.cs" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-01 --skip-version-check
 ```
+
+The focused mutation run reached 698 selected mutants after initial coverage at
+12:37:32 JST. The original log also retains its 44 NoCoverage cases, compilation
+errors and unchanged built-in/mutate-scope filtering. This is not a completed score;
+no current completion count or ETA is exposed by its configured console reporter.
+Infrastructure test/binary inputs stay untouched until the tool restores them.
+
+Select the required three consecutive adversarial executions for the changed
+Application selection/preview responsibilities and Presentation selection/preview,
+input and work-owner boundaries. Those six units use their existing built binaries;
+no Infrastructure project is referenced or rebuilt by them. Their relevant inputs
+are fixed at f6c5f69. This repetition is the selected security requirement, not a retry
+of a failed run. The three Infrastructure Preview repeats follow only after mutation
+has finished and restored its binary. Keep all nine units distinct and stop on a real
+failure; do not rerun unrelated destructive/provider suites or synthesize a full deep
+review result from these scoped records.
+
+## Mutation findings and boundary assertions — December 8, 12:50 JST
+
+The first Preview-only diagnostic completes at 12:39:56.825 JST after 187.430 s,
+exit 2 and score 78.84%, below the unchanged Infrastructure break-at 90. Its raw
+report records 577 killed, eight timeout, 113 survived, 44 no-coverage, 95 compiler
+rejections and 110 tool-ignored mutations in the selected files. These are the
+tool's distinct statuses, not a whole-layer acceptance score. No timeout is
+presented as an individually observed behavioral assertion. Keep the original
+failed log/report; no threshold, source/test exclusion or baseline changes.
+
+Survivor review identifies concrete missing input examples in the canonical
+interpreter: short nonsignature text, space, conversion-block continuation,
+two-line counting, exact PNG limits and metadata endpoints, and red-first native
+pixel formats. Add 31 meaningful cases in four new test classes and the existing
+PreviewNativePixelConversionTests. They assert exact text/encoding/termination,
+whole-input rejection after a display cap, precise PNG classification/shape and
+independently generated RGBA bytes. The short-text cases also forbid every native
+image acquisition callback. No production source, shared fixture, dependency or
+policy changes.
+
+preview-mutation-gaps-tests-01 passes 20/20, zero skips at
+12:47:45.977–12:48:01.310 JST (15.331 s); run 02 passes the other 11/11 at
+12:49:05.436–12:49:17.250 JST (11.812 s). The first targeted format verification
+fails only the new LF line endings (11.516 s); its original diagnostics remain.
+Normalize those endings after the running mutation restores its inputs, then
+recheck formatting without repeating unchanged successful behavioral tests.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewContentClassificationTests|FullyQualifiedName~PreviewTextChunkBoundaryTests|FullyQualifiedName~PreviewPngLimitBoundaryTests" --report-trx --report-trx-filename preview-mutation-gaps-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewPngMetadataBoundaryTests|FullyQualifiedName~CompleteWhenNativePixelsAreRedFirstReturnsExactRgba" --report-trx --report-trx-filename preview-mutation-gaps-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewContentClassificationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextChunkBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngLimitBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngMetadataBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewNativePixelConversionTests.cs --verbosity minimal
+```
+
+A second diagnostic uses the identical Preview-only command above with output
+mutation-preview-02 and the 31 added cases. Its decision is whether these concrete
+incorrect behaviors are now detected, not whether arbitrary additional tests can
+raise a percentage. Compare actual mutant status/locations, retain residual gaps
+and stop this diagnostic after that review. It does not replace a required whole-
+layer mutation result or resolve overall integration acceptance.
+
+The six selected adversarial units completed successfully: 76 Application cases
+and 39 Presentation cases, each three consecutive times, zero failures/skips.
+Original start/end/elapsed/commands are in adversarial-application-01/02/03 and
+adversarial-presentation-01/02/03 JSON/log/TRX. Infrastructure's three Preview
+repeats remain pending while the mutation tool owns its test binary.
+
+The independent dependency observation originally exits 1 because the Domain.Tests
+assets file is absent. It reports no vulnerable direct/transitive packages for
+the other nine projects, but the original whole-solution command is not a success.
+A locked restore of Domain.Tests (1.577 s) followed by that project's separate
+audit (1.119 s) succeeds with no reported vulnerabilities. The package/lock inputs
+are unchanged; no Domain product tests or unrelated feature suites are run.
+
+```powershell
+dotnet package list --project NeNeCommander.slnx --vulnerable --include-transitive --format json --output-version 1 --no-restore
+dotnet restore tests/NeNeCommander.Domain.Tests/NeNeCommander.Domain.Tests.csproj --locked-mode
+dotnet package list --project tests/NeNeCommander.Domain.Tests/NeNeCommander.Domain.Tests.csproj --vulnerable --include-transitive --format json --output-version 1 --no-restore
+```
+
+The current GitHub readback retains both feature #613 and inactive policy #632 as
+Draft with Integration acceptance blocked. Pending CodeQL policy adoption still
+requires hide's specific approval; no rejected adoption action is retried. No
+merge, release, shared-desktop injection or completed-task cleanup occurs here.
+
+The second diagnostic completes at 12:53:05.882 JST (183.704 s), exit 2 and
+83.29%. Selected-file statuses are 611 killed, seven timeout, 82 survived,
+42 no-coverage, 95 compiler rejections and 110 tool-ignored. Of the earlier
+undetected mutations, 32 survived and one no-coverage now become killed. One
+previous timeout becomes killed; one other no-coverage becomes survived. Actual
+production source/mutant identities are unchanged. The added assertions detect
+short-text misclassification, wrong RGB format/order, metadata boundary errors,
+chroma parity, zero/extents/byte caps, chunk-tail truncation, line counting and
+space rejection. This is concrete assertion improvement, still below 90 and not
+an accepted mutation tier. The original and follow-up reports remain separate.
+
+Residual review distinguishes ordinary input gaps from defenses and equivalent
+changes. Unsigned CRC right shifts remain identical; checked native dimensions
+are bounded by the validated shape; unsupported Stream write/seek members are
+not called by the sole decompressor. Encoder emit-preamble choices do not change
+GetDecoder behavior. Empty HashSet initialization versus a default element does
+not add an admitted PNG chunk type. These observations do not alter or dismiss
+mutant statuses. Other cancellation/late native-publication and exact native
+input-cap locations still need direct assessment. They remain pending, not a
+blanket equivalent classification or percentage exemption. Stop the broad
+Preview diagnostic here; select any further proof from those concrete boundaries.
+
+CRLF normalization and the missing method-separation blank line produce successful
+preview-mutation-gaps-format-02 at 12:53:50.553 JST (11.614 s), retaining the known
+workspace warning. No test semantics change, so the successful 31 cases are reused.
+After Stryker restores its binaries, adversarial-infrastructure-01/02/03 each pass
+221/221, zero skips. Their durations are 7.915, 3.273 and 3.276 s, ending
+12:54:23.693, 12:54:26.985 and 12:54:30.278 JST. All nine selected repeated units
+are complete. The final Infrastructure source input is f6c5f69 plus the recorded
+31 test-only cases; only whitespace changes after its successful build.
+
+```powershell
+# Three consecutive iterations, with matching 01/02/03 output names.
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-build --no-restore -- --filter "TestCategory=Adversarial&FullyQualifiedName~Preview" --report-trx --report-trx-filename adversarial-infrastructure-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+Final diff review finds only the five named test files and this task record;
+the owning test methods remain bounded, assertions use public/internal contracts,
+and no private state is fabricated. A discovery read for a guessed
+eng/verify-mutation.ps1 path fails because no such entry exists; the actual canonical
+entry remains eng/deep-review.ps1. This read failure executes no gate. All
+integration/native/design/security limits above remain unchanged.
