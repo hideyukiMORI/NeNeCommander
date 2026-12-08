@@ -4,7 +4,7 @@ param(
     [string] $RepositoryRoot = (Split-Path -Parent $PSScriptRoot),
 
     [Parameter()]
-    [ValidateSet('All', 'QLT-015', 'CS-010', 'CS-002', 'CS-023', 'ARC-012', 'GIT-004')]
+    [ValidateSet('All', 'QLT-008', 'QLT-015', 'CS-010', 'CS-002', 'CS-023', 'ARC-012', 'GIT-004')]
     [string] $Rule = 'All'
 )
 
@@ -16,6 +16,11 @@ if ($Rule -eq 'GIT-004') {
     & pwsh -NoProfile -File (Join-Path $root 'eng/prove-git-lifecycle.ps1')
     if ($LASTEXITCODE -ne 0) { throw '[GIT-004] Git lifecycle proof failed.' }
     return
+}
+if ($Rule -eq 'All' -or $Rule -eq 'QLT-008') {
+    & pwsh -NoProfile -File (Join-Path $root 'eng/prove-coverage.ps1') -RepositoryRoot $root
+    if ($LASTEXITCODE -ne 0) { throw '[QLT-008] Coverage tool proof failed.' }
+    if ($Rule -eq 'QLT-008') { return }
 }
 $tempParent = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
 $proofRoot = Join-Path $tempParent ("NeNeCommander-GateProof-" + [Guid]::NewGuid().ToString('N'))
