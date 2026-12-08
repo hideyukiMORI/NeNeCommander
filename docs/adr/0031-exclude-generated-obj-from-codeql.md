@@ -4,6 +4,13 @@ Status: accepted
 
 Date: 2026-09-05
 
+Current precedence: [ADR-0102](0102-evidence-based-codeql-disposition.md) supersedes
+the raw-zero acceptance wording below with successful applicable analysis, complete
+API readback and zero unresolved/actionable owned findings. All retained raw alerts
+must be accounted for. The generated-only exclusion, full owned-source scope and
+security-and-quality suite remain unchanged. ADR-0061/0099 continue to govern
+execution cadence and evidence reuse; the initial proof below is historical.
+
 ## Context
 
 Issue #2 began from CodeQL analysis `1712857281`, which reported 48 open alerts. Current-state read-back before this change found analysis `1723374634` at commit `2ef1310e`: 61 open alerts, of which 47 were WinUI-generated C# below `src/NeNeCommander.App/obj` and 14 were in owned source or tests. A successful deep-review workflow therefore did not mean that CodeQL had no open findings.

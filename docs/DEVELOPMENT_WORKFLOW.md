@@ -194,6 +194,24 @@ review stage is required. Select additional review only for a concrete unresolve
 Stop when the selected behavior and relevant gaps are resolved; do not pursue 100%
 solely to improve the aggregate figure.
 
+## CodeQL finding review
+
+[ADR-0102](adr/0102-evidence-based-codeql-disposition.md) defines the single acceptance
+boundary for selected CodeQL proof. Preserve successful applicable analysis, complete
+analysis/ref API readback and every owned raw finding, including outside edited files.
+In the existing task/PR record, identify each retained finding's query, analysis/source
+inputs, exact behavior and consumers, counterexample or ownership evidence, and review
+conclusion. Accept only when unresolved/actionable owned findings are zero. Unknown
+behavior, actual defects and fixes awaiting applicable reanalysis remain blocking.
+
+Keep raw open, pending-fix, reviewed-nondefect and unresolved counts separate; an
+analysis upload or workflow success is not semantic acceptance. Preserve alerts and
+query/source scope without dismissal, suppression, baseline or a new exemption
+registry. Reuse a disposition only when its relevant source, tests, contracts and
+query semantics remain unchanged; contradictory evidence reopens it. Apply the
+existing impact/reuse procedure below, with candidate/default-branch evidence and
+release freshness kept distinct. Adoption does not accept an unfinished feature.
+
 ## Verification units and reuse
 
 hide clarified on 2026-11-28 that impact selection must work within a layer, not
