@@ -1296,3 +1296,79 @@ This is filtered evidence and not a whole-layer percentage. Gap review remains p
 ```powershell
 dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter "FullyQualifiedName~Selection|FullyQualifiedName~Preview|FullyQualifiedName~AsyncWork|FullyQualifiedName~CommanderRender|FullyQualifiedName~Keyboard|FullyQualifiedName~PaneInputOwnership" --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output D:/NeNeCommander/outputs/search-pane-preview-20261208/coverage/presentation-selection-01.cobertura.xml --report-trx --report-trx-filename coverage-presentation-selection-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
 ```
+
+## Presentation gap review and selected mutation diagnostic — December 8, 12:35 JST
+
+The 450-case collection leaves four observable ownership cases without direct proof.
+SelectionPublicationBoundaryTests now proves label-factory and per-label exceptions
+close the attempted source, preserve the exact exception, permit a fresh opening and
+start no preview/launch. It proves a foreign synchronization context is refused before
+work, and a false publication retires once without fault while its lane accepts the
+next request. publication-boundary-tests-01 stops before tests at IDE0046 (2.439 s);
+rewrite only the new fixture's condition as the required conditional expression.
+Run 02 passes 4/4, zero skips (12:33:38.702–12:33:43.980 JST, 5.277 s). Format 01
+passes (12.011 s), with the known workspace warning. No product/shared helper changed.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionPublicationBoundaryTests --report-trx --report-trx-filename publication-boundary-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPublicationBoundaryTests.cs --verbosity minimal
+```
+
+Other measured gaps are reviewed without rerunning unrelated consumers:
+
+- The filtered collection omits CommandEntryPresentationTests; its source/tests and
+  CommandEntryPresenter/Presentation are unchanged from the completed c1e3ca4 CI input.
+  Reuse that result for button count/labels/ordinary-input projection. The selection
+  keyboard tests and the earlier four corrected keyboard/architecture cases cover
+  the changed F3/F4 contexts; unrelated key-repeat/context alternatives are not new gaps.
+- Preview/query/source presenters cover every admitted translated status in three
+  locales. Remaining switch defaults are excluded by closed Application/Presentation
+  case types and producer validation; the report shows the actual throwing lines.
+  Projection Name/Detail use those four candidate types; non-command SearchText is
+  exactly Name, already checked for visible names, bookmark categories and history paths.
+  A command needs the captured command projection; foreign-command rejection has the
+  existing CommandProjection proof. No unknown subclass or impossible state is invented.
+- View state owns its captured source. Application admission ensures the captured pane
+  is listed, and immutable snapshots preserve that fact for InitialSelection. Empty
+  results keep Selected absent; Move's empty branch returns without effect. Existing
+  bounds/query-change/copy/owner tests establish selection authority; right/left choice
+  directly reads the source's corresponding immutable snapshot, not the active OS focus.
+- SelectionPreviewPublication is created/owned before preparation, owned by one lane
+  before Attach, and retired only after that lane clears Published. Its double-own and
+  double-dispose throws are guards on this sole path. Existing real-host image tests
+  prove cancellation during preparation, reentrant retirement from Attach, live-pixel
+  transfer and release on faults. The new false-publication case resolves the ordinary
+  rejected-publication branch; direct calls on already-retired owners are not product
+  flows. Ranking publication has the same lane ownership plus Application's exact query.
+- Host rechecks after label/retirement/render callbacks retain their reentrancy purpose;
+  Stop and source-replacement witnesses, current/stale query tests, cancelled action
+  drain and ordinary callback tests remain reusable. Retaining those checks is required,
+  including the pending CodeQL locations; no coverage result individually disposes them.
+  Lane creation uses a fresh AsyncWorkOwner and installs its pump immediately, so the
+  initial TryStart rejection and absent preview after EnsurePreview are structural
+  defenses. Unknown work completion is excluded by the closed completion types.
+- SelectionWorkFaults.Capture invokes an Action through a Task.CompletedTask wrapper;
+  its not-completed guard cannot be reached by a conforming synchronous callback.
+  Exact cancellation/producer/retirement/multiple-fault identities and joined completion
+  already have controlled-scheduler proof. The added context test proves rejection
+  at the outer serialized boundary; no timing-based race is introduced.
+
+This resolves the selected Presentation coverage gaps as bounded behavior evidence.
+It does not prove physical keyboard/IME, all native UI environments or final design,
+change security acceptance, or claim whole-layer coverage/mutation success.
+
+The next assertion-strength unit is a focused Infrastructure Preview mutation
+**diagnostic**: the new untrusted text/PNG admission, byte/resource limits and native
+ownership require checking whether relevant condition changes are detected. Select
+only Preview production files and Preview tests. Keep the canonical Complete/vstest
+configuration, no baseline/exclusion and Infrastructure break-at 90. The installed
+pinned tool's own help confirms --mutate and --test-case-filter. This diagnostic does
+not produce or substitute for a whole-layer score, and no Domain/destructive suites
+or already successful full-gate fixtures are selected. Stop after the actual report
+and relevant survivor review; record unrelated/equivalent survivors without suppressing
+or manipulating the score. An unexecuted required acceptance tier remains pending.
+
+```powershell
+# Working directory: tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/Preview/*.cs" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-01 --skip-version-check
+```
