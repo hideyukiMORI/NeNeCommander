@@ -752,3 +752,53 @@ security/CodeQL/mutation, physical input/IME, Canvas or the original native time
 The next actual gap is SelectionRankingSession's conversion of pipeline completion,
 limits and cancellation into the exact query-owned public result; pipeline ranking/
 preparation behavior already has owning tests and should be reused where unchanged.
+
+## Ranking-session public outcome proof — December 8, 11:18 JST
+
+The selected unit closes the public conversion boundary identified above. Seven
+SelectionRankingSessionTests exercise the real owner with the default policy: exact
+query/candidate rank identity, warm-query replacement and no-match, 129-unit query
+refusal, a later 32,768-unit label refusing all rows, foreign-source rejection with
+recovery, cancellation between slices and cancellation at the final return yield.
+The existing CapabilityOwnerContext holds actual continuations deterministically;
+there are no sleeps, timing races or production changes. Cancelled outcomes carry no
+partial result; recovery retains the correct exact query and candidate.
+
+`ranking-session-tests-01` passes 7/7, zero skips, at 11:16:58.973–11:17:13.633 JST
+(14.657 s including compilation). `ranking-session-format-01` passes at
+11:17:34.274–11:17:48.565 JST (14.288 s), with the known workspace-load warning.
+The only edit after behavioral execution normalizes this new file's line endings;
+its semantic input is unchanged. Exact commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionRankingSessionTests --report-trx --report-trx-filename ranking-session-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionRankingSessionTests.cs --verbosity minimal
+```
+
+The original 5471bb0 owning-layer coverage identified unexecuted wrapper methods.
+This unit resolves their critical observable behavior; no new whole-layer percentage
+is claimed. Reuse unchanged SelectionRankingPipelineTests and
+SelectionSourcePreparationTests from the successful owning-layer execution for
+ranking/scalar semantics, all five configurable limits, exact work-budget boundary,
+cold/warm equivalence and retired-ticket refusal. The other three public limit
+mappings are direct same-named state-to-status conversions with one shared empty
+candidate construction; source review plus those pipeline and SelectionResults
+contract tests establishes their behavior without constructing large default-limit
+workloads solely for coverage. Query and label default refusals exercise that common
+public conversion. A future changed mapping requires affected proof again.
+
+The CreateResult default is unreachable through this owner: the loop leaves only
+on a non-Pending pipeline status, Cancelled returns before CreateResult, and the
+private pipeline setter assigns only its known terminal cases. Retain the fail-closed
+throw; do not manufacture private state to cover it. RetireSource is a direct call to
+the already-proved preparation-slot retirement; it revokes cache retention, while
+cancellation and host publication remain separately owned. It does not cancel a
+calculation by itself. Public null preconditions remain ordinary framework guards.
+
+The current agent reviewed the new assertions, the unchanged owner and pipeline,
+and their directly consumed result/preparation contracts. No shared fixture changes,
+whole-suite replay, new coverage measurement or mutation run is selected for this
+test-only unit. Original result receipts/logs/TRX remain in the existing task output.
+The next unfinished unit is retained CodeQL findings under SEC-013; security/mutation,
+physical keyboard/IME, Canvas and the earlier native timeout remain open. Draft #613
+is not accepted for integration and no completed-task cleanup is due.
