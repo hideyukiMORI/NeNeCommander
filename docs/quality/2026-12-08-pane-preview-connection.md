@@ -2280,3 +2280,61 @@ runs for this test-only correction. Draft #613 remains blocked by its existing f
 CodeQL/policy, selected mutation, physical input/IME, Canvas/design and text03 timing
 acceptance. Preserve the unfinished worktree/output; no cleanup is due. This does
 not resolve #561's separate controlled-Windows/Explorer requirement.
+
+## Consolidated current-source CodeQL — December 8, 17:16 JST
+
+Run 03 refreshes the analysis after the ranking continuation correction and its
+consolidated boundary tests. The saved plan names the seven changed C# files since
+23ff655 and freezes clean head 6c4511690cb64552341b502cb99fbc41217c52c6. It uses the
+same CLI, canonical whole-tree build-mode none/security-and-quality suite, obj-only
+source exclusion and existing pinned SDK reference discovery as run 02. No query,
+dependency, source allowlist, suppression or security-policy rule changes.
+
+Extraction runs 16:55:47.548–17:05:08.113 JST (560.566 s), then analysis/export runs
+17:05:08.137–17:09:10.128 (241.992 s); both exit 0. All 1,886 tracked C# paths match
+the expected/extracted artifacts, with no path difference or inline artifact content.
+The clean head and C# path set are unchanged at completion. The original six internal
+package-restore errors remain in the extraction log; the buildless fallback completes
+with eight unresolved types, 121 compilation notices, 20 affected-file diagnostics
+and 317 extraction messages. No cs/extraction-error notification is present. This
+is completed tooling execution, not a fully resolved semantic model or security pass.
+
+The raw report contains 164 reporting rules and eight findings. Seven correspond to
+retained alerts 162/163/166/168/169/170/171. The new cs/empty-block finding identifies
+SelectionRankingBoundaryTests line 167: NextUnit intentionally drains the first label
+before the next StartLabel must refuse cumulative source-text overflow. Add one
+purpose comment inside that loop; executable statements and assertions are unchanged.
+The bundled EmptyBlock.ql explicitly distinguishes a block with a child CommentBlock.
+This is a source explanation, with no suppression or query change. It is reviewed
+against the exact query and test, but no post-comment extraction/readback has run;
+keep alert 172 open and its correction pending scanner confirmation. Do not relabel
+the original eight-result report as seven results or a post-correction success.
+
+Before upload, read-only checks reconfirm the existing public repository and exact
+published head. All artifact paths match that public revision and contain no inline
+source. The unmodified compressed SARIF is accepted without an approval rejection.
+GitHub reports processing complete and analysis 2342316532, bound to that full head,
+refs/heads/docs/536-search-design, category /language:csharp and analysis_key (default),
+with 164 rules/eight results and empty API error/warning fields. All pages of open
+alerts show exactly 162/163/166/168/169/170/171/172 at that commit. No dismissal or
+finding deletion occurs; API success does not erase the local model diagnostics.
+
+Exact commands and original timestamps are retained in codeql-consolidated-plan-03,
+codeql-create/analyze/complete/review-03 and codeql-upload/api-readback-03 receipts:
+
+~~~powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlConsolidated.ps1
+gh api --method POST repos/hideyukiMORI/NeNeCommander/code-scanning/sarifs --input D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-upload-payload-03.json
+~~~
+
+The API readback uses the returned SARIF status/analyses URL and the paginated open
+alerts endpoint. One read-only inspection attempt cannot find python in the sandbox;
+PowerShell reads the same JSON successfully. One guessed upload-helper path does not
+exist; no command is executed from it. These are inspection failures, not product or
+analysis failures. The direct source/query review and git diff --check cover this
+comment/document-only correction; the normal commit hook is retained. No build,
+product test, coverage, mutation or full/deep workflow is selected for that correction.
+Successful unchanged behavioral proof is reused. Existing mutation, native input/IME,
+Canvas/design, text03 timing and pending inactive policy #632 blockers remain. This
+unit neither integrates the feature nor accepts the seven existing findings. Retain
+the unfinished worktree and raw output; no completed-task cleanup is due.

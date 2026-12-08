@@ -165,6 +165,7 @@ public sealed class SelectionRankingBoundaryTests
         preparation.StartLabel();
         while (preparation.NextUnit())
         {
+            // Drain the first label before testing the remaining source-text budget.
         }
 
         _ = Assert.ThrowsExactly<InvalidOperationException>(preparation.StartLabel);
