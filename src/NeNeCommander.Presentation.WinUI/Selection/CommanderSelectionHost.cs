@@ -92,6 +92,7 @@ internal sealed class CommanderSelectionHost
                 return null;
             }
             SelectionRankingSource source = SelectionRankingSource.Create(open.Source, labels(open.Source));
+            // Label callbacks can synchronously stop this host or replace its selection.
             if (_stop is not null || !ReferenceEquals(State, open))
             {
                 CancelSource(open);

@@ -802,3 +802,63 @@ test-only unit. Original result receipts/logs/TRX remain in the existing task ou
 The next unfinished unit is retained CodeQL findings under SEC-013; security/mutation,
 physical keyboard/IME, Canvas and the earlier native timeout remain open. Draft #613
 is not accepted for integration and no completed-task cleanup is due.
+
+## CodeQL location review and source-label reentry — December 8, 11:25 JST
+
+An independent read-only ownership review checked the actual four retained warning/
+resource locations against source and original test receipts. It made no edits and
+ran no tests. It found one evidence-location mismatch in the earlier table: alert 164
+is the second Open check, after labels(open.Source) and source capture (analysis
+c1e3ca4 line 94; current line 96). The earlier preview-retirement test returns at the
+first check with labelFactories=0, so it did not establish the warned condition.
+Retain that test as evidence for the first boundary; the earlier attribution is corrected.
+
+SelectionHostSourceReentryTests now invokes Stop from the label factory itself.
+The factory runs once, both captured candidate labels are read, then Open returns
+null with SelectionStopped, the same terminal task, one finalization, no result or
+preview, and zero render publication, read, launch or reported defect. This is an
+actual counterexample to the stopped condition being constant at the alert location.
+It does not claim each disjunct is individually indispensable or that deletion of the
+combined guard was mutation-tested. The product adds only a comment naming the
+callback boundary; executable behavior is unchanged.
+
+`source-reentry-tests-01` passes 1/1, zero skips, at 11:22:39.177–11:22:53.587 JST
+(14.407 s). `source-reentry-format-01` passes at 11:24:27.080–11:24:44.696 JST
+(17.614 s), with the existing workspace-loading warning. Commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionHostSourceReentryTests --report-trx --report-trx-filename source-reentry-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/SelectionHostSourceReentryTests.cs src/NeNeCommander.Presentation.WinUI/Selection/CommanderSelectionHost.cs --verbosity minimal
+```
+
+For alerts 162/163, the unchanged ordinary/Escape rows of
+AsyncWorkOwnerStartingCleanupTests.StartWhenPriorDisposalStopsOwnerRejectsReplacement
+reach the actual warned second checks. They assert refusal plus exact disposal counts
+(1/2), which also detect admitting an unnecessary replacement cancellation allocation.
+Reuse the original successful results: the owner executable and those tests did not
+change. Do not remove the initial or post-callback checks to satisfy constant-condition
+analysis; they own different reentry boundaries.
+
+For alert 166, 17 existing native pixel-oracle cases establish the returned image
+lease remains live and exact. Native wrapper-failure tests do not directly establish
+lease cleanup on a CreateImage result-construction failure. The reviewer suggested a
+simpler non-null lease with try-return/catch-Dispose/rethrow. The selected experiment
+`pixel-transfer-tests-01` fails during compilation with CA2000 on lease creation at
+11:23:57.328–11:24:02.428 JST (5.098 s); zero tests execute. Exact attempted command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~WindowsContentPreviewImageTests --report-trx --report-trx-filename pixel-transfer-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+That proposed product change is fully restored to the committed null-transfer/finally
+implementation; git diff --exit-code confirms no remaining pixel-owner difference.
+No suppression, unconditional using, alternate owner or analyzer-hiding extraction
+is adopted. Existing success/failure evidence for the restored executable remains
+applicable; do not rerun it just because an unaccepted alternative failed compilation.
+Its original log and failure receipt are preserved separately from successful tests.
+
+The independent review closes the evidence-location question, not CodeQL acceptance.
+SEC-013 and ADR-0031 still require resolution under the actual rules; the four alerts
+remain open, analysis has not been rerun, and comments/counterexamples do not certify
+zero findings. The existing Draft stays blocked. This correction does not accept
+remaining style notes, mutation/security proof, physical input, final design or release.
