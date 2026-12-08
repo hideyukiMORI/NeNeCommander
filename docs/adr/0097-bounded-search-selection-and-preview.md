@@ -118,6 +118,31 @@ search. This changes display wording/geometry only, not capture, ranking, input,
 provider limits, execution, semantic token values or final visual acceptance.
 The current pane connection task record retains original and corrected evidence.
 
+## Bounded ranking continuation correction — December 8, 2026
+
+The connected trial's actual dispatcher observation finds that repeated Task.Yield
+continuations can occupy the UI context despite bounded 2,048-tick slices. A separate
+comparison of the same public ranking API without row rendering confirms that native
+timer progress stops during UI-context calculation and continues during worker-context
+calculation. These observations do not establish physical-input or latency guarantees.
+The current pane connection record retains the workload, original data and limitations.
+
+Keep SelectionRankingSession as the sole calculation owner and the same immutable
+source, exact query, complete-result policy, work caps and preparation ticket. Capture
+that ticket synchronously before the first slice. Between slices, force an asynchronous
+continuation without capturing the caller context; the production wait is already
+complete, while an internal controlled wait permits deterministic boundary proof.
+The pipeline is private to its request and the existing preparation slot retains its
+lock and exact-ticket checks. Source retirement may run while CPU work is pending;
+a retired ticket cannot regain preparation ownership.
+
+SelectionRankingDriver still awaits the actual work on its serialized caller context;
+publication, current-query admission, cancellation and terminal drain remain on the
+existing lane/host. There is no alternate ranker, unowned Task.Run, timer delay, new
+provider, raised work limit or second UI dispatcher. The original successful matcher/
+source proof remains applicable; selected proof must establish continuation isolation,
+between-slice/final cancellation, direct lane consumers and the actual native result.
+
 ## Historical prerequisite ledger — December 7, 17:38 JST
 
 Accepted ADR0098/Issue620 supplies the single terminal result. Draft e55e5da reconciles all

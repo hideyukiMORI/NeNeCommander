@@ -1964,3 +1964,132 @@ analysis. The prior product/native/coverage witnesses remain relevant because th
 inputs are unchanged. Current CodeQL policy, required wider mutation acceptance,
 physical-input/Canvas/design and unresolved text03 timing boundaries still block
 whole-feature integration. No full/deep CI, release or completed-task cleanup runs.
+
+## Ranking continuation and native dispatcher progress — December 8, 15:08 JST
+
+Continue from c6e27f9. The remaining actual scheduling boundary is selected before
+measurement: determine whether the bounded visible-source defaults occupy the UI
+context enough to require an owner correction. Use the existing nonactivating
+WinUI harness, current App sources and four normal inward assemblies. Synthetic
+folders isolate ranking and rendering from filesystem content reads; no input is
+injected. Three workloads run once each: 100 names of 24 units, 10,000 of 24 units,
+and 10,000 of 240 units. F3/empty, exact numeric tail, 128-unit unsuccessful query,
+empty-query reuse and Escape use the real mapper/control/host/render path.
+
+ranking-measurement-plan-01 records that a synchronous stage or observed dispatcher
+interval above 100 ms triggers investigation, not a product SLA or test cutoff.
+All three processes exit 0 and their 30 result/cancellation conditions pass. The
+long-name case takes 381.462 ms to open with results and 651.317 ms for its exact
+tail query. Its latter pulse interval reaches 612.995 ms. The original short-name
+maximum-count idle interval and cancel interval also contain deferred layout or
+phase-log time; they are not attributed to ranking. Every raw sample is retained,
+including explicit endpoint tags. An endpoint is not a native timer tick. The
+10-ms timer's actual intervals and per-stage quantiles are single-run observations,
+not user-latency percentiles or physical-key/visible-paint proof.
+
+A single separate paired diagnostic removes result painting from the measured
+interval. After normal picker cancellation and settled layout, the same exact
+captured source/query goes through the current public RankAsync once on the native
+UI context and once through a harness-only Task.Run, using fresh preparation owners.
+Phase logging precedes the interval clock. UI calculation takes 512.650 ms with no
+native timer tick during that calculation; the sole interval ends at its endpoint.
+The worker calculation takes 169.344 ms with a maximum interval of 16.153 ms,
+against a settled-idle maximum of 18.481 ms. Exact result/query/candidate identities
+match in both modes; five conditions pass and the process exits 0 in 7.148 s.
+Order, JIT, caches, GC and machine contention preclude a general speed ratio.
+This supports a scheduling correction, not another matcher or a larger work cap.
+
+The [Task.Yield guidance](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.yield?view=net-10.0)
+explains why posting back to a UI context need not allow input/rendering to progress.
+The sole SelectionRankingSession now awaits its between-slice completion with
+[ForceYielding](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.configureawaitoptions?view=net-10.0),
+without ContinueOnCapturedContext. Production uses an already-completed wait;
+an internal controlled wait retains deterministic cancellation-boundary proof.
+The asynchronous continuation policy is identical in both cases. The exact source
+preparation ticket is captured before the first yield. Its slot already serializes
+Begin/Read/Retain/Retire with one Lock and checks ticket identity. The per-request
+pipeline and admitted completed preparation expose no concurrent mutation route.
+SelectionRankingDriver still awaits from the owning UI context, and the existing
+lane owns the actual calculation task, current publication and terminal drain.
+No production Task.Run, second scheduler/ranker, delay, suppression, dependency,
+input key, numeric limit, source contract or resource policy is introduced.
+ADR-0097 records this bounded continuation correction.
+
+Original attempts remain distinct:
+
+- ranking-measurement-build-01 fails on a missing probe-only App.Preview import;
+  its absent local assembly then causes cascading XAML diagnostics. Probe source
+  01 is retained. Build 02 adds that import and explicit endpoint tags, and passes
+  with zero warnings/errors. No product change belongs to this harness correction.
+- ranking-scheduling-regression-before-01 fails compilation on an unused test
+  import. Removing that import yields before-02: the single deterministic case
+  fails because the old calculation posts to a deliberately held caller context.
+  It cancels and drains the old work before asserting, leaving no pending task.
+- ranking-continuation-consumers-01 stops before tests at NETSDK1064. Its generated
+  assets still name CodeQL's working package cache. A targeted locked restore
+  restores the ordinary cache without changing locks/dependencies; consumers-02
+  then executes successfully. The normal App has the same stale-assets condition
+  and receives its targeted locked restore before the successful normal build.
+
+Selected corrected results:
+
+| Unit | Result |
+| --- | --- |
+| Ranking continuation/cancellation/source preparation | 15/15, no skips; 7.772 s. The new two cases prove no post to a held UI context and that even a completed wait moves later slices off that context. Existing between-slice/final-yield cancellation cases use explicit held/released tasks, preserving their assertions. |
+| Thirteen direct host-consumer classes | 85/85, no skips; 9.821 s. Includes source reentry, query/result identity, ordinary dispatch, publication, preview replacement and terminal drain. |
+| Normal App build | Zero warnings/errors; 25.229 s, with current inward inputs. |
+| Corrected native long-name process | 10/10 conditions, no worker defects, normal Stop and process exit 0; 5.843 s. |
+| Affected adversarial units | Application 10/10 and Presentation 17/17, each three consecutive runs, six of six units complete. Durations are 2.839/3.633/2.890 s and 2.866/2.968/3.297 s. This refreshes only the existing selected security-integration evidence invalidated by this continuation change. |
+| Three-file whitespace check | Exit 0, 13.724 s; the existing workspace-load warning remains recorded. |
+
+The corrected native process keeps the original long-name probe bytes and refreshes
+only the actual four inward DLLs from the successful normal App output. Its source
+and bounded binary correspondence are in ranking-continuation-input-binding-01;
+the modified product source is retained alongside it before commit. Original
+sources, builds and results remain untouched. This is the one planned corrected
+process; smaller successful baselines and the separate causal comparison are not
+replayed. Observations for the same long-name workload are:
+
+| Normal native stage | Original completion / longest pulse interval | Corrected completion / longest pulse interval |
+| --- | --- | --- |
+| F3 with empty query | 381.462 / 381.512 ms | 428.358 / 41.973 ms |
+| Exact numeric-tail query | 651.317 / 612.995 ms | 1,132.920 / 22.834 ms |
+| 128-unit unsuccessful query | 224.396 / 180.227 ms | 193.743 / 19.499 ms |
+| Empty-query preparation reuse | 59.017 / 43.931 ms | 104.153 / 27.689 ms |
+
+Native timer progress is retained during computation, but some total result times
+increase, including the exact-tail query. Do not call this an overall speedup or
+claim a bounded response time from one observation. All original/corrected results
+are complete with the expected exact rows; no work is skipped or partial order
+accepted. Stop the performance experiment at this supported scheduling decision;
+further speed tuning requires a separate concrete purpose.
+
+Exact argument arrays, start/end times and raw outputs remain in the named JSON
+receipts/logs/TRX under the existing task output. The preparation scripts, three
+plans and native input-binding records identify each candidate. Commands include:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingMeasurement.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingScheduling.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingCorrected.ps1
+# Each separate native source uses its recorded EvidenceOutput path and locked restore.
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+# Exact three-class/13-class and adversarial filters are in the corresponding receipts.
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter '<recorded filter>' --report-trx --report-trx-filename '<recorded name>' --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter '<recorded filter>' --report-trx --report-trx-filename '<recorded name>' --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Adversarial repetitions additionally use --no-build and the recorded category filter.
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Search/SelectionRankingSession.cs tests/NeNeCommander.Application.Tests/SelectionRankingSessionTests.cs tests/NeNeCommander.Application.Tests/SelectionRankingSchedulingTests.cs --verbosity minimal
+```
+
+Direct responsibility/ownership review finds one changed continuation boundary;
+no shared helper, result algorithm or alternate owner changes. The selected tests
+exercise the new scheduling behavior and actual consumers. Earlier matcher,
+source-bound, admission, preview parser/native-resource and unrelated successful
+proof remains applicable by unchanged inputs. Earlier ranking-specific analysis is
+not relabelled as proof of this new continuation. No mutation score, new coverage
+percentage, full/deep CI or release is claimed here. CodeQL 23ff655 predates this
+source change and the added tests; its seven raw alerts remain preserved. The
+pending policy decision, wider mutation acceptance, isolated physical input/IME,
+Canvas visual/design acceptance and original text03 timing cause still block
+whole-feature integration. Retain the unfinished worktree/evidence; no completed
+task cleanup is due.

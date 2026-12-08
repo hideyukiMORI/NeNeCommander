@@ -118,18 +118,20 @@ public sealed class SelectionRankingSessionTests
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync(new string('a', 4096));
         SelectionPickerOpen selection = SelectionPickerOpen.Create(source.Source, "a");
-        SelectionRankingSession session = new();
-        CapabilityOwnerContext owner = new();
+        TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        SelectionRankingSession session = new(() =>
+        {
+            _ = entered.TrySetResult();
+            return released.Task;
+        });
         using CancellationTokenSource cancellation = new();
-        Task<SelectionRankingOutcome> pending = owner.StartAsync(() => session.RankAsync(source, selection, cancellation.Token));
-        await owner.Posted;
+        Task<SelectionRankingOutcome> pending = session.RankAsync(source, selection, cancellation.Token);
+        await entered.Task;
         Assert.IsFalse(pending.IsCompleted);
 
         cancellation.Cancel();
-        owner.Advance();
-        await owner.Posted;
-        Assert.IsFalse(pending.IsCompleted);
-        owner.Advance();
+        released.SetResult();
         SelectionRankingOutcome cancelled = await pending;
         SelectionRankingCompleted recovered = Assert.IsInstanceOfType<SelectionRankingCompleted>(await session.RankAsync(source, selection, CancellationToken.None));
 
@@ -148,15 +150,20 @@ public sealed class SelectionRankingSessionTests
     {
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha");
         SelectionPickerOpen selection = SelectionPickerOpen.Create(source.Source, "alpha");
-        SelectionRankingSession session = new();
-        CapabilityOwnerContext owner = new();
+        TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        SelectionRankingSession session = new(() =>
+        {
+            _ = entered.TrySetResult();
+            return released.Task;
+        });
         using CancellationTokenSource cancellation = new();
-        Task<SelectionRankingOutcome> pending = owner.StartAsync(() => session.RankAsync(source, selection, cancellation.Token));
-        await owner.Posted;
+        Task<SelectionRankingOutcome> pending = session.RankAsync(source, selection, cancellation.Token);
+        await entered.Task;
         Assert.IsFalse(pending.IsCompleted);
 
         cancellation.Cancel();
-        owner.Advance();
+        released.SetResult();
 
         Assert.AreSame(SelectionRankingCancelled.Instance, await pending);
     }

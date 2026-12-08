@@ -8,6 +8,21 @@ namespace NeNeCommander.Application.Search;
 public sealed class SelectionRankingSession
 {
     private readonly SelectionPreparationSlot _preparation = new();
+    private readonly Func<Task> _betweenSlices;
+
+    /// <summary>Creates an owner whose bounded CPU continuations do not capture the caller context.</summary>
+    public SelectionRankingSession() : this(static () => Task.CompletedTask)
+    {
+    }
+
+    // A controlled wait proves cancellation and retirement at a slice boundary;
+    // the continuation policy below remains the same for every caller.
+    internal SelectionRankingSession(Func<Task> betweenSlices)
+    {
+        ArgumentNullException.ThrowIfNull(betweenSlices);
+        _betweenSlices = betweenSlices;
+    }
+
     /// <summary>Ranks one current query over its exact captured labels; the caller owns asynchronous drain and publication.</summary>
     public async Task<SelectionRankingOutcome> RankAsync(SelectionRankingSource source, SelectionPickerOpen selection, CancellationToken cancellationToken)
     {
@@ -21,7 +36,9 @@ public sealed class SelectionRankingSession
         {
             _ = pipeline.Advance(2048, cancellationToken);
             _preparation.Retain(ticket, pipeline.Preparation);
-            await Task.Yield();
+            // Yield even when the wait is already complete, without posting CPU work
+            // back to the UI queue. The ticket is captured before the first yield.
+            await _betweenSlices().ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         }
 
         return cancellationToken.IsCancellationRequested || pipeline.Status == SelectionCalculationState.Cancelled ? SelectionRankingCancelled.Instance : SelectionRankingCompleted.Create(CreateResult(selection.Query, pipeline));
