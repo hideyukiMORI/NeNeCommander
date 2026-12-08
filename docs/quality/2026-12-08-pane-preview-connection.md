@@ -2093,3 +2093,138 @@ pending policy decision, wider mutation acceptance, isolated physical input/IME,
 Canvas visual/design acceptance and original text03 timing cause still block
 whole-feature integration. Retain the unfinished worktree/evidence; no completed
 task cleanup is due.
+
+## Ranking responsibility mutation unit — December 8, 15:26 JST
+
+After saving 20ccf03, inspect the remaining selected mutation acceptance. The
+initial whole-Application scope was too broad under the current workflow's
+within-layer selection rule. The accepted beta.6 record also illustrates distinct
+responsibility scores without inventing a whole-layer score; it is supporting
+historical context, not new authorization or a threshold waiver.
+
+mutation-application-acceptance-01 starts at 15:16:04.434 JST and reaches its initial
+1,813-test run. It is interrupted through its own execution session before any
+mutation score/report. The session exits 1; its original running receipt and log
+remain untouched. A separate cancellation receipt records the scope correction
+and confirms no matching task-owned mutation/test process remains. The ordinary
+Application test-project Rebuild then passes with zero warnings/errors in 23.175 s.
+The initial count is discovery, not a claim that 1,813 tests passed. No result is
+combined with the corrected unit or silently relabelled.
+
+The corrected unit mutates all files of Application/Search and uses the five test
+classes that directly import that responsibility: SelectionRankingPipelineTests,
+SelectionRankingSpanTests, SelectionSourcePreparationTests,
+SelectionRankingSessionTests and SelectionRankingSchedulingTests. Its 47 cases
+cover rank/order, source/query/work bounds, preparation ownership, cancellation and
+the corrected continuation. The same Complete/VSTest configuration, 95 threshold,
+operators and compiler-generated exclusions remain; no method spans, baseline or
+new exclusions are introduced. This is a complete selected responsibility unit,
+not the whole Application layer or completed feature/security acceptance. Source/
+action admission and preview contracts retain their separate acceptance evidence.
+
+mutation-ranking-unit-plan-01 preserves the decision, exact argument array and
+stopping condition. Run 01 starts at 15:20:06.460 JST on unchanged 20ccf03 product/tests.
+It selects 462 executable mutants and records 28 no-coverage cases. In-progress
+counts are not emitted by this reporter; live execution and current child processes
+are verified without inferring completion percentage or ETA. The original in-progress observation is retained separately from the final result
+below; the unit was not restarted when output observation yielded.
+## Ranking assertion correction and retained failure — December 8, 15:49 JST
+
+The complete selected ranking unit ends at 15:30:19.261 JST, 612.802 s, exit 2:
+323 killed, 46 timeout, 93 survived and 28 no-coverage; score 75.31% against 95.
+Its 20 compile-error and 112 ignored mutants remain in the raw report. The normal
+Application test-project Rebuild then succeeds in 17.791 s, zero warnings/errors.
+No mutation run or score is represented as whole-Application acceptance.
+
+Two new test files add 27 cases at the existing ranking/preparation owners:
+SelectionRankingOracleTests checks all 255 binary labels through length seven
+against all 31 queries through length four, 7,905 pairs. The independent oracle
+uses ordinary substring search, exhaustive windows and a simple greedy subsequence
+check; it does not use the production failure table, dynamic cursor or comparator.
+It checks exact candidate identity, tier, gap, start, length, stable total order
+and completed-source count. The exhaustive binary domain is finite proof, not
+universal Unicode proof. SelectionRankingBoundaryTests separately covers literal
+unpaired UTF-16, exact source/query/total limits, two-row order, stale preparation
+reads, cumulative producer admission, invalid policies and bounded slice charging.
+
+Original attempts are retained rather than retried into a false clean history:
+
+- oracle-boundaries-01 stops before tests on two IDE0305 collection forms. The
+  corrected source preserves the same cases. Run 02 passes 17/22, with five
+  malformed-text fixture failures: unpaired surrogates in attribute strings are
+  encoded as replacements before the test sees them. Constructing those strings
+  inside the body and asserting their actual code units fixes the fixture;
+  boundaries-03 passes 17/17 in 9.331 s. The five successful oracle cases from run
+  02 remain independent. Original source snapshots and TRX/logs are retained.
+- additional-boundaries-01 passes 3/3 in 9.882 s. A later review separates the
+  oracle's contiguous-tier calculation to keep the changed methods within CS-013;
+  the cases and expected values are unchanged. No production mechanism changes.
+- the mutation scope preflight initially expects relative report paths and finds
+  zero spans. Its plan is retained; no mutation command executes from it. The
+  corrected selector requires all requested IDs and exact source equality.
+- format-01 reports LF endings. Normalizing only the two new files to CRLF yields
+  format-02 exit 0 in 13.386 s, with the known workspace-load warning retained.
+
+Follow-up assertion diagnostic 02 selects 39 original undetected mutants in 33
+character spans and only the initial 25 new cases. It ends at 15:41:28.087 JST in
+67.074 s, exit 2: 63 killed, one timeout, 13 survived; 83.12% for those 77 mutants.
+Of the 39 original targets, 28 now fail an assertion, one times out and ten survive.
+Three additional survivors (4365/4446/4740) were already killed by unchanged
+source-preparation/bound-refusal cases in the original unit. Exact source, location,
+replacement and witness correspondence are retained in mutation-ranking-review-03;
+do not replay those successful witnesses merely to improve the narrowed display.
+
+Review identifies a real remaining resource distinction: three shortcut mutations
+can retain the unconstrained rank while exceeding the actual whole-query work cap.
+Two final adversarial cases require contiguous success and impossible-subsequence
+refusal to finish within an 800-tick bound for one 136-unit label/eight-unit query.
+This is a coarse linear-work witness, not an exact private phase/tick sequence or
+wall-clock SLA. The normal cases plus the five reorganized oracle cases pass 7/7
+in 5.621 s. Diagnostic 03 selects only four relevant cursor spans and these two
+cases. It ends at 15:45:20.426 JST in 40.431 s, exit 2: four killed, one survived,
+80.00% for five selected mutants. Original targets 4155/4160/4191 are now killed.
+
+Seven of the original 39 targets remain explained but still counted:
+
+- 4157 performs the first greedy comparison in the transition tick, reaching the
+  same next state with one fewer constant transition tick and at most one scalar
+  comparison; it preserves rank and resource upper bounds.
+- 4237/4239 alter only the tie clause: forward retained starts cannot move backward,
+  and assigning an identical span/start again cannot change the rank. The primary
+  smaller-span condition is unchanged. 4248 chooses Subsequence where the unchanged
+  contiguous pass has already ruled out a gap-free match.
+- 4319 replaces ordinal tie comparison with equality. The sole consumer is the
+  stable left-on-equality merge over source ordinal order, preserving the same rows.
+- 4590/4708 remove the explicit one-unit fallback where the nonempty malformed
+  decoder input already consumes one unit. The [framework contract](https://learn.microsoft.com/en-us/dotnet/api/system.text.rune.decodefromutf16?view=net-10.0)
+  and its [linked source](https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Text/Rune.cs)
+  support this consumption invariant; actual malformed-code-unit tests remain.
+
+No defensive code, mutator, exclusion, threshold or score denominator is changed.
+The other original undetected locations remain in the failed complete unit; this
+bounded diagnostic does not silently accept them. In particular, the explanations
+above do not turn 75.31%, 83.12% or 80.00% into an accepted score. Do not combine
+these different scopes into a synthetic new percentage. Stop this assertion unit
+with its new behavior proof and retained mutation-acceptance blocker.
+
+After mutation, the final ordinary Rebuild passes in 7.617 s, zero warnings/errors.
+The six added ADV-025 cases pass three consecutive runs, 6/6 with no skips each,
+15:46:22.993–15:46:35.438 JST (5.687 / 3.151 / 3.552 s), three of three selected
+units complete. All 27 added cases have successful selected normal evidence; the
+format-only ending change does not invalidate it. Existing product, native and
+other selected successful proof is reused because source, dependencies, shared
+helpers and tool configuration are unchanged from 20ccf03 for this correction.
+
+Exact commands, arguments and timestamps are in the named receipts under the same
+task output. Normal commands use the existing recorder with dotnet test selecting
+the two named classes or exact changed methods, dotnet build -t:Rebuild, and dotnet
+format whitespace --verify-no-changes --include for the two files. Mutation plans
+01/02/03 retain Complete/VSTest, --break-at 95 and their exact distinct scopes.
+The review script initially rejects omitted-source placeholders in narrowed reports;
+its corrected comparison validates only selected source bodies and actual mutant
+locations. It does not treat a placeholder as source evidence.
+
+Draft #613 remains blocked. Required mutation acceptance, current CodeQL and its
+unapproved policy proposal, isolated physical input/IME, Canvas/design and the
+original text03 timing cause remain distinct unfinished boundaries. No full/deep
+CI, integration, release or completed-task cleanup is performed by this unit.
