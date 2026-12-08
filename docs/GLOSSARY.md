@@ -28,7 +28,7 @@ Use these terms in code, documentation, tests, telemetry, and UI resources. Do n
 | entry metadata | The `EntryMetadata` a provider reports for one entry: its entry visibility, entry size, and entry timestamp (ADR-0056). Application reads it and never infers it. |
 | entry size | The closed `EntrySize` of one entry: a known non-negative byte count, or `Unknown` for a directory or a size the adapter could not read. Zero never stands for absence. |
 | entry timestamp | The closed `EntryTimestamp` of one entry: its last-modification time carried in UTC, or `Unknown` when the provider reports none. |
-| visible set | The ordered entries of a pane that its `HiddenItemVisibility` admits, in the order its sort order projects, held by `PaneState` as `VisibleEntries`. `PaneReducer` alone decides it; movement, paging, focus, and selection address it and nothing else. |
+| visible set | The loaded entries admitted by a pane's `HiddenItemVisibility` and applied name filter, in the order its sort order projects, held by `PaneState` as `VisibleEntries` (ADR-0094). `PaneReducer` alone decides it; movement, paging, focus, and selection address it and nothing else. |
 | sort order | The closed `PaneSortOrder` one pane holds: a `SortKey` (`Name`, `Extension`, `Size`, or `Modified`) and a `SortDirection` (`Ascending` or `Descending`), name ascending by default. `EntryOrdering` alone projects entries through it, directories first; it is carried through reads of the same pane. Each accepted sort change is saved independently for the left or right pane through the settings document and restored at startup (ADR-0067). |
 | natural name order | The ADR-0074 display comparison owned by `EntryOrdering`: ASCII digit runs compare by integer magnitude and then shorter zero padding; other text compares ordinally ignoring case, with a whole-name ordinal tie-break. Name sorting uses the selected direction; other keys use ascending natural names only for ties. Provider path identity and the canonical listing snapshot are unchanged. |
 | pane sort preferences | The immutable `PaneSortPreferences` holding the left and right pane's saved `PaneSortOrder` in one complete `UserSettings`; both default to name ascending. It supplies startup values, while each listed `PaneState` owns its current order (ADR-0067). |
@@ -122,7 +122,7 @@ Use these terms in code, documentation, tests, telemetry, and UI resources. Do n
 - **OverwriteContents**: ADR-0095's explicitly confirmed update of the same target file
   object's contents, with observed capability and exact target evidence. It is not an
   atomic pathname replacement; a newly created alias may see the same changed content.
-  The design is accepted while production implementation remains pending.
+  File overwrite is integrated by PR #591; directory merge has its separate ADR-0096 contract.
 - **Recovery mapping**: the bounded, append-only artifact record that relates a verified
   original-content backup and prepared content to the original target before mutation.
   It is evidence for manual inspection, not permission for automatic restoration.
@@ -175,3 +175,21 @@ Use these terms in code, documentation, tests, telemetry, and UI resources. Do n
   verification failure. It does not establish current equality or mutation/cleanup
   authority. The one-shot preparation refuses rewriting that verified baseline; fresh
   current admission must compare exact bytes against it (ADR-0095).
+
+- **MergeContents**: the ADR-0096 conflict choice joining qualified directory contents
+  through the existing transfer route, retaining destination-only entries and requiring
+  separate file-conflict consent. It does not replace either directory object.
+- **Transfer source tree**: the immutable complete original source observation retained
+  across every continuation, including initially unconflicted selected roots.
+- **Transfer directory plan**: the owned mapping of original source children to exact
+  new-copy, overwrite, merge or retained dispositions, with no executable skipped subtree.
+- **Transfer artifact reservations**: the immutable complete-batch source, future-target
+  and retained path/object scope checked before admitting overwrite preparations.
+- **Provider child receipt**: the plan-qualified source/target child observation in the
+  same ProviderStepReceipt, preserving earlier effects, uncertainty and artifacts.
+- **Planned directory coverage**: exact disjoint transferred and retained membership in
+  the existing verified-copy evidence; it is not generic subset or extra-child tolerance.
+- **SourceEntryRemoved**: a confirmed individual source removal. Successful selective
+  deletion can retain a root and differs from SourceDeleted for the whole requested root.
+- **CopyTargetCreationUncertain**: a native creation attempt whose target creation was
+  not confirmed; it never grants ownership or source-deletion permission.

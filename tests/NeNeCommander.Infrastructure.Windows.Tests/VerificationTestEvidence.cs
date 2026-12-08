@@ -25,7 +25,7 @@ internal static class VerificationTestEvidence
 
     internal static CopyVerificationOutcome ForTarget(FileEntrySnapshot source, FileSystemPath target)
     {
-        FileObjectIdentity identity = FileObjectIdentity.Create(source.Identity.Value);
+        FileObjectIdentity identity = source.ObjectIdentity ?? FileObjectIdentity.Create(source.Identity.Value);
         VerifiedCopyEntry entry = VerifiedCopyEntry.File(
             VerifiedEntrySnapshot.Create(source.Path, source.Identity, identity),
             VerifiedEntrySnapshot.Create(target, source.Identity, identity),

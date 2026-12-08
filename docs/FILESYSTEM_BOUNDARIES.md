@@ -119,7 +119,7 @@ race remains. Selected real WSL proof is required before accepting this operatio
 - Status: **active**
 - Enforcement: gateway and provider-router tests.
 
-A same-provider move may use an atomic provider operation only when the capability says it is supported. Windows local capability uses the operating system's mounted-volume identity, never a drive-letter or path-prefix guess, and is revalidated at the side-effect boundary. An unsupported same-provider move and a cross-provider move use the single composite algorithm: preflight, copy, verify descendant identities, membership and content, then conditionally delete the source using that evidence (ADR-0069). Partial completion is reported item by item and never described as rollback-safe. The provider router selects each transfer step by the closed transfer route of its source and destination pair (ADR-0059). Copy and move from Windows local to a WSL distribution are supported; that move is this composite algorithm, deletes each source permanently through the Windows local adapter only after its verification succeeds, and requests no confirmation, exactly as a same-provider composite move. Copy and move from WSL into Windows local are supported under ADR-0062 through that same composite algorithm, with source deletion routed to the WSL adapter. The complete batch and every descendant must fit Windows naming and case-insensitive identity rules before any effect; copy and verification repeat that admission. Currently exposed transfers never merge or overwrite existing targets. ADR-0095 accepts a narrowly observed Windows-local NTFS OverwriteContents design for implementation through this same gateway; it remains unavailable until the required destructive/shared-contract proof is complete. It authorizes the exact confirmed object, preserves source on failed/indeterminate work, and carries stream/attribute evidence through verified source deletion. Directory merge and other overwrite routes remain unavailable. WSL-to-WSL copy and move also admit distinct distributions under ADR-0066 through the existing WSL adapter, with sources from one distribution per batch. Every pair involving UNC remains `ProviderUnavailable` before any effect.
+A same-provider move may use an atomic provider operation only when the capability says it is supported. Windows local capability uses the operating system's mounted-volume identity, never a drive-letter or path-prefix guess, and is revalidated at the side-effect boundary. An unsupported same-provider move and a cross-provider move use the single composite algorithm: preflight, copy, verify descendant identities, membership and content, then conditionally delete the source using that evidence (ADR-0069). Partial completion is reported item by item and never described as rollback-safe. The provider router selects each transfer step by the closed transfer route of its source and destination pair (ADR-0059). Copy and move from Windows local to a WSL distribution are supported; that move is this composite algorithm, deletes each source permanently through the Windows local adapter only after its verification succeeds, and requests no confirmation, exactly as a same-provider composite move. Copy and move from WSL into Windows local are supported under ADR-0062 through that same composite algorithm, with source deletion routed to the WSL adapter. The complete batch and every descendant must fit Windows naming and case-insensitive identity rules before any effect; copy and verification repeat that admission. ADR-0095 admits narrowly observed Windows-local NTFS OverwriteContents through this same gateway. It authorizes the exact confirmed object, preserves source on failed/indeterminate work, and carries stream/attribute evidence through verified source deletion. ADR-0096 extends only qualified Windows-local NTFS directory pairs with MergeContents and the complete frozen descendant plan described below. Other overwrite and merge routes remain unavailable. WSL-to-WSL copy and move also admit distinct distributions under ADR-0066 through the existing WSL adapter, with sources from one distribution per batch. Every pair involving UNC remains `ProviderUnavailable` before any effect.
 
 Verification returns immutable evidence for the exact source and target trees. Before composite-move deletion, the source provider validates that evidence and then revalidates each recorded child and its target immediately before deletion. Directories are removed nonrecursively. A changed or unrecorded child is not swept up. Every surviving directory keeps an expected full identity. Only immediately after a successful owned direct-child deletion may the operation validate the original object component and exact remaining membership between two equal full captures and update that direct parent's expected identity; unrelated baselines never refresh. Files retain their original full identity and content checks. External source and target ancestors, from the parent of the operation root up to the provider root, are matched by their object component and must remain non-link directories; their mutable metadata is not compared, so an unrelated entry created, removed or renamed in an ancestor does not stop verification or deletion (ADR-0069 revision of Issue #388). A failure after removing descendants reports `SourcePartiallyDeleted`, while `SourceDeleted` means the entire requested source was removed. SHA-256 content evidence and path-boundary checks do not freeze concurrent writers or eliminate the final reopen race described in ADR-0033/0062. ADR-0069 also explicitly records the narrow owned-mutation-to-parent-recapture interval; a later replacement must still fail the full identity check.
 
@@ -137,7 +137,7 @@ Windows recycle runs only through `IFileOperation` on an owned STA (ADR-0063). M
 - Status: **active**
 - Enforcement: conflict matrix tests.
 
-Currently exposed collision decisions are `Skip`, `KeepBoth`, or `Cancel`. ADR-0095 defines the capability-restricted `OverwriteContents` decision as exact-object content update, with explicit late-alias semantics; the generic former `Replace` label cannot authorize it. Its product capability remains unavailable until implementation and required proof. The conflict resolver produces a typed decision; adapters do not show UI or choose a default. Batch-wide choices are explicit and auditable.
+Collision decisions are `Skip`, `KeepBoth`, `Cancel` and the separately qualified `OverwriteContents` or `MergeContents`. ADR-0095 defines exact-object file content update with explicit late-alias semantics; the generic former `Replace` label cannot authorize it. ADR-0096 binds directory merge to the exact disclosed directory objects, recursive scope and retained entries. Merge grants no file overwrite. All applies only to already disclosed eligible conflicts for that decision and starts unchecked. The conflict resolver produces a typed decision; adapters do not show UI or choose a default. Project State and the quality record distinguish implementation from completed technical acceptance.
 
 ### FS-008 — Paths cannot escape an operation root
 
@@ -222,3 +222,35 @@ handoff retained after late cancellation. PaneLaunching freezes input throughout
 Acceptance is only a path-handoff receipt: Explorer can later resolve a replacement
 or refuse a missing item, and no stable identity, window/process lifetime or mutation
 capability is asserted. Native parse/free tests need no real Explorer display.
+
+## Qualified directory transfer contract — ADR-0096
+
+MergeContents uses the existing preflight, WindowsLocalTreeCopy, verifier and
+VerifiedSourceDeletion. Both directory objects and every traversed directory must
+be observed as local NTFS, non-link and case-insensitive. UNC, WSL, mapped remote,
+ambiguous identity, aliases and overlapping roots cannot acquire this capability.
+Destination-only directories remain without traversal or metadata replacement.
+
+The first complete-batch preflight captures all selected source trees, including
+unconflicted roots. Continuations retain those exact trees and full/stable source
+identities. All ordinary names reserve before alternate names; overwrite preparation
+candidates must also avoid every admitted source, future target and retained object
+in the complete batch. Undecided target changes require fresh disclosure; approved
+merge containers and overwrite/Skip observations do not refresh. Effects cannot
+produce a new effects-empty conflict or automatic retry.
+
+Existing merge containers use their original object component, current path/shape
+and mapped/retained membership during copy. Final verification brackets complete
+membership/content checks with equal full target captures. Those full target
+snapshots remain fixed throughout source deletion. Ordinary complete coverage stays
+exact; planned coverage owns disjoint transferred and retained children and exact
+KeepBoth mappings. Skipped children are never verified-copy deletion authority.
+
+Move removes only verified selected source children through the existing nonrecursive
+deletion route. Skipped children and their necessary source directories remain.
+SourceEntryRemoved and selective completion are distinct from whole SourceDeleted.
+Unconfirmed creation, every earlier child receipt and partial removal remain in the
+same outcome on failure/cancellation. Only a confirmed owned direct-child removal
+permits the existing immediate source-parent reanchor. ADR-0096 retains the final
+reopen, source-parent recapture and copy-time target object-reuse residual intervals;
+this is not atomic tree merge, rollback or a frozen namespace.

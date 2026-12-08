@@ -10,10 +10,18 @@ namespace NeNeCommander.Application.FileOperations;
 public sealed record TransferResolution
 {
     private readonly ImmutableList<TransferConflictChoice> _choices;
+    private readonly ImmutableDictionary<FileSystemPath, TransferConflictChoice> _bySource;
 
     private TransferResolution(ImmutableList<TransferConflictChoice> choices)
     {
         _choices = choices;
+        ImmutableDictionary<FileSystemPath, TransferConflictChoice>.Builder bySource =
+            ImmutableDictionary.CreateBuilder<FileSystemPath, TransferConflictChoice>(FileSystemPathIdentityComparer.Instance, ReferenceEqualityComparer.Instance);
+        foreach (TransferConflictChoice choice in choices)
+        {
+            bySource[choice.Source] = choice;
+        }
+        _bySource = bySource.ToImmutable();
     }
 
     /// <summary>Gets the initial resolution with no user choices.</summary>
@@ -33,7 +41,7 @@ public sealed record TransferResolution
         IEnumerable<TransferConflict> selected = scope == TransferConflictScope.All
             ? conflicts.Conflicts
             : conflicts.Conflicts.Take(1);
-        if (decision == TransferConflictDecision.OverwriteContents && scope == TransferConflictScope.All)
+        if (scope == TransferConflictScope.All)
         {
             selected = selected.Where(conflict => conflict.AllowedDecisions.Contains(decision));
         }
@@ -41,10 +49,16 @@ public sealed record TransferResolution
             selected.Select(conflict => TransferConflictChoice.Create(conflict, decision))));
     }
 
+    internal TransferResolution ForTree(TransferSourceTree tree)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        return new TransferResolution([.. _choices.Where(choice => tree.Find(choice.Source) is not null)]);
+    }
+
     /// <summary>Finds the latest choice for a source, or absence when it is unresolved.</summary>
     public TransferConflictChoice? Find(FileSystemPath source)
     {
-        return _choices.LastOrDefault(choice =>
-            FileSystemPathIdentityComparer.Instance.Equals(choice.Source, source));
+        ArgumentNullException.ThrowIfNull(source);
+        return _bySource.TryGetValue(source, out TransferConflictChoice? choice) ? choice : null;
     }
 }

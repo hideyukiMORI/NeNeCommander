@@ -226,8 +226,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// </summary>
     private async Task RenderAfterAsync(Task<CommanderSnapshot> work)
     {
-        RenderSession(_session.Current);
-        CommanderSnapshot snapshot = await work;
+        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
         RenderSession(snapshot);
     }
 
@@ -248,8 +247,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             }
         }
         Task<CommanderSnapshot> work = _session.HandleAsync(intent, this, cancellationToken);
-        RenderSession(_session.Current);
-        CommanderSnapshot after = await work;
+        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
         PaneSide? focusSide = _pointerMapper.ObserveResult(intent, before, after);
         RenderSession(after);
         ReturnPointerFocus(focusSide);
@@ -474,7 +472,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     }
 
     /// <summary>Cancels and awaits pane work before the application releases operation resources.</summary>
-    public async Task StopAsync()
+    /// <returns>The pane drain state after existing session/settings cleanup; cleanup failures propagate.</returns>
+    public async Task<WorkDrainState> StopAsync()
     {
         _stopping = true;
         _windowAdjustmentView.Stop();
@@ -484,7 +483,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
         try
         {
-            await _paneWork.StopAsync().ConfigureAwait(true);
+            return await _paneWork.StopAsync().ConfigureAwait(true);
         }
         finally
         {

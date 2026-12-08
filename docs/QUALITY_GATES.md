@@ -2,7 +2,7 @@
 
 Status: normative
 
-ADR-0061 selects verification by change impact. `eng/check.ps1` (default `Merge` mode) remains the single full validation definition, requested for substantial features/shared changes when focused proof is insufficient. It is not required for every PR. Documentation starts no CI; isolated changes use affected tests; tooling changes use the affected tool's proofs. `-Mode Commit` remains local conformance/security/whitespace validation and does not claim product-test coverage.
+ADR-0061/0099 select verification by change impact through the single [development workflow](DEVELOPMENT_WORKFLOW.md). `eng/check.ps1` (default `Merge` mode) remains the single full validation definition, requested for substantial features/shared changes when focused proof is insufficient. It is not required for every PR. Documentation starts no CI; isolated changes use affected tests; executable tooling changes use the affected tool's proofs. `-Mode Commit` remains local conformance/security/whitespace validation and does not claim product-test coverage. The obligations below define applicable proof, not a requirement to replay every tier for every change.
 
 ## Gate sequence
 
@@ -14,6 +14,9 @@ findings and 2 for input/tool failure; inspect both the exit code and the fresh
 boundary/negative fixtures. It uses the pinned SDK compiler without restoring or
 building product projects. Global adoption requires resolving current findings
 and a separate change through the existing gate, with its own negative proof.
+Use it when the changed responsibility needs complexity proof or a census is explicitly
+requested; its whole-tree default is not a mandatory step for an unrelated change.
+Follow CS-013 and ADR-0099 when separating affected findings from unrelated debt.
 
 The canonical gate stops at the first failing stage:
 
@@ -24,7 +27,7 @@ The canonical gate stops at the first failing stage:
 5. Release build with warnings as errors;
 6. external record-case compiler proof, then deterministic unit and contract tests;
 7. architecture and conformance tests;
-8. coverage threshold verification;
+8. coverage collection, report integrity and uncovered-location evidence;
 9. clean generated-output and dependency-lock proof.
 
 Both modes run secret, script-safety, workflow-supply-chain, NuGet-audit-policy and adversarial-registry checks. Full negative proofs/build/tests/coverage run only when the selected scope requires the full gate. Mutation and CodeQL run through explicitly requested `eng/deep-review.ps1` for justified security-sensitive integration or release proof. There is no periodic run. Deep review includes the full gate and satisfies it for unchanged inputs.
@@ -86,23 +89,45 @@ run through `eng/prove-gates.ps1 -Rule CS-002` and the full proof entry. These u
 the SDK-bundled compiler without a new package or project; Commit mode stays
 lightweight and does not invoke product builds or external compilation.
 
-### QLT-008 — Coverage cannot ratchet downward
+### QLT-008 — Coverage exposes gaps for acceptance review
 
 - Status: **active**
-- Enforcement: coverage report at implementation stage.
+- Enforcement: canonical report-integrity checks and PR acceptance review (ADR-0101).
 
-Initial implementation starts at 100% branch coverage for Domain and Application and 90% branch coverage for provider and presentation logic that can run without live UI or OS state. Exclusions are limited to generated code and framework startup, are listed centrally, and require an ADR. Thresholds may increase but not decrease.
+The four owning projects retain raw branch/line counts and uncovered source locations.
+Coverage percentage is a diagnostic, not a package-wide pass/fail threshold.
+`eng/verify-coverage.ps1` fails on failed test execution, missing current reports,
+missing/duplicate packages and invalid or inconsistent measurements. It reports
+measurement success separately from behavioral acceptance; even 100% requires review.
+
+Follow the workflow's [coverage gap review](DEVELOPMENT_WORKFLOW.md#coverage-gap-review)
+for the changed responsibility and directly affected consumers. Unproved critical
+success/refusal/boundary behavior or an unexplained relevant gap blocks acceptance.
+Concrete type/invariant proof may explain an unreachable defense; ordinary gaps need
+an explicit behavioral rationale. Keep that review in the existing task record and
+reuse only while relevant inputs remain unchanged. No per-branch permanent allowlist,
+baseline or arbitrary replacement percentage is introduced.
+
+This replaces the former numeric coverage enforcement; semantic sufficiency is a
+review responsibility, not an equivalent automated guarantee. Existing central
+coverage exclusions remain unchanged and require an ADR to alter. Mutation thresholds,
+compiler/analyzer guarantees and applicable native/release proof remain protected.
 
 ### QLT-009 — Environmental proof is named honestly
 
 - Status: **active**
 - Enforcement: CI job separation and release checklist.
 
-Live WSL, UNC, removable-drive, high-DPI, high-contrast, and packaged-app checks are explicit environment tests. A unit-test pass does not claim those behaviors were exercised. A check that has not run is recorded as not run, never as passed. Live UNC proof of the ADR-0057 directory reader has not run: no live UNC tier exists yet, and the gate proves that reader only through the injected enumerator.
+Live WSL, UNC, removable-drive, high-DPI, high-contrast, and packaged-app checks are explicit environment tests. A unit-test pass does not claim those behaviors were exercised. A check that has not run is recorded as not run, never as passed. No live UNC tier is wired into the gate; its reader tests use an injected enumerator. The dedicated NAS/public-API and independent WinUI host observations in Issues #291/#297 are bounded environmental evidence, not a complete live UNC gate or full product proof.
 
 The Windows UI release confirmation is defined by ADR-0054: hide uses the product daily at the development scale and, before a release is declared, on a day hide is present, sets one monitor to 100 or 200 percent and switches high contrast on once, exercises the panes, address, status, key hints, the `Ctrl+W` helper, and the `F2`/`F7`/`F8` modals, and restores the settings. Issue #94 tracks that single confirmation. When evidence is recorded it is taken with `eng/ui-evidence/Invoke-UiEvidence.ps1` in `-Mode Observe`, which sends no input; the launcher is not part of `eng/check.ps1` or CI, never establishes merge readiness, and records every skipped cell with its reason (ADR-0052). Narrator speech evidence, 150 and 300 percent cells, the taskbar seam, the eight-scheme matrix at every scale, and a dedicated environment are not release requirements.
 
-For the first public Preview only, ADR-0079 records hide's 2026-11-18 permission to publish before #94. The check remains unperformed and is disclosed in the package and release notes; automatic release requirements remain unchanged.
+ADR-0079's first-Preview exception is historical. hide reported completing the one-time
+#94 confirmation on 2026-11-19; the [manual record](quality/2026-11-19-manual-screen-and-f6-check.md)
+states its limits, including the unrecorded exact scale and absence of independent
+captures. Do not mark that check pending again from an old report or repeat it for
+every PR. Recheck an affected visual/input behavior when a later change requires it;
+automatic release requirements remain unchanged.
 
 ### QLT-010 — Greenfield means no baseline
 
@@ -110,14 +135,28 @@ For the first public Preview only, ADR-0079 records hide's 2026-11-18 permission
 - Status: **active**
 - Enforcement: repository scan.
 
-Analyzer, formatting, architecture, dependency, coverage, and test-failure baselines are prohibited. Existing violations are fixed before merge; they are not grandfathered.
+Analyzer, formatting, architecture, dependency, coverage, and test-failure baselines
+are prohibited. A failure in the selected change or its required gate blocks acceptance
+until corrected; do not suppress it or describe a failed gate as passed. An existing
+unrelated finding is recorded with its ownership and impact, not silently accepted as
+a new baseline and not automatically added to the current task. Under ADR-0061/0099,
+it does not require unrelated repairs or broad reruns for a bounded change. Evidence
+that it affects the candidate or a protected invariant changes that scope; SEC-013
+still governs security findings. CS-013's standalone/review status remains explicit.
 
 ### QLT-011 — UI changes prove interaction states
 
 - Status: **active**
 - Enforcement: presentation tests and design review.
 
-Every UI change proves keyboard focus, selection, inactive-pane rendering, busy, cancellation, error, high contrast, localization expansion, and relevant design-token states. Snapshot images alone are insufficient.
+Every UI change selects from keyboard focus, selection, inactive-pane rendering,
+busy, cancellation, error, high contrast, localization expansion and design-token
+states according to the changed behavior and shared consumers. Prove every affected
+state; reuse successful unchanged proof and explain any uncertain boundary before
+expanding. A label/layout correction does not automatically require every modal,
+provider and command state. Snapshot images alone cannot prove interaction, and
+mapper/unit tests cannot establish native focus or physical input. Apply QLT-009
+to the environmental evidence actually needed for this change or release.
 
 ### QLT-012 — The verified tree is reproducible
 
@@ -151,14 +190,14 @@ Main retains required PRs, squash-only integration, resolved threads, no bypass 
 
 ## Test tiers
 
-| Tier | Runs in canonical PR gate | Purpose |
+| Tier | Runs in the explicitly requested full gate | Purpose |
 |---|---:|---|
 | unit and property | yes | domain values, reducers, policies, key mapping |
 | provider contract | yes | every adapter against the same behavioral contract using isolated fakes/temp roots |
 | Windows local integration | yes on Windows CI | real filesystem and shell behavior in a test-owned temp root |
-| WSL live integration | opt-in CI/release | registered distro and dedicated `NENE_COMMANDER_WSL_TEST_ROOT` |
-| UNC/removable hardware | release matrix | capability and failure behavior on controlled infrastructure |
-| WinUI accessibility/visual | release matrix | focus, narrator, DPI, themes, high contrast, design states |
+| WSL live integration | no; separate opt-in tier | selected declared cells in a registered distro and dedicated `NENE_COMMANDER_WSL_TEST_ROOT` |
+| UNC/removable hardware | no; selected environment proof | capability/failure behavior on controlled infrastructure when the changed scope requires it |
+| WinUI accessibility/visual | no; selected environment proof | affected native focus/layout/input states; the one-time release confirmation is ADR-0054, not a mandatory Narrator/DPI/theme matrix |
 
 ## Changing a gate
 

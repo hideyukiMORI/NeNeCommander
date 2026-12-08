@@ -6,6 +6,12 @@ Date: 2026-09-07
 
 Accepted under hide's delegated implementation authority and adopted by the NeNe Commander design owner for Issue #103.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 `FileSystemPath.Parse` is the sole boundary from path text to a provider-qualified value. Before this decision it rejected raw input above 32767 UTF-16 code units but did not apply that limit to the canonical result. Canonicalization can add text: a UNC provider root gains its trailing separator, and legacy `\\wsl$` is persisted as `\\wsl.localhost`. A raw WSL alias at the prior exact input boundary could therefore produce `CanonicalText` of length 32776.

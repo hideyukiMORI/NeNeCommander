@@ -21,7 +21,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         bool started = owner.TryStartIntent(UserIntent.MoveNext, _ => completion.Task);
         bool overlap = owner.TryStart(_ => Task.CompletedTask);
         completion.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsTrue(started);
         Assert.IsFalse(overlap);
@@ -63,7 +63,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         });
         context.ExecuteOne();
         running.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsFalse(otherIntent);
         Assert.IsTrue(first);
@@ -98,7 +98,7 @@ public sealed class AsyncWorkOwnerInterruptTests
             interruptFinished = true;
         });
 
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsTrue(workToken.IsCancellationRequested);
         Assert.IsTrue(interruptToken.IsCancellationRequested);
@@ -120,7 +120,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         Exception fault = await observed.Task;
         bool again = owner.TryStartIntent(UserIntent.Escape, _ => Task.CompletedTask);
         running.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
         bool replacement = owner.TryStartIntent(UserIntent.MoveNext, _ => Task.CompletedTask);
 
         Assert.IsTrue(interrupted);
@@ -157,7 +157,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         bool replacement = owner.TryStartIntent(UserIntent.Escape, _ => Task.CompletedTask);
         context.ExecuteOne();
         running.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsTrue(replacement);
         Assert.AreEqual(3, disposals);
@@ -193,7 +193,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         bool afterInterrupt = owner.TryStart(_ => Task.CompletedTask);
         runningContext.ExecuteOne();
         interruptContext.ExecuteOne();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsFalse(whileInterrupting);
         Assert.IsTrue(afterInterrupt);
@@ -211,7 +211,7 @@ public sealed class AsyncWorkOwnerInterruptTests
 
         bool replacement = owner.TryStartIntent(UserIntent.Escape, _ => Task.CompletedTask);
         running.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsFalse(replacement);
         Assert.AreSame(defect, owner.Fault);
@@ -229,7 +229,7 @@ public sealed class AsyncWorkOwnerInterruptTests
         _ = owner.TryStart(_ => running.Task);
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => owner.TryStartIntent(UserIntent.Escape, null!));
         running.SetResult();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
     }
 
     private static bool StartInterruptOnContext(

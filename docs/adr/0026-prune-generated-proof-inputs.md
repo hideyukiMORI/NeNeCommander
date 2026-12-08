@@ -4,6 +4,12 @@ Status: accepted
 
 Date: 2026-09-05
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 Issue #54. `eng/prove-gates.ps1` and `eng/prove-security.ps1` copied each negative fixture by enumerating only the repository root, excluding generated directories there, and calling `Copy-Item -Recurse` for every remaining child. Nested `bin`, `obj`, and `TestResults` trees therefore entered every fixture. On the same working tree the current rule selected 2,552 files and 594,718,320 bytes, while excluding generated directories at any depth selected 354 files and 1,311,760 bytes. The 593,406,560-byte difference was generated output. A deep review also removed 8.1 GiB after the gate negative fixtures.

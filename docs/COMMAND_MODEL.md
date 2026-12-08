@@ -176,7 +176,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 | localized command selection rendering | `CommandPalettePresenter` with `CommandPaletteViewState`; `CommandMenuPresenter` groups those same rows and `CommandMenuView` adapts native invocation callbacks (ADR-0091) |
 | startup and final window placement | `WindowRestorePlanner` decides one corrected normal rectangle; the existing `AppWindowPlacementAdapter` moves to the target display before applying it and tracks its own window. `CommanderSession.StopAsync` queues one changed final value and drains `SettingsSession`; stopping session/operation callbacks cannot rebuild content or refocus lists (ADR-0089) |
 | window placement translation | `AppWindowPlacementAdapter` in the App host; it reads and applies placement and decides nothing |
-| framework asynchronous work | `AsyncWorkOwner`; Stop closes admission before cancelling and awaiting admitted work (ADR-0030, ADR-0071) |
+| framework asynchronous work | `AsyncWorkOwner`; ownership starts before factories; Stop closes admission and awaits starting work through final cleanup; one terminal task is shared by repeated/reentrant calls and retains both ordinary/Escape cancellation failures; window initial rendering is joined with the already-started coordinator task before owned completion, preserving all faults (ADR-0030, ADR-0071; Issues #604, #607) |
 | normal final-window shutdown | `AppWindowCloseAdapter` translates system close to one `WindowShutdownOwner` drain, then the composition root closes the window (ADR-0071) |
 | window adjustment decisions | `WindowAdjustmentSession` with `WindowAdjustmentPlanner` |
 | Windows drive enumeration | `IDriveCatalog` implemented only by `WindowsDriveCatalog` through the Windows local I/O execution boundary |
@@ -244,10 +244,10 @@ the existing XAML template into fresh controls for a new owner, so a delayed ges
 or UIAutomation callback retains its old owner and checkbox. Native forwarding requires
 the current owner, child and completed render. Native reentry cannot restore old
 readiness. Same-owner rendering retains focus and the selected scope; a new owner
-starts on Cancel with current-conflict scope. This preparation adds no Replace/Merge
-provider capability and does not change ADR-0039's supported transfer decisions.
+starts on Cancel with current-conflict scope. Modal ownership itself grants no provider
+capability; available decisions come from the qualified transfer preflight below.
 
-## Accepted content-overwrite design, activation pending
+## Qualified content overwrite through the existing transfer — ADR-0095
 
 ADR-0095 extends this same conflict/preflight/CopyAsync/verification route with an
 exact-target OverwriteContents choice. A source/target identity alias is refused;
@@ -257,30 +257,46 @@ uncertain target effects must remain in the one typed provider/outcome receipt o
 success, failure and cancellation; after an artifact exists, an effects-empty
 AwaitingConflict cannot discard it. Move retains the existing verification and
 source-provider deletion path with stream/attribute admission added to its receipt.
-This is an implementation contract, not an enabled command or product-proof claim.
+This contract is implemented on main through PR #591. Release inclusion and current
+evidence are recorded in PROJECT_STATE, not inferred from the design's acceptance.
 
 
 The internal verified-file prerequisite now requires a closed FileVerificationRequirements
 value on every VerifiedCopyEntry.File. Ordinary producers explicitly retain DefaultStream;
 OverwriteContents requests the stricter native observations at the shared verifier and
 final source-deletion admission. This uses the same VerifiedCopyReceipt and deletion
-route. The November 27 internal provider integration produces strict overwrite evidence
+route. The provider produces strict overwrite evidence
 and the gateway rejects downgraded requirements, directories or substituted objects
 before deletion. Resumed preflight preserves the exact original target and both the
-gateway and provider refuse atomic move. The initial production preflight still supplies
-explicit Unavailable(Unconfirmed). The unexposed consent/result view and internal
-qualification have focused proof; production connection and full destructive
-acceptance remain pending after the recorded automatic-approval rejection.
-
-## Locally connected overwrite qualification — November 27
-
-hide approved the unpublished local activation at15:41. The sole initial preflight
-now uses WindowsOverwriteEligibility, with original/alternate destination reservations
-owned by the existing set. No reserved or later undisclosed object inherits overwrite
-consent. Complete acceptance remains in progress; earlier unconnected descriptions
-above are dated implementation checkpoints, not the current branch state.
+gateway and provider refuse atomic move. The sole initial preflight uses
+WindowsOverwriteEligibility, with original/alternate destination reservations owned
+by the existing set. No reserved or later undisclosed object inherits overwrite consent.
 
 TransferConflictChoice's sole factory guarantees qualified evidence for any accepted
 OverwriteContents decision. Plan validation retains decision and exact target checks
 without repeating that immutable construction invariant. Cancel choices cannot create
 Transfer or Skip plans. The existing receipt and native provider revalidation remain.
+
+## Qualified directory merge through the existing transfer — ADR-0096
+
+Directory merge follows ADR-0096 and is integrated by PR #598. Current release
+inclusion and evidence are recorded in PROJECT_STATE and the directory-merge quality record.
+
+Copy and Move keep FileOperationGateway, the one TransferExecution, the provider
+router and WindowsLocalIoExecutionBoundary. MergeContents is a conflict decision,
+not a new command or per-child gateway invocation. The exact continuation owns all
+original selected roots/trees, disclosed targets and decisions. Only a fully resolved
+batch reaches effects; its immutable reservations also bind overwrite preparations.
+
+The current conflict modal renders both paths, matching subdirectories, destination-
+only retained entries and selective-Move retention. Separate unchecked merge-all and
+overwrite-all controls act only on the displayed eligible scope. Ordinary all cannot
+widen either permission. Cancel is initially focused; native callbacks remain bound
+to the exact OperationAwaitingConflict and cannot act after owner/capability changes.
+
+The existing ProviderStepReceipt carries ordered qualified child receipts, including
+uncertain target creation and exact confirmed source removals. Result projection
+renders these once, preserves each target/artifact state, and never turns Skip,
+uncertainty or successful selective deletion into whole-root transfer/deletion.
+Progress still identifies the original requested root. No second executor, journal,
+verification path, deletion engine, operation scope or presentation decision is added.

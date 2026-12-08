@@ -87,7 +87,7 @@ allowed decisions, pending conflicts, resolutions, complete plans, frozen source
 provider-facing resumed preflight batches, verified children and both ancestor lists.
 Validation reads that stored snapshot once; caller Count/second enumeration and
 ICollection.SyncRoot cannot remove or replace the validated facts (ADV-006/007/016).
-This strengthens existing transfer evidence and does not enable ADR-0095 overwrite.
+Snapshot ownership alone grants no ADR-0095 overwrite capability.
 Conflict choices and resumed plans also retain the exact original target binding;
 a value-equal foreign binding is rejected before effects (ADV-006). Qualified file
 evidence refuses roots, remote paths, last-known paths, non-files, source/target
@@ -167,7 +167,7 @@ store (ADR-0089). These extensions introduce no alternate persistence path.
 - Status: **active**
 - Enforcement: workflow secret and network review.
 
-Repository content is not sent automatically to Claude, ChatGPT, or another external model. An AI red-team integration requires an ADR naming the provider, exact data sent, retention policy, credential boundary, cost ceiling, prompt-injection defense, and human owner. Until then, the scheduled adversarial review is deterministic and model-independent.
+Repository content is not sent automatically to Claude, ChatGPT, or another external model. An AI red-team integration requires an ADR naming the provider, exact data sent, retention policy, credential boundary, cost ceiling, prompt-injection defense, and human owner. The explicitly requested adversarial review remains deterministic and model-independent; ADR-0061 disables periodic execution. A task-specific authorized design consultation does not create standing authorization for an external code-review integration.
 
 ### SEC-013 — Security debt has no silent grace period
 
@@ -210,13 +210,13 @@ verb, argument construction, fallback, credential retry, existence/identity pref
 or stable-target promise is added. Tests use a bounded native seam and actual owned
 PIDL parse/free; real Explorer display is a separate environmental tier.
 
-The #560 conflict-modal preparation extends ADV-014: every delayed decision carries
+The conflict modal extends ADV-014: every delayed decision carries
 the exact rendered OperationAwaitingConflict and is rejected against any later or
 value-equal foreign owner. Native controls belong to one owner and cannot rebind old
 gestures after revalidation. Cancel buttons are qualified; the existing current-key
-Escape route is unchanged. No new filesystem effect or provider capability is enabled.
+Escape route is unchanged. Modal ownership alone enables no filesystem effect or capability.
 
-ADR-0095's accepted, not-yet-exposed OverwriteContents contract extends the existing
+ADR-0095's implemented OverwriteContents contract extends the existing
 ADV-003/004/005/006/007/014/016/017/018/024 boundaries. Exact target consent, ordinary
 NTFS/default-only admission, original backup/content revalidation and source-delete
 stream/attribute checks precede destructive acceptance. The canonical receipt must
@@ -224,8 +224,8 @@ record possible modification before a write/truncate call, retain artifact ident
 and qualified paths, and preserve a flushed append-only mapping before target mutation.
 Late aliases and final-check-to-mapped-write races are explicit distinct residuals.
 No copied security descriptor, privilege enabling, automatic recovery/scan, path-based
-cleanup or metadata-fidelity guarantee is permitted. The existing executable threat
-registry does not claim these future cases until tests accompany implementation.
+cleanup or metadata-fidelity guarantee is permitted. Its implementation and selected
+proof are recorded in the [transfer record](quality/2026-11-25-transfer-conflicts.md).
 
 The implemented artifact receipt transport keeps a known stable object identified even
 when complete metadata is not yet observed. Closed full-identity knowledge, qualified
@@ -235,14 +235,14 @@ The native artifact owner now registers a candidate before CREATE, retains a ret
 handle before queries and stores stable identity before full metadata. Later query
 failure or contradictory ID preserves all learned identity evidence and drops current-
 path qualification. One-shot creation and handle-only disposal never clean by path
-(ADV-004). Provider integration, byte preparation and actual cleanup remain future work.
+(ADV-004). The integrated provider retains that owner through preparation and cleanup.
 
 The pure ADR-0095 recovery codec bounds payload and total input before parsing, rejects
 invalid complete records and impossible partial headers, and binds completion to the
 exact initial-frame SHA-256 even when tokens repeat. Strict text/canonical schema and
 four distinct local paths/objects prevent hidden aliases or normalized mapping changes
-(ADV-005). Its decoded observations authorize no live recovery or deletion. Native
-preparation, recovery-file I/O, mutation and cleanup remain unimplemented at this step.
+(ADV-005). Its decoded observations authorize no live recovery or deletion; normal
+preparation, mutation and cleanup remain owned by the admitted native attempt.
 
 
 The internal ADR-0095 file-requirement stage now makes each verified file retain an
@@ -252,12 +252,11 @@ Normal/Archive attributes and only an unnamed stream. It compares complete sourc
 and target snapshots, refuses object aliases and repeats source after target. The
 existing deletion admission repeats these checks after its final leaf identities;
 failed queries and late stream/attribute/link changes retain source. Ordinary copies
-retain their existing contract. This prerequisite does not connect overwrite to a
-provider or establish the full ADR-0095 proof; ADR-0069's final-query-to-path-mutation
-interval and the stated metadata/mapped-writer limits remain.
+retain their existing contract. ADR-0069's final-query-to-path-mutation interval and
+the stated metadata/mapped-writer limits remain.
 
 
-### Internal provider integration — November 27
+### Qualified overwrite provider integration — ADR-0095
 
 ADV-005/006 now exercise the existing CopyAsync entry point awaiting every inner
 preparation/write/append/cleanup task inside WindowsLocalIoExecutionBoundary.
@@ -269,16 +268,13 @@ Original consent is compared again in resumed preflight and immediately before e
 ADV-007 exercises strict receipt production in the existing tree verifier and gateway
 refusal of DefaultStream, directory evidence or foreign source/target objects.
 OverwriteContents never requests atomic move and the provider rejects it independently.
-Explicit identifier composition uses the same injected boundary; 70 existing test
-constructor calls supply deterministic tokens. Initial production preflight still
-offers explicit Unavailable(Unconfirmed), so this integration does not expose a new
-command. Initial qualification and consent/result adapters have focused proof, but
-production connection is held after automatic approval rejected it. Full ADR0095
-destructive acceptance, integrated initial admission and case-sensitive proof remain. The older stage-specific limits above describe their own checkpoints.
+Explicit identifier composition uses the same injected boundary and tests supply
+deterministic tokens. The initial preflight qualifies eligible targets through the
+existing native admission; rejected capability remains explicit. No new command or
+alternate transfer path exists.
 
-### Authorized local activation and final proof — November 27
+### Initial qualification and receipt retention
 
-The15:41 explicit authorization connects only the unpublished local initial preflight.
 Reservation-only/duplicate/later targets have no qualified original overwrite evidence.
 Native invalid recovery path text refuses before effects; expected InvalidDataException
 returns the existing retained provider receipt. ADV-005/006 boundary tests and the
@@ -286,8 +282,41 @@ independent review cover those corrections. The choice factory owns evidence adm
 removing its duplicate immutable null guard in plan validation changes no admitted
 state, and explicit unavailable/Cancel/foreign-target refusal tests remain.
 
-Enabled case-sensitive native refusal and bounded owned process-crash proof now pass;
-see the exact limits and commands in the quality record. Full final mutation/CodeQL
-acceptance remains in progress. Earlier unconnected/provider-future statements above
-describe their earlier checkpoints. No ordinary-file experiment, copied security,
-privilege-enabled runtime, automatic recovery, directory merge or release is authorized.
+Enabled case-sensitive refusal and bounded owned process-crash proof retain the exact
+limits and commands in the quality record. No copied security, privilege-enabled runtime,
+automatic recovery or ordinary-user-file experiment follows from this contract.
+Directory merge has its separate admitted scope below; release follows its own proof.
+
+### Qualified directory merge — ADR-0096, November 29
+
+File overwrite is integrated by PR #591. Directory merge, integrated by PR #598,
+extends the same ADV-003/004/005/006/007/011/014/016/018/024 boundaries; technical
+acceptance is separately recorded in the directory-merge quality record.
+
+Complete source trees, full/stable source observations, disclosed merge containers
+and original choices are immutable across conflict answers. Native preflight checks
+all selected roots, aliases, descendants, cancellation and target reservations before
+effects. Complete-batch artifact reservations include future targets and retained
+members. Provider receipts enter the existing journal before validation can refuse
+foreign artifacts or contradictory child observations; earlier effects never vanish.
+
+New entries retain exclusive creation. Merge does not grant overwrite consent, allow
+links, admit remote/WSL/case-sensitive containers or refresh an approved target.
+Verification binds every selected child and exact mapping to the original plan,
+checks complete source/target coverage and preserves retained members independently
+from copied evidence. Known source object identity cannot disappear or substitute in
+verification or source-deletion admission. Ordinary and WSL complete-copy coverage
+keeps its exact membership contract.
+
+Only verified selected children can be deleted. Removal is nonrecursive; retained or
+new children cannot be swept up. Confirmed child removals survive later failure, and
+a retained source root never becomes SourceDeleted. The fixed final target snapshots,
+original source observations and immediate owned-source-parent reanchor follow
+ADR-0096. Final reopen, mapped/kernel writer, source-parent recapture and copy-time
+merge-container object-reuse limits remain explicit; there is no atomic tree snapshot,
+whole-tree rollback, automatic recovery or guarantee against privileged mutation.
+
+Native consent proof uses an isolated non-input desktop, private settings and the
+unchanged adapter/XAML/resources. It establishes owner/focus/control/render behavior
+only; capture-only callback probes do not prove a physical keyboard route or execute
+an actual merge. Filesystem execution is proved separately in owned native fixtures.

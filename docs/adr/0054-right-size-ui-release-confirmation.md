@@ -4,7 +4,10 @@ Status: accepted
 
 The timing of the first public Preview is superseded narrowly by
 [ADR-0079](0079-first-preview-before-screen-confirmation.md), following hide's
-2026-11-18 instruction. The manual check itself remains open and unperformed.
+2026-11-18 instruction. hide subsequently reported the one-time confirmation on
+2026-11-19; its [manual record](../quality/2026-11-19-manual-screen-and-f6-check.md)
+retains the exact limits. The original pending wording below describes that earlier
+decision, not a new requirement to repeat #94. ADR-0099 governs later affected UI proof.
 
 Date: 2026-10-09
 
@@ -21,11 +24,10 @@ high-contrast look is needed, hide changes one monitor's scale in Windows settin
 day hide is present, and feature work from the MVP list comes first. No dedicated environment is
 prepared.
 
-For a personal keyboard-first file manager this is the ordinary level of care. Mandatory
-accessibility conformance (WCAG, Section 508, EN 301 549) applies to products sold into
-organizations that require it; a one-time look at another scale and at high contrast catches the
-WinUI layout faults that matter here. The honesty rule stays: a check that has not run is not
-claimed.
+This decision records hide's selected product confirmation scope. It does not establish
+general accessibility or legal compliance, or guarantee that one check finds every
+layout defect. Structural input/accessibility requirements remain. The honesty rule
+stays: a check that has not run is not claimed.
 
 ## Decision
 

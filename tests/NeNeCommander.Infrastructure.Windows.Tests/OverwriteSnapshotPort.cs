@@ -22,8 +22,7 @@ internal sealed class OverwriteSnapshotPort : IFileOperationPort
     internal static async Task<FileEntrySnapshot> CaptureAsync(WindowsOverwritePreparationFixture fixture)
     {
         FileEntrySnapshot source = WindowsOverwriteCopyTests.Snapshot(fixture);
-        TransferConflict conflict = TransferConflict.Create(source, fixture.Pair.Target.Path,
-            Assert.IsInstanceOfType<PathParseSuccess>(fixture.Root.Path.Child("alternate")).Path, TransferOverwriteCapability.Available(fixture.Pair.Evidence));
+        TransferConflict conflict = TransferConflict.Create(source, TransferConflictTarget.Create(fixture.Pair.Target.Path, TransferOverwriteCapability.Available(fixture.Pair.Evidence), null), Assert.IsInstanceOfType<PathParseSuccess>(fixture.Root.Path.Child("alternate")).Path);
         OverwriteSnapshotPort port = new(conflict);
         using FileOperationGateway gateway = new(port);
         CopyRequest request = Assert.IsInstanceOfType<CopyRequest>(Assert.IsInstanceOfType<FileOperationRequestAccepted>(

@@ -10,6 +10,12 @@ ADR-0050 (Issue #100). The split was listed as a follow-up candidate awaiting hi
 the 2026-09-11 handoff; it is accepted now because the next change that grows `CommanderSession`
 cannot honour QLT-010 without it.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 `CommanderSession` coordinates the dual-pane session, the settings session, bookmark navigation,

@@ -120,20 +120,24 @@ The file name matches its single primary top-level type. Small private nested ty
 - Status: **active**
 - Enforcement: review and the standalone ADR-0075 measurement tool. Repository-wide gate enforcement is not yet implemented (ADR-0051).
 
-A method has at most 40 logical lines, cognitive complexity 10, nesting depth 3, and 4 parameters. A type has at most 300 logical lines. Split behavior by named responsibility before reaching a limit; do not extract arbitrary fragments into generic helper modules.
+A method has at most 40 logical lines, cognitive complexity 10, nesting depth 3, and 4 parameters. A type has at most 300 logical lines. Keep the changed responsibility within those ceilings; split by named responsibility when the change requires it, not by extracting arbitrary fragments into generic helper modules or refactoring unrelated near-limit code.
 
 [ADR-0075](adr/0075-standalone-cs013-measurement.md) defines the `cs013-v1` source,
-logical-line, flow, recursion and native-signature boundaries. Run
+logical-line, flow, recursion and native-signature boundaries. When measurement is
+needed for the changed responsibility or an explicitly requested census, run
 `pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect` for all five
 metrics and `-Mode SelfTest` for its fixtures. Raw native parameter counts remain
 visible; only structurally verified external ABI signatures lack project-owned
 parameter design freedom. Managed mirrors remain subject to the four-parameter
 ceiling, and all other native metrics remain measured.
 
-The [current measurement](quality/cs013-measurement-2026-10-18.md) supersedes the
-provisional counts in the [adoption order](quality/cs013-readiness-2026-10-18.md).
-Its responsibility splits remain pending. The tool is not connected to the gate,
-hooks or CI; there is no baseline, waiver or threshold change.
+The [2026-10-18 measurement](quality/cs013-measurement-2026-10-18.md) superseded the
+provisional counts in that day's [adoption order](quality/cs013-readiness-2026-10-18.md).
+Both are historical measurements, not today's finding count or mandatory next-work
+queue. The tool is not connected to the gate, hooks or CI; there is no baseline,
+waiver or threshold change. Review changed/new declarations and directly affected
+responsibilities. Unrelated findings are retained and recorded under QLT-010, not
+silently waived and not automatically added to a feature task (ADR-0099).
 
 ## Language form
 

@@ -994,4 +994,46 @@
   <data name="TransferOverwriteSourcePartlyRemoved" xml:space="preserve"><value>源文件删除未完成，部分项目已被删除。原路径：{0}</value></data>
   <data name="TransferOverwriteSourceUnconfirmed" xml:space="preserve"><value>尚未确认源文件已完全删除。重试前请检查源文件。原路径：{0}</value></data>
   <data name="TransferResultDetailsName" xml:space="preserve"><value>传输结果详情</value></data>
+  <data name="ConflictMerge.Content" xml:space="preserve">
+    <value>合并文件夹内容</value>
+  </data>
+  <data name="ConflictMergeActionName" xml:space="preserve">
+    <value>将内容合并到 {0}</value>
+  </data>
+  <data name="ConflictMergeConsent" xml:space="preserve">
+    <value>合并下方列出的源文件夹与现有目标文件夹的内容，包括列出的对应子文件夹。仅存在于目标位置的项目将保留。</value>
+  </data>
+  <data name="ConflictMergeFileNotice" xml:space="preserve">
+    <value>此选择不会覆盖文件内容。同名文件需要在开始传输前单独选择处理方式。</value>
+  </data>
+  <data name="ConflictMergeMoveNotice" xml:space="preserve">
+    <value>移动时，跳过的源项目及容纳它们所需的文件夹将保留在源位置。</value>
+  </data>
+  <data name="ConflictMergeScope" xml:space="preserve">
+    <value>同时合并下方列出的其他 {0} 对符合条件的文件夹</value>
+  </data>
+  <data name="ConflictMergeLaterNotice" xml:space="preserve">
+    <value>此选项仅适用于这些已显示的文件夹对。新发现的冲突和文件覆盖需要另行选择。</value>
+  </data>
+  <data name="ConflictMergeSource" xml:space="preserve">
+    <value>源文件夹：{0}</value>
+  </data>
+  <data name="ConflictMergeTarget" xml:space="preserve">
+    <value>现有目标文件夹：{0}</value>
+  </data>
+  <data name="ConflictMergeRetainedTarget" xml:space="preserve">
+    <value>保留仅存在于目标位置的项目：{0}</value>
+  </data>
+  <data name="TransferChildCreationUncertain" xml:space="preserve">
+    <value>已尝试复制，但无法确认是否创建了目标项目。计划路径：{0}</value>
+  </data>
+  <data name="TransferChildCreated" xml:space="preserve">
+    <value>已创建目标项目，但内容尚未通过验证。记录的路径：{0}</value>
+  </data>
+  <data name="TransferSkippedEntry" xml:space="preserve">
+    <value>已跳过；此操作未删除源项目及容纳它们所需的源文件夹。原路径：{0}</value>
+  </data>
+  <data name="TransferChildVerified" xml:space="preserve">
+    <value>复制的项目已通过验证。记录的目标路径：{0}</value>
+  </data>
 </root>

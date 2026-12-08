@@ -14,7 +14,7 @@ public sealed class WindowShutdownOwnerTests
     [TestMethod]
     public async Task RequestCloseWhenDrainPendingWaitsAndRejectsDuplicates()
     {
-        TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<WorkDrainState> release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         List<string> events = [];
         WindowShutdownOwner owner = new(
@@ -34,7 +34,7 @@ public sealed class WindowShutdownOwnerTests
         bool duplicate = owner.RequestClose();
         Assert.HasCount(1, events);
         Assert.AreEqual("drain-started", events[0]);
-        release.SetResult();
+        release.SetResult(WorkDrainState.NoObservedTaskDefect);
         await closed.Task;
         bool afterCompletion = owner.RequestClose();
 
@@ -57,7 +57,7 @@ public sealed class WindowShutdownOwnerTests
             () =>
             {
                 drains++;
-                return Task.CompletedTask;
+                return Task.FromResult(WorkDrainState.NoObservedTaskDefect);
             },
             () =>
             {
@@ -82,7 +82,7 @@ public sealed class WindowShutdownOwnerTests
     public async Task RequestCloseWhenDrainFaultsObservesExactDefectWithoutClosing()
     {
         InvalidOperationException defect = new("Injected drain defect.");
-        TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<WorkDrainState> release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource<Exception> observed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         int observations = 0;
         int closes = 0;
@@ -137,7 +137,7 @@ public sealed class WindowShutdownOwnerTests
         int closes = 0;
         int observations = 0;
         WindowShutdownOwner owner = new(
-            static () => Task.CompletedTask,
+            static () => Task.FromResult(WorkDrainState.NoObservedTaskDefect),
             () =>
             {
                 closes++;

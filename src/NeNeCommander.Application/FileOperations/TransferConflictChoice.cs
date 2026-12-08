@@ -8,19 +8,21 @@ namespace NeNeCommander.Application.FileOperations;
 public sealed record TransferConflictChoice
 {
     private TransferConflictChoice(
-        FileSystemPath source,
+        FileEntrySnapshot source,
         TransferConflictDecision decision,
         FileSystemPath keepBothCandidate,
         TransferConflictTarget target)
     {
-        Source = source;
+        SourceSnapshot = source;
         Decision = decision;
         KeepBothCandidate = keepBothCandidate;
         Target = target;
     }
 
     /// <summary>Gets the source identity addressed by the choice.</summary>
-    public FileSystemPath Source { get; }
+    public FileSystemPath Source => SourceSnapshot.Path;
+    /// <summary>Gets the immutable original source facts that the disclosed decision addressed.</summary>
+    public FileEntrySnapshot SourceSnapshot { get; }
     /// <summary>Gets the explicit decision.</summary>
     public TransferConflictDecision Decision { get; }
     /// <summary>Gets the exact candidate accepted with KeepBoth.</summary>
@@ -39,7 +41,7 @@ public sealed record TransferConflictChoice
         return !conflict.AllowedDecisions.Contains(decision)
             ? throw new ArgumentException("The conflict does not admit this decision.", nameof(decision))
             : new TransferConflictChoice(
-                conflict.Source.Path,
+                conflict.Source,
                 decision,
                 conflict.KeepBothCandidate,
                 conflict.Target);

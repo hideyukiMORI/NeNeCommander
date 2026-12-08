@@ -79,11 +79,11 @@ public sealed class NullGuardTests
     private static void AssertFileOperationValueArguments(FileSystemPath path, FileIdentity identity)
     {
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileEntrySnapshot), nameof(FileEntrySnapshot.Create),
-            [null, identity, DeletionCapability.Recycle]);
+            [null, identity, DeletionCapability.Recycle, null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileEntrySnapshot), nameof(FileEntrySnapshot.Create),
-            [path, null, DeletionCapability.Recycle]);
+            [path, null, DeletionCapability.Recycle, null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileEntrySnapshot), nameof(FileEntrySnapshot.Create),
-            [path, identity, null]);
+            [path, identity, null, null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileInspectionOutcome), nameof(FileInspectionOutcome.Succeeded), [null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileInspectionOutcome), nameof(FileInspectionOutcome.Failed), [null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(MoveRequest), nameof(MoveRequest.Create), [null, path]);

@@ -19,6 +19,7 @@ public sealed record ConflictModalText
         SourceText = first?.SourceText ?? Format(localize("ConflictSourcePath"), active.SourceText);
         TargetText = first?.TargetText ?? Format(localize("ConflictTargetPath"), active.ExistingTargetText);
         CandidateText = Format(localize("ConflictCandidatePath"), active.KeepBothCandidateText);
+        Merge = ConflictMergeText.Create(active, localize);
         UnavailableText = active.Overwrite is TransferOverwriteCapability.UnavailableOverwrite unavailable
             ? localize(UnavailableKey(unavailable.Reason)) : string.Empty;
         OverwriteActionName = Format(localize("ConflictOverwriteActionName"), active.ExistingTargetText);
@@ -27,6 +28,9 @@ public sealed record ConflictModalText
             new ConflictOverwriteRow(((TransferOverwriteCapability.QualifiedOverwrite)conflict.Target.Overwrite).Evidence,
                 active.MetadataFormat, localize))];
     }
+
+    /// <summary>Gets exact recursive merge scope and retained destination entries without granting file overwrite.</summary>
+    public ConflictMergeText Merge { get; }
 
     /// <summary>Gets the full source path and known file details.</summary>
     public string SourceText { get; }

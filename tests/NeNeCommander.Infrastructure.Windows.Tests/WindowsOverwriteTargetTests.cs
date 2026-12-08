@@ -57,7 +57,8 @@ public sealed class WindowsOverwriteTargetTests
         using WindowsOverwritePreparationFixture fixture = WindowsOverwritePreparationFixture.Create("source", "target");
         using WindowsOverwriteAttempt attempt = fixture.Attempt(new DeterministicIdentifierSource(), WindowsTransferContentIo.Native, WindowsTransferArtifactQueries.Native);
 
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.OverwritePreparedAsync(CancellationToken.None));
+        InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attempt.OverwritePreparedAsync(CancellationToken.None));
+        Assert.AreEqual("Target content requires one completed, unconsumed preparation.", failure.Message);
         Assert.HasCount(0, attempt.Receipt.Artifacts);
         fixture.RequireUntouched(attempt, "source", "target");
     }

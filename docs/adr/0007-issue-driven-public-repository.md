@@ -8,7 +8,7 @@ NeNe Commander was initialized locally before a hosted repository existed. hide 
 
 ## Decision
 
-Use the public repository `hideyukiMORI/NeNeCommander`. Every post-initialization change follows Issue, typed branch name, Conventional Commit with Japanese description and Issue number, pull request, required checks, squash merge, and synchronized `main`. A repository-owned `commit-msg` hook is the sole local commit-message validator.
+Use the public repository `hideyukiMORI/NeNeCommander`. Every post-initialization change follows Issue, typed branch name, Conventional Commit with Japanese description and Issue number, pull request, impact-scoped verification, squash merge, and synchronized `main`. ADR-0061 replaces unconditional required CI statuses; ADR-0099 keeps one task record for the coherent outcome. A repository-owned `commit-msg` hook is the sole local commit-message validator.
 
 The policy bootstrap and Issue #1 initial vertical slice may establish the first `main` commit directly because no remote default branch existed. This exception ends after that commit is pushed.
 

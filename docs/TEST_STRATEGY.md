@@ -2,9 +2,9 @@
 
 Status: normative
 
-Tests are executable specifications. Production code is not accepted because it appears correct; it is accepted only when positive, negative, boundary, failure, concurrency, and adversarial behavior are proved at the owning layer.
+Tests are executable specifications. Production code is not accepted because it appears correct; its applicable positive, negative, boundary, failure, concurrency and adversarial behavior must be proved at the owning layer. Applicability follows the [development workflow](DEVELOPMENT_WORKFLOW.md) and ADR-0061/0099; these categories do not require every feature to exercise unrelated operations.
 
-Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation is explicitly requested for necessary security integration or release proof, with no periodic run. Reuse successful proof whose relevant inputs are unchanged. Protected thresholds remain unchanged.
+Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation is explicitly requested for necessary security integration or release proof, with no periodic run. Reuse successful proof whose relevant inputs are unchanged. Protected mutation thresholds remain unchanged; coverage acceptance follows ADR-0101 and the workflow's gap review.
 
 ### TST-001 — Every behavior has an owning test tier
 
@@ -72,23 +72,48 @@ Race tests advance explicit barriers rather than relying on timing. They prove r
 - Status: **active**
 - Enforcement: port fakes and command tests.
 
-Each port supports deterministic failure at preflight, first item, middle item, verification, source deletion, progress publication, and cancellation observation. Tests prove the exact typed outcome and completed effects.
+Each changed port or operation supports deterministic failure at the boundaries it
+actually owns. For a transfer these include applicable preflight, first/middle item,
+verification, source deletion, progress and cancellation boundaries. A read/query port
+instead proves its input/enumeration/publication/cancellation/error boundaries; it
+does not acquire source-deletion tests. Tests prove the exact typed outcome and any
+completed effects. Shared-boundary changes also select the operations that consume them.
 
 ### TST-008 — Mutation testing measures assertion strength
 
 - Status: **active**
 - Enforcement: pinned Stryker.NET in explicitly requested deep review.
 
-Stryker.NET runs at `Complete` mutation level with no baseline. Domain and Application must score at least 95%; Infrastructure and Presentation must score at least 90%. Surviving mutants are fixed with behavior tests or simpler code; they are not excluded to satisfy the threshold.
+Stryker.NET runs at `Complete` mutation level with no baseline. Domain and Application
+must score at least 95%; Infrastructure and Presentation must score at least 90%.
+Investigate relevant survivors: missing behavior assertions require meaningful tests
+or simpler code. Proven equivalent or unobservable mutants remain in the report and
+score with their rationale; they are not excluded to satisfy the threshold. Passing
+the required score does not demand zero survivors or an open-ended campaign against
+unrelated mutants. Select mutation only for a concrete assertion-strength gap,
+applicable trust-boundary change or release requirement; reuse unchanged successful
+units. A focused diagnostic score is never presented as a whole-layer score.
 
 Stryker.NET runs with `test-runner: vstest` declared once in `stryker-config.json`, and every mutation test project references `Microsoft.NET.Test.Sdk` so the isolating VSTest host is present (ADR-0048). The pinned MTP runner reuses one host across mutants and does not isolate static mutants, so its verdicts depend on process scheduling rather than on assertion strength. Canonical test execution stays on Microsoft.Testing.Platform under ADR-0006; only the mutation tier uses the isolating host.
 
-### TST-009 — Coverage is branch-based and ratcheted
+### TST-009 — Coverage measures execution and exposes missing proof
 
 - Status: **active**
-- Enforcement: canonical implementation gate.
+- Enforcement: canonical report-integrity checks and acceptance review.
 
-Domain and Application require 100% branch coverage. Testable Infrastructure and Presentation logic requires at least 90%. Generated framework code is the only default exclusion. A new exclusion requires an ADR and cannot hide product logic.
+Collect raw branch coverage for Domain, Application, Infrastructure and Presentation
+through their owning test projects; retain uncovered lines as well as branch counts.
+The collector and report checks establish measurement integrity, not assertion quality.
+ADR-0101 removes the former package percentage cutoffs. The workflow's
+[coverage gap review](DEVELOPMENT_WORKFLOW.md#coverage-gap-review) decides the changed
+behavior from critical-case proof, actual reachability and explained residual risk.
+A passing test total or mutation score never substitutes for a missing critical case.
+
+Keep tests focused on observable contracts at their owner. Do not manufacture invalid
+private state, call compile-time structural members or duplicate suites only to reach
+100%. Useful trusted-producer fail-closed tests remain valuable. Existing central
+exclusions under ADR-0008 are unchanged; a new exclusion requires an ADR and cannot
+hide product logic. Original failed measurements remain historical facts.
 
 ### TST-010 — Adversarial cases are first-class tests
 
@@ -111,9 +136,19 @@ Mutation tests use a unique resolved OS temporary root. Live WSL and UNC tests r
 
 A failed seed, threat ID, provider, capability set, operation step, and typed outcome are emitted without secrets. Deep-review reports record tool versions, commit, start time, conclusion, and every skipped environmental tier.
 
-## Required test matrix for each command
+## Applicable test matrix for a changed command
 
-Every application command proves: valid success; each validation failure; each provider capability denial; empty and multi-item selection; cancellation before, during, and after the last side effect; collision decisions; partial completion; progress ordering; repeated invocation; active-pane changes; and normalized adapter failure.
+Check which of these contracts the command or changed shared dependency actually has:
+valid success; validation rejection; provider capability denial; empty/multi-item
+selection; cancellation before/during/after effects; collision decisions; partial
+completion; progress ordering; repeated invocation; active-pane changes; normalized
+adapter failure. Prove affected contracts and reuse unchanged successful cases.
+For read-only search/preview, select result/input bounds, stale results, cancellation,
+provider errors and applicable parser/resource/input ownership; collision resolution,
+overwrite consent and source deletion apply only if the change reaches those mechanisms.
+Document a non-obvious exclusion or dependency uncertainty; do not add an irrelevant
+case merely to fill a matrix cell. Keep destructive safety and shared-contract proof
+complete within the actual impact.
 
 ## Deep-review cadence
 

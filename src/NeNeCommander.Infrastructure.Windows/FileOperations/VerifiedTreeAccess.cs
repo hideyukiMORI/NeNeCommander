@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.Drives;
 
@@ -19,16 +21,45 @@ internal sealed class VerifiedTreeAccess
     {
     }
 
-    internal VerifiedTreeAccess(IWslFileSystem wsl, WindowsDriveBoundary driveBoundary)
+    internal VerifiedTreeAccess(IWslFileSystem wsl, WindowsDriveBoundary driveBoundary, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(wsl);
         ArgumentNullException.ThrowIfNull(driveBoundary);
         _wsl = wsl;
         _driveBoundary = driveBoundary;
+        CancellationToken = cancellationToken;
+    }
+
+    internal CancellationToken CancellationToken { get; }
+
+    internal TransferDirectorySnapshot CaptureDirectory(FileSystemPath path)
+    {
+        return path is WindowsLocalPath local
+            ? WindowsTransferDirectoryObservation.Capture(local, _driveBoundary, CancellationToken)
+            : throw new IOException("Planned directories require the admitted local NTFS boundary.");
+    }
+
+    internal void RequireOriginalTree(TransferSourceTree source)
+    {
+        new WindowsTransferTreeObservation(_driveBoundary).RevalidateSource(source, CancellationToken);
+    }
+
+    internal bool MatchesRetained(TransferDirectoryEntry original)
+    {
+        CancellationToken.ThrowIfCancellationRequested();
+        if (original.Entry.Path is not WindowsLocalPath local)
+        {
+            return false;
+        }
+        WindowsTransferLeaseAccess access = original.Kind == DirectoryEntryKind.Directory
+            ? WindowsTransferLeaseAccess.Directory : WindowsTransferLeaseAccess.ReadFile;
+        using WindowsTransferPathLease lease = WindowsTransferPathLease.Open(local, access, _driveBoundary);
+        return lease.Baseline == original.Entry;
     }
 
     internal string Resolve(FileSystemPath path)
     {
+        CancellationToken.ThrowIfCancellationRequested();
         return path switch
         {
             WindowsLocalPath local => _driveBoundary.AdmitsLocal(local)

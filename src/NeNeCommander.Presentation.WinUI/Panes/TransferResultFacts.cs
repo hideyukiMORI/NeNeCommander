@@ -10,15 +10,18 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Presentation.WinUI.Panes;
 
-/// <summary>Discloses overwrite target, source and artifact facts alongside the existing overall operation status.</summary>
+/// <summary>Discloses exact transfer target, source, child and artifact facts alongside the existing overall operation status.</summary>
 public static class TransferResultFacts
 {
-    /// <summary>Renders only retained overwrite evidence; successful content verification never hides an overall failure or uncertain cleanup.</summary>
+    /// <summary>Renders retained provider facts; completed children never hide an overall failure, creation uncertainty or incomplete source removal.</summary>
     public static IReadOnlyList<string> Compose(TransferResultDetail detail, Func<string, string> localize)
     {
         ArgumentNullException.ThrowIfNull(detail);
         ArgumentNullException.ThrowIfNull(localize);
-        if (!detail.ProviderSteps.Any(step => step.Receipt.Target is not null))
+        List<DisplayedStep> steps = ReadSteps(detail);
+        IReadOnlyList<string> directoryRows = TransferDirectoryResultFacts.Compose(detail,
+            steps.Select(step => step.Source), localize);
+        if (steps.Count == 0 && directoryRows.Count == 0)
         {
             ImmutableList<string> empty = [];
             return empty;
@@ -28,11 +31,12 @@ public static class TransferResultFacts
         {
             rows.Add(localize(FailureKey(failure)));
         }
-        foreach (OperationProviderStep step in detail.ProviderSteps.Where(step => step.Receipt.Target is not null))
+        foreach (DisplayedStep step in steps)
         {
             AddStep(rows, detail, step, localize);
         }
-        if (detail.ProviderSteps.Any(step => step.Receipt.Artifacts.Any(artifact =>
+        rows.AddRange(directoryRows);
+        if (steps.Any(step => step.Receipt.Artifacts.Any(artifact =>
             artifact is not IdentifiedTransferArtifact identified || identified.Link != ArtifactLinkObservation.Removed)))
         {
             rows.Add(localize("TransferRecoveryInspectionNotice"));
@@ -41,7 +45,24 @@ public static class TransferResultFacts
         return snapshot;
     }
 
-    private static void AddStep(List<string> rows, TransferResultDetail detail, OperationProviderStep step, Func<string, string> localize)
+    private static List<DisplayedStep> ReadSteps(TransferResultDetail detail)
+    {
+        List<DisplayedStep> steps = [];
+        foreach (OperationProviderStep step in detail.ProviderSteps)
+        {
+            if (step.Receipt.Target is not null)
+            {
+                steps.Add(new DisplayedStep(step.Source, step.Receipt));
+            }
+            foreach (ProviderChildReceipt child in step.Receipt.Children.Where(child => child.Outcome.Receipt.Target is not null))
+            {
+                steps.Add(new DisplayedStep(child.Source, child.Outcome.Receipt));
+            }
+        }
+        return steps;
+    }
+
+    private static void AddStep(List<string> rows, TransferResultDetail detail, DisplayedStep step, Func<string, string> localize)
     {
         ProviderTargetObservation target = step.Receipt.Target ?? throw new InvalidOperationException("An overwrite step must retain its target.");
         string path = TransferArtifactText.FormatPath(target.Target.Entry.Path.CanonicalText, target.Target.PathObservation, localize);
@@ -54,15 +75,15 @@ public static class TransferResultFacts
         }
     }
 
-    private static string SourceKey(TransferResultDetail detail, FileSystemPath source)
+    internal static string SourceKey(TransferResultDetail detail, FileSystemPath source)
     {
         IEnumerable<FileOperationEffect> effects = detail.Outcome.Effects.Where(effect =>
             FileSystemPathIdentityComparer.Instance.Equals(effect.Source, source));
         return effects switch
         {
-            _ when effects.Any(effect => effect.Kind == FileOperationEffectKind.SourceDeleted) => "TransferOverwriteSourceRemoved",
+            _ when detail.HasRemovedEntry(source) || effects.Any(effect => effect.Kind == FileOperationEffectKind.SourceDeleted) => "TransferOverwriteSourceRemoved",
             _ when effects.Any(effect => effect.Kind == FileOperationEffectKind.SourcePartiallyDeleted) => "TransferOverwriteSourcePartlyRemoved",
-            _ when detail.Kind == OperationKind.Copy || !effects.Any(effect => effect.Kind == FileOperationEffectKind.Verified)
+            _ when detail.Kind == OperationKind.Copy || !detail.HasVerifiedEntry(source)
                 => "TransferOverwriteSourceRetained",
             _ => "TransferOverwriteSourceUnconfirmed",
         };
@@ -107,4 +128,17 @@ public static class TransferResultFacts
             _ => throw new InvalidOperationException("The transfer failure variant cannot be displayed."),
         };
     }
+
+    private sealed record DisplayedStep
+    {
+        internal DisplayedStep(FileSystemPath source, ProviderStepReceipt receipt)
+        {
+            Source = source;
+            Receipt = receipt;
+        }
+
+        internal FileSystemPath Source { get; }
+        internal ProviderStepReceipt Receipt { get; }
+    }
+
 }

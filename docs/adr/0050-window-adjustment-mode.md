@@ -26,6 +26,12 @@ stale leave now says what the code does; and the consequence of the caption rule
 gap is stated. None of these changes a key, a step, a refusal, or what the helper shows either. It is accepted with Issue #100's change, on top of
 ADR-0051 (Issue #135), which left `CommanderSession` at 261 logical lines.
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 Issue #100 asks for keyboard commands that move, shrink, enlarge, and restore the NeNe Commander

@@ -15,6 +15,9 @@ public abstract record TransferConflictDecision
     /// <summary>Updates the exact qualified existing file object's default-stream contents after explicit consent.</summary>
     public static TransferConflictDecision OverwriteContents { get; } = new OverwriteContentsDecision();
 
+    /// <summary>Merges the qualified original directory tree without granting file overwrite.</summary>
+    public static TransferConflictDecision MergeContents { get; } = new MergeContentsDecision();
+
     /// <summary>Cancels the whole operation without starting another effect.</summary>
     public static TransferConflictDecision Cancel { get; } = new CancelDecision();
 
@@ -35,6 +38,12 @@ public abstract record TransferConflictDecision
         }
     }
     private sealed record OverwriteContentsDecision : TransferConflictDecision
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+    private sealed record MergeContentsDecision : TransferConflictDecision
     {
         private protected override void RestrictDerivation()
         {

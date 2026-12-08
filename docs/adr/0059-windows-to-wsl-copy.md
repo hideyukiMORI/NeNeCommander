@@ -13,6 +13,12 @@ Date: 2026-10-10
 
 Revised: 2026-10-10 (Issue #195, second stage: the move across the pair becomes the gateway's composite move)
 
+Verification precedence: [ADR-0061](0061-impact-scoped-verification.md) and
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) supersede this
+record's original Ready/full-gate, scheduled-tier and repeated-proof cadence.
+The proof lists below describe the original implementation boundary; later changes
+select affected contracts and reuse unchanged successful evidence through the workflow.
+
 ## Context
 
 ADR-0004 defines a cross-provider move as copy, verify, then delete, and ADR-0036 and ADR-0037

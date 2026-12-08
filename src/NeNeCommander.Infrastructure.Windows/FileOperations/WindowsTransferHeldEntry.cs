@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.Win32.SafeHandles;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Domain.Paths;
 
@@ -45,6 +46,27 @@ internal sealed class WindowsTransferHeldEntry : IDisposable
         {
             throw new IOException("A transfer ancestor is not a directory.");
         }
+    }
+
+    internal void RequireOriginalDirectory()
+    {
+        RequireMergeDirectory();
+        _ = ObserveOriginal();
+    }
+
+    internal void RequireMergeDirectory()
+    {
+        RequireDirectory();
+        WindowsFileIdentifier.RequireCaseInsensitiveDirectory(Handle);
+    }
+
+    internal TransferDirectoryEntry ObserveOriginal()
+    {
+        WindowsLocalHandleFacts facts = ReadMatched();
+        VerifiedEntrySnapshot current = WindowsLocalEntryIdentity.CaptureHeld(Path, facts);
+        return current.Identity != Baseline.Identity
+            ? throw new IOException("The original transfer entry changed.")
+            : TransferDirectoryEntry.Create(Baseline, facts.Standard.Directory == 1 ? DirectoryEntryKind.Directory : DirectoryEntryKind.File);
     }
 
     internal void RequireOriginalFile()

@@ -34,7 +34,7 @@ public sealed class AsyncWorkOwnerFaultAndShutdownTests
         Assert.AreSame(defect, owner.Fault);
         Assert.HasCount(1, observed);
         Assert.AreSame(defect, observed[0]);
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
         Assert.IsFalse(owner.HasOwnedWork);
     }
 
@@ -132,7 +132,7 @@ public sealed class AsyncWorkOwnerFaultAndShutdownTests
         });
         await started.Task;
 
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
 
         Assert.IsTrue(ownedToken.IsCancellationRequested);
         Assert.HasCount(2, events);
@@ -147,8 +147,8 @@ public sealed class AsyncWorkOwnerFaultAndShutdownTests
         int starts = 0;
         AsyncWorkOwner owner = new(_ => Assert.Fail("No defect expected."));
 
-        await owner.StopAsync();
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
+        _ = await owner.StopAsync();
         bool ordinary = owner.TryStart(_ =>
         {
             starts++;
@@ -208,7 +208,7 @@ public sealed class AsyncWorkOwnerFaultAndShutdownTests
         AsyncWorkOwner owner = new(_ => Assert.Fail("No defect expected."));
         Assert.IsTrue(owner.TryStart(_ => Task.CompletedTask));
 
-        await owner.StopAsync();
+        _ = await owner.StopAsync();
         bool replacement = owner.TryStart(_ =>
         {
             starts++;

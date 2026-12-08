@@ -4,6 +4,59 @@ Status: normative
 
 Claude Design or ChatGPT design tooling will supply the final visual direction. Engineering owns behavior, information hierarchy, accessibility, semantic resources, and integration constraints; the design tool owns the approved visual specification within those constraints.
 
+## Claude Canvas consultation
+
+hide clarified on 2026-12-08 that a Canvas consultation must call NeNe Commanderリナ
+in a mode where the actual design skills are enabled. Use this procedure when a
+Canvas or design handoff is requested; ordinary engineering work does not start a
+new design consultation automatically.
+
+1. Start an interactive Claude session in the task's D-drive output directory,
+   with a terminal attached and skills enabled. Do not use `-p` / `--print` for
+   this Canvas route, or `--disable-slash-commands` / `--safe-mode`. Discover the
+   installed design plugin and load it for that session if necessary; do not
+   hard-code a cache version or change global plugin/settings configuration.
+   The basic invocation is `claude --tools default --plugin-dir <installed-design-plugin> <brief>`.
+   Keep the applicable permission checks; a design request does not authorize
+   bypassing them or changing account consent.
+2. Invoke the relevant actual skills by their qualified names. The current design
+   plugin supplies `design:design-system` for component/token work and
+   `design:design-handoff` for the engineering specification. Record the successful
+   Skill invocation. The built-in `/design` command's consent/revoke guidance is
+   account access management, not execution of either design skill and not a Canvas.
+3. Use the Canvas interface exposed in that interactive session. The verified route
+   calls the Claude Artifacts guide with `intent="design"`, then `create_from_type`
+   with the Design type returned for the current account. Do not reuse an old type
+   slug by assumption. Follow the returned format within the requested scope: the
+   current type uses `project/canvas.json` and editable `project/*.dc.html` boards.
+   Keep the type's own files unchanged and publish content with `publish_files`.
+   For a revision, update the same artifact using its current version; do not create
+   another Canvas merely to amend it.
+4. A creation result initially represents an empty Canvas. Confirm that the index
+   references the intended boards, the content publication succeeded, and the
+   returned URL is the actual artifact. Check the available render/validation
+   results and name any unperformed visual check honestly. A local HTML file,
+   ordinary prose answer, unrelated document or successful command exit alone is
+   not a completed Canvas consultation.
+5. Keep the synthetic brief, generated handoff/boards, actual URL, invoked skills,
+   relevant mode/options and publication result with the existing task evidence.
+   Link that task from the current checkpoint. Retain unfinished D-drive artifacts
+   and apply the normal workflow cleanup when the task is completed; do not create
+   a parallel reporting workflow.
+
+Provide current behavior, accepted limits and semantic tokens in the brief. Use
+synthetic names and paths unless specific material is authorized; this route does
+not permit repository-source upload, unrelated account/browser access or desktop
+input. No consent/revoke, synchronization or migration is implied. Review generated
+examples against actual source/provider/limit rules before adopting them. Mark
+requirements separately from proposed styling and from acceptance already proved;
+creating a Canvas does not itself accept its design or change command semantics.
+
+If a skill or Canvas interface is missing, record the actual invocation error and
+mode. Do not infer that Canvas is unavailable everywhere from a restricted or
+noninteractive session. The [December 8 Canvas](https://claude.ai/artifact/7NBsXh8uRr84eb7HJqPwcQ)
+is the actual design artifact from this route; its contents remain a proposal.
+
 ## What engineering prepares
 
 - A functional dual-pane layout with semantic regions and stable automation identifiers.

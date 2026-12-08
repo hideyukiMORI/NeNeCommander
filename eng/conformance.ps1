@@ -118,8 +118,14 @@ $requiredFiles = @(
     'eng/bootstrap.ps1',
     'eng/repository-tree.ps1',
     'eng/validate-commit-message.ps1',
+    'eng/git-conventions.ps1',
+    'eng/merge-pr.ps1',
+    'eng/merge-pr-policy.ps1',
+    'eng/prove-git-lifecycle.ps1',
     'eng/check.ps1',
     'eng/verify-coverage.ps1',
+    'eng/coverage-report.ps1',
+    'eng/prove-coverage.ps1',
     'eng/verify-record-closure.ps1',
     'eng/record-closure/RecordClosureCompiler.cs',
     'eng/record-closure/RecordClosureProbe.cs',
@@ -187,6 +193,23 @@ if (Test-Path -LiteralPath $canonicalGatePath -PathType Leaf) {
     }
 }
 
+
+$coverageWiringPaths = @{
+    gate = 'eng/check.ps1'; runner = 'eng/verify-coverage.ps1'; proof = 'eng/prove-gates.ps1';
+    quality = '.github/workflows/quality.yml'; deep = '.github/workflows/security-deep-review.yml'
+}
+$coverageModule = Join-Path $root 'eng/coverage-report.ps1'
+if ((Test-Path -LiteralPath $coverageModule -PathType Leaf) -and
+    @($coverageWiringPaths.Values | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf) }).Count -eq 0) {
+    . $coverageModule
+    $coverageWiring = @{}
+    foreach ($name in $coverageWiringPaths.Keys) {
+        $coverageWiring[$name] = Get-Content -LiteralPath (Join-Path $root $coverageWiringPaths[$name]) -Raw
+    }
+    try { Assert-CoverageWiring $coverageWiring }
+    catch { Add-Violation -Rule 'QLT-008' -Message $_.Exception.Message }
+}
+
 $coverageSettingsPath = Join-Path $root 'eng/coverage.settings'
 $qualityWorkflowPath = Join-Path $root '.github/workflows/quality.yml'
 if (Test-Path -LiteralPath $qualityWorkflowPath -PathType Leaf) {
@@ -222,6 +245,15 @@ jobs:
       - name: Run the explicitly requested full canonical gate
         shell: pwsh
         run: pwsh -NoProfile -File ./eng/check.ps1
+
+      - name: Preserve coverage evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: artifacts/coverage/
+          if-no-files-found: ignore
+          retention-days: 30
 '@
     $actualQualityWorkflow = Get-Content -LiteralPath $qualityWorkflowPath -Raw
     if ($actualQualityWorkflow.Replace("`r`n", "`n").Trim() -cne $expectedQualityWorkflow.Replace("`r`n", "`n").Trim()) {

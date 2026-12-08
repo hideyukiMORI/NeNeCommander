@@ -11,15 +11,14 @@ namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 internal static partial class WindowsTransferPathObservation
 {
     private const int PathCapacity = 32772;
+    private const int VolumePathOverhead = 47;
     private const uint VolumeNameDos = 0;
     private const uint VolumeNameGuid = 1;
 
     internal static void Require(SafeFileHandle handle, WindowsLocalPath path)
     {
-        ArgumentNullException.ThrowIfNull(handle);
-        ArgumentNullException.ThrowIfNull(path);
-        string actual = Read(handle, VolumeNameDos);
-        string volume = Read(handle, VolumeNameGuid);
+        string actual = Read(handle, path, VolumeNameDos, GetFinalPathNameByHandle);
+        string volume = Read(handle, path, VolumeNameGuid, GetFinalPathNameByHandle);
         if (!string.Equals(actual, @"\\?\" + path.CanonicalText, StringComparison.Ordinal) ||
             !HasVolumeGuid(volume))
         {
@@ -34,14 +33,26 @@ internal static partial class WindowsTransferPathObservation
             path[47] == '}' && path[48] == '\\' && Guid.TryParseExact(path.AsSpan(11, 36), "D", out _);
     }
 
-    private static string Read(SafeFileHandle handle, uint flags)
+    internal static string Read(SafeFileHandle handle, WindowsLocalPath path, uint flags,
+        Func<SafeFileHandle, char[], int, uint, uint> readNative)
     {
-        char[] buffer = new char[PathCapacity];
-        uint length = GetFinalPathNameByHandle(handle, buffer, buffer.Length, flags);
+        ArgumentNullException.ThrowIfNull(handle);
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(readNative);
+        // The 49-character GUID root replaces a three-character drive root; include its terminator.
+        // This prepares capacity only. Require still checks the exact observed path and local volume.
+        int capacity = Math.Min(PathCapacity, path.CanonicalText.Length + VolumePathOverhead);
+        char[] buffer = new char[capacity];
+        uint length = readNative(handle, buffer, buffer.Length, flags);
+        if (length > buffer.Length && length <= PathCapacity)
+        {
+            buffer = new char[(int)length];
+            length = readNative(handle, buffer, buffer.Length, flags);
+        }
         return length == 0
             ? throw new IOException("The transfer entry path could not be observed.", new Win32Exception(Marshal.GetLastWin32Error()))
             : length < buffer.Length && buffer[length] == '\0'
-                ? new string(buffer, 0, checked((int)length))
+                ? new string(buffer, 0, (int)length)
                 : throw new IOException("The transfer entry path observation exceeds its boundary.");
     }
 

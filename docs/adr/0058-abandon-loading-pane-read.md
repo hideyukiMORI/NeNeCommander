@@ -148,3 +148,14 @@ start when idle, one `Escape` interrupt, rejection of other intents, of a second
 ordinary work while it runs, shutdown of both runs, and fault observation), that `Escape` after a
 pending `g` emits the one `Escape` intent and cancels the chord, and the status and its resource
 key. Coverage and mutation thresholds are unchanged.
+
+## Terminal drain refinement — December 7, 2026 (Issue 620)
+
+[ADR-0098](0098-terminal-drain-state-and-run-ownership.md) revises the terminal contract
+atomically with its callers. Stop returns one WorkDrainState after observation/cleanup;
+normal close requires NoObservedTaskDefect. Observed worker defects retain their existing
+immediate notification and diagnostics without being republished by an outer owner.
+Independent cancellation callback failures still propagate after both admitted runs drain.
+Completed runs release their own Task/CTS references; the parent retains at most two
+completed handles until replacement/release and admission uses their completion boundary.
+All other ordering, reentry, cancellation and host-lifetime guarantees above remain.

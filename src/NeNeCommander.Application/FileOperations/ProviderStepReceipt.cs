@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 
 namespace NeNeCommander.Application.FileOperations;
 
@@ -10,11 +11,13 @@ public sealed record ProviderStepReceipt
     private ProviderStepReceipt(
         ImmutableList<ProviderStepEffectKind> effects,
         ProviderTargetObservation? target,
-        ImmutableList<TransferArtifactReceipt> artifacts)
+        ImmutableList<TransferArtifactReceipt> artifacts,
+        ImmutableList<ProviderChildReceipt> children)
     {
         Effects = effects;
         Target = target;
         Artifacts = artifacts;
+        Children = children;
     }
 
     /// <summary>Gets the receipt when no provider effect or overwrite target was observed.</summary>
@@ -29,14 +32,18 @@ public sealed record ProviderStepReceipt
     /// <summary>Gets every reported preparation, including removed links and unidentified creation attempts.</summary>
     public IReadOnlyList<TransferArtifactReceipt> Artifacts { get; }
 
+    /// <summary>Gets flat descendant outcomes in actual plan order, each retaining its independent preparations.</summary>
+    public IReadOnlyList<ProviderChildReceipt> Children { get; }
+
     internal bool HasReportedEffects => Effects.Count != 0 || Artifacts.Count != 0 ||
-        (Target is not null && Target is not UntouchedTransferTarget);
+        (Target is not null && Target is not UntouchedTransferTarget) || Children.Any(child => child.Outcome.Receipt.HasReportedEffects);
 
     /// <summary>Copies each input once, validates that stored snapshot, and retains target/artifact facts even on success.</summary>
     public static ProviderStepReceipt Create(
         IReadOnlyList<ProviderStepEffectKind> effects,
         ProviderTargetObservation? target,
-        IReadOnlyList<TransferArtifactReceipt> artifacts)
+        IReadOnlyList<TransferArtifactReceipt> artifacts,
+        IReadOnlyList<ProviderChildReceipt>? children = null)
     {
         ArgumentNullException.ThrowIfNull(effects);
         ArgumentNullException.ThrowIfNull(artifacts);
@@ -46,8 +53,10 @@ public sealed record ProviderStepReceipt
         {
             ArgumentNullException.ThrowIfNull(effect);
         }
+        ImmutableList<ProviderChildReceipt> childSnapshot = children is null ? [] : [.. children];
         ValidateArtifacts(artifactSnapshot, target);
-        return new ProviderStepReceipt(effectSnapshot, target, artifactSnapshot);
+        ProviderChildReceiptValidation.Validate(childSnapshot, target);
+        return new ProviderStepReceipt(effectSnapshot, target, artifactSnapshot, childSnapshot);
     }
 
     private static void ValidateArtifacts(ImmutableList<TransferArtifactReceipt> artifacts, ProviderTargetObservation? target)

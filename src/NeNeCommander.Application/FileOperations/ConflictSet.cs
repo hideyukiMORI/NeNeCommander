@@ -10,13 +10,16 @@ public sealed record ConflictSet : TransferPreflightOutcome
     {
     }
 
-    internal ConflictSet(ImmutableList<TransferConflict> conflicts)
+    internal ConflictSet(ImmutableList<TransferConflict> conflicts, ImmutableList<TransferSourceTree> sourceTrees)
     {
         Conflicts = conflicts;
+        SourceTrees = sourceTrees;
     }
 
     /// <summary>Gets the ordered unresolved conflicts.</summary>
     public IReadOnlyList<TransferConflict> Conflicts { get; }
+    /// <summary>Gets owned complete original source trees, including unconflicted selected roots observed before the first question.</summary>
+    public IReadOnlyList<TransferSourceTree> SourceTrees { get; }
     /// <inheritdoc />
     public override FileOperationFailureKind Failure => FileOperationFailureKind.Conflict;
 }
