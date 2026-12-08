@@ -862,3 +862,21 @@ SEC-013 and ADR-0031 still require resolution under the actual rules; the four a
 remain open, analysis has not been rerun, and comments/counterexamples do not certify
 zero findings. The existing Draft stays blocked. This correction does not accept
 remaining style notes, mutation/security proof, physical input, final design or release.
+
+## Proposed CodeQL disposition decision — December 8, 11:28 JST
+
+[ADR-0102](../adr/0102-evidence-based-codeql-disposition.md) proposes resolving the
+actual contradiction through visible, evidence-based nondefect review. It retains
+all queries/source, raw alerts, successful analysis/readback and every actual defect
+blocker. It would replace only the raw-zero interpretation for established nondefects;
+no dismissal, baseline, severity change, suppression or scanner-hiding rewrite is
+proposed. The exact-location correction and failed CA2000 experiment above motivate
+it. Remaining style suggestions need their own assessment and are not pre-accepted.
+
+This is a proposed document and ADR-index link, with local-link and diff review only.
+No current rule, executable gate, finding status or feature acceptance changes.
+Normal reviewed ADR acceptance and an atomic canonical-document migration remain
+necessary before using the proposal. hide's standing necessary-work/publication
+instructions continue; no new manual approval requirement is invented by this draft.
+The feature remains blocked under the current rules while independent validation
+can continue.

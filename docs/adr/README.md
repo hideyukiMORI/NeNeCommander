@@ -132,6 +132,10 @@ current-visible-items connection trial; later source/design expansion remains pr
 
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
+## Proposed decisions
+
+- [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md) — pending review and acceptance; existing zero-open rules remain in force.
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)
