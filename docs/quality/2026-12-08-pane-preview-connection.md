@@ -1754,3 +1754,89 @@ Rebuild after this diagnostic (native-result-binary-restore-02) succeeds with ze
 warnings/errors; successful unchanged test iterations are retained without replay.
 The bounded native-result change and its evidence are ready to save on the Draft;
 this is not whole-feature integration acceptance.
+
+## Current-tree CodeQL and API readback — December 8, 14:15 JST
+
+The selected remaining unit reanalyzes the current search/preview candidate with
+CI's CodeQL 2.27.6 and the unchanged security-and-quality suite. Both runs inspect
+the actual clean worktree at 23ff655, all 1,881 owned C# files, using build-mode none
+and the sole canonical obj exclusion. No source allowlist, Git archive, query
+change, alert suppression or full/deep workflow is introduced. The official tool
+bundle/version/download receipt and SHA check remain in codeql-tool-download-01
+and codeql-version-01. Database, tool and temporary output stay under this task's
+D-drive output. Product source, project files and dependency locks do not change.
+
+Run 01 finishes extraction in 448.926 s and produces 164 rules / eight findings,
+but its model lacks 62 types and five namespaces, including the SDK Roslyn
+references used by repository tools. The original SARIF records 401 compilation
+notifications, three cs/extraction-error notifications and 39 affected-file
+extraction diagnostics. Preserve this incomplete-reference result; it is not the
+accepted comparison. Its additional RecursionGraph coalesce finding is not treated
+as a product defect or corrected by rewriting that unchanged source.
+
+Run 02 exposes the two already-pinned SDK Roslyn assemblies to buildless discovery
+under the ignored artifacts/codeql-existing-references directory. Their actual SDK
+paths, assembly versions and hashes are in codeql-sdk-references-02.json. This does
+not add a project dependency or change the canonical source/query configuration.
+Extraction takes 1,014.724 s; query evaluation/export takes 171.559 s. Both exit 0,
+with the same 1,881 expected/extracted source files and 164 reporting rules. The
+final source/head/path-set check confirms the candidate stayed unchanged throughout.
+
+The additional missing-Roslyn model errors and RecursionGraph finding disappear.
+Eight unresolved types still remain. The raw SARIF retains 121 compilation notices
+(eng 10, src 74, tests 37), 20 affected-file extraction diagnostics and 317 extraction
+messages; it has no cs/extraction-error notification. These include the buildless
+view's missing generated native implementations and XAML symbols, and whole-tree
+entry-point/type-resolution limitations. Normal compiler/native proof is separate.
+Automatic buildless package fallback is a query-model heuristic, not proof that
+its chosen metadata matches every pinned product dependency. Do not call the model
+fully resolved or infer security acceptance from CLI/query completion.
+
+The seven current findings correspond to prior alerts 162/163/166/168/169/170/171.
+Source corrections for 161/165/167 no longer produce findings. Alert 164 is also
+absent, but its stopped guard remains: this is an observed analysis difference,
+not another behavior fix or evidence that the guard can be removed. Existing
+exact-location reentry and ownership proof remains relevant. codeql-review-02.json
+retains each current location, compilation diagnosis and bounded interpretation;
+codeql-review-01.json and both unmodified SARIF originals remain alongside it.
+
+The first upload request is rejected by automatic approval before execution: the
+review considered destination verification and confidential egress authorization
+insufficient. Additional read-only checks establish the exact destination as the
+existing public hideyukiMORI/NeNeCommander repository, the published head as 23ff655,
+and all 1,881 SARIF artifacts as exactly its tracked C# paths, with no foreign
+artifact path or inline artifact contents. The same posting action is then accepted
+under standing publication authorization; no different route, sanitized finding
+set, new destination or broadened permission is used. The preflight and upload
+receipts retain this distinction. This resolves only the upload rejection, not the
+separate pending security-policy adoption in Draft #632.
+
+GitHub processes the unmodified compressed SARIF successfully. Analysis 2341332225
+is bound to refs/heads/docs/536-search-design and full head
+23ff655542e822a59ec9b6d85be38ec4714ef880, category /language:csharp, analysis_key
+(default), with 164 rules / seven results and empty API error/warning fields.
+The all-page branch readback confirms seven open alerts. GitHub marks 161/164/165/167
+fixed at 14:14:08 JST without dismissal; preserve the interpretation of unchanged
+164 above. The earlier CI analysis used a different analysis_key. Its original
+11-result report and failed deep-review outcome are retained; neither is rewritten
+as a successful run. API processing success does not erase local model diagnostics.
+
+Exact commands, start/end/durations and raw outputs remain in codeql-create-01/02,
+codeql-analyze-01/02, codeql-complete-01/02 and codeql-upload/readback receipts:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlCurrent.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlCurrentWithSdk.ps1
+gh api --method POST repos/hideyukiMORI/NeNeCommander/code-scanning/sarifs --input D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-upload-payload-02.json
+# Read the returned SARIF processing status, then its analyses_url and every page of
+# code-scanning/alerts for refs/heads/docs/536-search-design, both open and all states.
+```
+
+No product suite, coverage, mutation, full/deep CI or release is repeated for this
+analysis/evidence update. Existing selected successful proof is reused by unchanged
+inputs. Seven raw findings and their required constitutional disposition still
+block integration under current rules. Draft #632's proposed policy remains
+inactive pending the existing explicit approval request. Whole-feature mutation,
+isolated physical keyboard/IME, Canvas visual/design acceptance and the original
+native text-transition timing observation remain separate unfinished boundaries.
+Retain the unfinished worktrees/output; no completed-task cleanup is due.
