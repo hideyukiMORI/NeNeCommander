@@ -940,3 +940,65 @@ native failure/cancellation and held-read outcomes. Existing native/resource pro
 are reused only for the boundaries they actually exercise. CodeQL/adversarial/mutation,
 isolated physical input, Canvas/design and the original native timeout stay unfinished.
 No full/deep CI, feature integration, release or completed-task cleanup occurs here.
+
+## Held-read cancellation and refusal proof — December 8, 11:54 JST
+
+The current coverage report leaves the composed byte-reader/held-file refusal and
+cancellation path unexercised. Select those observable contracts plus the changed
+adapter's OS-error translation. The owning path remains WindowsContentPreviewPort →
+WindowsHeldPreviewRead/WindowsPreviewByteReader and WindowsPreviewImageRead. This unit
+adds three independent test files; production, dependency and shared fixture inputs
+remain unchanged. Existing successful decoder/pixel/admission tests remain reusable.
+
+- WindowsPreviewReadCancellationTests: five cases prove already-cancelled entry,
+  native-adapter owned cancellation, exact typed I/O cancellation/access refusals,
+  and cancellation after the actual EOF read. The port closes its handle, keeps file
+  bytes unchanged, stops further reads and never acquires a native decoder. The
+  adapter alone does not close its caller-owned handle.
+- WindowsPreviewPublicationRefusalTests: four real-port cases cancel after native
+  stream/decoder acquisition or after all three native resources retire, or change
+  the injected local-drive observation after retirement. No image is published;
+  the exact cancellation/provider outcome, release count/order endpoint, file-handle
+  closure and unchanged source bytes are asserted. The native decoder itself is real.
+- WindowsPreviewFailureNormalizationTests: three cases prove UnauthorizedAccess,
+  extraction of an inner Win32 not-found reason from IOException, and propagation of
+  an unexpected original OperationCanceledException rather than fabricated cancellation.
+
+The first selected run, held-preview-outcomes-tests-01, executes 12 cases at
+11:52:42.075–11:52:48.627 JST (6.550 s): eight pass and four image cases fail. The test's
+AfterRelease callback attempted an interface type check on an already FinalRelease'd
+COM object, causing ObjectDisposedException. Its source snapshot and full original
+failure are retained. Replace only that new callback's observation with an explicit
+retirement count; this requires no product or shared-probe change. The four affected
+cases pass in held-preview-publication-tests-02 at 11:53:15.744–11:53:22.249 JST (6.503 s),
+zero skips. Reuse the unchanged eight successes instead of rerunning them.
+
+held-preview-outcomes-format-01 passes at 11:53:40.162–11:53:52.245 JST (12.080 s),
+with the known workspace-load warning. Exact commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~WindowsPreviewReadCancellationTests|FullyQualifiedName~WindowsPreviewPublicationRefusalTests|FullyQualifiedName~WindowsPreviewFailureNormalizationTests" --report-trx --report-trx-filename held-preview-outcomes-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewPublicationRefusalTests --report-trx --report-trx-filename held-preview-publication-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewReadCancellationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewPublicationRefusalTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewFailureNormalizationTests.cs --verbosity minimal
+```
+
+Review keeps the observed proof narrow. These cases establish refusal/publication,
+real native retirement and handle closure; they do not expose the provisional managed
+pixel lease to assert its disposal directly. The held owner retains the image until
+its try/finally transfer decision, disposing it on every non-observed outcome. Its
+internal observation-rejection defense is structurally unreachable from the sole
+byte reader: the buffer caps payload, observes at most one cap-probe byte, and Finish
+admits only EOF/ByteCap; the existing six real-byte-count cases and Application
+observation-compatibility tests prove those producer/consumer invariants. The guard
+remains. PreviewReadBuffer.Finish's Continue alternative cannot come from its sole
+caller, which returns only when progress != Continue. No private-state injection or
+coverage-only invocation is added.
+
+Other relevant gaps remain open for review: later native call refusal/mismatch and
+cancellation boundaries, exceptional OS observations and metadata revalidation. This
+unit does not claim complete gap acceptance, a new coverage percentage, CodeQL/mutation,
+physical-input or final-design acceptance. Draft #613 remains blocked. Draft #632's
+inactive security-policy proposal still awaits hide's explicit response; no adoption
+or scanner-state change is attempted. No completed-task cleanup is due.
