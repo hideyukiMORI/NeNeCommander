@@ -2228,3 +2228,55 @@ Draft #613 remains blocked. Required mutation acceptance, current CodeQL and its
 unapproved policy proposal, isolated physical input/IME, Canvas/design and the
 original text03 timing cause remain distinct unfinished boundaries. No full/deep
 CI, integration, release or completed-task cleanup is performed by this unit.
+
+## Ranking contract refusal and ownership proof — December 8, 16:44 JST
+
+The continuation from f797afd adds only SelectionRankingContractTests and this
+record. Nine cases prove invalid slice refusal before work, index refusal outside
+matched rows (including unused allocated capacity), unfinished/reset cursor access,
+completion before immutable preparation construction, and exact retained preparation
+ownership. Foreign or replacement preparation is rejected without poisoning valid
+retention; retaining the same object remains idempotent. These cases use valid
+constructed objects and ordinary lifecycle transitions, without reflection, private-
+state fabrication, diagnostic-message assertions or new null suppressions.
+
+The selected original gaps are guards 4124/4274/4281/4295/4324/4325/4349. The original
+source bodies, positions and replacements match the current unchanged Search code.
+The two slot cases also carry ADV-025. This unit tests an existing boundary; it adds
+no production behavior, public contract, dependency, shared fixture or tool setting.
+
+| Selected unit | Original result |
+| --- | --- |
+| New contract class 01 | 9/9, zero skips; 16:40:37.834–16:40:58.337 JST, 20.504 s, exit 0. |
+| Selected-span mutation diagnostic 04 | 16:41:27.283–16:42:19.659 JST, 52.376 s, dotnet exit 2. Nine killed and four survived; 69.23% against 95. All seven originally undetected target guards are now killed. |
+| Ordinary test-project Rebuild | 8.609 s; zero warnings/errors. |
+| New ownership adversarial cases | 2/2, zero skips, in each of three consecutive runs; 16:43:23.999–16:43:36.176 JST, 5.654/3.160/3.332 s. Three of three selected units complete. |
+| One-file whitespace check | Exit 0, 18.609 s. The existing design-time workspace-load warning remains explicit. |
+
+The four diagnostic survivors only empty internal defensive exception messages
+(4126/4275/4282/4297). Assertions cover refusal type, ownership/state preservation
+and recovery; those messages are not a published UI/protocol contract. They remain
+survivors in the raw report and are not excluded, reclassified or used to waive a
+threshold. Diagnostic 04 is a failed scoped result, not a successful whole-ranking
+score. The earlier 75.31% responsibility failure remains unchanged; do not aggregate
+partial diagnostics or repeat successful unrelated witnesses to manufacture a pass.
+
+ranking-contract-plan-01, ranking-contract-tests-01, mutation-ranking-contract-plan/
+scope/review-04 and mutation-ranking-contract-04 retain exact source correspondence,
+arguments, original logs/TRX/report, timestamps and exits in the existing D output.
+The mutation invocation's outer PowerShell session reports exit 1 while its recorded
+dotnet child reports exit 2; both are failure, and the child score is preserved.
+The remaining commands/receipts are ranking-contract-normal-rebuild-01,
+ranking-contract-adversarial-01/02/03 and ranking-contract-format-01. The test command is:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionRankingContractTests' --report-trx --report-trx-filename ranking-contract-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+Direct review finds no changed production or shared-test responsibility. Successful
+prior rank/oracle/continuation/native proof is reused by the unchanged inputs. No
+full/deep CI, new coverage percentage, whole-project mutation, integration or release
+runs for this test-only correction. Draft #613 remains blocked by its existing final
+CodeQL/policy, selected mutation, physical input/IME, Canvas/design and text03 timing
+acceptance. Preserve the unfinished worktree/output; no cleanup is due. This does
+not resolve #561's separate controlled-Windows/Explorer requirement.
