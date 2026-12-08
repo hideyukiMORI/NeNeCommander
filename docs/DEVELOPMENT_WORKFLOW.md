@@ -6,6 +6,55 @@ Status: normative
 
 Run `pwsh -NoProfile -File ./eng/bootstrap.ps1`. It verifies the exact SDK, configures `core.hooksPath=.githooks` for this repository, and runs lightweight commit checks. It does not run the full integration gate, install unpinned tools, or alter global Git configuration.
 
+## Standard Git lifecycle
+
+[GIT-001–004](COMMIT_CONVENTIONS.md) own the naming and PR contract. Use this one
+operation sequence, aligned with the NeNe family under ADR-0100:
+
+1. Select/create the focused Issue and read the current rules/state. Confirm the
+   repository, local changes and existing task branch/PR before editing.
+2. For new work, fetch main and create the Issue branch/worktree from `origin/main`
+   under `D:/NeNeCommander/worktrees/<task-id>`. Preserve unrelated work. A resumed
+   task continues its existing branch unless its actual state requires a new unit.
+3. Identify the canonical owner and acceptance boundary, then implement the coherent
+   unit with affected proof. Record required design/policy decisions before changing
+   their mechanism. Verification selection and reuse follow the sections below.
+4. Review the diff, stage only the task's files, and commit through the normal hooks.
+   The subject names the Issue and describes the decision in Japanese. Product tests
+   do not run merely because this is a commit or push.
+5. Check `git remote get-url origin`, then push the explicit branch, for example
+   `git push -u origin HEAD:refs/heads/build/627-git-lifecycle`. Verify the remote head.
+   Publish to the existing repository under standing authorization; do not force-push.
+6. Create a Draft PR with that explicit head and main base, or update the existing
+   task's Draft. Use the current template and one primary Closes/Refs line. Rewrite
+   title/body around final scope when it changes; keep failed attempts and unresolved
+   limits in the linked evidence instead of presenting partial proof as complete.
+7. Inspect the final diff, selected results/reuse and review findings. Set integration
+   acceptance to ready and mark the PR Ready only when its unit is accepted. If relevant
+   edits are needed afterwards, return to Draft before editing. Ready alone starts no
+   full/deep CI; a dependency change retains its existing readiness-triggered review.
+8. Read the current remote head and run `eng/merge-pr.ps1 -Number <PR> -ExpectedHead
+   <SHA>`. Review its target, primary Issue, title, head/base and evidence. Execute the
+   same entry with `-Execute`. It sends the fetched title unchanged and atomically
+   binds the squash request to that head; it does not dispatch CI or delete branches.
+9. Confirm the tool's actual merged readback, remote main commit and intended Issue
+   disposition. Fetch main; when the local main tree is clean, fast-forward it with
+   `git merge --ff-only origin/main` from that main worktree. Never reset over local
+   changes. A completed merge followed by failed readback/sync remains a distinct
+   pending step; inspect it before any further mutation, without re-merging.
+10. Complete required reflection/evidence retention, then inspect and remove only
+    disposable completed-task worktrees/output through the cleanup procedure below.
+    Keep branches, commits, unfinished work and user-owned trial state.
+
+The merge entry checks complete paginated commit/check/review data and fails closed
+when a required observation is missing. It does not establish that evidence is true,
+that an old unrelated check is applicable, or that every manual/native acceptance ran.
+A failed current check cannot be bypassed through another integration route. Record
+and resolve its applicability under the existing verification rules. Metadata and
+rules can race outside the head-guarded API call; do not edit them concurrently.
+The entry reports an unconfirmed result without retrying the mutation. No separate
+reporting Issue, per-step full test or duplicate publication permission is required.
+
 ## Before editing
 
 1. Read `AGENTS.md` and `docs/PROJECT_STATE.md` completely.

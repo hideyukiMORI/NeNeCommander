@@ -5,6 +5,7 @@ Status: normative
 | Gate | Positive proof | Negative proof | Current stage |
 |---|---|---|---|
 | required policy files | repository foundation passes | missing required document is rejected | active |
+| guarded Git lifecycle (GIT-001–004, ADR-0100) | exact Issue/head/title and reviewed evidence allow a read-only plan and one confirmed squash | malformed metadata, incomplete/refused checks/reviews, final-read races and ambiguous completion refuse or preserve the observed result without another write | active |
 | impact-scoped validation | manual-only full workflow, dependency-path filtering and lightweight hook/bootstrap are accepted | automatic full triggers, full pre-commit, skipped full job, lightweight default and document CI are rejected | active |
 | explicit deep-review cadence | manual-only security workflow is accepted | schedule and pull-request deep-review triggers are rejected | active |
 | proof fixture materialization | current-tree inspection inputs, including an untracked-style source, are copied | nested generated output and reparse-point content are not traversed or copied | active |
@@ -45,3 +46,9 @@ runs after the canonical Release build and inventories actual assembly metadata;
 sources, diagnostics and results are retained, and no product object is constructed
 through reflection or uninitialized storage. The four-assembly scope, pinned SDK,
 allowed diagnostics and supported probe shapes fail closed when they change.
+
+The Git lifecycle proof uses fixed in-memory snapshots and callback boundaries, with no
+network, remote mutation, repository copy or product test. `eng/prove-gates.ps1 -Rule
+GIT-004` runs only `eng/prove-git-lifecycle.ps1`; the full proof entry invokes the same
+script. The shared commit-message entry and actual read-only GitHub plan are also
+checked in the [Issue #627 record](2026-12-08-git-lifecycle.md).

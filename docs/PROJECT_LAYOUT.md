@@ -73,6 +73,13 @@ hand-edit those imported sections. The four Commander-only scheme files remain
 authored. `docs/release/licenses/theme-palette-notices.txt` holds the exact bounded
 upstream palette notice, inventoried by the existing release-notice path.
 
+`eng/git-conventions.ps1` owns the shared commit/PR subject grammar and PR evidence
+fields. The commit hook keeps `eng/validate-commit-message.ps1`; normal integration
+uses `eng/merge-pr.ps1`, whose pure rules/one-shot orchestration live in
+`eng/merge-pr-policy.ps1`. `eng/prove-git-lifecycle.ps1` supplies fixed, network-free
+positive/negative proof through `eng/prove-gates.ps1 -Rule GIT-004` and the full gate.
+These are repository tools, not production projects or a second CI scheduler.
+
 ## Adding a project
 
 Adding, removing, renaming, or changing references for a project requires an accepted ADR and an atomic update to `eng/architecture.json`, this document, the solution, package allowlist, architecture tests, and lock files.
