@@ -23,7 +23,7 @@ public sealed class WindowsPreviewAcquisitionFailureTests
         {
             streams++;
             return null;
-        }, () => throw new AssertFailedException("Decoder acquisition is forbidden."), _ => throw new AssertFailedException("No resource was acquired."));
+        }, () => throw new AssertFailedException("Decoder acquisition is forbidden."), _ => throw new AssertFailedException("No resource was acquired."), WindowsPreviewNativeResult.Observe);
 
         InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
 
@@ -49,7 +49,7 @@ public sealed class WindowsPreviewAcquisitionFailureTests
         {
             WindowsPreviewNativeApi.Native.Release(resource);
             released.Add(resource);
-        });
+        }, WindowsPreviewNativeResult.Observe);
 
         InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
 
@@ -83,7 +83,7 @@ public sealed class WindowsPreviewAcquisitionFailureTests
         {
             WindowsPreviewNativeApi.Native.Release(resource);
             released.Add(resource);
-        });
+        }, WindowsPreviewNativeResult.Observe);
 
         COMException failure = await Assert.ThrowsExactlyAsync<COMException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
 
@@ -101,7 +101,7 @@ public sealed class WindowsPreviewAcquisitionFailureTests
     {
         OperationCanceledException original = new("Unexpected stream callback cancellation.");
         WindowsPreviewNativeApi native = new(_ => throw original,
-            () => throw new AssertFailedException("Decoder acquisition is forbidden."), _ => throw new AssertFailedException("No resource was acquired."));
+            () => throw new AssertFailedException("Decoder acquisition is forbidden."), _ => throw new AssertFailedException("No resource was acquired."), WindowsPreviewNativeResult.Observe);
 
         OperationCanceledException failure = await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
 

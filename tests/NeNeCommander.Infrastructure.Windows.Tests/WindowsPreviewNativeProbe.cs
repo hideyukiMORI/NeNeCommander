@@ -7,7 +7,7 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 internal sealed class WindowsPreviewNativeProbe
 {
     private readonly List<object> _released = [];
-    internal WindowsPreviewNativeApi Api => new(OpenStream, OpenDecoder, Release);
+    internal WindowsPreviewNativeApi Api => new(OpenStream, OpenDecoder, Release, WindowsPreviewNativeResult.Observe);
     internal INativePreviewStream? Stream { get; private set; }
     internal INativePreviewDecoder? Decoder { get; private set; }
     internal object? Frame { get; private set; }

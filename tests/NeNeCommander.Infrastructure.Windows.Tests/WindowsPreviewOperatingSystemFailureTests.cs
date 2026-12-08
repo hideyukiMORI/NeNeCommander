@@ -49,7 +49,7 @@ public sealed class WindowsPreviewOperatingSystemFailureTests
         WindowsPreviewNativeApi native = new(
             _ => throw new InvalidOperationException("No stream acquisition is permitted."),
             () => throw new InvalidOperationException("No decoder acquisition is permitted."),
-            _ => throw new InvalidOperationException("No resource may require retirement."));
+            _ => throw new InvalidOperationException("No resource may require retirement."), WindowsPreviewNativeResult.Observe);
         WindowsContentPreviewPort port = new(new WindowsDriveBoundary(), new WindowsLocalIoExecutionBoundary(), io, native);
         ContentPreviewReadRequest request = PreviewTestPolicy.Request(Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(path)).Path);
 

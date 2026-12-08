@@ -144,14 +144,14 @@ internal sealed class WindowsPreviewImageRead
 
         WindowsPreviewDecoderAcquisition acquisition = _native.OpenDecoder();
         _decoder = acquisition.Decoder;
-        _ = WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.CreateDecoder, acquisition.HResult);
+        _ = _native.Observe(WindowsPreviewNativeCall.CreateDecoder, acquisition.HResult);
         INativePreviewDecoder decoder = _decoder ?? throw new InvalidOperationException("Successful decoder acquisition returned no wrapper.");
         return _cancellation.IsCancellationRequested ? PreviewDecodeOutcome.Cancelled : ReadFrame(decoder, _stream);
     }
 
     private PreviewDecodeOutcome ReadFrame(INativePreviewDecoder decoder, INativePreviewStream stream)
     {
-        if (WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.Initialize, decoder.Initialize(stream, 0)) == WindowsPreviewNativeStatus.Refused)
+        if (_native.Observe(WindowsPreviewNativeCall.Initialize, decoder.Initialize(stream, 0)) == WindowsPreviewNativeStatus.Refused)
         {
             return Refused();
         }
@@ -161,7 +161,7 @@ internal sealed class WindowsPreviewImageRead
             return PreviewDecodeOutcome.Cancelled;
         }
 
-        if (WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.FrameCount, decoder.GetFrameCount(out uint frames)) == WindowsPreviewNativeStatus.Refused)
+        if (_native.Observe(WindowsPreviewNativeCall.FrameCount, decoder.GetFrameCount(out uint frames)) == WindowsPreviewNativeStatus.Refused)
         {
             return Refused();
         }
@@ -172,7 +172,7 @@ internal sealed class WindowsPreviewImageRead
         }
 
         int acquired = decoder.GetFrame(0, out _frame);
-        if (WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.Frame, acquired) == WindowsPreviewNativeStatus.Refused)
+        if (_native.Observe(WindowsPreviewNativeCall.Frame, acquired) == WindowsPreviewNativeStatus.Refused)
         {
             return Refused();
         }
@@ -183,7 +183,7 @@ internal sealed class WindowsPreviewImageRead
 
     private PreviewDecodeOutcome ReadFramePixels(INativePreviewFrame frame)
     {
-        if (WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.Size, frame.GetSize(out uint width, out uint height)) == WindowsPreviewNativeStatus.Refused)
+        if (_native.Observe(WindowsPreviewNativeCall.Size, frame.GetSize(out uint width, out uint height)) == WindowsPreviewNativeStatus.Refused)
         {
             return Refused();
         }
@@ -193,7 +193,7 @@ internal sealed class WindowsPreviewImageRead
             return PreviewDecodeOutcome.Completed(ContentPreviewContent.ImageMismatch);
         }
 
-        if (WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.PixelFormat, frame.GetPixelFormat(out Guid format)) == WindowsPreviewNativeStatus.Refused)
+        if (_native.Observe(WindowsPreviewNativeCall.PixelFormat, frame.GetPixelFormat(out Guid format)) == WindowsPreviewNativeStatus.Refused)
         {
             return Refused();
         }
@@ -212,7 +212,7 @@ internal sealed class WindowsPreviewImageRead
         uint stride = checked(width * (uint)_request.Shape.PixelBytes), count = checked(stride * height);
         byte[] pixels = new byte[checked((int)(width * height * 4))];
         int copied = frame.CopyPixels(IntPtr.Zero, stride, count, pixels);
-        return WindowsPreviewNativeResult.Observe(WindowsPreviewNativeCall.CopyPixels, copied) == WindowsPreviewNativeStatus.Refused ? Refused() : PreviewNativePixels.Complete(pixels, _request, order, _cancellation);
+        return _native.Observe(WindowsPreviewNativeCall.CopyPixels, copied) == WindowsPreviewNativeStatus.Refused ? Refused() : PreviewNativePixels.Complete(pixels, _request, order, _cancellation);
     }
 
     private static PreviewDecodeOutcome Refused()

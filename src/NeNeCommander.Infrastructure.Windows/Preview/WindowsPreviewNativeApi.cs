@@ -2,20 +2,22 @@ using System;
 using System.Runtime.InteropServices.Marshalling;
 
 namespace NeNeCommander.Infrastructure.Windows.Preview;
-// One native acquisition/release boundary. Tests may substitute the same ABI calls, never a second decoder.
+// One native acquisition/result/retirement boundary. Tests may substitute the same ABI calls, never a second decoder.
 internal sealed class WindowsPreviewNativeApi
 {
     private readonly Func<byte[], INativePreviewStream?> _stream;
     private readonly Func<WindowsPreviewDecoderAcquisition> _decoder;
     private readonly Action<object> _release;
-    internal WindowsPreviewNativeApi(Func<byte[], INativePreviewStream?> stream, Func<WindowsPreviewDecoderAcquisition> decoder, Action<object> release)
+    private readonly Func<WindowsPreviewNativeCall, int, WindowsPreviewNativeStatus> _result;
+    internal WindowsPreviewNativeApi(Func<byte[], INativePreviewStream?> stream, Func<WindowsPreviewDecoderAcquisition> decoder, Action<object> release, Func<WindowsPreviewNativeCall, int, WindowsPreviewNativeStatus> result)
     {
         _stream = stream;
         _decoder = decoder;
         _release = release;
+        _result = result;
     }
 
-    internal static WindowsPreviewNativeApi Native { get; } = new(CreateStream, CreateDecoder, ReleaseNative);
+    internal static WindowsPreviewNativeApi Native { get; } = new(CreateStream, CreateDecoder, ReleaseNative, WindowsPreviewNativeResult.Observe);
 
     internal INativePreviewStream? OpenStream(byte[] bytes)
     {
@@ -25,6 +27,11 @@ internal sealed class WindowsPreviewNativeApi
     internal WindowsPreviewDecoderAcquisition OpenDecoder()
     {
         return _decoder();
+    }
+
+    internal WindowsPreviewNativeStatus Observe(WindowsPreviewNativeCall call, int hresult)
+    {
+        return _result(call, hresult);
     }
 
     internal void Release(object value)

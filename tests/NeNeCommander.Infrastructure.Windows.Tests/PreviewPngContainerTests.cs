@@ -160,6 +160,6 @@ public sealed class PreviewPngContainerTests
         return new WindowsPreviewNativeApi(
             _ => throw new InvalidOperationException("Native stream acquisition is forbidden."),
             () => throw new InvalidOperationException("Native decoder acquisition is forbidden."),
-            _ => throw new InvalidOperationException("No native resource may require retirement."));
+            _ => throw new InvalidOperationException("No native resource may require retirement."), WindowsPreviewNativeResult.Observe);
     }
 }

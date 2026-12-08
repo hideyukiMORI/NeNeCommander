@@ -53,7 +53,7 @@ public sealed class WindowsPreviewNativeFailureTests
             WindowsPreviewNativeApi.Native.Release(resource);
             released.Add(resource);
             throw retirement;
-        });
+        }, WindowsPreviewNativeResult.Observe);
         AggregateException observed = await Assert.ThrowsExactlyAsync<AggregateException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
         CollectionAssert.AreEqual(new Exception[] { original, retirement }, observed.InnerExceptions.ToArray());
         Assert.HasCount(1, released);
@@ -71,7 +71,7 @@ public sealed class WindowsPreviewNativeFailureTests
         {
             WindowsPreviewNativeApi.Native.Release(resource);
             releases++;
-        });
+        }, WindowsPreviewNativeResult.Observe);
         InvalidOperationException observed = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None)).ConfigureAwait(false);
         Assert.AreSame(original, observed);
         Assert.AreEqual(1, releases);

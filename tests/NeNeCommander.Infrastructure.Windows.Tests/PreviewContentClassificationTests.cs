@@ -26,7 +26,7 @@ public sealed class PreviewContentClassificationTests
         WindowsPreviewNativeApi native = new(
             _ => throw new AssertFailedException("Text cannot acquire a native image stream."),
             () => throw new AssertFailedException("Text cannot acquire a native image decoder."),
-            _ => throw new AssertFailedException("Text cannot own a native image resource."));
+            _ => throw new AssertFailedException("Text cannot own a native image resource."), WindowsPreviewNativeResult.Observe);
 
         PreviewDecodeCompleted result = Assert.IsInstanceOfType<PreviewDecodeCompleted>(await new PreviewContentDecoder(native).DecodeAsync(Encoding.UTF8.GetBytes(expected), ContentPreviewReadEnd.Eof, PreviewTestPolicy.Create(), CancellationToken.None).ConfigureAwait(false));
         ContentPreviewText text = Assert.IsInstanceOfType<ContentPreviewText>(result.Content);

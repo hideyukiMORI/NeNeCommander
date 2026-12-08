@@ -62,7 +62,7 @@ public sealed class WindowsPreviewDecoderConsistencyTests
         {
             WindowsPreviewNativeApi.Native.Release(resource);
             released.Add(resource);
-        });
+        }, WindowsPreviewNativeResult.Observe);
 
         PreviewDecodeCompleted outcome = Assert.IsInstanceOfType<PreviewDecodeCompleted>(await new WindowsPreviewImageDecoder(native).DecodeAsync(PreviewPngSamples.Create(3, 2).Encoded, PreviewTestPolicy.Create(), CancellationToken.None).ConfigureAwait(false));
 

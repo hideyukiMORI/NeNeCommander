@@ -76,7 +76,7 @@ public sealed class PreviewPngTerminationTests
         WindowsPreviewNativeApi native = new(
             _ => throw new AssertFailedException("Native stream acquisition is forbidden."),
             () => throw new AssertFailedException("Native decoder acquisition is forbidden."),
-            _ => throw new AssertFailedException("No native resource may require retirement."));
+            _ => throw new AssertFailedException("No native resource may require retirement."), WindowsPreviewNativeResult.Observe);
 
         PreviewDecodeCompleted outcome = Assert.IsInstanceOfType<PreviewDecodeCompleted>(await new WindowsPreviewImageDecoder(native).DecodeAsync(bytes, PreviewTestPolicy.Create(), CancellationToken.None).ConfigureAwait(false));
 

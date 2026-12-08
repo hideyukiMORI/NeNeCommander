@@ -1555,3 +1555,202 @@ They execute only the added cases after restored binaries, so the prior successf
 76/39/221-case repeated units remain reused. No broader retry or CI dispatch occurs.
 A read-only ADR glob attempt also fails on Windows path syntax; rg --files then
 locates the exact ADR-0097/0098 owners. This does not change the validation outcome.
+
+## Native refusal and cancellation proof boundary — December 8, 13:14 JST
+
+The remaining CopyPixels/native-stage mutants represent an observable risk: a
+qualified native refusal must not publish an image and cancellation checkpoints
+must stop further calls while retiring every acquired wrapper once. Existing
+normalizer tests prove HRESULT classification; initial-acquisition tests prove
+cleanup, but they do not observe each later native call's refused response.
+
+The first test-only decorating attempt cannot compile: SYSLIB1097 requires
+GeneratedComClass for managed implementations of the generated COM interfaces.
+The rejected four source files are preserved under native-call-witness-rejected;
+no compiler suppression, unsafe setting, generated COM server or project change is
+adopted. preview-native-call-tests-01 fails before execution (5.944 s).
+
+A second attempt uses the already permitted native-stream substitution boundary.
+Its first build fails CS0029 because Assert.IsNotNull returns void (6.331 s); the
+corrected test executes actual Initialize, GetFrameCount, GetFrame, GetSize,
+GetPixelFormat and CopyPixels. Both a one-byte-short decompressed PNG payload and
+an invalid four-zero-byte zlib payload return successful CopyPixels on this host.
+The expected-refusal assertion therefore fails in runs 02/03 (9.857/9.279 s).
+These are failed fault-injection fixtures, not observed product failures or passes.
+Both source variants and original logs/TRX remain. They demonstrate why native
+acceptance cannot replace the existing strict managed prevalidation. Do not keep
+searching arbitrary corrupt payloads or require all Windows versions to exhibit
+this permissive behavior. The unaccepted test leaves the product test project.
+
+Extend the existing WindowsPreviewNativeApi, not the COM interfaces: it already
+owns injectable acquisition/retirement, and will also own call-qualified result
+observation. Its sole normal composition keeps WindowsPreviewNativeResult.Observe
+unchanged. Move all seven image-owner observations through this one boundary and
+atomically supply the same classifier at existing test composition sites. No
+second decoder, duplicate classification table, public contract, native ABI,
+unsafe allowance, dependency or suppression is added. The new controlled proof
+uses actual native calls/unique wrappers and injects only the observed result or
+cancellation at the declared boundary. A normal control must retain exact pixels.
+
+Select build plus all directly consuming Preview tests once, new native boundary
+cases and their three adversarial repetitions, a scoped assertion diagnostic for
+the changed native-result path, and targeted format/diff/conformance. Reuse
+unchanged Application/Presentation, strict text/PNG parser and earlier UI geometry
+proof by their actual contracts; this internal adapter extension cannot change
+those semantics. It does invalidate the changed native result-path proof, which
+will be replaced explicitly. Feature/CodeQL/native-input/design acceptance remains
+blocked independently; this work changes no security policy or integration rule.
+
+The adopted result seam adds one readonly classifier delegate to the existing
+native API constructor (four parameters total). Its Native composition and all
+15 existing test constructor sites use the unchanged
+WindowsPreviewNativeResult.Observe; the seven image-owner calls now reach it
+through that API. The controlled probe uses real native calls and real unique
+COM wrappers, records each call, then supplies a known HRESULT to the same
+classifier or triggers the explicitly owned cancellation/exception. The normal
+control asserts all seven calls and exact independently generated RGBA pixels.
+No managed COM implementation, new unsafe setting or test-only production branch
+is required.
+
+preview-native-call-tests-02 builds successfully, then all 14 cases fail in the
+new test's post-release type inquiry: Generated COM wrappers reject interface
+queries after FinalRelease with ObjectDisposedException. This is a probe error.
+Record stream/decoder identity on acquisition and frame identity before release,
+then assert exact references/order afterwards, as the existing ownership probe
+does. Production is unchanged by this correction. Run 03 passes 14/14, zero skips
+at 13:18:39.116–13:18:48.370 JST (9.253 s). It covers the normal control, six payload
+refusals, five established cancellation checkpoints and two original unexpected
+callback-cancellation exceptions, with no later calls and exact one-time cleanup.
+The API does not promise cancellation inside a synchronous native call or between
+every metadata query.
+
+preview-native-consumers-tests-01 selects the actual result-path/default-composition
+and constructor/helper consumers: existing real RGB/RGBA/filter/metadata images,
+acquisition/response mismatch, publication refusal, changed-file rejection,
+exact input cap, original native failures, and the affected refusal compositions.
+It passes 99/99, zero skips at 13:19:42.693–13:19:48.107 JST (5.411 s). Pure text
+conversion/ranking/render suites whose contracts do not consume the result seam
+are reused. New-case successes are not replayed in this consumer filter.
+preview-native-result-format-01 passes (17.462 s), retaining the known workspace
+warning. Source review finds all seven calls use the same API owner and no
+production caller can select a different classifier from the Native composition.
+
+A read-only independent review is requested only for the concrete trust-boundary
+question: whether this extension weakens native-result classification/ownership
+or overstates the new tests. No reviewer edits or runs tests. While the test binary
+is owned by the tool, collect one diagnostic of only WindowsPreviewImageRead and
+WindowsPreviewNativeApi using existing Preview tests and the unchanged 90 threshold.
+Stop after assessing actual native refusal/cancellation mutations and remaining
+uncovered defenses; do not convert this scoped result into full-layer acceptance.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~WindowsPreviewNativeCallBoundaryTests --report-trx --report-trx-filename preview-native-call-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Run 03 adds BuildProjectReferences=false, reusing the unchanged successful product build.
+# The exact 99-case filter and changed formatting inputs are retained in matching receipts.
+# From tests/NeNeCommander.Infrastructure.Windows.Tests:
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/Preview/WindowsPreviewImageRead.cs" --mutate "**/Preview/WindowsPreviewNativeApi.cs" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-native-result-01 --skip-version-check
+```
+
+## Native result review and retirement proof — December 8, 13:30 JST
+
+The independent read-only review of 0198428 plus the native-result delta found no
+unresolved product-correctness issue at 13:23:55 JST. All seven call kinds, HRESULT
+arguments and decision order remain intact; acquired decoder/frame ownership
+precedes observation. Existing exception/cancellation precedence and retirement
+remain intact. The reviewer explicitly limits the 14 cases to controlled result
+observation after successful real native calls: these are not WIC-produced failed
+HRESULT observations. Subsequent edits below add only tests, leaving that reviewed
+production delta unchanged.
+
+mutation-preview-native-result-01 completed at 13:21:56.409 JST, after 79.885 s,
+exit 2: 65 killed, 15 survived, five no-coverage and 12 compile-error mutants;
+76.47% is below 90. The raw failed diagnostic remains a failure. The result-path
+refusal predicates and the established post-call cancellation decisions are
+killed. Remaining locations are reviewed by responsibility, not excluded:
+
+- The two SuppressThrowing awaits and seven ConfigureAwait changes do not differ
+  under this owner's synchronous native callbacks and immediately completed or
+  faulted tasks. No asynchronous native operation or incomplete release task is
+  admitted. Keep the joins and affinity contract; these survivors remain counted.
+- Removing disposal of a completed image before propagating a retirement failure
+  does not publish that image. Its lease owns only a private managed byte array,
+  with no pool/native handle; after the throw neither lease nor backing storage
+  escapes. Retain explicit prompt disposal. Existing failure-identity/aggregation
+  tests prove propagation and native cleanup, not observation of this private array.
+- Removing checked expressions cannot overflow after immutable shape admission:
+  positive dimensions and pixels no greater than Int32.MaxValue / 4 precede exact
+  native width/height equality. PixelBytes is only 3 or 4. Keep checked defenses.
+- The null-outcome guard follows a closed typed result or a rethrown fault, and the
+  null-frame defense depends on a broken successful WIC out-result. A valid admitted
+  PNG yields one frame. These defensive branches remain; the current result seam
+  does not inject arbitrary frame metadata or null successful out-parameters.
+  No fabricated private state, managed COM server or alternate ABI is introduced.
+- Aggregate diagnostic wording is not asserted; original exception objects/order
+  are. Initial cancellation and actual FinalRelease were meaningful missing
+  observations and receive the three tests below.
+
+adversarial-native-result-01 fails 14/14 with MissingMethodException for the added
+four-argument native API constructor after the mutation tool's restoration. It is
+an execution-DLL inconsistency, not successful adversarial proof. A normal targeted
+Rebuild regenerates the owning test project and dependencies (native-result-binary-
+restore-01, 12.720 s, zero warnings/errors). The same 14 cases then pass three
+consecutive times with no skips in adversarial-native-result-restored-01/02/03.
+The previous 99 successful consuming cases are not replayed: source and assertions
+are unchanged, and their successful pre-mutation normal build remains identified.
+
+WindowsPreviewNativeRetirementTests adds three concrete observations: exact native
+wrapper retirement, foreign-object rejection, and an already-cancelled valid image
+request at the image-owner entry. The first probe uses an ordinary interface type
+check after release; it fails 1/3 because that check does not revisit the wrapper's
+runtime query. Preserve native-retirement-probe-01.cs and the original failed TRX.
+The correction uses the public IDynamicInterfaceCastable query directly, proving
+it succeeds before Native.Release and throws ObjectDisposedException afterwards.
+Microsoft's [ComObject implementation](https://raw.githubusercontent.com/dotnet/runtime/v10.0.0/src/libraries/System.Runtime.InteropServices/src/System/Runtime/InteropServices/Marshalling/ComObject.cs)
+identifies that query's released-state guard. Direct idempotent FinalRelease in the
+test's finally protects cleanup even if the tested production release is mutated.
+There is no reflection, unsafe code or private state inspection. The corrected
+single case passes in preview-native-retirement-tests-02 (8.853 s), and all three
+cases pass three consecutive times in adversarial-native-retirement-01/02/03.
+
+The initial repetition wrapper fails parameter binding before starting any test;
+passing dotnet arguments as the existing recorder's array fixes it. The first
+new-file formatting check fails mixed line endings. CRLF normalization alone
+corrects preview-native-retirement-format-02 (15.617 s, exit 0, known design-time
+workspace-load warning). Earlier production/test formatting remains unchanged.
+Read-only discovery also included an unsupported Windows wildcard and a guessed
+lease filename; exact rg --glob/--files corrected them without modifying product.
+
+The only selected follow-up assertion diagnostic targets the initial cancellation
+statement and ReleaseNative, with the new three cases. Its exact character spans,
+source text and command are in mutation-native-retirement-scope-01.json and the
+matching run receipt. It does not replace the failed 76.47% file diagnostic or
+83.29% Preview diagnostic, create a combined score, or establish whole-layer
+mutation acceptance. No full/deep CI or unrelated suite is repeated.
+
+Exact execution commands, start/end, duration and results remain in the named JSON
+receipts and logs/TRX under the existing task output. The additional commands are:
+
+```powershell
+dotnet build tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -t:Rebuild -nr:false
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewNativeRetirementTests --report-trx --report-trx-filename preview-native-retirement-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Corrected failed case only: filter FullyQualifiedName~NativeReleaseRetiresTheGeneratedWrapper.
+# Consecutive adversarial units use --no-build --no-restore and each exact class filter.
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewNativeRetirementTests.cs --verbosity minimal
+```
+
+The native-result unit remains on Draft #613. The proposed CodeQL policy in Draft
+#632 remains inactive and awaits the already-requested explicit approval after
+automatic approval review rejected adoption. Existing security rules, pending
+native keyboard/IME and Canvas/design acceptance, failed diagnostics and overall
+feature integration blockers remain unchanged. Retain unfinished work/evidence;
+no completed-task cleanup is due.
+
+mutation-native-retirement-01 finishes at 13:31:25.939 JST in 55.920 s, exit 0:
+four killed, zero survivors/no-coverage among the selected executable mutants,
+100% only for the two stated spans. This includes prior initial-cancellation
+no-coverage 5365 and FinalRelease-removal survivor 5427; 12 compiler-rejected
+mutants remain reported and are not successful executions. The normal target
+Rebuild after this diagnostic (native-result-binary-restore-02) succeeds with zero
+warnings/errors; successful unchanged test iterations are retained without replay.
+The bounded native-result change and its evidence are ready to save on the Draft;
+this is not whole-feature integration acceptance.

@@ -56,6 +56,6 @@ public sealed class PreviewCancellationAdmissionTests
         return new WindowsPreviewNativeApi(
             _ => throw new AssertFailedException("Cancelled input cannot acquire an image stream."),
             () => throw new AssertFailedException("Cancelled input cannot acquire an image decoder."),
-            _ => throw new AssertFailedException("Cancelled input cannot own a native image resource."));
+            _ => throw new AssertFailedException("Cancelled input cannot own a native image resource."), WindowsPreviewNativeResult.Observe);
     }
 }
