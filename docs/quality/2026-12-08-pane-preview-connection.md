@@ -1196,3 +1196,103 @@ physical input, final design or full feature acceptance. The source-specific act
 review next reuses existing Presentation command/source proofs and examines actual
 bookmark/history navigation gaps. Draft #613 and inactive policy Draft #632 remain
 blocked; no integration, release or completed-task cleanup occurs.
+
+## Source navigation and Application gap disposition — December 8, 12:28 JST
+
+The original Application report does not observe bookmark/history dispatch through
+CompleteSelectionAsync. Presentation's unchanged SelectionSourceConnectionTests and
+SelectionCommandProjectionTests already prove localized command capture, unavailable
+refusal, exact-source lookup and single canonical SelectAll dispatch. Their diff from
+the completed CI input c1e3ca4 is empty; reuse those successes. Their bookmark/history
+cases prove projection and no implicit reads, not navigation, so add the missing
+owning-layer action proof rather than rerunning or duplicating command coverage.
+
+BookmarkSelectionNavigationTests proves left/right dispatch to the exact configured
+path once, unchanged passive pane, no settings writes, rejection of an equal copied
+candidate and no bookmark content preview. A separate real SelectionSession case
+replaces UserSettings with an equal but different immutable snapshot before consumption:
+no candidate escapes, the owner closes, and fresh capture can use the current settings.
+That case tests the selection-owner contract; it does not claim settings-file I/O.
+HistorySelectionNavigationTests proves all three reverse-order visits in an A/B/A
+history retain distinct candidate/chronological identities, each navigates its exact
+path once and cannot preview content. A pane-owner replacement before completion
+rejects the retained visit without another directory read.
+
+The remaining matching gap concerns actual competing subsequences. Five explicit,
+independently counted SelectionRankingSpanTests prove later narrower matches, earliest
+equal-width matches, three-scalar alternatives and prohibition on reusing a prefix
+backwards. Assertions include tier/gap/start/length and exact target identity.
+
+source-navigation-tests-01 passes 7/7, zero skips (12:25:29.244–12:25:35.808 JST,
+6.563 s). ranking-span-tests-01 passes 5/5, zero skips (12:27:25.490–12:27:31.407 JST,
+5.915 s). Their format checks pass in 11.864 s and 12.112 s respectively, retaining
+the known workspace warning. Production, shared fixtures and dependencies are unchanged.
+Exact commands and receipts remain in the existing output; no new percentage is claimed.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~HistorySelectionNavigationTests" --report-trx --report-trx-filename source-navigation-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionRankingSpanTests --report-trx --report-trx-filename ranking-span-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/BookmarkSelectionNavigationTests.cs tests/NeNeCommander.Application.Tests/HistorySelectionNavigationTests.cs --verbosity minimal
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionRankingSpanTests.cs --verbosity minimal
+```
+
+Review of remaining Application locations, including nonbranch lines, groups them
+by the actual invariant:
+
+- RestrictDerivation overrides are compile-time closure members, not runtime actions.
+  Sealed private cases define the source/status unions; unknown-kind defaults remain
+  defensive. SelectionCandidates' nongeneric enumerator delegates to the same owned
+  reference iterator, with no separate storage or mutation. Ordinary public null/range
+  preconditions and copied result rejection have the earlier contract proof.
+- After exact source and pane/settings identity revalidation, immutable captured pane
+  entries, bookmark references and history visit indexes cannot independently change.
+  Their additional availability checks stay fail-closed. Copied/stale candidate refusal,
+  the new settings replacement and pane replacement tests establish the entry boundary;
+  no private indexes or impossible live source are fabricated to execute each defense.
+- Pipeline phase transitions own preparation/query/cursor creation before consumption,
+  complete preparation before ResetCursor, and fill exactly MatchedCandidates before
+  sorting/publication. Null-state, missing-result and unknown-phase throws preserve
+  those invariants. Cold/warm, all limit, cancellation, empty-source, sorting and source
+  retirement proofs are reused from SelectionRankingPipelineTests and
+  SelectionSourcePreparationTests. PreparationSlot's foreign/replacement defenses retain
+  the sole host's cancelled-predecessor/serialized-publication boundary; direct callers
+  must not reinterpret a different preparation as the same retained calculation.
+- Dynamic matching begins only after a complete greedy subsequence and after contiguous
+  matching failed. Therefore its no-start and contiguous-result defenses are not normal
+  paths. During increasing-index traversal an equal span implies a later/equal start,
+  so the earlier-start arm cannot replace an equal-span winner. The explicit new ties
+  and smaller-span cases prove the observable decision; retain the defensive comparison.
+- Preview scalar/extent/policy/content contracts use the earlier 113-case unit and
+  corrected observation measurement, not this navigation run. The exact measured input,
+  original 89.80% failure and later proof remain distinct.
+
+The selected Application responsibilities now have a recorded measured-gap disposition.
+This accepts their behavior evidence, not a new whole-layer score or overall integration.
+The next unmeasured owning boundary is Presentation selection/preview lifecycle and
+its directly changed input/render consumers; select those existing tests for one
+coverage collection. Domain is unchanged. Security-policy approval, CodeQL, required
+mutation/adversarial work, physical input and final design remain unresolved. No new
+full/deep dispatch, merge, release or completed-task cleanup is selected.
+
+The first source-navigation commit attempt is rejected by CS-002 before commit:
+BookmarkSelectionNavigationTests used a boolean mode parameter for left/right data.
+Replace it with the established string side-name fixture pattern; no product or
+assertion changes. source-navigation-tests-02 selects only those two changed cases
+and passes 2/2 (12:29:57.560–12:30:03.822 JST, 6.261 s); the other ten successes are
+unchanged. source-navigation-format-02 passes at 12:30:34 (12.366 s). Original hook
+failure remains in source-navigation-commit-01.log. Exact corrective test command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~CompleteSelectionWhenBookmarkIsCurrentNavigatesCapturedPaneOnceAsync --report-trx --report-trx-filename source-navigation-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+The separately selected Presentation collection passes 450/450, zero skips at
+12:29:26.634–12:29:38.776 JST (12.138 s). Its executable input remains 840181b;
+the pending Application test additions do not participate in this project's build.
+The existing Read-BranchCoverageReport validates presentation-selection-01.cobertura.xml
+and preserves the complete .integrity.json plus a .scope.json identifying the filter.
+This is filtered evidence and not a whole-layer percentage. Gap review remains pending.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter "FullyQualifiedName~Selection|FullyQualifiedName~Preview|FullyQualifiedName~AsyncWork|FullyQualifiedName~CommanderRender|FullyQualifiedName~Keyboard|FullyQualifiedName~PaneInputOwnership" --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output D:/NeNeCommander/outputs/search-pane-preview-20261208/coverage/presentation-selection-01.cobertura.xml --report-trx --report-trx-filename coverage-presentation-selection-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
