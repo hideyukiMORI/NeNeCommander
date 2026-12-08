@@ -880,3 +880,63 @@ necessary before using the proposal. hide's standing necessary-work/publication
 instructions continue; no new manual approval requirement is invented by this draft.
 The feature remains blocked under the current rules while independent validation
 can continue.
+
+## Preview input-boundary gaps — December 8, 11:47 JST
+
+Permanent adoption of the CodeQL proposal was rejected by automatic approval review:
+continuing development authorization was not specific enough for that security
+acceptance-boundary change. The command never started. The revised inactive proposal
+and exact scope are in Issue #631 / [Draft #632](https://github.com/hideyukiMORI/NeNeCommander/pull/632),
+with both independent policy-review corrections: all owned findings are accounted for,
+and fixes stay pending until applicable successful analysis/readback. An explicit
+approval question was presented to hide at 11:40:01 JST; no answer is recorded yet.
+No adoption is retried or inferred. The earlier ADR-0102 text in this branch remains
+proposed; #632 owns the revised proposal. Current SEC-008/013 and ADR-0031 still apply.
+
+Independent of that pending decision, the unfinished preview input proof continues.
+The earlier full review never reached coverage. Select the nine Infrastructure
+Preview test classes to locate actual reader/decoder gaps, not to produce a whole-layer
+percentage. Compare source/dependency/coverage-setting inputs against 5471bb0: unchanged.
+The collection also rebuilds the restored original input after the failed ownership
+experiment; no product source is changed. `coverage-infrastructure-preview-01` passes
+103/103, zero skips, at 11:40:41.398–11:41:08.379 JST (26.979 s including build/collection).
+The existing Read-BranchCoverageReport validates the original XML at 11:41:59–11:42:03.
+Its scope receipt explicitly says filtered tests, behaviorAcceptance=requires-review.
+It identifies 159 Preview gap locations, including uncovered nonbranch lines and
+structural/native/cancellation defenses; the count is not an assertion of 159 defects.
+
+Two critical observable gaps select new owning tests:
+
+- PreviewTextPrefixTests: 19 cases distinguish completable UTF-16BE byte-cap suffixes
+  from impossible surrogate prefixes, retain exact complete text and encoding, and
+  reject the same incomplete bytes at real EOF. No replacement text or split scalar
+  is accepted.
+- PreviewPngContainerTests: 22 cases refuse truncated first chunks/CRC and unsigned
+  lengths beyond the captured input, admit exactly 512 valid chunks and refuse 513,
+  require IHDR first, classify all seven nonempty signature prefixes, reject PNG at
+  the read cap and honor cancellation. Refusal cases use an existing-style forbidden
+  native API; any stream/decoder acquisition or retirement makes the test fail.
+
+`text-prefix-tests-01` passes 19/19 at 11:44:23.158–11:44:34.435 JST (11.276 s).
+`png-container-tests-01` stops before execution on IDE0058: one typed Assert return
+was not explicitly discarded. Correct only that test expression. Run 02 passes 22/22
+at 11:46:16.709–11:46:23.505 JST (6.795 s); preserve the original compile failure.
+`preview-boundaries-format-01` passes at 11:46:33.007–11:46:46.383 JST (13.373 s), with
+the known workspace warning. There are no production or shared-fixture changes.
+
+Exact commands (the recorded runner retains all arguments, times, logs and exits):
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~Preview --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output D:/NeNeCommander/outputs/search-pane-preview-20261208/coverage/infrastructure-preview-01.cobertura.xml --report-trx --report-trx-filename coverage-infrastructure-preview-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewTextPrefixTests --report-trx --report-trx-filename text-prefix-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewPngContainerTests --report-trx --report-trx-filename png-container-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextPrefixTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngContainerTests.cs --verbosity minimal
+```
+
+The 103 successful original cases are not repeated after adding independent tests.
+No new percentage is synthesized from these executions and no 100% target is pursued.
+Other relevant gaps still need their behavior/structural disposition, particularly
+native failure/cancellation and held-read outcomes. Existing native/resource proofs
+are reused only for the boundaries they actually exercise. CodeQL/adversarial/mutation,
+isolated physical input, Canvas/design and the original native timeout stay unfinished.
+No full/deep CI, feature integration, release or completed-task cleanup occurs here.
