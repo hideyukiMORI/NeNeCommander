@@ -351,3 +351,86 @@ input/design proof and the accepted transport/lifetime ADR are still outstanding
 Only these research documents change; text/link/diff review and normal Commit
 checks are selected, with no product suite, coverage, mutation or CI. Retain the
 unfinished worktree, prior failures and new raw evidence; no cleanup is due.
+
+
+## Pending native call and existing normal-close owner — December 8, 16:23 JST
+
+Current ADR-0071 already chooses cancellation followed by actual owned cleanup,
+without a shutdown timeout for a blocking synchronous call. AsyncWorkOwner and
+WindowShutdownOwner implement that ordering; a new clipboard shutdown coordinator
+or forced apartment teardown is not needed. The remaining concrete question was
+whether this owner can retain an actual marshaled GetData call after cancellation,
+discard its late bytes and close only after native release.
+
+drain-plan-01 selects one explicit-barrier case, not a rerun of apartment-01. The
+diagnostic copies the current unchanged AsyncWorkOwner, WorkDrainState and
+WindowShutdownOwner source files. The existing normal Application/Domain assemblies
+from the earlier ranking input-binding supply their actual UserIntent dependencies;
+no ranking code executes and no application type stub is substituted. Their exact
+source/copy hashes are in drain-input-binding-01. The fresh diagnostic build compiles
+the three current owner sources; no copied Presentation binary supplies those owners.
+
+A synthetic IDataObject GetData callback signals entry and waits on a task-owned
+barrier on its source STA. The separate native client remains inside the COM call.
+The actual work owner receives a normal-close cancellation through the copied
+WindowShutdownOwner. Assertions before releasing the barrier prove the terminal
+task remains pending, repeated Stop shares that task, replacement work and duplicate
+close are refused, and neither token disposal, apartment teardown nor final close
+has happened. A finally block releases the diagnostic barrier; no timed sleep,
+global clipboard call or physical input drives this ordering.
+
+When GetData returns, the diagnostic verifies the exact synthetic bytes and calls
+ReleaseStgMedium, releases the client interface and uninitializes its apartment.
+The cancelled acquisition publishes nothing. It then posts WM_QUIT to only its
+source thread and awaits that thread's reference release and OleUninitialize.
+Only after this work finishes does the existing owner dispose its token and admit
+the one final-close callback. That callback separately observes completed media and
+apartment cleanup. The native GetData callback executes on the source STA; the final-close callback here is not a WinUI dispatcher proof.
+
+| Selected unit | Original result |
+| --- | --- |
+| Offline drain restore 01 | Exit 0; 1.265 s. |
+| Release drain build 01 | Exit 0, zero warnings/errors; 3.647 s. |
+| Native drain run 01 | 16/16 conditions; 16:23:55.156–16:23:55.380 JST, 0.221 s; normal process exit 0. |
+
+Final facts are NativeCompleted/MediumReleased/ClientUninitialized/
+SourceUninitialized=true, Published=0, CancellationDisposed=1, CloseCount=1,
+CloseSawReleasedMediaAndApartments=true and no observed defects. Original commands,
+argument arrays, logs, result and source remain in the same December 8 output:
+
+~~~powershell
+dotnet restore drain-source-01/DrainProbe.csproj --configfile NuGet.Config
+dotnet build drain-source-01/DrainProbe.csproj -c Release --no-restore -nr:false
+dotnet drain-source-01/bin/Release/net10.0/DrainProbe.dll drain-result-01.json
+~~~
+
+This is actual COM and current-owner component evidence for the proposed successful
+late-return path. It is not a production clipboard adapter, composed WinUI close,
+failed/reentrant foreign call, interprocess security proof, bounded shutdown time,
+or a guarantee that an uncooperative native call will return. The diagnostic's
+discard decision is proposed adapter behavior, not behavior already added to main.
+Stop this experiment at its supported ownership decision; reuse the preceding
+independent medium/affinity result instead of replaying it.
+
+The OLE proposal can use the existing wait-and-drain contract: close admission,
+cancel the captured intent, keep its native call/media/apartment owned until return,
+discard a stale/cancelled acquisition, then drain through the existing window owner.
+Do not replace this with a timeout that destroys the active apartment. Actual
+publication replacement/flush safety and whole-offer completion notification remain
+unresolved, separately from this now-proved component ordering.
+
+Read-only environment discovery found neither WindowsSandbox executable at the two
+checked System32 paths nor a command alias in this session. The installed Docker
+CLI could not read its sandboxed config and found no default engine pipe; this does
+not establish the status of every host VM or Docker context. No engine/feature was
+installed, enabled or started. At 16:18 JST, hide was asked whether a Windows VM
+with clipboard sharing disabled or a dedicated machine is available. That question
+remains pending; elapsed time grants no access to the user clipboard.
+
+Literal Windows wildcard/path discovery and initially guessed source paths failed
+before reading files; rg --files located the actual Lifecycle owner. No product
+failure or repair is attributed to discovery mistakes. No product source, dependency,
+gate, settings or user trial changed. The repository edit remains documents only,
+with text/link/diff review and normal Commit checks. No CI or unrelated test/mutation
+tier runs. Retain the unfinished Draft #633 and both dated evidence roots; there is
+no completed-task cleanup.

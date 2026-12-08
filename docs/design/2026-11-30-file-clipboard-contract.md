@@ -153,12 +153,19 @@ an exact-publication advisory. It cannot perform file I/O, mutate pane/transfer 
 wait synchronously for the UI, or create source-deletion authority. The current
 short-lived Shell scheduler remains unchanged. Do not start a parallel transport.
 
-Still resolve and prove the publication/foreign-replacement/shutdown sequence, live
-foreign-call cancellation/drain, and complete-outcome notification before accepting
-the ADR or activating production. Cancellation can retire an application's intent;
-it does not prove a synchronous foreign COM call has stopped. Keep the call and any
-late object/media owned until completion, without tearing down its apartment or
-publishing its stale result. A bounded stop claim needs additional evidence.
+The [pending-call component proof](../quality/2026-11-30-file-clipboard.md#pending-native-call-and-existing-normal-close-owner--december-8-1623-jst)
+selects the existing ADR-0071 wait-and-drain policy. Close admission and cancel the
+captured intent, but retain the actual native call, late returned media and apartment
+until completion. The existing AsyncWorkOwner/WindowShutdownOwner remains the task/
+final-close owner. Discard a cancelled acquisition before gateway dispatch. Cancellation
+does not stop synchronous foreign code, and ordinary close can remain pending until
+it returns. Do not force teardown or create a second shutdown coordinator. This
+component evidence does not claim a production adapter or a bounded stop time.
+
+Still resolve and prove the publication/foreign-replacement/flush sequence and
+complete-outcome notification before accepting the ADR or activating production.
+Failed/reentrant native calls and actual composed shutdown remain selected adapter
+proof; the successful held-call component run is not a substitute for them.
 
 For a successful SetData only, fRelease decides borrowed versus transferred ownership;
 a failed call leaves the caller responsible. GetData release must respect STGMEDIUM's
