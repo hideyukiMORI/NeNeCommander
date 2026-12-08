@@ -1886,3 +1886,81 @@ The existing recorder runs dotnet restore --locked-mode and dotnet build -c Rele
 with EvidenceOutput set to native-transition-diagnostic-build; their JSON receipts
 retain the full argument arrays. No product source, normative rule or integration
 acceptance changes. Retain this diagnostic with the unfinished #536 evidence.
+## Selection admission assertion diagnostic — December 8, 14:28 JST
+
+After preserving the unresolved native timing boundary, select the remaining
+assertion-strength question for SelectionSession's single admission state owner:
+exact query/result/source receipts, qualified submission, cancellation and stop,
+including the original palette/context consumers migrated into this owner. Existing
+behavior/coverage proofs are retained; no mutation result for this owner is claimed.
+
+One Complete/VSTest diagnostic mutates only Sessions/SelectionSession.cs and uses
+its directly consuming selection, palette, source-navigation and admission tests.
+The unchanged Application threshold is 95. mutation-selection-admission-plan-01.json
+records the sixteen named test classes and exact argument array. Stop after the
+selected report and relevant survivor assessment; equivalent/structural mutants
+stay counted, and a focused score never becomes whole-layer acceptance. No unrelated
+transfer/provider, Domain mutation or full/deep workflow is selected.
+The initial diagnostic completes at 14:29:16.934 JST (49.862 s), exit 2: 79 killed,
+16 survived and one no-coverage, score 82.29% against 95. The file also retains 25
+compiler-rejected and 32 tool-ignored mutants. This is an actual failed scoped run.
+Its filter was selected too broadly by class name: SelectionSessionTests and
+PaneSelectionSessionTests concern ordinary pane marks, and ranking/preparation
+classes do not establish this admission owner's assertions. Conversely, the actual
+palette catalog/dispatch tests were omitted. Their original successful behavior
+proof exists. Correct this selection error before claiming missing product proof;
+retain the full original filter and result rather than relabelling that run.
+
+SelectionAdmissionAuthorityTests adds six focused ADV-014 cases: refusal when
+another input scope owns precedence or a picker already exists; cancellation after
+pane authority changes without obsolete focus; exact result reference after a
+same-query republication; current-query/result/candidate preview authority with a
+positive control and initially empty query; and cancelled action completion after
+pane change without restoring obsolete focus. All states/results arise through
+existing owners/publication APIs; no private state or unknown case is fabricated.
+The initial seven-case file passes 7/7 (5.584 s) after a normal Rebuild (7.710 s,
+zero warnings/errors). Review removes its redundant stale-submission case because
+that branch already has detection evidence; the saved original seven-case source
+and original result remain distinct. Six unchanged new cases remain in the commit.
+
+The follow-up selects the original 17 undetected mutants' ten merged character
+spans and exactly these six cases plus three existing palette cancel/catalog/
+dispatch witnesses. Exact spans, source text, original IDs and arguments are in
+mutation-selection-admission-scope-02.json and plan-02. Run 02 completes at
+14:37:22.088 JST (33.923 s), exit 0: 22 killed, one survived, zero no-coverage,
+95.65% only for this narrowed scope. Source/location/replacement correspondence
+confirms all 17 formerly undetected mutants are now killed. No score is combined
+with the failed original or represented as a whole-Application result.
+
+Residual 5507 always discards the valid focus after pending cancellation. The
+initial run already killed this exact mutant through
+SelectionCancellationContractTests.CompleteWithCancelledTokenRetiresPendingActionWithoutDispatchAsync.
+That test's source matches the original report, and the production source, pinned
+tool/configuration and relevant dependencies are unchanged. Reuse that successful
+witness; the smaller follow-up did not select it. Keep the raw survivor and 95.65%
+score rather than rerunning another round merely to remove it from the display.
+mutation-selection-admission-review-02.json retains the exact match and witness.
+
+The normal targeted Rebuild after mutation succeeds in 6.887 s with zero warnings/
+errors. An initial repetition wrapper incorrectly passes its argument array through
+pwsh -File as one string; it exits before executing tests (0.403 s), preserved as
+adversarial-selection-admission-01. Passing the actual array directly to the existing
+recorder corrects the invocation. corrected-01/02/03 then each pass 6/6 with zero
+skips, consecutively at 14:40:05.584–14:40:22.802 JST (4.997 / 2.774 / 2.733 s).
+The new-file whitespace check passes in 5.240 s, retaining the known design-time
+workspace warning. No production source or shared test helper changes.
+
+Exact commands are retained as argument arrays in each named receipt under the
+existing task output. They use the existing recorder with dotnet build -t:Rebuild,
+dotnet test --no-build --no-restore selecting SelectionAdmissionAuthorityTests,
+and dotnet format whitespace --verify-no-changes --include for that single file.
+The mutation commands keep stryker-config.json, Complete, VSTest and break-at 95;
+plan-01/02 retain their exact filters and mutate arguments.
+
+The latest CodeQL analysis remains explicitly tied to 23ff655. It predates this new
+test file and is not relabelled as current whole-tree analysis; preserve its seven
+raw alerts/readback and consolidate remaining changes before any needed final
+analysis. The prior product/native/coverage witnesses remain relevant because their
+inputs are unchanged. Current CodeQL policy, required wider mutation acceptance,
+physical-input/Canvas/design and unresolved text03 timing boundaries still block
+whole-feature integration. No full/deep CI, release or completed-task cleanup runs.
