@@ -1,0 +1,50 @@
+using System;
+using System.Globalization;
+using NeNeCommander.Application.Sessions;
+
+namespace NeNeCommander.Presentation.WinUI.Selection;
+
+// Only a complete query can describe its candidate count; refusal is never zero matches.
+internal static class SelectionQueryPresenter
+{
+    internal static string Present(SelectionQueryObservation observation, Func<string, string> localize)
+    {
+        ArgumentNullException.ThrowIfNull(observation);
+        ArgumentNullException.ThrowIfNull(localize);
+        return observation switch
+        {
+            SelectionQueryInactive => string.Empty,
+            SelectionQueryWaiting => localize("SelectionQueryWaiting"),
+            SelectionQueryWorkerFailed => localize("SelectionQueryWorkerFailed"),
+            SelectionQueryReady ready => CompletedNotice(ready.Results, localize),
+            _ => throw new InvalidOperationException("Unknown query observation.")
+        };
+    }
+
+    private static string CompletedNotice(SelectionResults results, Func<string, string> localize)
+    {
+        return results.Status switch
+        {
+            _ when results.Status != SelectionResultStatus.Complete => localize(LimitKey(results.Status)),
+            _ when results.Candidates.Count == 0 => localize("SelectionQueryEmpty"),
+            _ => string.Format(CultureInfo.InvariantCulture, localize("SelectionQueryMatchesFormat"), results.Candidates.Count)
+        };
+    }
+
+    private static string LimitKey(SelectionResultStatus status)
+    {
+        return status switch
+        {
+            _ when status == SelectionResultStatus.TraversalUnsupported => "SelectionTraversalUnsupported",
+            _ when status == SelectionResultStatus.TraversalDenied => "SelectionTraversalDenied",
+            _ when status == SelectionResultStatus.TraversalFailed => "SelectionTraversalFailed",
+            _ when status == SelectionResultStatus.TraversalLimit => "SelectionTraversalLimit",
+            _ when status == SelectionResultStatus.WorkLimitReached => "SelectionQueryWorkLimit",
+            _ when status == SelectionResultStatus.SourceCountLimit => "SelectionQuerySourceCountLimit",
+            _ when status == SelectionResultStatus.LabelLengthLimit => "SelectionQueryLabelLengthLimit",
+            _ when status == SelectionResultStatus.TotalTextLimit => "SelectionQueryTotalTextLimit",
+            _ when status == SelectionResultStatus.QueryLengthLimit => "SelectionQueryLengthLimit",
+            _ => throw new InvalidOperationException("Unknown query limit.")
+        };
+    }
+}

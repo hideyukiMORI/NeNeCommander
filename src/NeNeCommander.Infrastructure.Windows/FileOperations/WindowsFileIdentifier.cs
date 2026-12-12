@@ -43,6 +43,24 @@ internal static partial class WindowsFileIdentifier
     // identity form selected from the validated provider, and the literal lives only here.
     private const string WslFileSystemName = "9P";
 
+    internal static bool ReadDirectoryPage(SafeFileHandle handle, byte[] buffer, System.Threading.CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Array.Clear(buffer);
+        const int fileIdExtdDirectoryInfo = 19;
+        if (GetFileInformationByHandleEx(handle, fileIdExtdDirectoryInfo, buffer, buffer.Length))
+        {
+            return true;
+        }
+        int error = Marshal.GetLastWin32Error();
+        const int noMoreFiles = 18;
+        return error switch
+        {
+            noMoreFiles => false,
+            _ => throw CreateQueryFailure(error)
+        };
+    }
+
     internal static string Describe(string path)
     {
         ArgumentNullException.ThrowIfNull(path);

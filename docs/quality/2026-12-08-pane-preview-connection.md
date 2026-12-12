@@ -1,0 +1,3081 @@
+# Ordinary-pane preview connection — December 8, 2026
+
+Issue: #536; shared preview requirements #533/#534. Status: bounded connection proof complete; saving on Draft #613.
+Baseline: local `82aefbb`, published functional/test head `3f69803`, accepted main `75bb180`.
+
+## Outcome and boundary
+
+hide resumed milestone development at 07:19 JST and authorized continuous investigation,
+implementation, relevant tests/measurements and optional orchestration until a new stop.
+The earlier 01:07 stop is historical. GitHub currently has no milestones; the current
+project checkpoint and #564 basic-operation list identify search/shared preview as the
+unfinished connected work. Existing PR metadata does not turn older branches into a queue.
+
+Connect F4 from the ordinary file list to a read-only preview of its exact focused entry.
+Use the same content lane, port, decoder, renderer and native content view as F3. A new
+request captures a fresh receipt; pane/input ownership changes retire the old preview.
+Within preview focus, Escape or its close button dismisses only the exact receipt and
+returns focus without changing marks or opening the file. File-list Escape keeps its
+existing command precedence. Late close/view callbacks cannot dismiss/detach a replacement.
+
+SelectionSession and CommanderSelectionCommands retain admission. CommanderSelectionHost,
+SelectionWorkLanes, AsyncWorkOwner and CommanderRenderCycle retain work and terminal drain.
+One App attachment owner moves the shared Image between pane and picker hosts. Existing
+strict text/PNG/provider/resource policy is unchanged. Neutral native controls and existing
+semantic resources are used, with no final visual-design acceptance. No automatic following,
+persisted visibility, new format/provider, zoom, recursive/content search or release is added.
+
+## Selected proof
+
+- Focused host tests: exact receipt, dismiss while read/preparation is held, stale close,
+  replacement, cancellation and continued terminal-drain ownership.
+- Mapper and direct key/help/label consumers: F4, Ctrl+F4, repeat, editor/IME ownership.
+- Normal App build and actual offscreen nonactivating WinUI control proof: text/PNG,
+  pane-to-picker transfer, late detached close, focus target, no stale content and cleanup.
+- Targeted formatting, direct responsibility review and normal Commit hook.
+
+Reuse unchanged input/parser/decoder/drive/ranking and lifecycle primitive evidence from
+[the preceding connection record](2026-12-07-search-connection.md). No unrelated mutation,
+transfer suite or full/deep workflow is selected merely for this UI connection. The remaining
+whole-feature integration decision is separate. Direct callbacks and offscreen controls do
+not establish physical keys, IME, visible DPI/accessibility or final Canvas acceptance.
+
+## Initial investigation and attempts
+
+- Read AGENTS, current state and workflow completely, then affected architecture, command,
+  layout, coding, test/quality, security, keyboard and design contracts. Inspected live
+  Issues #536/#533/#534/#564 and Draft #613 plus clean working-tree/worktree state.
+- Sandbox Git initially rejected different Windows ownership. Read-only Git commands use
+  a command-local exact safe.directory, not a global trust change. Sandbox gh could not
+  read the existing authentication config; the approved `gh api .../milestones --paginate`
+  returned no milestones. A few exploratory wildcard/path reads named nonexistent paths;
+  subsequent exact-file/rg --glob reads corrected them. These are discovery failures,
+  not product or gate failures.
+- Background Claude /design was invoked with the historic Canvas URL and local Canvas
+  artifact name, using only synthetic product context. Its current skill returns access
+  consent/revoke guidance. Follow-up actual ToolSearch found DesignSync and Docs tools,
+  but no Canvas/Artifact creator. DesignSync manages component-library projects, not a
+  new Canvas. One Docs guide call was denied by the CLI tool allowlist; it was not retried.
+  No account permission, consent, migration, synchronization or unrelated browser action
+  occurred. No repository source was sent and no Canvas was created. Ordinary prose advice
+  is retained as advice only; unsupported/failed preview stays explicit in the shared view,
+  rather than adopting the advice's incompatible suggestion to hide that view entirely.
+- Exact Claude requests, responses, session and exit receipts are in
+  `D:/NeNeCommander/outputs/search-pane-preview-20261208/design-consult`.
+  The first invocation and its discovery follow-up both exited 0. Native input isolation
+  remains required; hide's absence does not authorize shared-desktop input injection.
+
+## Execution log
+
+Implementation and verification receipts will be added here as each bounded unit finishes.
+Working/raw artifacts: `D:/NeNeCommander/outputs/search-pane-preview-20261208`.
+Retain this unfinished worktree and evidence. No completed-task cleanup is due.
+
+## Connected implementation and original failures
+
+The normal App now forwards F4 to the existing host and renders an exact-receipt dock.
+CommanderSelectionView owns native surfaces; SelectionViewContent instantiates one shared
+content template and SelectionPreviewAttachment alone moves its Image parent. Old native
+retirement cannot clear the current parent. File-list movement closes the dock without an
+automatic follow-up read. Opening F3 retires the pane view and keeps the same content lane.
+The close button initially owns focus; native Tab cycles to available read-only content.
+
+Independent read-only review found one concrete input defect: native Enter/Space activation
+of the close/cancel button was not retained by the shared repeat guard, so a held activation
+could reach file open/selection after return. The new regression fails against the old guard.
+The existing guard now retains those native preview presses; text editing/composition and
+arrow/page/Tab/copy ownership remain native. Review of the corrected source and original/
+corrected test receipts found no unresolved blocking issue at 07:37:53 JST. The reviewer
+made no edits and ran no tests. Its remaining native attachment/Tab questions are proved below.
+
+Original attempts remain distinct:
+
+- `app-build-01` failed IDE0005 on one unused import. Removing it yields `app-build-02`,
+  warning/error zero. The inward layers already built successfully; unchanged builds were
+  reused. The final Tab-cycle/guard App build is `app-build-03`.
+- `focused-tests-01`: 108 pass, one failure, zero skipped. The failure compared the fresh
+  aggregate DualPaneSnapshot wrapper by reference. Its constituent immutable left/right
+  pane snapshots and active side are the actual preservation contract. The corrected
+  assertion passes separately in `focused-regression-before-01`; the product did not change.
+  That same run intentionally reproduces the review's held-activation defect as its other
+  failing case. `input-tests-02` passes 26 direct input cases after the guard correction.
+- `native-result-01` obtains actual text but fails a combined read-only/positive-size
+  assertion before an explicit layout barrier; it did not record which size was zero.
+  The harness now calls UpdateLayout before measuring. `native-result-02` records a visible
+  read-only 921.6 x 119.2 text viewport, but fails because the desktop TryMoveFocus overload
+  requires a loaded SearchRoot. This is a probe API error, not a product exception. The
+  corrected probe supplies the actual window content; `native-result-03` passes all 33
+  conditions. The earlier failures are not relabelled as successful runs.
+- The direct Claude browser lookup also reported an unavailable browser host. No browser
+  page, unrelated tab or desktop was read. Canvas consultation remains an environmental
+  limit; the background CLI advice is not an accepted Canvas handoff.
+
+## Selected results and reuse
+
+| Unit | Original result |
+| --- | --- |
+| F4/receipt and direct consumers (`focused-tests-01`) | 108/109 pass; corrected wrapper assertion separately passes. Unchanged successful bodies are reused. |
+| Corrected input guard (`input-tests-02`) | 26/26 pass, zero skips; includes native preview Enter/Space, F4/Ctrl+F4/repeat and shared menu/command-entry guard consumers. |
+| Final native connection (`native-result-03`) | 33/33 conditions pass, no worker defects, process exits 0 after normal Stop. |
+| Targeted whitespace (`format-01`) | Exit 0; retains the known design-time workspace-load warning. No diagnostic suppression or source removal. |
+| Copied native input binding | Changed App source/XAML/three-locale resources and the four actual inward DLLs match the final product inputs. `native-input-binding.json` records this bounded comparison. |
+| Direct responsibility review | Native surface orchestration moves out of CommanderWindow into named owners; new responsibilities remain small. No unrelated census, refactor or mandatory additional review loop. |
+
+The native run uses current normal App sources plus an explicit test startup and private
+observation bridges, real D-owned UTF-8/PNG files and the actual reader/decoder/renderer.
+Listing/settings/launcher are scripted, no external application is launched, and no keyboard
+or mouse input is injected. Native focus traversal verifies the framework's direct route,
+not physical key delivery/IME. Task-owned probes exit; hide's beta.6/settings remain untouched.
+Source-menu candidate semantics, parser/decoder/resource limits and accepted work/drain
+primitives did not change. Their preceding successful evidence remains applicable. No full/
+deep CI, all-layer mutation, unrelated destructive tests or performance experiment ran here.
+
+Exact command arguments, start/end timestamps, elapsed durations and exits are retained in
+`app-build-*.json`, `focused-tests-01.json`, `focused-regression-before-01.json`,
+`input-tests-02.json`, `format-01.json`, `native-restore-01.json`, `native-build-*.json` and
+`native-run-*.json`, alongside their complete original logs/TRX/native facts. The commands are:
+
+```powershell
+# The first normal App build also built its inward dependencies.
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+# Subsequent App-only corrections reuse the successful unchanged inward builds.
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+# Exact class/method filters and TRX names are in each matching receipt.
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter '<receipt filter>' --report-trx --report-trx-filename '<receipt name>' --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# input-tests-02 omits BuildProjectReferences=false because the guard source changed.
+$changed = Get-Content -Raw D:/NeNeCommander/outputs/search-pane-preview-20261208/changed-csharp.json | ConvertFrom-Json
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include $changed --verbosity minimal
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-NativeProbe.ps1 -Label 03
+```
+
+The retained `prepare-native.py` records fixture/source preparation. Native-02 adds only
+layout observation and native-03 fixes the test SearchRoot; product code is unchanged.
+This is a usable connected Draft trial, not main integration, final design, full feature
+acceptance or release. Preserve #536/#533/#534 and Draft #613 until their remaining acceptance.
+
+## Interactive Canvas correction and rule integration
+
+hide corrected the consultation mode at 07:52 JST: use the real design skills in a
+skill-enabled session. The noninteractive `/design` results above establish only
+that earlier mode's limitation, not general Canvas unavailability.
+
+The installed artifact skill's headless note identifies `claude -p` as missing its
+artifact interface. A dedicated interactive CLI session (terminal attached, no
+`--print`, default tools, session-only installed design plugin, normal automatic
+permission checking and no Chrome integration) successfully invoked
+`Skill(design:design-system)` and `Skill(design:design-handoff)`. Its current Claude
+Artifacts guide returned the account's Design type. Creation and version-qualified
+`publish_files` updates produced the real private [Canvas](https://claude.ai/artifact/7NBsXh8uRr84eb7HJqPwcQ),
+with six boards and a design-system extension/handoff. Final publication version
+`1796684818-bf4b` reports seven content files (index plus six boards), owner audience,
+and successful application over the preceding version. All six indexed board files
+exist locally. The interactive session exited normally after its final response.
+
+The synthetic brief supplied behavior, not repository source. Engineering corrected
+illustrative limits, non-file source behavior, F3 selection following versus explicit
+F4, close-button initial focus and movement retirement before the final handoff.
+The resulting requirements are labelled separately from proposed styling. The design
+has text/structure checks, but no rendered visual inspection; neither that inspection
+nor final user/design acceptance is claimed. No new token values or proposed visual
+layout are adopted by this receipt.
+
+Files remain under `design-consult/interactive` in this task's D output: request,
+`design-system-extend.md`, `design-handoff.md`, six `.dc.html` boards, `canvas.json`,
+`session-receipt.json` (public skill/publish facts, no internal reasoning) and
+`final-response.txt`. Session: `b0955f68-7f09-49ad-ac4b-8690bd30e906`.
+
+hide then requested durable Canvas rules. Issue #625 / PR #626 adds the sole procedure
+in [DESIGN_HANDOFF](../DESIGN_HANDOFF.md#claude-canvas-consultation). It is squash-merged
+as accepted main `ce3143a`, with doc-only diff/link review and normal Commit checks;
+no product suite/CI was selected for that rule change. Main is synchronized. This
+Draft takes in that accepted documentation; the product changes remain on Draft #613.
+
+## Long-path layout refusal and correction
+
+A directly affected native layout gap remained after the F4 connection: a long
+wrapped path could consume the content viewport. The selected outcome is to keep
+the exact path available while retaining the close button and read-only body inside
+the picker/dock. The existing two TextBlocks remain the only display mechanism.
+No focus/input handler, model, read/decoder/provider policy or final style changes.
+
+`layout-result-01` measures eight cells: F3/F4 × short/510-unit synthetic path ×
+1200x800/800x600 physical window size, at the unchanged observed scale 1.25. Path
+text is assigned only after the actual preview loads, so this measures display
+geometry rather than claiming a real 510-unit filesystem-path read. Two narrow/
+long-path cells fail: the F4 text starts at y=456.8 with height 32 beyond its dock;
+the F3 text starts at y=499.2 beyond a 472.8-high client. Close controls remain inside.
+The original 27-pass/2-fail facts and all measured rectangles are retained.
+
+The two path labels now use existing native one-line character ellipsis. Their full
+Text is unchanged and explicitly bound to the tooltip. `layout-result-02` passes
+45/45 conditions across the same eight cells, adding full-tooltip and native
+TextBlockAutomationPeer-name equality. Narrow long-path content now matches the
+short-path viewport (F4 y=326.4, F3 y=368.8, each height 32). This proves those native
+bounds and peer values, not physical Tab, actual tooltip popup, screen-reader speech,
+all scales or final visual acceptance. The original target/control test bodies are
+unchanged and reused; there is no replay of the preceding 33 successful conditions.
+
+Selected commands and original timing/results are in `layout-restore-01.json`,
+`layout-build-01/02.json`, `layout-run-01/02.json` and `app-build-04.json`:
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-layout-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LayoutProbe.ps1 -Label 01
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LayoutProbe.ps1 -Label 02
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+```
+
+Both native builds and the normal App build pass with zero warnings/errors. Normal
+App build 04 took 45.61 s; native final run 02 took 19.82 s and exited 0 with no worker defects.
+These are total verification durations, not UI latency guarantees. `prepare-layout.py`
+retains the initial probe preparation; the final probe source adds tooltip/peer assertions.
+`layout-input-binding.json` matches the same 17 bounded App/resource/inward-DLL inputs,
+including the final XAML. Original native 03 source/build and layout 01 facts are retained.
+A later read-only Git status used the wrong working directory and failed; the corrected
+explicit repository read follows. This was a metadata-discovery error, not a product test.
+
+## Native text retention — December 8, 08:26 onward
+
+hide reaffirmed authorization for all necessary responses during this unit. The selected
+outcome is to preserve native selection and scroll position when the unchanged preview
+is rendered again, and to clear/replace the display when content actually changes.
+SelectionPreviewView remains the single native content owner shared by F3 and F4.
+No reader, parser, resource policy, keyboard route, visual token or dependency changes.
+
+A fresh browser-only Canvas attempt reported `The browser access host is unavailable`
+before creating a usable tab. The artifact remains created/published, with visual review
+unperformed. Local boards depend on the artifact runtime; a partial static HTML rendering
+is not substituted for proof of the published Canvas. No shared-desktop input was used.
+
+`prepare-text.py` copies the already-bound native layout App into `native-text-source`
+and creates a separate D-owned UTF-8 file containing 156,100 UTF-16 units. The real reader
+admits 65,536 units with its character-limit result. The native TextBox and its actual
+ScrollViewer are observed through direct APIs, at the unchanged 1.25 scale and 1200x800
+physical window size. The copied 17 App/resource/inward-DLL inputs match the prior binding
+before the product correction (`text-input-binding.json`). Listing/settings/launcher remain
+scripted. No physical keyboard, clipboard, popup, screen reader or visible-DPI proof is claimed.
+
+Original results remain separate:
+
+- `text-result-01`: 26/30 conditions pass. Both pane and picker lose their 20-unit selection
+  and shift horizontal scroll by 12 native layout units after an unchanged Render.
+- `text-result-02`: 28/32 pass. Added pre-render observations prove that native scrolling
+  itself retains selection. The control has 293 CR and no LF, while the admitted model has
+  293 LF and no CR; raw strings differ although normalized display content is identical.
+  The existing `_text.Text` comparison consequently assigns the same logical text again.
+- The shared view now remembers the last successfully assigned model string. It compares
+  that string before assigning native Text, and clears the reference on detach. Native
+  line-ending normalization no longer triggers an unnecessary setter. This adds no text
+  transformation or second content reader.
+- `text-result-03` proves the corrected pane/picker selection and scroll checks, including
+  unchanged-render retention. Its additional text-to-PNG transition does not complete.
+  The external runner records `timeout-retained` after 49.82 s; a later process result at
+  08:32:03 records a transition TimeoutException and no worker faults. The exact process
+  is absent at 08:32:15. This whole run is not labelled a pass, crash or successful drain.
+  The earlier completed condition facts remain available; the unresolved transition is
+  narrowed into a separate diagnostic instead of replaying all successful conditions.
+
+All three text builds so far and normal `app-build-05` pass with zero warnings/errors.
+The normal App build takes 47.32 s, reusing unchanged inward builds. `text-format-01`
+passes with the known workspace-load warning, without suppression. Original sources are
+saved as `text-probe-01/02/03.cs`, `text-product-before.cs` and `text-fixture-03.cs` in the
+existing task output. `prepare-text-diagnostic.py`, `correct-text-render.py` and
+`prepare-transition.py` retain the exact preparation/correction steps. The fourth probe
+build adds transition-stage/read diagnostics and omits successful scroll-condition replay.
+
+Exact arguments, timestamps and outcomes remain in `text-restore-01.json`,
+`text-build-*.json`, `text-run-*.json`, `app-build-05.json` and `text-format-01.json`:
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-text-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 01
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 02
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TextProbe.ps1 -Label 03
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.App/Views/SelectionPreviewView.cs --verbosity minimal
+```
+
+The following diagnosis and final source review determine the Draft checkpoint for this correction.
+Unchanged ranking, parser/native decoder and work-owner proof is reused. No full/deep CI,
+unrelated transfer test or additional mutation is selected for this native text setter fix.
+
+The narrowed transition diagnosis completes as `text-result-04` (10/10, process exit 0,
+10.57 s). Its real reader logs text, PNG, then text, and the native surface clears and
+restores the expected body. `text-result-05` restores the original F4/read/scroll/close
+and F3/read/scroll sequence before that transition: 12/12 pass, exit 0, 3.42 s. These
+are distinct diagnostic scopes, not retries relabelling 03. No further product change
+occurred after the model-string comparison correction. Both diagnostic builds pass
+with zero warnings/errors. Their original commands are the same build/probe paths
+above with labels 04 and 05; `prepare-transition-prelude.py` retains the sequence change.
+
+The original 03 timeout's exact cause is not established. Its run overlapped the formatter,
+while 04/05 did not, but that correlation is not a measured cause or a latency guarantee.
+It remains an unresolved native timing observation for whole-feature acceptance. The
+completed 27 condition facts in 03, the separate 04/05 transition results and normal App
+build support saving the narrow correction on the Draft; they are not combined into one
+synthetic complete native run. This does not claim final technical or feature acceptance.
+
+`text-input-binding-final.json` matches all 17 current product/native inputs, including
+the four DLLs from normal App build 05. Only SelectionPreviewView differs from the
+original binding. Source review finds one small framework rendering cache, cleared on
+retirement, with no alternate reader or policy. Preserve all failed/incomplete originals,
+the active worktree and task output. Publication remains Draft #613; no new cleanup is due.
+
+## Remaining acceptance work started — December 8, 08:43
+
+The correction is published as `c1e3ca4` on Draft #613. Its normal hook passes 112
+conformance rules and 28 adversarial mappings, secret/supply-chain and message checks.
+The GitHub connector cannot update this PR body (`403 Resource not accessible by
+integration`); the existing authenticated CLI applies the prepared body and confirms
+that the PR is still Draft at the exact head. No merge or release occurs.
+
+The existing interactive Claude session invokes `design:design-handoff` again for
+render verification. Its actual Artifact guide/get/list interfaces confirm owner-only
+access and the same seven content hashes. The hosted type runtime changed independently:
+current version is `1796686533-1ba6`, while last content publication is `1796684818-bf4b`.
+No render/screenshot/export tool is exposed; `artifact-emulator` is absent from the active
+skills. A local search finds only a deleted/trash copy, which is not reactivated. No
+replacement runtime, browser/desktop action, new Canvas or content change is made.
+`design-consult/interactive/render-verification.md` records the actual tool names and
+unperformed visual checks. The interactive session exits normally, code 0.
+
+Physical-key/IME proof still needs an identified isolated Windows session/VM. Hyper-V's
+Get-VM command is installed, but its read-only inventory request is denied by the host's
+OS authorization policy. No VM is accessed, started or modified, and no permissions or
+shared-desktop input are changed. Authorization for the task does not establish this
+missing environmental capability.
+
+The completed bounded trials do not establish the entire new decoder/selection contract's
+coverage or security integration. The accepted migration plan identifies the new
+untrusted-content boundary and replacement of existing palette/context admission with
+the shared owner. Those real consumers justify one canonical/security integration run
+under ADR-0061, beyond the isolated view correction. The exact candidate includes main
+`ce3143a`; unchanged units will be reused, and failures will be repaired at their affected
+boundary before deciding whether broader rerun is necessary.
+
+```powershell
+gh workflow run security-deep-review.yml --repo hideyukiMORI/NeNeCommander --ref docs/536-search-design
+```
+
+[Deep review 47947049265](https://github.com/hideyukiMORI/NeNeCommander/actions/runs/47947049265)
+starts at 08:43:08 JST on `c1e3ca48bc85162ef872eaabcfefdbb101a2fe2f`. The immediate run-list
+lookup is empty before indexing; direct run readback confirms `in_progress` and the exact
+head. Deep review includes the full gate, so no separate quality workflow is dispatched.
+The run remains pending; starting it is not a successful result or acceptance of design,
+physical input, the unexplained native deadline, main integration or release.
+
+
+## Native image geometry — December 8, 08:51–08:57
+
+The remaining image-fit question selects six cells only: ordinary-pane F4 and picker
+F3 for portrait 1024x4096, landscape 4096x1024 and square 2048x2048 RGBA PNGs. Each
+has the accepted 4,194,304 pixels. `prepare-image.py` generates synthetic files under
+`image-fixtures`, copies the already-bound native text source without bin/obj, and
+replaces only the test startup/fixture. Actual held-file admission, PNG decoder,
+shared Image and renderer run at 800x600 physical window size and observed scale 1.25.
+No physical input, shared clipboard, user settings or external launcher is used.
+
+Locked restore passes (9.87 s), and the dedicated probe build passes with zero
+warnings/errors (101.54 s). `image-result-01` exits 1 after 8.59 s: 47/48 conditions
+pass, all six images/hosts/close controls stay inside their measured containers,
+all six requested reads complete, and no worker exception is observed. Original
+failure `picker-alpha.png-uniform-aspect` compares an absolute ratio difference
+against 0.01. Its tiny portrait layout box is 7.200012x27.200012 native units, for a
+1024x4096 source at 1.25 scale; the short-axis difference is 0.500011 physical pixels.
+
+`analyze-image-geometry.py` reanalyses those original rectangles in physical pixels,
+without replaying the native process or changing product code. All six short-axis
+errors are at most 0.500012 pixels and all use native `Stretch.Uniform`. The original
+01 failure remains intact; `image-geometry-analysis-01.json` is a separate geometry
+analysis, not a relabelled passing run or a measurement of rasterized content pixels.
+It supports containment and a layout box consistent within one physical pixel;
+visual pixel/aspect inspection, other scales/locales and final design are unproved.
+No protected coverage/mutation threshold or product limit changes.
+
+`image-input-binding-final.json` matches the preceding 17 source/resource/inward-DLL
+bindings, including the current text correction. The five directly relevant image/
+view sources were also compared to product before the build. `image-restore-01.json`,
+`image-build-01.json` and `image-run-01.json` retain exact arguments, start/end/duration
+and original exits; trace and result retain each observed extent and rectangle.
+
+```powershell
+dotnet restore D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-source/App/NeNeCommander.App.csproj --locked-mode -p:Configuration=Release -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-build -nr:false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-image-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-ImageProbe.ps1 -Label 01
+python D:/NeNeCommander/outputs/search-pane-preview-20261208/analyze-image-geometry.py
+```
+
+The previous text 03 deadline lacks transition-state observations; static path review
+cannot establish its cause after the fact. Existing 04/05 results stay separate and
+no further timing replay was selected. Deep review 47947049265 is still executing
+its main step at 08:56 JST, with no internal completed-unit count available. Physical
+input/IME still awaits an identified isolated environment; Canvas render remains
+unavailable. These limits keep Draft #613 open and the active artifacts retained.
+
+
+## Three-language layout and source heading — December 8, 09:02 onward
+
+The next actual acceptance boundary is native text/limit/close geometry and the
+accessible names in Japanese, English and Simplified Chinese. `prepare-locale.py`
+copies the existing bound text probe and chooses one closed InterfaceLanguage in
+its scripted in-memory settings. The real window-scoped ResourceContext reads the
+shipped PRI; OS language, persisted settings and shared clipboard are untouched.
+Each process owns an offscreen nonactivating 800x600 window at observed scale 1.25.
+The real UTF-8 reader again yields the 65,536-unit character-limit observation.
+
+Original `locale-result-ja/en/zh-01` each records 23/24 successful conditions and
+exit 1, solely because the probe compares `ja-JP`/`en-US`/`zh-Hans` case-sensitively
+against the PRI's `JA-JP`/`EN-US`/`ZH-HANS`. Their actual labels and peer names are
+localized correctly. Preserve these original results. Later probe comparison uses
+OrdinalIgnoreCase; this corrects the language-tag assertion, not product behavior.
+
+The raw rectangles also expose insufficient body space. `prepare-native-capture.py`
+adds only RenderTargetBitmap capture of the probe's own content. The separate
+`locale-result-capture-ja-01` passes 8 conditions and exits 0 in 4.12 s, producing
+782x591 pane/picker images. Visual inspection shows the F4 close control unobscured;
+its oversized text box is clipped by native layout, so box overlap alone is not
+proof of painted overlap. The narrow F3 text body, however, is almost entirely
+clipped after its long source description consumes multiple header lines. These
+are native view renders, not captures of hide's shared desktop or physical-input proof.
+
+The selected correction changes one existing TextBlock to native one-line ellipsis,
+with its full Text bound to the tooltip and retained in the TextBlock peer. Three
+existing source-format resources put source kind and canonical count/loaded-only/
+retained qualifiers before the path. The separate visible scope description keeps
+names-only, no-recursion and no-content-search wording. No source/session/ranking,
+reader, decoder, focus, command, token or dependency mechanism changes. ADR-0097
+records this bounded trial correction without accepting final visual design.
+
+The new count-before-path regression fails in all three locales before correction
+(`source-order-before-01`, 0/3); `source-tests-01` then passes all 13 source-caption
+cases, including filtered, partial, retained and other source kinds, zero skips.
+Normal `app-build-06` passes with zero warnings/errors in 28.50 s; probe build 03
+passes with zero warnings/errors in 27.09 s. Earlier locale builds 01/02 also pass.
+`locale-result-source-ja/en/zh-01` each passes 18/18 and exits 0. The three corrected
+native captures visibly retain the first full text line, all three preview notices
+and Cancel; the source label is ellipsized and its complete tooltip/peer value is
+proved. This remains a compact neutral layout, not final visual acceptance or a
+claim about all window sizes, scales, tooltips, IME or screen-reader speech.
+
+Unchanged F4 locale results are reused. The prior raw F3 geometry is not relabelled
+as the new geometry; the changed source heading's three new cells own that proof.
+`locale-input-binding-final.json` binds the same 17 App/resource/inward-DLL inputs;
+only the XAML and three locale files differ from the previous binding. All original
+sources, failures, captures, traces, exact commands and per-unit timestamps remain
+under the existing task output. The scripts retain preparation and original probe
+sources; no production or user file is used as a generated evidence destination.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionSourcePresenterTests --report-trx --report-trx-filename source-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false -p:BuildProjectReferences=false
+dotnet build D:/NeNeCommander/outputs/search-pane-preview-20261208/native-locale-source/App/NeNeCommander.App.csproj -c Release --no-restore -p:EvidenceOutput=D:/NeNeCommander/outputs/search-pane-preview-20261208/native-locale-build -nr:false
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-ja-01 -Language ja-JP
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-en-01 -Language en-US
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-LocaleProbe.ps1 -Label source-zh-01 -Language zh-Hans
+```
+
+Deep review 47947049265 remains live in its main step at 09:18 JST. One attempt to
+read its running job log returns BlobNotFound; subsequent job reads still establish
+in_progress, so it is not restarted or treated as terminal. The pending run binds
+c1e3ca4. This later XAML/resource/test change has its affected App/source-caption/
+native proof above; unchanged C# production, dependency, parser and ownership
+inputs remain reusable. Do not claim the pending whole run passed the changed
+inputs, or restart unchanged full/mutation units solely for this new revision.
+Physical input/IME, Canvas rendering/final acceptance and text03's unexplained
+native timeout remain separate required limits. Preserve the active Draft and outputs.
+
+## Whole-feature validation and corrected compatibility tests — December 8, 09:32 JST
+
+The explicitly selected deep review [47947049265](https://github.com/hideyukiMORI/NeNeCommander/actions/runs/47947049265)
+completed with failure. Its canonical run passed conformance, negative gate/security
+proofs, theme parity, locked restore, formatting, Release build and external record
+closure. Tests reported 5,001 total: 4,977 passed, four failed and 20 environmental
+skips. Coverage, dependency audit, repeated adversarial runs and mutation did not run.
+The original full-run failure is retained; no second full gate is dispatched.
+
+All four failed assertions describe the pre-connection shape: the direct window
+AsyncWorkOwner moved into CommanderSelectionComposition; the FileList binding count
+became 61; plain F3/F4 now enter the picker/preview and cancel a pending g chord.
+The tests now protect the one composition/one async owner with no raw Task fields,
+exact mappings, retained Ctrl sorting and NavigationSurface/editor pass-through.
+No production behavior changes. Focused keyboard classes pass 18/18 (14.30 s), and
+the architecture ownership test passes 1/1 (27.41 s), zero skips. Locked architecture
+restore passes (3.95 s); targeted whitespace passes (16.48 s) with the known design-time
+workspace warning. Successful unaffected tests and gate units remain reusable.
+
+Exact commands, arguments, start/end/elapsed values and exits are in
+`stale-keyboard-tests-01.json`, `stale-architecture-restore-01.json`,
+`stale-architecture-tests-01.json` and `stale-tests-format-01.json`, with their logs
+and TRX under the existing D task output. The commands use the existing recorded
+runner, `dotnet test --project <owning test project> -c Release --no-restore
+-p:BuildProjectReferences=false -- --filter <three Keyboard classes or
+AsyncLifecycleOwnershipTests>`, and targeted `dotnet format whitespace`.
+
+CodeQL completed successfully as an analysis, but API readback reports 11 open
+findings (six warnings and five notes; no reported security severity). Raw job log,
+deep-review report, analysis metadata and alerts are retained in
+`deep-review-47947049265`. Their semantic review is unfinished; analysis success does
+not clear findings or establish acceptance. Native physical-key/IME isolation,
+Canvas render acceptance and the earlier unexplained text03 timeout also remain.
+
+At 09:32 JST hide prioritized aligning the Issue/branch/commit/push/PR/merge policy
+and operation with other NeNe repositories. Preserve this corrected Draft unit and
+its outputs; resume unfinished validation after that policy task. No main merge,
+release or completed-task cleanup is claimed.
+
+
+## CodeQL semantic review and narrow corrections — December 8, 10:09 JST
+
+The Git lifecycle task finished as PR #628 / main `6067c43`; normal merge `c7ef98b`
+incorporates its policy into this existing Draft without product changes. Search work
+continues under #536, with integration acceptance still blocked.
+
+The eleven alerts from analysis 2339879707 have now been read against their actual
+owners. The following is semantic review, not a dismissed-alert baseline or a claim
+that another CodeQL run passed. No alert, query, severity or compiler setting changes.
+
+| Alert | Finding and current treatment |
+| --- | --- |
+| 161 | The image-lease test could skip explicit Dispose if CopyTo/assertion throws. Add a using declaration while retaining the explicit early Dispose being tested. |
+| 162/163 | AsyncWorkOwner's second stopped checks follow CompleteRun, which calls disposal/defect callbacks. Existing ordinary/Escape disposal-reentry cases demonstrate Stop can occur there. Retain both guards and clarify their reason in comments. Removing them would reopen admission after Stop. |
+| 164 | InvalidatePreview can dispose a published native presentation and reenter host Stop. The new OpenWhenPreviewRetirementStopsHostRejectsBeforePreparingSourceAsync proves source preparation is refused, all resources retire and finalization runs once. Retain the stopped/exact-state check. This is a counterexample to the condition being constant, not proof that both disjuncts are individually indispensable. |
+| 165 | The null-conditional equality was already false for an absent candidate. State non-null explicitly before reading availability/intent, preserving unavailable and unlisted-command refusal. |
+| 166 | PreviewNativePixels deliberately nulls its provisional lease only after successful result construction. Its finally owns failure cleanup; an ordinary using would dispose the successfully transferred image. Retain the existing transfer and document it. Actual successful pixel-copy/retirement cases verify a live returned lease. |
+| 167 | Preserve the base Task await needed by SuppressThrowing and subsequent fault collection/retirement; use an implicitly converted named Task instead of an explicit cast. Do not apply SuppressThrowing to Task<T>. |
+| 168 | Optional Select suggestion in the compressed-input fixture's suffix allocation loop; no input-bound/resource defect identified. Unchanged, disposition pending. |
+| 169 | Optional Where suggestion in the native source-menu type-pattern loop. The current pattern validates the Tag and binds its typed value together. Unchanged, disposition pending. |
+| 170 | Optional Where suggestion in incremental reference-identity fault deduplication. Preserve progressive deduplication and original order; no lost-fault defect identified. Unchanged, disposition pending. |
+| 171 | Concatenation suggestion in the pre-existing long-path fixture, whose largest selected canonical length is 1,996. No production-path change or unbounded input was identified. Record separately; no unrelated path rewrite or destructive-suite expansion. |
+
+SEC-013 still requires a fix or constitutional decision for retained findings. The
+counterexamples and style observations above are review evidence for that decision,
+not a waiver, suppression or completed security gate. No new accepted rule is inferred.
+The available retained local CodeQL is 2.27.5; CI used 2.27.6. Version discovery only
+ran `codeql.exe version --format=json`; no old-tool analysis substitutes for current CI.
+
+Selected correction proof is 49 distinct passing cases with zero skips: image-lease/
+palette/selection 12 (`codeql-application-tests-01`, 35.18 s), explicit unknown/
+unavailable and accepted-command boundaries 2 (`codeql-command-boundary-tests-01`,
+3.43 s), host/reentry 12 (`codeql-presentation-tests-01`, 17.51 s), and native image/
+original-fault/retirement 23 (`codeql-native-tests-02`, 7.84 s). The last group follows
+its owning Infrastructure build (`codeql-native-build-01`, 4.51 s, zero warnings/errors).
+
+The initial `codeql-native-tests-01` passed 23 cases but used BuildProjectReferences=false
+before that owning source was rebuilt. It is preserved as an old-binary observation and
+is not evidence for the new conversion. The explicit build and 02 result correct this
+specific stale-input problem; this is not a blanket repeat of successful proof. The
+Application run built its production dependency; Presentation production changed only
+comments, and its newly compiled host test uses unchanged executable ownership behavior.
+
+The first targeted formatter (`codeql-format-01`, 14.92 s, process code 2) found LF where
+the repository requires CRLF. Only the seven edited C# files' line endings were corrected;
+`codeql-format-02` passes in 15.91 s with the existing workspace-loading warning. No behavior
+changed during that correction, so successful cases are reused. `git diff --check` passes.
+All exact dotnet argument arrays, start/end/elapsed and exits remain in the named JSON
+receipts and logs under the existing task output; the four successful test TRX files
+retain each case. No full/deep rerun, mutation, physical input or final design proof is
+claimed by this correction. Remaining coverage/security disposition and environmental
+acceptance still keep Draft #613 open.
+
+
+## Normal preview contract proof and first coverage result — December 8, 10:21 JST
+
+Correction `5471bb0` is pushed on the existing Draft after the normal hook passes 112
+rules and 28 threat mappings. The explicitly selected Application coverage unit then
+runs 1,738 tests successfully with zero skips, but the protected package branch rate
+is 0.8980244044160371, below 1.0. Test-process success does not make that coverage pass.
+`coverage-application-01` (9.20 s), its XML/TRX and `application-01-summary.json` preserve
+this original failure. The summary binds the tested revision and missing lines. The
+misses belong to the new selection/search/preview contract, not an old transfer suite.
+
+The next bounded unit ports the meaningful public preview-contract cases from the
+retained December 3 observation/outcome/text evidence into ordinary MSTest. It adds six
+test/helper files, with no production, policy, default or decoder change. Its acceptance
+is exact numeric admission, EOF/probe counts, retained policy, strict scalar/control
+text, byte/display/line compatibility, closed interpretation/read-end combinations,
+and provisional image ownership on rejected transfer. The original twelve impossible
+text facts remain separate readable cases. The existing ThreatId ADV-027 mapping now
+names the public content-contract proof as well as the decoder/adapter proof.
+
+Original `preview-contract-tests-01` stops at IDE0048 on a test constant (3.25 s); the
+required parentheses fix that test expression. Run 02 compiles but records 102 passes
+and three failures (7.31 s): isolated surrogate strings in DataRow metadata arrive as
+replacement text, so they are not the intended malformed UTF-16 input. The corrected
+three cases build their exact code units at runtime and assert the first unit before
+calling the public factory. `preview-scalar-tests-03` passes 3/3 (7.01 s). No production
+text parser is changed to accommodate the incorrect fixture; both originals remain.
+
+The first targeted coverage run, `coverage-preview-contract-01`, passes 112/112 in
+5.15 s. All measured Preview classes except ContentPreviewObservation have branch rate
+1.0; Observation is 11/12 branches. Its missing defense is the impossible trusted-friend
+read-end case. Following the existing Unsupported* test pattern, a test-only derived
+case proves this fails closed with InvalidOperationException. No external derivation or
+new production variant is enabled. The affected observation unit alone then passes
+19/19 and 12/12 branches in `coverage-preview-observation-02` (8.94 s). The other Preview
+units' production/test inputs are unchanged and their successful results are reused.
+These per-unit results do not create a synthetic whole-Application coverage percentage.
+
+Targeted whitespace passes on the first five files (`preview-contract-format-01`,
+15.31 s), then the two files touched by the final observation case
+(`preview-observation-format-02`, 15.21 s); both retain the known workspace warning.
+`git diff --check` passes. The named JSON files retain complete dotnet commands,
+arguments, start/end/duration and original exits, with XML and TRX beside them. Coverage
+uses the unchanged canonical `eng/coverage.settings`; no exclusion or threshold changes.
+
+All preview production sources are unchanged from `5471bb0`. Remaining Application
+selection/action/ranking proof is the next unit; whole-layer coverage is still unaccepted.
+The earlier CodeQL dispositions, remaining security/mutation work, physical input/IME,
+Canvas acceptance and unexplained native timeout remain open. Preserve the Draft and
+unfinished D-drive evidence; no release, main integration or cleanup is claimed.
+
+
+The first contract commit attempt stops at CS-002: boolean parameters in the new
+fixture/helpers violate the repository's closed-state rule, including test sources.
+Nothing is committed by that attempt. The fixtures now pass the existing typed
+ContentPreviewReadEnd and expected result Type, while the malformed scalar uses an
+actual suffix string as input. Original logs/results remain; this shared helper change
+requires a fresh affected contract run. The observation branch counts above are also
+corrected from an incorrectly doubled transcription to the XML's 11/12 then 12/12.
+
+
+Final `coverage-preview-contract-03` recompiles the corrected typed fixtures and passes
+113/113 cases, zero skips, in 8.90 s. All 60 measured Preview classes have branch rate
+1.0 in this single new report. This includes case records with no conditional branches;
+it is a Preview-namespace diagnostic, not the protected whole-Application percentage.
+Final targeted whitespace (`preview-contract-format-03`, 15.41 s) passes. No further
+production/helper change is made after those results.
+
+## Coverage-policy consultation requested by hide (December 8, 10:30 JST)
+
+hide requested an expert-persona review of the policy behind 1,738 passing
+Application tests with 89.80% branch coverage. This is an advisory review, not
+acceptance of a lower threshold or an amendment to QLT-008/TST-009. The independent
+QA/test-design reviewer read the rules, checker and representative source without
+editing files or running tests. The current agent independently compared the same
+contracts and primary testing guidance.
+
+Both assessments recommend reconsidering a mechanical whole-layer 100% requirement,
+while retaining this candidate's unaccepted coverage result. The measured run took
+9.204 seconds; its immediate problem is not machine execution time. The tradeoff is
+whether every final branch warrants a durable test, particularly where a closed type
+or immutable identity already prevents the state. Coverage measures execution rather
+than assertion strength, interleaving combinations or physical native input.
+
+The actual gaps are mixed. Foreign/stale pane receipts, ranking cancellation/resource
+limits, malformed text and read/display count compatibility need meaningful owning
+behavior proof. The newly added Preview contracts are useful. The unknown ReadEnd
+case cannot be constructed by ordinary non-friend external code; its existing trusted
+friend fail-closed test still has value and is not recommended for deletion. History
+identity after exact immutable pane identity is a candidate for a reachability review,
+not an established unreachable branch or permission to remove a guard.
+
+The recommended policy direction is responsibility-based acceptance: prove all
+reachable critical success/refusal/boundary decisions; allow explicit compiler or
+invariant evidence for genuinely unreachable defenses; review remaining ordinary
+connection/presentation gaps against their actual risk. Keep raw coverage visible.
+A universal replacement percentage of 90% or 95% is not justified by this observation.
+A separate ADR must define any new acceptance mechanism and its positive/negative
+checker proof before an executable policy change. Existing destructive safety,
+resource/input bounds, ownership, cancellation and assertion-strength proof remain.
+
+Sources checked directly: [Google Testing Blog, Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) and
+[Martin Fowler, Test Coverage](https://martinfowler.com/bliki/TestCoverage.html).
+The first source's universal-number warning and the second's use of coverage to locate
+missing tests support the advice; neither establishes this repository's safe percentage.
+
+No gate, exclusion, threshold, product source or acceptance state changed for this
+consultation, and no product tests ran. The 89.80% figure belongs to revision 5471bb0;
+whole-Application coverage after the additional contract tests is not yet measured.
+The two pending Application authority/cancellation test files predate the consultation;
+selection-authority-tests-02 passed 14/14 in 5.84 seconds, with its original failed
+compilation attempt retained. They remain uncommitted pending the normal bounded
+verification and record update. The Draft remains blocked from integration.
+
+## Applied policy and Application authority/cancellation unit — December 8, 11:10 JST
+
+hide's subsequent instruction, "最適な運用条件に整えて", activates the reviewed
+coverage model through Issue #629 / PR #630 and accepted ADR-0101. Main daf08b4 is
+integrated into this Draft as 9ca442e. The earlier advisory-only consultation and
+100% cutoff failure retain their original dates; current acceptance follows the
+workflow's coverage gap review. No old result is relabeled and this policy does not
+accept the unfinished feature. The policy's own task record and Issue completion
+own its 48 tooling proofs, review, integration and completed cleanup.
+
+This bounded unit adds PanePreviewAuthorityTests and SelectionCancellationContractTests
+at the Application owner. The outcome is direct proof that ordinary preview follows
+only the focused visible entry under exact pane/input authority, and cancellation
+retains its source/action until the exact completion while Stop is permanent. It adds
+no production path, provider access, decoder, limit, dispatch or native behavior.
+
+| Responsibility | Evidence and acceptance |
+|---|---|
+| Capture focused entry without affecting marks or reading content | Focus/mark movement, empty/unlisted pane and active-side cases assert exact entry, unchanged pane references and no operation calls. |
+| Reject obsolete/foreign pane observations | Foreign commander, changed side/either pane, focus revision and help/adjustment/locations/palette/filter input owners reject old/new capture. A trusted malformed receipt also fails closed at the existing internal boundary. |
+| Own picker cancellation until its exact completion | Escape retains source, rejects copied/stale completion, blocks underlying pane input and restores focus only while that source remains current. |
+| Prevent retired action/owner reuse | Cancelled completion dispatches nothing, duplicate completion does not revive it, stale cancellation cannot close a replacement and Stop permanently rejects later admission. |
+
+The original selection-authority-tests-01 fails compilation on fixture expectations
+and unused symbols, before tests run; it remains in the output record. The corrected
+selection-authority-tests-02 passes 14/14, zero skips, at 10:30:21.524–10:30:27.367 JST
+(5.839 s). Exact command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PanePreviewAuthorityTests|FullyQualifiedName~SelectionCancellationContractTests" --report-trx --report-trx-filename selection-authority-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+The tested input was fc896e1 plus these two files. The only later committed change
+through 9ca442e imports policy/tools; the product/dependency diff is empty and the two
+local files remain unchanged. Reuse that test result rather than running it again for
+the policy merge. The new tests exercise actual public owner transitions; they do not
+call compile-time structural members or create uninitialized private state.
+
+The selected format command passes at 11:09:13.212–11:09:27.170 JST (13.955 s):
+
+```powershell
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PanePreviewAuthorityTests.cs tests/NeNeCommander.Application.Tests/SelectionCancellationContractTests.cs --verbosity minimal
+```
+
+It retains the known workspace-loading warning with exit 0; no file changes. Commands,
+raw logs, start/end/duration JSON and TRX remain under the existing pane-preview output.
+The current agent reviewed the exact tests against CommanderSelectionCommands,
+PanePreviewReceipt, SelectionSession and CommanderSession completion. No product or
+shared test helper changed, and the successful Preview/parser/lifecycle evidence is
+not rerun for these added owner assertions. Normal Commit checks remain required.
+
+This accepts only the named authority/cancellation test unit. It neither establishes a
+new whole-Application percentage nor closes ranking-session publication, remaining
+security/CodeQL/mutation, physical input/IME, Canvas or the original native timeout.
+The next actual gap is SelectionRankingSession's conversion of pipeline completion,
+limits and cancellation into the exact query-owned public result; pipeline ranking/
+preparation behavior already has owning tests and should be reused where unchanged.
+
+## Ranking-session public outcome proof — December 8, 11:18 JST
+
+The selected unit closes the public conversion boundary identified above. Seven
+SelectionRankingSessionTests exercise the real owner with the default policy: exact
+query/candidate rank identity, warm-query replacement and no-match, 129-unit query
+refusal, a later 32,768-unit label refusing all rows, foreign-source rejection with
+recovery, cancellation between slices and cancellation at the final return yield.
+The existing CapabilityOwnerContext holds actual continuations deterministically;
+there are no sleeps, timing races or production changes. Cancelled outcomes carry no
+partial result; recovery retains the correct exact query and candidate.
+
+`ranking-session-tests-01` passes 7/7, zero skips, at 11:16:58.973–11:17:13.633 JST
+(14.657 s including compilation). `ranking-session-format-01` passes at
+11:17:34.274–11:17:48.565 JST (14.288 s), with the known workspace-load warning.
+The only edit after behavioral execution normalizes this new file's line endings;
+its semantic input is unchanged. Exact commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionRankingSessionTests --report-trx --report-trx-filename ranking-session-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionRankingSessionTests.cs --verbosity minimal
+```
+
+The original 5471bb0 owning-layer coverage identified unexecuted wrapper methods.
+This unit resolves their critical observable behavior; no new whole-layer percentage
+is claimed. Reuse unchanged SelectionRankingPipelineTests and
+SelectionSourcePreparationTests from the successful owning-layer execution for
+ranking/scalar semantics, all five configurable limits, exact work-budget boundary,
+cold/warm equivalence and retired-ticket refusal. The other three public limit
+mappings are direct same-named state-to-status conversions with one shared empty
+candidate construction; source review plus those pipeline and SelectionResults
+contract tests establishes their behavior without constructing large default-limit
+workloads solely for coverage. Query and label default refusals exercise that common
+public conversion. A future changed mapping requires affected proof again.
+
+The CreateResult default is unreachable through this owner: the loop leaves only
+on a non-Pending pipeline status, Cancelled returns before CreateResult, and the
+private pipeline setter assigns only its known terminal cases. Retain the fail-closed
+throw; do not manufacture private state to cover it. RetireSource is a direct call to
+the already-proved preparation-slot retirement; it revokes cache retention, while
+cancellation and host publication remain separately owned. It does not cancel a
+calculation by itself. Public null preconditions remain ordinary framework guards.
+
+The current agent reviewed the new assertions, the unchanged owner and pipeline,
+and their directly consumed result/preparation contracts. No shared fixture changes,
+whole-suite replay, new coverage measurement or mutation run is selected for this
+test-only unit. Original result receipts/logs/TRX remain in the existing task output.
+The next unfinished unit is retained CodeQL findings under SEC-013; security/mutation,
+physical keyboard/IME, Canvas and the earlier native timeout remain open. Draft #613
+is not accepted for integration and no completed-task cleanup is due.
+
+## CodeQL location review and source-label reentry — December 8, 11:25 JST
+
+An independent read-only ownership review checked the actual four retained warning/
+resource locations against source and original test receipts. It made no edits and
+ran no tests. It found one evidence-location mismatch in the earlier table: alert 164
+is the second Open check, after labels(open.Source) and source capture (analysis
+c1e3ca4 line 94; current line 96). The earlier preview-retirement test returns at the
+first check with labelFactories=0, so it did not establish the warned condition.
+Retain that test as evidence for the first boundary; the earlier attribution is corrected.
+
+SelectionHostSourceReentryTests now invokes Stop from the label factory itself.
+The factory runs once, both captured candidate labels are read, then Open returns
+null with SelectionStopped, the same terminal task, one finalization, no result or
+preview, and zero render publication, read, launch or reported defect. This is an
+actual counterexample to the stopped condition being constant at the alert location.
+It does not claim each disjunct is individually indispensable or that deletion of the
+combined guard was mutation-tested. The product adds only a comment naming the
+callback boundary; executable behavior is unchanged.
+
+`source-reentry-tests-01` passes 1/1, zero skips, at 11:22:39.177–11:22:53.587 JST
+(14.407 s). `source-reentry-format-01` passes at 11:24:27.080–11:24:44.696 JST
+(17.614 s), with the existing workspace-loading warning. Commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionHostSourceReentryTests --report-trx --report-trx-filename source-reentry-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/SelectionHostSourceReentryTests.cs src/NeNeCommander.Presentation.WinUI/Selection/CommanderSelectionHost.cs --verbosity minimal
+```
+
+For alerts 162/163, the unchanged ordinary/Escape rows of
+AsyncWorkOwnerStartingCleanupTests.StartWhenPriorDisposalStopsOwnerRejectsReplacement
+reach the actual warned second checks. They assert refusal plus exact disposal counts
+(1/2), which also detect admitting an unnecessary replacement cancellation allocation.
+Reuse the original successful results: the owner executable and those tests did not
+change. Do not remove the initial or post-callback checks to satisfy constant-condition
+analysis; they own different reentry boundaries.
+
+For alert 166, 17 existing native pixel-oracle cases establish the returned image
+lease remains live and exact. Native wrapper-failure tests do not directly establish
+lease cleanup on a CreateImage result-construction failure. The reviewer suggested a
+simpler non-null lease with try-return/catch-Dispose/rethrow. The selected experiment
+`pixel-transfer-tests-01` fails during compilation with CA2000 on lease creation at
+11:23:57.328–11:24:02.428 JST (5.098 s); zero tests execute. Exact attempted command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~WindowsContentPreviewImageTests --report-trx --report-trx-filename pixel-transfer-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+That proposed product change is fully restored to the committed null-transfer/finally
+implementation; git diff --exit-code confirms no remaining pixel-owner difference.
+No suppression, unconditional using, alternate owner or analyzer-hiding extraction
+is adopted. Existing success/failure evidence for the restored executable remains
+applicable; do not rerun it just because an unaccepted alternative failed compilation.
+Its original log and failure receipt are preserved separately from successful tests.
+
+The independent review closes the evidence-location question, not CodeQL acceptance.
+SEC-013 and ADR-0031 still require resolution under the actual rules; the four alerts
+remain open, analysis has not been rerun, and comments/counterexamples do not certify
+zero findings. The existing Draft stays blocked. This correction does not accept
+remaining style notes, mutation/security proof, physical input, final design or release.
+
+## Proposed CodeQL disposition decision — December 8, 11:28 JST
+
+[ADR-0102](../adr/0102-evidence-based-codeql-disposition.md) proposes resolving the
+actual contradiction through visible, evidence-based nondefect review. It retains
+all queries/source, raw alerts, successful analysis/readback and every actual defect
+blocker. It would replace only the raw-zero interpretation for established nondefects;
+no dismissal, baseline, severity change, suppression or scanner-hiding rewrite is
+proposed. The exact-location correction and failed CA2000 experiment above motivate
+it. Remaining style suggestions need their own assessment and are not pre-accepted.
+
+This is a proposed document and ADR-index link, with local-link and diff review only.
+No current rule, executable gate, finding status or feature acceptance changes.
+Normal reviewed ADR acceptance and an atomic canonical-document migration remain
+necessary before using the proposal. hide's standing necessary-work/publication
+instructions continue; no new manual approval requirement is invented by this draft.
+The feature remains blocked under the current rules while independent validation
+can continue.
+
+## Preview input-boundary gaps — December 8, 11:47 JST
+
+Permanent adoption of the CodeQL proposal was rejected by automatic approval review:
+continuing development authorization was not specific enough for that security
+acceptance-boundary change. The command never started. The revised inactive proposal
+and exact scope are in Issue #631 / [Draft #632](https://github.com/hideyukiMORI/NeNeCommander/pull/632),
+with both independent policy-review corrections: all owned findings are accounted for,
+and fixes stay pending until applicable successful analysis/readback. An explicit
+approval question was presented to hide at 11:40:01 JST; no answer is recorded yet.
+No adoption is retried or inferred. The earlier ADR-0102 text in this branch remains
+proposed; #632 owns the revised proposal. Current SEC-008/013 and ADR-0031 still apply.
+
+Independent of that pending decision, the unfinished preview input proof continues.
+The earlier full review never reached coverage. Select the nine Infrastructure
+Preview test classes to locate actual reader/decoder gaps, not to produce a whole-layer
+percentage. Compare source/dependency/coverage-setting inputs against 5471bb0: unchanged.
+The collection also rebuilds the restored original input after the failed ownership
+experiment; no product source is changed. `coverage-infrastructure-preview-01` passes
+103/103, zero skips, at 11:40:41.398–11:41:08.379 JST (26.979 s including build/collection).
+The existing Read-BranchCoverageReport validates the original XML at 11:41:59–11:42:03.
+Its scope receipt explicitly says filtered tests, behaviorAcceptance=requires-review.
+It identifies 159 Preview gap locations, including uncovered nonbranch lines and
+structural/native/cancellation defenses; the count is not an assertion of 159 defects.
+
+Two critical observable gaps select new owning tests:
+
+- PreviewTextPrefixTests: 19 cases distinguish completable UTF-16BE byte-cap suffixes
+  from impossible surrogate prefixes, retain exact complete text and encoding, and
+  reject the same incomplete bytes at real EOF. No replacement text or split scalar
+  is accepted.
+- PreviewPngContainerTests: 22 cases refuse truncated first chunks/CRC and unsigned
+  lengths beyond the captured input, admit exactly 512 valid chunks and refuse 513,
+  require IHDR first, classify all seven nonempty signature prefixes, reject PNG at
+  the read cap and honor cancellation. Refusal cases use an existing-style forbidden
+  native API; any stream/decoder acquisition or retirement makes the test fail.
+
+`text-prefix-tests-01` passes 19/19 at 11:44:23.158–11:44:34.435 JST (11.276 s).
+`png-container-tests-01` stops before execution on IDE0058: one typed Assert return
+was not explicitly discarded. Correct only that test expression. Run 02 passes 22/22
+at 11:46:16.709–11:46:23.505 JST (6.795 s); preserve the original compile failure.
+`preview-boundaries-format-01` passes at 11:46:33.007–11:46:46.383 JST (13.373 s), with
+the known workspace warning. There are no production or shared-fixture changes.
+
+Exact commands (the recorded runner retains all arguments, times, logs and exits):
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~Preview --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output D:/NeNeCommander/outputs/search-pane-preview-20261208/coverage/infrastructure-preview-01.cobertura.xml --report-trx --report-trx-filename coverage-infrastructure-preview-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewTextPrefixTests --report-trx --report-trx-filename text-prefix-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewPngContainerTests --report-trx --report-trx-filename png-container-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextPrefixTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngContainerTests.cs --verbosity minimal
+```
+
+The 103 successful original cases are not repeated after adding independent tests.
+No new percentage is synthesized from these executions and no 100% target is pursued.
+Other relevant gaps still need their behavior/structural disposition, particularly
+native failure/cancellation and held-read outcomes. Existing native/resource proofs
+are reused only for the boundaries they actually exercise. CodeQL/adversarial/mutation,
+isolated physical input, Canvas/design and the original native timeout stay unfinished.
+No full/deep CI, feature integration, release or completed-task cleanup occurs here.
+
+## Held-read cancellation and refusal proof — December 8, 11:54 JST
+
+The current coverage report leaves the composed byte-reader/held-file refusal and
+cancellation path unexercised. Select those observable contracts plus the changed
+adapter's OS-error translation. The owning path remains WindowsContentPreviewPort →
+WindowsHeldPreviewRead/WindowsPreviewByteReader and WindowsPreviewImageRead. This unit
+adds three independent test files; production, dependency and shared fixture inputs
+remain unchanged. Existing successful decoder/pixel/admission tests remain reusable.
+
+- WindowsPreviewReadCancellationTests: five cases prove already-cancelled entry,
+  native-adapter owned cancellation, exact typed I/O cancellation/access refusals,
+  and cancellation after the actual EOF read. The port closes its handle, keeps file
+  bytes unchanged, stops further reads and never acquires a native decoder. The
+  adapter alone does not close its caller-owned handle.
+- WindowsPreviewPublicationRefusalTests: four real-port cases cancel after native
+  stream/decoder acquisition or after all three native resources retire, or change
+  the injected local-drive observation after retirement. No image is published;
+  the exact cancellation/provider outcome, release count/order endpoint, file-handle
+  closure and unchanged source bytes are asserted. The native decoder itself is real.
+- WindowsPreviewFailureNormalizationTests: three cases prove UnauthorizedAccess,
+  extraction of an inner Win32 not-found reason from IOException, and propagation of
+  an unexpected original OperationCanceledException rather than fabricated cancellation.
+
+The first selected run, held-preview-outcomes-tests-01, executes 12 cases at
+11:52:42.075–11:52:48.627 JST (6.550 s): eight pass and four image cases fail. The test's
+AfterRelease callback attempted an interface type check on an already FinalRelease'd
+COM object, causing ObjectDisposedException. Its source snapshot and full original
+failure are retained. Replace only that new callback's observation with an explicit
+retirement count; this requires no product or shared-probe change. The four affected
+cases pass in held-preview-publication-tests-02 at 11:53:15.744–11:53:22.249 JST (6.503 s),
+zero skips. Reuse the unchanged eight successes instead of rerunning them.
+
+held-preview-outcomes-format-01 passes at 11:53:40.162–11:53:52.245 JST (12.080 s),
+with the known workspace-load warning. Exact commands:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~WindowsPreviewReadCancellationTests|FullyQualifiedName~WindowsPreviewPublicationRefusalTests|FullyQualifiedName~WindowsPreviewFailureNormalizationTests" --report-trx --report-trx-filename held-preview-outcomes-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewPublicationRefusalTests --report-trx --report-trx-filename held-preview-publication-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewReadCancellationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewPublicationRefusalTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewFailureNormalizationTests.cs --verbosity minimal
+```
+
+Review keeps the observed proof narrow. These cases establish refusal/publication,
+real native retirement and handle closure; they do not expose the provisional managed
+pixel lease to assert its disposal directly. The held owner retains the image until
+its try/finally transfer decision, disposing it on every non-observed outcome. Its
+internal observation-rejection defense is structurally unreachable from the sole
+byte reader: the buffer caps payload, observes at most one cap-probe byte, and Finish
+admits only EOF/ByteCap; the existing six real-byte-count cases and Application
+observation-compatibility tests prove those producer/consumer invariants. The guard
+remains. PreviewReadBuffer.Finish's Continue alternative cannot come from its sole
+caller, which returns only when progress != Continue. No private-state injection or
+coverage-only invocation is added.
+
+Other relevant gaps remain open for review: later native call refusal/mismatch and
+cancellation boundaries, exceptional OS observations and metadata revalidation. This
+unit does not claim complete gap acceptance, a new coverage percentage, CodeQL/mutation,
+physical-input or final-design acceptance. Draft #613 remains blocked. Draft #632's
+inactive security-policy proposal still awaits hide's explicit response; no adoption
+or scanner-state change is attempted. No completed-task cleanup is due.
+
+## Native acquisition/output and metadata refusal — December 8, 12:04 JST
+
+Continue the same measured-gap review with no product or dependency change. First,
+try a managed implementation of the existing generated COM interfaces to observe
+individual ABI calls. native-call-boundaries-before-01 stops before executing tests
+at 11:57:23.487–11:57:27.294 JST (3.806 s) with SYSLIB1097. The required GeneratedComClass
+attributes are confirmed by the [official diagnostic reference](https://learn.microsoft.com/en-us/dotnet/fundamentals/syslib-diagnostics/syslib-cominterfacegenerator).
+Adding those declarations produces SYSLIB1062 in run before-02 at
+11:58:00.512–11:58:04.055 JST (3.543 s): its generated code requires AllowUnsafeBlocks.
+SEC-014 allows that only in Infrastructure.Windows, not its test project. No unsafe
+setting, suppression, native-interface option or security rule is changed. Preserve
+both attempted sources and failures under the existing output, then remove the two
+uncommitted trial files. None of their 13 intended cases executed, and they establish
+no product defect or pass. A future boundary redesign, if necessary, needs a separate
+ADR rather than silently widening SEC-014 for test convenience.
+
+The adopted alternative uses WindowsPreviewNativeApi's existing injection and real
+Windows COM wrappers, so no managed ABI implementation or second decoder is needed:
+
+- WindowsPreviewAcquisitionFailureTests: six cases prove absent stream, successful
+  HRESULT 0/1 without a decoder, failed decoder acquisition with a real provisional
+  wrapper (payload-specific and unknown HRESULTs), and unexpected stream-callback
+  cancellation. They assert original exception/type/HRESULT, stop-before-decoder,
+  and the exact actual-resource retirement sequence. No content can be published.
+- WindowsPreviewDecoderConsistencyTests: four cases substitute a real native stream
+  with different width/height, grayscale pixel format, or an invalid PNG header.
+  The input supplied to the managed validator stays valid. The actual native owner
+  returns ImageMismatch or ImageDecoderRefused and retires its acquired wrappers.
+  This is explicit native-boundary fault injection, not a claim that the normal
+  immutable-byte path substitutes streams or admits grayscale.
+- WindowsPreviewMetadataChangeTests: two cases change only Hidden attributes on
+  the test-owned file during the first actual payload read. Real same-handle facts
+  detect the change before publication. Text and fully decoded image both return
+  IdentityChanged, close the held handle, retain identical file bytes, and retire
+  all three acquired native wrappers for the image. No shared file or OS setting
+  is used; the existing isolated-root harness owns creation and removal.
+
+native-acquisition-failure-tests-01 fails compilation on one unused System.Linq
+import at 11:59:58.697–12:00:02.630 JST (3.932 s), with zero tests executed. Remove only
+that import. Run 02 passes 6/6 at 12:00:15.106–12:00:21.809 JST (6.702 s).
+native-decoder-consistency-tests-01 passes 4/4 at 12:01:52.522–12:01:59.104 JST (6.582 s).
+held-preview-metadata-tests-01 passes 2/2 at 12:02:44.715–12:02:51.699 JST (6.984 s).
+All have zero skips. native-refusal-proof-format-01 passes at
+12:03:43.624–12:03:56.250 JST (12.623 s), with the known workspace warning.
+
+Exact commands, also retained with full argument/time/exit receipts:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewAcquisitionFailureTests --report-trx --report-trx-filename native-acquisition-failure-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewDecoderConsistencyTests --report-trx --report-trx-filename native-decoder-consistency-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewMetadataChangeTests --report-trx --report-trx-filename held-preview-metadata-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewAcquisitionFailureTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewDecoderConsistencyTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewMetadataChangeTests.cs --verbosity minimal
+```
+
+These twelve successes add proof without repeating unchanged successes or inventing
+a whole-layer percentage. The original NativeResultsKeepCallQualifiedRefusals still
+proves accepted/recognized/unknown HRESULT classification for every call kind; the
+new real-initialization case establishes one composed refusal path. Individual
+later-call HRESULT/cancellation injection and malformed frame-wrapper output are
+not claimed executed by that combination. Their residual coverage assessment remains
+separate from the now-proved native dimensions/format/initialization, acquisition,
+retirement and actual metadata-change behavior. Existing exceptional-retirement and
+17 exact-pixel successes remain reusable. Feature acceptance, CodeQL policy decision,
+required mutation/adversarial work, physical input and Canvas/design remain open.
+
+## PNG termination, pixel order and text display gaps — December 8, 12:14 JST
+
+Resolve the remaining directly observable interpreter gaps in the original filtered
+Infrastructure report; production, shared fixtures and dependency inputs are unchanged.
+This adds 26 cases in three new test files, without collecting a synthetic percentage
+or replaying the 103 original successes and subsequent independent successful units.
+
+PreviewPngTerminationTests proves ten hostile-input outcomes before native acquisition:
+CRC-valid IHDR payload sizes 12/14, repeated header, missing IEND, IEND before IDAT,
+nonempty IEND, one trailing byte, repeated IEND, out-of-range cHRM and valid-but-unadmitted
+chromaticity. The native API fails the test if any resource is acquired or retired.
+PreviewNativePixelConversionTests proves exact BGR/BGRA → RGBA colors/alpha against
+the independent fixture oracle, including packed RGB expansion over its own source
+buffer, and cancellation after copying before image publication. Shape and policy
+come from normal successful PNG validation; no invalid private state is constructed.
+
+PreviewTextDisplayBoundaryTests proves thirteen text outcomes: preserve trailing CR
+at real EOF, defer it at ByteCap, retain neither half of CRLF when the character cap
+is crossed, count lone CR/NEL/U+2028/U+2029 as line breaks, reject DEL/C1 controls even
+beyond the display limit, and preserve Tab. Typed content/end assertions distinguish
+binary classification, complete text and display truncation. The ByteCap case uses
+an actual input-length cap, not inconsistent producer facts.
+
+png-termination-pixel-tests-01 passes 13/13 at 12:08:55.588–12:09:02.657 JST (7.068 s).
+text-display-boundary-tests-01 passes 13/13 at 12:11:56.279–12:12:03.478 JST (7.198 s).
+Both have zero skips. png-termination-pixel-format-01 passes at
+12:09:47.383–12:10:00.210 JST (12.824 s). The text-format receipt below retains its
+exact time and result. Both format checks keep the known workspace warning separate.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewNativePixelConversionTests|FullyQualifiedName~PreviewPngTerminationTests" --report-trx --report-trx-filename png-termination-pixel-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~PreviewTextDisplayBoundaryTests --report-trx --report-trx-filename text-display-boundary-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewNativePixelConversionTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngTerminationTests.cs --verbosity minimal
+
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextDisplayBoundaryTests.cs --verbosity minimal
+```
+
+The same review dispositions group structural gaps by actual producer/consumer:
+
+- PreviewPngCompressedInput's CanSeek/CanWrite and unsupported Length/Position/Flush/
+  Seek/SetLength/Write satisfy Stream's nonseekable read-only shape. Its sole product
+  consumer is ZLibStream in decompression mode; it uses Read/CanRead, not those write
+  or seek operations. Existing byte-preservation, suffix, every-split and incomplete-
+  prefix tests prove the input path. Do not invoke unused throwing overrides merely
+  to turn their nonbranch lines green.
+- PreviewPngMetadata.ValidateBody's default is excluded by Validate → IsKnown and
+  immutable chunk.Type. All six known kinds are explicitly mapped, and actual unknown
+  chunks are already refused. PreviewReadBuffer.Finish's nonterminal alternative is
+  excluded by its sole caller's progress != Continue condition, as recorded above.
+- PreviewTextScalars' unpaired-high/low/incomplete defenses consume only the strict
+  UTF8Encoding/UnicodeEncoding decoders constructed privately by PreviewTextEncoding.
+  Public malformed-byte, incomplete-prefix and scalar-limit tests retain those
+  boundaries. PreviewTextConversion's no-progress guard receives at most 256 input
+  bytes and a 256-char output span from those encodings; scalar output is bounded
+  and a complete scalar fits. No supplied decoder or alternate encoding can enter.
+  Keep these useful fail-closed guards; do not fabricate private decoder state.
+- PreviewNativePixels' extent rejection is excluded by the successfully validated
+  immutable PNG shape and the same request policy. The byte/pixel limits and native
+  size comparison execute before conversion. Its transfer-failure finally remains
+  visible and distinct from the now-proved successful live lease and cancellation.
+  This structural review does not individually resolve CodeQL alert 166.
+
+These are bounded gap dispositions, not complete Infrastructure/feature acceptance.
+Cancellation arriving inside synchronous parsing/CRC/pixel loops, exceptional native
+OS reads and later individual native-call responses still need their final semantic
+assessment alongside the recorded successful refusal/retirement evidence. There is
+no new promise that a synchronous Windows codec call can be interrupted. No global
+coverage cutoff, new exclusion, suppression, unsafe setting or security acceptance
+rule is changed. Draft #613, CodeQL proposal #632 and environmental/design limits
+retain their existing status; no merge, release or completed-task cleanup occurs.
+text-display-boundary-format-01: start 12/08/2026 12:13:53, end 12/08/2026 12:14:05, 12.835 s, exit 0.
+
+## Real OS refusal and remaining native gap assessment — December 8, 12:23 JST
+
+WindowsPreviewOperatingSystemFailureTests adds two actual OS-boundary cases. A
+write-only File.OpenHandle causes the real RandomAccess adapter to return typed
+AccessDenied, preserves the sentinel buffer/file and leaves handle ownership with
+its caller. A missing leaf through the real port returns NotFound before any payload
+or decoder callback and does not create the leaf. No ACL, shared fixture, product,
+dependency or native interface changes are needed.
+
+native-os-refusal-tests-01 stops at IDE0230 before execution (12:19:56–12:19:59,
+3.299 s). Change the new fixture's byte literal to a UTF-8 literal. Run 02 executes
+two cases (12:20:14–12:20:21, 6.094 s): missing-leaf passes; the access case reaches
+all refusal/ownership/buffer assertions but its final File.ReadAllText conflicts
+with the fixture's still-open write handle. Explicitly dispose that caller-owned
+handle after asserting IsClosed == false, then verify file contents. Run 03 selects
+only that failed case and passes 1/1, zero skips (12:20:34–12:20:40, 5.980 s).
+The earlier missing-leaf success remains valid. Format 01 passes in 12.046 s with
+the known workspace-loading warning. Full receipts/logs/TRX remain in the task output.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewOperatingSystemFailureTests --report-trx --report-trx-filename native-os-refusal-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~NativeReadAsyncWhenHandleDeniesReadReturnsAccessDeniedAsync --report-trx --report-trx-filename native-os-refusal-tests-03.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewOperatingSystemFailureTests.cs --verbosity minimal
+```
+
+The remaining native gaps are assessed by contract, not percentage:
+
+- Pure parsing cancellation polls occur every 4,096 CRC bytes, 256 text input bytes,
+  bounded chunk/decompression iterations and 16,384 converted pixels. Private buffers
+  and request limits bound work. Mid-loop scheduling is not deterministically injected;
+  entry cancellation and cancellation after actual I/O/native acquisition/retirement
+  prove no canceled publication through the port. This supports cooperative bounded
+  cancellation, not a wall-clock deadline or interruption of a synchronous WIC call.
+- Every Initialize/FrameCount/Frame/Size/PixelFormat/CopyPixels result goes through the
+  same tested call-qualified HRESULT classifier before use. Actual initialization
+  refusal, dimensions/format mismatch and full successful pixel reads are composed
+  proof. Frame-count != 1, successful missing-frame wrappers and later per-call HRESULT
+  failures remain unexecuted native protocol defenses. The fixed PNG decoder consumes
+  validated immutable one-image input, and every acquired wrapper belongs to the same
+  unconditional retirement join. Retain the fail-closed branches and the explicit
+  injection limitation; no redesign or unsafe test setting is justified by a percentage.
+- Read failures use the existing OS classifier and held-resource scope; the new real
+  OS cases complement the already-proved typed refusal, actual metadata change and
+  final publication revalidation. Unexpected defects remain defects, not empty content.
+
+These gap dispositions accept the stated interpreter/reader behavior for the bounded
+trial; they do not discharge security analysis, required mutation/adversarial proof,
+physical input, final design or full feature acceptance. The source-specific action
+review next reuses existing Presentation command/source proofs and examines actual
+bookmark/history navigation gaps. Draft #613 and inactive policy Draft #632 remain
+blocked; no integration, release or completed-task cleanup occurs.
+
+## Source navigation and Application gap disposition — December 8, 12:28 JST
+
+The original Application report does not observe bookmark/history dispatch through
+CompleteSelectionAsync. Presentation's unchanged SelectionSourceConnectionTests and
+SelectionCommandProjectionTests already prove localized command capture, unavailable
+refusal, exact-source lookup and single canonical SelectAll dispatch. Their diff from
+the completed CI input c1e3ca4 is empty; reuse those successes. Their bookmark/history
+cases prove projection and no implicit reads, not navigation, so add the missing
+owning-layer action proof rather than rerunning or duplicating command coverage.
+
+BookmarkSelectionNavigationTests proves left/right dispatch to the exact configured
+path once, unchanged passive pane, no settings writes, rejection of an equal copied
+candidate and no bookmark content preview. A separate real SelectionSession case
+replaces UserSettings with an equal but different immutable snapshot before consumption:
+no candidate escapes, the owner closes, and fresh capture can use the current settings.
+That case tests the selection-owner contract; it does not claim settings-file I/O.
+HistorySelectionNavigationTests proves all three reverse-order visits in an A/B/A
+history retain distinct candidate/chronological identities, each navigates its exact
+path once and cannot preview content. A pane-owner replacement before completion
+rejects the retained visit without another directory read.
+
+The remaining matching gap concerns actual competing subsequences. Five explicit,
+independently counted SelectionRankingSpanTests prove later narrower matches, earliest
+equal-width matches, three-scalar alternatives and prohibition on reusing a prefix
+backwards. Assertions include tier/gap/start/length and exact target identity.
+
+source-navigation-tests-01 passes 7/7, zero skips (12:25:29.244–12:25:35.808 JST,
+6.563 s). ranking-span-tests-01 passes 5/5, zero skips (12:27:25.490–12:27:31.407 JST,
+5.915 s). Their format checks pass in 11.864 s and 12.112 s respectively, retaining
+the known workspace warning. Production, shared fixtures and dependencies are unchanged.
+Exact commands and receipts remain in the existing output; no new percentage is claimed.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~HistorySelectionNavigationTests" --report-trx --report-trx-filename source-navigation-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionRankingSpanTests --report-trx --report-trx-filename ranking-span-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/BookmarkSelectionNavigationTests.cs tests/NeNeCommander.Application.Tests/HistorySelectionNavigationTests.cs --verbosity minimal
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionRankingSpanTests.cs --verbosity minimal
+```
+
+Review of remaining Application locations, including nonbranch lines, groups them
+by the actual invariant:
+
+- RestrictDerivation overrides are compile-time closure members, not runtime actions.
+  Sealed private cases define the source/status unions; unknown-kind defaults remain
+  defensive. SelectionCandidates' nongeneric enumerator delegates to the same owned
+  reference iterator, with no separate storage or mutation. Ordinary public null/range
+  preconditions and copied result rejection have the earlier contract proof.
+- After exact source and pane/settings identity revalidation, immutable captured pane
+  entries, bookmark references and history visit indexes cannot independently change.
+  Their additional availability checks stay fail-closed. Copied/stale candidate refusal,
+  the new settings replacement and pane replacement tests establish the entry boundary;
+  no private indexes or impossible live source are fabricated to execute each defense.
+- Pipeline phase transitions own preparation/query/cursor creation before consumption,
+  complete preparation before ResetCursor, and fill exactly MatchedCandidates before
+  sorting/publication. Null-state, missing-result and unknown-phase throws preserve
+  those invariants. Cold/warm, all limit, cancellation, empty-source, sorting and source
+  retirement proofs are reused from SelectionRankingPipelineTests and
+  SelectionSourcePreparationTests. PreparationSlot's foreign/replacement defenses retain
+  the sole host's cancelled-predecessor/serialized-publication boundary; direct callers
+  must not reinterpret a different preparation as the same retained calculation.
+- Dynamic matching begins only after a complete greedy subsequence and after contiguous
+  matching failed. Therefore its no-start and contiguous-result defenses are not normal
+  paths. During increasing-index traversal an equal span implies a later/equal start,
+  so the earlier-start arm cannot replace an equal-span winner. The explicit new ties
+  and smaller-span cases prove the observable decision; retain the defensive comparison.
+- Preview scalar/extent/policy/content contracts use the earlier 113-case unit and
+  corrected observation measurement, not this navigation run. The exact measured input,
+  original 89.80% failure and later proof remain distinct.
+
+The selected Application responsibilities now have a recorded measured-gap disposition.
+This accepts their behavior evidence, not a new whole-layer score or overall integration.
+The next unmeasured owning boundary is Presentation selection/preview lifecycle and
+its directly changed input/render consumers; select those existing tests for one
+coverage collection. Domain is unchanged. Security-policy approval, CodeQL, required
+mutation/adversarial work, physical input and final design remain unresolved. No new
+full/deep dispatch, merge, release or completed-task cleanup is selected.
+
+The first source-navigation commit attempt is rejected by CS-002 before commit:
+BookmarkSelectionNavigationTests used a boolean mode parameter for left/right data.
+Replace it with the established string side-name fixture pattern; no product or
+assertion changes. source-navigation-tests-02 selects only those two changed cases
+and passes 2/2 (12:29:57.560–12:30:03.822 JST, 6.261 s); the other ten successes are
+unchanged. source-navigation-format-02 passes at 12:30:34 (12.366 s). Original hook
+failure remains in source-navigation-commit-01.log. Exact corrective test command:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~CompleteSelectionWhenBookmarkIsCurrentNavigatesCapturedPaneOnceAsync --report-trx --report-trx-filename source-navigation-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+The separately selected Presentation collection passes 450/450, zero skips at
+12:29:26.634–12:29:38.776 JST (12.138 s). Its executable input remains 840181b;
+the pending Application test additions do not participate in this project's build.
+The existing Read-BranchCoverageReport validates presentation-selection-01.cobertura.xml
+and preserves the complete .integrity.json plus a .scope.json identifying the filter.
+This is filtered evidence and not a whole-layer percentage. Gap review remains pending.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter "FullyQualifiedName~Selection|FullyQualifiedName~Preview|FullyQualifiedName~AsyncWork|FullyQualifiedName~CommanderRender|FullyQualifiedName~Keyboard|FullyQualifiedName~PaneInputOwnership" --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output D:/NeNeCommander/outputs/search-pane-preview-20261208/coverage/presentation-selection-01.cobertura.xml --report-trx --report-trx-filename coverage-presentation-selection-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+## Presentation gap review and selected mutation diagnostic — December 8, 12:35 JST
+
+The 450-case collection leaves four observable ownership cases without direct proof.
+SelectionPublicationBoundaryTests now proves label-factory and per-label exceptions
+close the attempted source, preserve the exact exception, permit a fresh opening and
+start no preview/launch. It proves a foreign synchronization context is refused before
+work, and a false publication retires once without fault while its lane accepts the
+next request. publication-boundary-tests-01 stops before tests at IDE0046 (2.439 s);
+rewrite only the new fixture's condition as the required conditional expression.
+Run 02 passes 4/4, zero skips (12:33:38.702–12:33:43.980 JST, 5.277 s). Format 01
+passes (12.011 s), with the known workspace warning. No product/shared helper changed.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~SelectionPublicationBoundaryTests --report-trx --report-trx-filename publication-boundary-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPublicationBoundaryTests.cs --verbosity minimal
+```
+
+Other measured gaps are reviewed without rerunning unrelated consumers:
+
+- The filtered collection omits CommandEntryPresentationTests; its source/tests and
+  CommandEntryPresenter/Presentation are unchanged from the completed c1e3ca4 CI input.
+  Reuse that result for button count/labels/ordinary-input projection. The selection
+  keyboard tests and the earlier four corrected keyboard/architecture cases cover
+  the changed F3/F4 contexts; unrelated key-repeat/context alternatives are not new gaps.
+- Preview/query/source presenters cover every admitted translated status in three
+  locales. Remaining switch defaults are excluded by closed Application/Presentation
+  case types and producer validation; the report shows the actual throwing lines.
+  Projection Name/Detail use those four candidate types; non-command SearchText is
+  exactly Name, already checked for visible names, bookmark categories and history paths.
+  A command needs the captured command projection; foreign-command rejection has the
+  existing CommandProjection proof. No unknown subclass or impossible state is invented.
+- View state owns its captured source. Application admission ensures the captured pane
+  is listed, and immutable snapshots preserve that fact for InitialSelection. Empty
+  results keep Selected absent; Move's empty branch returns without effect. Existing
+  bounds/query-change/copy/owner tests establish selection authority; right/left choice
+  directly reads the source's corresponding immutable snapshot, not the active OS focus.
+- SelectionPreviewPublication is created/owned before preparation, owned by one lane
+  before Attach, and retired only after that lane clears Published. Its double-own and
+  double-dispose throws are guards on this sole path. Existing real-host image tests
+  prove cancellation during preparation, reentrant retirement from Attach, live-pixel
+  transfer and release on faults. The new false-publication case resolves the ordinary
+  rejected-publication branch; direct calls on already-retired owners are not product
+  flows. Ranking publication has the same lane ownership plus Application's exact query.
+- Host rechecks after label/retirement/render callbacks retain their reentrancy purpose;
+  Stop and source-replacement witnesses, current/stale query tests, cancelled action
+  drain and ordinary callback tests remain reusable. Retaining those checks is required,
+  including the pending CodeQL locations; no coverage result individually disposes them.
+  Lane creation uses a fresh AsyncWorkOwner and installs its pump immediately, so the
+  initial TryStart rejection and absent preview after EnsurePreview are structural
+  defenses. Unknown work completion is excluded by the closed completion types.
+- SelectionWorkFaults.Capture invokes an Action through a Task.CompletedTask wrapper;
+  its not-completed guard cannot be reached by a conforming synchronous callback.
+  Exact cancellation/producer/retirement/multiple-fault identities and joined completion
+  already have controlled-scheduler proof. The added context test proves rejection
+  at the outer serialized boundary; no timing-based race is introduced.
+
+This resolves the selected Presentation coverage gaps as bounded behavior evidence.
+It does not prove physical keyboard/IME, all native UI environments or final design,
+change security acceptance, or claim whole-layer coverage/mutation success.
+
+The next assertion-strength unit is a focused Infrastructure Preview mutation
+**diagnostic**: the new untrusted text/PNG admission, byte/resource limits and native
+ownership require checking whether relevant condition changes are detected. Select
+only Preview production files and Preview tests. Keep the canonical Complete/vstest
+configuration, no baseline/exclusion and Infrastructure break-at 90. The installed
+pinned tool's own help confirms --mutate and --test-case-filter. This diagnostic does
+not produce or substitute for a whole-layer score, and no Domain/destructive suites
+or already successful full-gate fixtures are selected. Stop after the actual report
+and relevant survivor review; record unrelated/equivalent survivors without suppressing
+or manipulating the score. An unexecuted required acceptance tier remains pending.
+
+```powershell
+# Working directory: tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/Preview/*.cs" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-01 --skip-version-check
+```
+
+The focused mutation run reached 698 selected mutants after initial coverage at
+12:37:32 JST. The original log also retains its 44 NoCoverage cases, compilation
+errors and unchanged built-in/mutate-scope filtering. This is not a completed score;
+no current completion count or ETA is exposed by its configured console reporter.
+Infrastructure test/binary inputs stay untouched until the tool restores them.
+
+Select the required three consecutive adversarial executions for the changed
+Application selection/preview responsibilities and Presentation selection/preview,
+input and work-owner boundaries. Those six units use their existing built binaries;
+no Infrastructure project is referenced or rebuilt by them. Their relevant inputs
+are fixed at f6c5f69. This repetition is the selected security requirement, not a retry
+of a failed run. The three Infrastructure Preview repeats follow only after mutation
+has finished and restored its binary. Keep all nine units distinct and stop on a real
+failure; do not rerun unrelated destructive/provider suites or synthesize a full deep
+review result from these scoped records.
+
+## Mutation findings and boundary assertions — December 8, 12:50 JST
+
+The first Preview-only diagnostic completes at 12:39:56.825 JST after 187.430 s,
+exit 2 and score 78.84%, below the unchanged Infrastructure break-at 90. Its raw
+report records 577 killed, eight timeout, 113 survived, 44 no-coverage, 95 compiler
+rejections and 110 tool-ignored mutations in the selected files. These are the
+tool's distinct statuses, not a whole-layer acceptance score. No timeout is
+presented as an individually observed behavioral assertion. Keep the original
+failed log/report; no threshold, source/test exclusion or baseline changes.
+
+Survivor review identifies concrete missing input examples in the canonical
+interpreter: short nonsignature text, space, conversion-block continuation,
+two-line counting, exact PNG limits and metadata endpoints, and red-first native
+pixel formats. Add 31 meaningful cases in four new test classes and the existing
+PreviewNativePixelConversionTests. They assert exact text/encoding/termination,
+whole-input rejection after a display cap, precise PNG classification/shape and
+independently generated RGBA bytes. The short-text cases also forbid every native
+image acquisition callback. No production source, shared fixture, dependency or
+policy changes.
+
+preview-mutation-gaps-tests-01 passes 20/20, zero skips at
+12:47:45.977–12:48:01.310 JST (15.331 s); run 02 passes the other 11/11 at
+12:49:05.436–12:49:17.250 JST (11.812 s). The first targeted format verification
+fails only the new LF line endings (11.516 s); its original diagnostics remain.
+Normalize those endings after the running mutation restores its inputs, then
+recheck formatting without repeating unchanged successful behavioral tests.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewContentClassificationTests|FullyQualifiedName~PreviewTextChunkBoundaryTests|FullyQualifiedName~PreviewPngLimitBoundaryTests" --report-trx --report-trx-filename preview-mutation-gaps-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewPngMetadataBoundaryTests|FullyQualifiedName~CompleteWhenNativePixelsAreRedFirstReturnsExactRgba" --report-trx --report-trx-filename preview-mutation-gaps-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewContentClassificationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewTextChunkBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngLimitBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngMetadataBoundaryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewNativePixelConversionTests.cs --verbosity minimal
+```
+
+A second diagnostic uses the identical Preview-only command above with output
+mutation-preview-02 and the 31 added cases. Its decision is whether these concrete
+incorrect behaviors are now detected, not whether arbitrary additional tests can
+raise a percentage. Compare actual mutant status/locations, retain residual gaps
+and stop this diagnostic after that review. It does not replace a required whole-
+layer mutation result or resolve overall integration acceptance.
+
+The six selected adversarial units completed successfully: 76 Application cases
+and 39 Presentation cases, each three consecutive times, zero failures/skips.
+Original start/end/elapsed/commands are in adversarial-application-01/02/03 and
+adversarial-presentation-01/02/03 JSON/log/TRX. Infrastructure's three Preview
+repeats remain pending while the mutation tool owns its test binary.
+
+The independent dependency observation originally exits 1 because the Domain.Tests
+assets file is absent. It reports no vulnerable direct/transitive packages for
+the other nine projects, but the original whole-solution command is not a success.
+A locked restore of Domain.Tests (1.577 s) followed by that project's separate
+audit (1.119 s) succeeds with no reported vulnerabilities. The package/lock inputs
+are unchanged; no Domain product tests or unrelated feature suites are run.
+
+```powershell
+dotnet package list --project NeNeCommander.slnx --vulnerable --include-transitive --format json --output-version 1 --no-restore
+dotnet restore tests/NeNeCommander.Domain.Tests/NeNeCommander.Domain.Tests.csproj --locked-mode
+dotnet package list --project tests/NeNeCommander.Domain.Tests/NeNeCommander.Domain.Tests.csproj --vulnerable --include-transitive --format json --output-version 1 --no-restore
+```
+
+The current GitHub readback retains both feature #613 and inactive policy #632 as
+Draft with Integration acceptance blocked. Pending CodeQL policy adoption still
+requires hide's specific approval; no rejected adoption action is retried. No
+merge, release, shared-desktop injection or completed-task cleanup occurs here.
+
+The second diagnostic completes at 12:53:05.882 JST (183.704 s), exit 2 and
+83.29%. Selected-file statuses are 611 killed, seven timeout, 82 survived,
+42 no-coverage, 95 compiler rejections and 110 tool-ignored. Of the earlier
+undetected mutations, 32 survived and one no-coverage now become killed. One
+previous timeout becomes killed; one other no-coverage becomes survived. Actual
+production source/mutant identities are unchanged. The added assertions detect
+short-text misclassification, wrong RGB format/order, metadata boundary errors,
+chroma parity, zero/extents/byte caps, chunk-tail truncation, line counting and
+space rejection. This is concrete assertion improvement, still below 90 and not
+an accepted mutation tier. The original and follow-up reports remain separate.
+
+Residual review distinguishes ordinary input gaps from defenses and equivalent
+changes. Unsigned CRC right shifts remain identical; checked native dimensions
+are bounded by the validated shape; unsupported Stream write/seek members are
+not called by the sole decompressor. Encoder emit-preamble choices do not change
+GetDecoder behavior. Empty HashSet initialization versus a default element does
+not add an admitted PNG chunk type. These observations do not alter or dismiss
+mutant statuses. Other cancellation/late native-publication and exact native
+input-cap locations still need direct assessment. They remain pending, not a
+blanket equivalent classification or percentage exemption. Stop the broad
+Preview diagnostic here; select any further proof from those concrete boundaries.
+
+CRLF normalization and the missing method-separation blank line produce successful
+preview-mutation-gaps-format-02 at 12:53:50.553 JST (11.614 s), retaining the known
+workspace warning. No test semantics change, so the successful 31 cases are reused.
+After Stryker restores its binaries, adversarial-infrastructure-01/02/03 each pass
+221/221, zero skips. Their durations are 7.915, 3.273 and 3.276 s, ending
+12:54:23.693, 12:54:26.985 and 12:54:30.278 JST. All nine selected repeated units
+are complete. The final Infrastructure source input is f6c5f69 plus the recorded
+31 test-only cases; only whitespace changes after its successful build.
+
+```powershell
+# Three consecutive iterations, with matching 01/02/03 output names.
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-build --no-restore -- --filter "TestCategory=Adversarial&FullyQualifiedName~Preview" --report-trx --report-trx-filename adversarial-infrastructure-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+Final diff review finds only the five named test files and this task record;
+the owning test methods remain bounded, assertions use public/internal contracts,
+and no private state is fabricated. A discovery read for a guessed
+eng/verify-mutation.ps1 path fails because no such entry exists; the actual canonical
+entry remains eng/deep-review.ps1. This read failure executes no gate. All
+integration/native/design/security limits above remain unchanged.
+
+## Cancellation admission and exact native byte cap — December 8, 13:00 JST
+
+Continue from published f2be692. Residual mutation review identifies three actual
+entry-boundary gaps: cancellation before partial-PNG classification, cancellation
+before root/provider shortcuts, and PNG equality at the native decoder's input cap.
+The invariant is that cancelled admission returns cancellation without image/read
+acquisition, and an exactly fitting valid file reaches EOF and the one native
+decoder with unchanged pixels. PreviewContentDecoder, WindowsContentPreviewPort
+and WindowsPreviewImageDecoder remain the sole owners; no product changes.
+
+PreviewCancellationAdmissionTests adds two partial/full-signature ByteCap cases
+and three syntax-only root/provider cases, with payload/native callbacks forbidden.
+PreviewPngLimitBoundaryTests adds actual test-owned RGB and RGBA files exactly at
+the byte cap through WindowsContentPreviewPort. It proves exact pixels, EOF,
+admitted/observed byte equality and retirement of all three native wrappers.
+preview-admission-tests-01 passes 7/7 (12:58:52.693–12:59:03.673 JST, 10.980 s).
+Targeted format 01 passes (15.629 s) with the known workspace warning. Existing
+successful bodies, fixtures and production inputs are unchanged and reusable.
+
+Select one narrower assertion-strength diagnostic at only the three reported
+admission spans. The installed pinned tool's help confirms array glob patterns
+and span selection. Keep Complete/vstest and break-at 90; no baseline or gate
+configuration changes. Its result only answers whether the three prior incorrect
+entry decisions are now detected, not a whole-Preview/layer mutation claim. The
+same Preview tests run for meaningful positive and refusal consumers. New-case
+adversarial repetition follows binary restoration; the completed nine units above
+are not replayed. Two read-only discovery commands used an invalid Windows glob
+and a wrong relative security-policy path; both fail before any mutation/validation
+and are corrected by rg --files and the existing canonical config.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter "FullyQualifiedName~PreviewCancellationAdmissionTests|FullyQualifiedName~ReadAsyncWhenPngExactlyFitsInputCapRetainsImageAsync" --report-trx --report-trx-filename preview-admission-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewCancellationAdmissionTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngLimitBoundaryTests.cs --verbosity minimal
+# From tests/NeNeCommander.Infrastructure.Windows.Tests:
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "['**/PreviewContentDecoder.cs{19..23}','**/WindowsContentPreviewPort.cs{37..37}','**/WindowsPreviewImageDecoder.cs{22..25}']" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-admission-01 --skip-version-check
+```
+
+The first restricted diagnostic tests zero mutants and cannot calculate a score,
+although it exits 0 after 54.092 s. It is invalid evidence, not a successful
+mutation unit. The CLI help's example was incorrectly treated as a command-line
+array and its spans as line numbers. The [official configuration reference](https://stryker-mutator.io/docs/stryker-net/configuration/)
+clarifies repeated --mutate arguments and character indices. Run 02 computes exact
+source-character spans from the three existing statements and records both source
+text and patterns in mutation-preview-admission-scope-02.json; no product change.
+
+Run 02 completes at 13:03:31.689 JST (55.747 s), exit 0: ten killed and one survived,
+90.91% for only those admission spans. Prior survivors 4512, 5206 and 5301 are now
+killed. The remaining 5210 changes ConfigureAwait(false) to true; these current
+worker/null-context observations do not distinguish that scheduler change. Retain
+its survived status and the production ConfigureAwait contract. No whole-Preview
+or whole-layer score is inferred, and the earlier 83.29% failure remains unchanged.
+The exact corrected command and selected character bounds are in the run receipt.
+
+The three new-case adversarial units each pass 7/7 with no skips; original commands,
+start/end/durations and results remain in adversarial-preview-admission-01/02/03.
+They execute only the added cases after restored binaries, so the prior successful
+76/39/221-case repeated units remain reused. No broader retry or CI dispatch occurs.
+A read-only ADR glob attempt also fails on Windows path syntax; rg --files then
+locates the exact ADR-0097/0098 owners. This does not change the validation outcome.
+
+## Native refusal and cancellation proof boundary — December 8, 13:14 JST
+
+The remaining CopyPixels/native-stage mutants represent an observable risk: a
+qualified native refusal must not publish an image and cancellation checkpoints
+must stop further calls while retiring every acquired wrapper once. Existing
+normalizer tests prove HRESULT classification; initial-acquisition tests prove
+cleanup, but they do not observe each later native call's refused response.
+
+The first test-only decorating attempt cannot compile: SYSLIB1097 requires
+GeneratedComClass for managed implementations of the generated COM interfaces.
+The rejected four source files are preserved under native-call-witness-rejected;
+no compiler suppression, unsafe setting, generated COM server or project change is
+adopted. preview-native-call-tests-01 fails before execution (5.944 s).
+
+A second attempt uses the already permitted native-stream substitution boundary.
+Its first build fails CS0029 because Assert.IsNotNull returns void (6.331 s); the
+corrected test executes actual Initialize, GetFrameCount, GetFrame, GetSize,
+GetPixelFormat and CopyPixels. Both a one-byte-short decompressed PNG payload and
+an invalid four-zero-byte zlib payload return successful CopyPixels on this host.
+The expected-refusal assertion therefore fails in runs 02/03 (9.857/9.279 s).
+These are failed fault-injection fixtures, not observed product failures or passes.
+Both source variants and original logs/TRX remain. They demonstrate why native
+acceptance cannot replace the existing strict managed prevalidation. Do not keep
+searching arbitrary corrupt payloads or require all Windows versions to exhibit
+this permissive behavior. The unaccepted test leaves the product test project.
+
+Extend the existing WindowsPreviewNativeApi, not the COM interfaces: it already
+owns injectable acquisition/retirement, and will also own call-qualified result
+observation. Its sole normal composition keeps WindowsPreviewNativeResult.Observe
+unchanged. Move all seven image-owner observations through this one boundary and
+atomically supply the same classifier at existing test composition sites. No
+second decoder, duplicate classification table, public contract, native ABI,
+unsafe allowance, dependency or suppression is added. The new controlled proof
+uses actual native calls/unique wrappers and injects only the observed result or
+cancellation at the declared boundary. A normal control must retain exact pixels.
+
+Select build plus all directly consuming Preview tests once, new native boundary
+cases and their three adversarial repetitions, a scoped assertion diagnostic for
+the changed native-result path, and targeted format/diff/conformance. Reuse
+unchanged Application/Presentation, strict text/PNG parser and earlier UI geometry
+proof by their actual contracts; this internal adapter extension cannot change
+those semantics. It does invalidate the changed native result-path proof, which
+will be replaced explicitly. Feature/CodeQL/native-input/design acceptance remains
+blocked independently; this work changes no security policy or integration rule.
+
+The adopted result seam adds one readonly classifier delegate to the existing
+native API constructor (four parameters total). Its Native composition and all
+15 existing test constructor sites use the unchanged
+WindowsPreviewNativeResult.Observe; the seven image-owner calls now reach it
+through that API. The controlled probe uses real native calls and real unique
+COM wrappers, records each call, then supplies a known HRESULT to the same
+classifier or triggers the explicitly owned cancellation/exception. The normal
+control asserts all seven calls and exact independently generated RGBA pixels.
+No managed COM implementation, new unsafe setting or test-only production branch
+is required.
+
+preview-native-call-tests-02 builds successfully, then all 14 cases fail in the
+new test's post-release type inquiry: Generated COM wrappers reject interface
+queries after FinalRelease with ObjectDisposedException. This is a probe error.
+Record stream/decoder identity on acquisition and frame identity before release,
+then assert exact references/order afterwards, as the existing ownership probe
+does. Production is unchanged by this correction. Run 03 passes 14/14, zero skips
+at 13:18:39.116–13:18:48.370 JST (9.253 s). It covers the normal control, six payload
+refusals, five established cancellation checkpoints and two original unexpected
+callback-cancellation exceptions, with no later calls and exact one-time cleanup.
+The API does not promise cancellation inside a synchronous native call or between
+every metadata query.
+
+preview-native-consumers-tests-01 selects the actual result-path/default-composition
+and constructor/helper consumers: existing real RGB/RGBA/filter/metadata images,
+acquisition/response mismatch, publication refusal, changed-file rejection,
+exact input cap, original native failures, and the affected refusal compositions.
+It passes 99/99, zero skips at 13:19:42.693–13:19:48.107 JST (5.411 s). Pure text
+conversion/ranking/render suites whose contracts do not consume the result seam
+are reused. New-case successes are not replayed in this consumer filter.
+preview-native-result-format-01 passes (17.462 s), retaining the known workspace
+warning. Source review finds all seven calls use the same API owner and no
+production caller can select a different classifier from the Native composition.
+
+A read-only independent review is requested only for the concrete trust-boundary
+question: whether this extension weakens native-result classification/ownership
+or overstates the new tests. No reviewer edits or runs tests. While the test binary
+is owned by the tool, collect one diagnostic of only WindowsPreviewImageRead and
+WindowsPreviewNativeApi using existing Preview tests and the unchanged 90 threshold.
+Stop after assessing actual native refusal/cancellation mutations and remaining
+uncovered defenses; do not convert this scoped result into full-layer acceptance.
+
+```powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter FullyQualifiedName~WindowsPreviewNativeCallBoundaryTests --report-trx --report-trx-filename preview-native-call-tests-02.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Run 03 adds BuildProjectReferences=false, reusing the unchanged successful product build.
+# The exact 99-case filter and changed formatting inputs are retained in matching receipts.
+# From tests/NeNeCommander.Infrastructure.Windows.Tests:
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/Preview/WindowsPreviewImageRead.cs" --mutate "**/Preview/WindowsPreviewNativeApi.cs" --test-case-filter FullyQualifiedName~Preview --break-at 90 --output D:/NeNeCommander/outputs/search-pane-preview-20261208/mutation-preview-native-result-01 --skip-version-check
+```
+
+## Native result review and retirement proof — December 8, 13:30 JST
+
+The independent read-only review of 0198428 plus the native-result delta found no
+unresolved product-correctness issue at 13:23:55 JST. All seven call kinds, HRESULT
+arguments and decision order remain intact; acquired decoder/frame ownership
+precedes observation. Existing exception/cancellation precedence and retirement
+remain intact. The reviewer explicitly limits the 14 cases to controlled result
+observation after successful real native calls: these are not WIC-produced failed
+HRESULT observations. Subsequent edits below add only tests, leaving that reviewed
+production delta unchanged.
+
+mutation-preview-native-result-01 completed at 13:21:56.409 JST, after 79.885 s,
+exit 2: 65 killed, 15 survived, five no-coverage and 12 compile-error mutants;
+76.47% is below 90. The raw failed diagnostic remains a failure. The result-path
+refusal predicates and the established post-call cancellation decisions are
+killed. Remaining locations are reviewed by responsibility, not excluded:
+
+- The two SuppressThrowing awaits and seven ConfigureAwait changes do not differ
+  under this owner's synchronous native callbacks and immediately completed or
+  faulted tasks. No asynchronous native operation or incomplete release task is
+  admitted. Keep the joins and affinity contract; these survivors remain counted.
+- Removing disposal of a completed image before propagating a retirement failure
+  does not publish that image. Its lease owns only a private managed byte array,
+  with no pool/native handle; after the throw neither lease nor backing storage
+  escapes. Retain explicit prompt disposal. Existing failure-identity/aggregation
+  tests prove propagation and native cleanup, not observation of this private array.
+- Removing checked expressions cannot overflow after immutable shape admission:
+  positive dimensions and pixels no greater than Int32.MaxValue / 4 precede exact
+  native width/height equality. PixelBytes is only 3 or 4. Keep checked defenses.
+- The null-outcome guard follows a closed typed result or a rethrown fault, and the
+  null-frame defense depends on a broken successful WIC out-result. A valid admitted
+  PNG yields one frame. These defensive branches remain; the current result seam
+  does not inject arbitrary frame metadata or null successful out-parameters.
+  No fabricated private state, managed COM server or alternate ABI is introduced.
+- Aggregate diagnostic wording is not asserted; original exception objects/order
+  are. Initial cancellation and actual FinalRelease were meaningful missing
+  observations and receive the three tests below.
+
+adversarial-native-result-01 fails 14/14 with MissingMethodException for the added
+four-argument native API constructor after the mutation tool's restoration. It is
+an execution-DLL inconsistency, not successful adversarial proof. A normal targeted
+Rebuild regenerates the owning test project and dependencies (native-result-binary-
+restore-01, 12.720 s, zero warnings/errors). The same 14 cases then pass three
+consecutive times with no skips in adversarial-native-result-restored-01/02/03.
+The previous 99 successful consuming cases are not replayed: source and assertions
+are unchanged, and their successful pre-mutation normal build remains identified.
+
+WindowsPreviewNativeRetirementTests adds three concrete observations: exact native
+wrapper retirement, foreign-object rejection, and an already-cancelled valid image
+request at the image-owner entry. The first probe uses an ordinary interface type
+check after release; it fails 1/3 because that check does not revisit the wrapper's
+runtime query. Preserve native-retirement-probe-01.cs and the original failed TRX.
+The correction uses the public IDynamicInterfaceCastable query directly, proving
+it succeeds before Native.Release and throws ObjectDisposedException afterwards.
+Microsoft's [ComObject implementation](https://raw.githubusercontent.com/dotnet/runtime/v10.0.0/src/libraries/System.Runtime.InteropServices/src/System/Runtime/InteropServices/Marshalling/ComObject.cs)
+identifies that query's released-state guard. Direct idempotent FinalRelease in the
+test's finally protects cleanup even if the tested production release is mutated.
+There is no reflection, unsafe code or private state inspection. The corrected
+single case passes in preview-native-retirement-tests-02 (8.853 s), and all three
+cases pass three consecutive times in adversarial-native-retirement-01/02/03.
+
+The initial repetition wrapper fails parameter binding before starting any test;
+passing dotnet arguments as the existing recorder's array fixes it. The first
+new-file formatting check fails mixed line endings. CRLF normalization alone
+corrects preview-native-retirement-format-02 (15.617 s, exit 0, known design-time
+workspace-load warning). Earlier production/test formatting remains unchanged.
+Read-only discovery also included an unsupported Windows wildcard and a guessed
+lease filename; exact rg --glob/--files corrected them without modifying product.
+
+The only selected follow-up assertion diagnostic targets the initial cancellation
+statement and ReleaseNative, with the new three cases. Its exact character spans,
+source text and command are in mutation-native-retirement-scope-01.json and the
+matching run receipt. It does not replace the failed 76.47% file diagnostic or
+83.29% Preview diagnostic, create a combined score, or establish whole-layer
+mutation acceptance. No full/deep CI or unrelated suite is repeated.
+
+Exact execution commands, start/end, duration and results remain in the named JSON
+receipts and logs/TRX under the existing task output. The additional commands are:
+
+```powershell
+dotnet build tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -t:Rebuild -nr:false
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -p:BuildProjectReferences=false -- --filter FullyQualifiedName~WindowsPreviewNativeRetirementTests --report-trx --report-trx-filename preview-native-retirement-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Corrected failed case only: filter FullyQualifiedName~NativeReleaseRetiresTheGeneratedWrapper.
+# Consecutive adversarial units use --no-build --no-restore and each exact class filter.
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPreviewNativeRetirementTests.cs --verbosity minimal
+```
+
+The native-result unit remains on Draft #613. The proposed CodeQL policy in Draft
+#632 remains inactive and awaits the already-requested explicit approval after
+automatic approval review rejected adoption. Existing security rules, pending
+native keyboard/IME and Canvas/design acceptance, failed diagnostics and overall
+feature integration blockers remain unchanged. Retain unfinished work/evidence;
+no completed-task cleanup is due.
+
+mutation-native-retirement-01 finishes at 13:31:25.939 JST in 55.920 s, exit 0:
+four killed, zero survivors/no-coverage among the selected executable mutants,
+100% only for the two stated spans. This includes prior initial-cancellation
+no-coverage 5365 and FinalRelease-removal survivor 5427; 12 compiler-rejected
+mutants remain reported and are not successful executions. The normal target
+Rebuild after this diagnostic (native-result-binary-restore-02) succeeds with zero
+warnings/errors; successful unchanged test iterations are retained without replay.
+The bounded native-result change and its evidence are ready to save on the Draft;
+this is not whole-feature integration acceptance.
+
+## Current-tree CodeQL and API readback — December 8, 14:15 JST
+
+The selected remaining unit reanalyzes the current search/preview candidate with
+CI's CodeQL 2.27.6 and the unchanged security-and-quality suite. Both runs inspect
+the actual clean worktree at 23ff655, all 1,881 owned C# files, using build-mode none
+and the sole canonical obj exclusion. No source allowlist, Git archive, query
+change, alert suppression or full/deep workflow is introduced. The official tool
+bundle/version/download receipt and SHA check remain in codeql-tool-download-01
+and codeql-version-01. Database, tool and temporary output stay under this task's
+D-drive output. Product source, project files and dependency locks do not change.
+
+Run 01 finishes extraction in 448.926 s and produces 164 rules / eight findings,
+but its model lacks 62 types and five namespaces, including the SDK Roslyn
+references used by repository tools. The original SARIF records 401 compilation
+notifications, three cs/extraction-error notifications and 39 affected-file
+extraction diagnostics. Preserve this incomplete-reference result; it is not the
+accepted comparison. Its additional RecursionGraph coalesce finding is not treated
+as a product defect or corrected by rewriting that unchanged source.
+
+Run 02 exposes the two already-pinned SDK Roslyn assemblies to buildless discovery
+under the ignored artifacts/codeql-existing-references directory. Their actual SDK
+paths, assembly versions and hashes are in codeql-sdk-references-02.json. This does
+not add a project dependency or change the canonical source/query configuration.
+Extraction takes 1,014.724 s; query evaluation/export takes 171.559 s. Both exit 0,
+with the same 1,881 expected/extracted source files and 164 reporting rules. The
+final source/head/path-set check confirms the candidate stayed unchanged throughout.
+
+The additional missing-Roslyn model errors and RecursionGraph finding disappear.
+Eight unresolved types still remain. The raw SARIF retains 121 compilation notices
+(eng 10, src 74, tests 37), 20 affected-file extraction diagnostics and 317 extraction
+messages; it has no cs/extraction-error notification. These include the buildless
+view's missing generated native implementations and XAML symbols, and whole-tree
+entry-point/type-resolution limitations. Normal compiler/native proof is separate.
+Automatic buildless package fallback is a query-model heuristic, not proof that
+its chosen metadata matches every pinned product dependency. Do not call the model
+fully resolved or infer security acceptance from CLI/query completion.
+
+The seven current findings correspond to prior alerts 162/163/166/168/169/170/171.
+Source corrections for 161/165/167 no longer produce findings. Alert 164 is also
+absent, but its stopped guard remains: this is an observed analysis difference,
+not another behavior fix or evidence that the guard can be removed. Existing
+exact-location reentry and ownership proof remains relevant. codeql-review-02.json
+retains each current location, compilation diagnosis and bounded interpretation;
+codeql-review-01.json and both unmodified SARIF originals remain alongside it.
+
+The first upload request is rejected by automatic approval before execution: the
+review considered destination verification and confidential egress authorization
+insufficient. Additional read-only checks establish the exact destination as the
+existing public hideyukiMORI/NeNeCommander repository, the published head as 23ff655,
+and all 1,881 SARIF artifacts as exactly its tracked C# paths, with no foreign
+artifact path or inline artifact contents. The same posting action is then accepted
+under standing publication authorization; no different route, sanitized finding
+set, new destination or broadened permission is used. The preflight and upload
+receipts retain this distinction. This resolves only the upload rejection, not the
+separate pending security-policy adoption in Draft #632.
+
+GitHub processes the unmodified compressed SARIF successfully. Analysis 2341332225
+is bound to refs/heads/docs/536-search-design and full head
+23ff655542e822a59ec9b6d85be38ec4714ef880, category /language:csharp, analysis_key
+(default), with 164 rules / seven results and empty API error/warning fields.
+The all-page branch readback confirms seven open alerts. GitHub marks 161/164/165/167
+fixed at 14:14:08 JST without dismissal; preserve the interpretation of unchanged
+164 above. The earlier CI analysis used a different analysis_key. Its original
+11-result report and failed deep-review outcome are retained; neither is rewritten
+as a successful run. API processing success does not erase local model diagnostics.
+
+Exact commands, start/end/durations and raw outputs remain in codeql-create-01/02,
+codeql-analyze-01/02, codeql-complete-01/02 and codeql-upload/readback receipts:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlCurrent.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlCurrentWithSdk.ps1
+gh api --method POST repos/hideyukiMORI/NeNeCommander/code-scanning/sarifs --input D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-upload-payload-02.json
+# Read the returned SARIF processing status, then its analyses_url and every page of
+# code-scanning/alerts for refs/heads/docs/536-search-design, both open and all states.
+```
+
+No product suite, coverage, mutation, full/deep CI or release is repeated for this
+analysis/evidence update. Existing selected successful proof is reused by unchanged
+inputs. Seven raw findings and their required constitutional disposition still
+block integration under current rules. Draft #632's proposed policy remains
+inactive pending the existing explicit approval request. Whole-feature mutation,
+isolated physical keyboard/IME, Canvas visual/design acceptance and the original
+native text-transition timing observation remain separate unfinished boundaries.
+Retain the unfinished worktrees/output; no completed-task cleanup is due.
+## Original-Task native transition diagnosis — December 8, 14:23 JST
+
+Read-only review of the unresolved text03 observation identifies two limits in its
+diagnostics: ProbeIdle observes only the ordinary-pane work owner, not completed
+selection/preview work, and later text04/05 introduced an async reader wrapper while
+adding trace output. Their success does not establish the original timeout's cause.
+No product defect is inferred from either difference alone.
+
+One bounded diagnostic preserves the original directly returned read Task and adds
+observations of that exact Task's status, preview outcome/failure, selected row and
+native image attachment. It uses the saved historical product baseline, not current
+feature acceptance: all 17 App/resource/inward-DLL bindings match the original final
+text record before copying to native-transition-diagnostic-source. Only its two
+probe files change. The earlier source/build/result artifacts are left intact. The
+workload keeps the original F4 long-text/scroll/render/close and F3 text/scroll/render
+prelude, then PNG selection and return to text. Previously successful scroll assertions
+are not replayed as a new suite. No formatter, other build or load generator overlaps.
+
+The plan names the decision and stops after one run, retaining the existing 12-second
+condition watchdog and 45-second external timeout. Restore succeeds in 1.278 s;
+build succeeds in 25.377 s with zero warnings/errors. At 14:22:21.995–14:22:25.979 JST,
+the diagnostic passes 12/12 conditions and exits 0 (3.984 s). All four original read
+Tasks complete; the observed preview reaches image with a connected native source,
+then text with that source removed, and normal cancellation/Stop finishes with no
+worker defects. No keyboard/mouse injection or user-owned trial process is involved.
+
+The direct-return path can therefore complete this sequence in the observed run.
+The original timeout is not reproduced or explained, and remains unresolved for
+whole-feature acceptance. This is not a replacement pass, a causal comparison of
+wrappers, a load experiment or a latency guarantee. Do not keep replaying it merely
+to accumulate successes. No production correction is justified by this observation.
+
+transition-diagnostic-plan-01.json preserves the decision, input correspondence,
+workload and stopping condition. transition-diagnostic-restore/build/run-01 and
+transition-diagnostic-result-01.json plus its trace preserve exact commands, times
+and facts. The native command is:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-TransitionDiagnostic.ps1 -Label 01
+```
+
+The existing recorder runs dotnet restore --locked-mode and dotnet build -c Release
+--no-restore for native-transition-diagnostic-source/App/NeNeCommander.App.csproj,
+with EvidenceOutput set to native-transition-diagnostic-build; their JSON receipts
+retain the full argument arrays. No product source, normative rule or integration
+acceptance changes. Retain this diagnostic with the unfinished #536 evidence.
+## Selection admission assertion diagnostic — December 8, 14:28 JST
+
+After preserving the unresolved native timing boundary, select the remaining
+assertion-strength question for SelectionSession's single admission state owner:
+exact query/result/source receipts, qualified submission, cancellation and stop,
+including the original palette/context consumers migrated into this owner. Existing
+behavior/coverage proofs are retained; no mutation result for this owner is claimed.
+
+One Complete/VSTest diagnostic mutates only Sessions/SelectionSession.cs and uses
+its directly consuming selection, palette, source-navigation and admission tests.
+The unchanged Application threshold is 95. mutation-selection-admission-plan-01.json
+records the sixteen named test classes and exact argument array. Stop after the
+selected report and relevant survivor assessment; equivalent/structural mutants
+stay counted, and a focused score never becomes whole-layer acceptance. No unrelated
+transfer/provider, Domain mutation or full/deep workflow is selected.
+The initial diagnostic completes at 14:29:16.934 JST (49.862 s), exit 2: 79 killed,
+16 survived and one no-coverage, score 82.29% against 95. The file also retains 25
+compiler-rejected and 32 tool-ignored mutants. This is an actual failed scoped run.
+Its filter was selected too broadly by class name: SelectionSessionTests and
+PaneSelectionSessionTests concern ordinary pane marks, and ranking/preparation
+classes do not establish this admission owner's assertions. Conversely, the actual
+palette catalog/dispatch tests were omitted. Their original successful behavior
+proof exists. Correct this selection error before claiming missing product proof;
+retain the full original filter and result rather than relabelling that run.
+
+SelectionAdmissionAuthorityTests adds six focused ADV-014 cases: refusal when
+another input scope owns precedence or a picker already exists; cancellation after
+pane authority changes without obsolete focus; exact result reference after a
+same-query republication; current-query/result/candidate preview authority with a
+positive control and initially empty query; and cancelled action completion after
+pane change without restoring obsolete focus. All states/results arise through
+existing owners/publication APIs; no private state or unknown case is fabricated.
+The initial seven-case file passes 7/7 (5.584 s) after a normal Rebuild (7.710 s,
+zero warnings/errors). Review removes its redundant stale-submission case because
+that branch already has detection evidence; the saved original seven-case source
+and original result remain distinct. Six unchanged new cases remain in the commit.
+
+The follow-up selects the original 17 undetected mutants' ten merged character
+spans and exactly these six cases plus three existing palette cancel/catalog/
+dispatch witnesses. Exact spans, source text, original IDs and arguments are in
+mutation-selection-admission-scope-02.json and plan-02. Run 02 completes at
+14:37:22.088 JST (33.923 s), exit 0: 22 killed, one survived, zero no-coverage,
+95.65% only for this narrowed scope. Source/location/replacement correspondence
+confirms all 17 formerly undetected mutants are now killed. No score is combined
+with the failed original or represented as a whole-Application result.
+
+Residual 5507 always discards the valid focus after pending cancellation. The
+initial run already killed this exact mutant through
+SelectionCancellationContractTests.CompleteWithCancelledTokenRetiresPendingActionWithoutDispatchAsync.
+That test's source matches the original report, and the production source, pinned
+tool/configuration and relevant dependencies are unchanged. Reuse that successful
+witness; the smaller follow-up did not select it. Keep the raw survivor and 95.65%
+score rather than rerunning another round merely to remove it from the display.
+mutation-selection-admission-review-02.json retains the exact match and witness.
+
+The normal targeted Rebuild after mutation succeeds in 6.887 s with zero warnings/
+errors. An initial repetition wrapper incorrectly passes its argument array through
+pwsh -File as one string; it exits before executing tests (0.403 s), preserved as
+adversarial-selection-admission-01. Passing the actual array directly to the existing
+recorder corrects the invocation. corrected-01/02/03 then each pass 6/6 with zero
+skips, consecutively at 14:40:05.584–14:40:22.802 JST (4.997 / 2.774 / 2.733 s).
+The new-file whitespace check passes in 5.240 s, retaining the known design-time
+workspace warning. No production source or shared test helper changes.
+
+Exact commands are retained as argument arrays in each named receipt under the
+existing task output. They use the existing recorder with dotnet build -t:Rebuild,
+dotnet test --no-build --no-restore selecting SelectionAdmissionAuthorityTests,
+and dotnet format whitespace --verify-no-changes --include for that single file.
+The mutation commands keep stryker-config.json, Complete, VSTest and break-at 95;
+plan-01/02 retain their exact filters and mutate arguments.
+
+The latest CodeQL analysis remains explicitly tied to 23ff655. It predates this new
+test file and is not relabelled as current whole-tree analysis; preserve its seven
+raw alerts/readback and consolidate remaining changes before any needed final
+analysis. The prior product/native/coverage witnesses remain relevant because their
+inputs are unchanged. Current CodeQL policy, required wider mutation acceptance,
+physical-input/Canvas/design and unresolved text03 timing boundaries still block
+whole-feature integration. No full/deep CI, release or completed-task cleanup runs.
+
+## Ranking continuation and native dispatcher progress — December 8, 15:08 JST
+
+Continue from c6e27f9. The remaining actual scheduling boundary is selected before
+measurement: determine whether the bounded visible-source defaults occupy the UI
+context enough to require an owner correction. Use the existing nonactivating
+WinUI harness, current App sources and four normal inward assemblies. Synthetic
+folders isolate ranking and rendering from filesystem content reads; no input is
+injected. Three workloads run once each: 100 names of 24 units, 10,000 of 24 units,
+and 10,000 of 240 units. F3/empty, exact numeric tail, 128-unit unsuccessful query,
+empty-query reuse and Escape use the real mapper/control/host/render path.
+
+ranking-measurement-plan-01 records that a synchronous stage or observed dispatcher
+interval above 100 ms triggers investigation, not a product SLA or test cutoff.
+All three processes exit 0 and their 30 result/cancellation conditions pass. The
+long-name case takes 381.462 ms to open with results and 651.317 ms for its exact
+tail query. Its latter pulse interval reaches 612.995 ms. The original short-name
+maximum-count idle interval and cancel interval also contain deferred layout or
+phase-log time; they are not attributed to ranking. Every raw sample is retained,
+including explicit endpoint tags. An endpoint is not a native timer tick. The
+10-ms timer's actual intervals and per-stage quantiles are single-run observations,
+not user-latency percentiles or physical-key/visible-paint proof.
+
+A single separate paired diagnostic removes result painting from the measured
+interval. After normal picker cancellation and settled layout, the same exact
+captured source/query goes through the current public RankAsync once on the native
+UI context and once through a harness-only Task.Run, using fresh preparation owners.
+Phase logging precedes the interval clock. UI calculation takes 512.650 ms with no
+native timer tick during that calculation; the sole interval ends at its endpoint.
+The worker calculation takes 169.344 ms with a maximum interval of 16.153 ms,
+against a settled-idle maximum of 18.481 ms. Exact result/query/candidate identities
+match in both modes; five conditions pass and the process exits 0 in 7.148 s.
+Order, JIT, caches, GC and machine contention preclude a general speed ratio.
+This supports a scheduling correction, not another matcher or a larger work cap.
+
+The [Task.Yield guidance](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.yield?view=net-10.0)
+explains why posting back to a UI context need not allow input/rendering to progress.
+The sole SelectionRankingSession now awaits its between-slice completion with
+[ForceYielding](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.configureawaitoptions?view=net-10.0),
+without ContinueOnCapturedContext. Production uses an already-completed wait;
+an internal controlled wait retains deterministic cancellation-boundary proof.
+The asynchronous continuation policy is identical in both cases. The exact source
+preparation ticket is captured before the first yield. Its slot already serializes
+Begin/Read/Retain/Retire with one Lock and checks ticket identity. The per-request
+pipeline and admitted completed preparation expose no concurrent mutation route.
+SelectionRankingDriver still awaits from the owning UI context, and the existing
+lane owns the actual calculation task, current publication and terminal drain.
+No production Task.Run, second scheduler/ranker, delay, suppression, dependency,
+input key, numeric limit, source contract or resource policy is introduced.
+ADR-0097 records this bounded continuation correction.
+
+Original attempts remain distinct:
+
+- ranking-measurement-build-01 fails on a missing probe-only App.Preview import;
+  its absent local assembly then causes cascading XAML diagnostics. Probe source
+  01 is retained. Build 02 adds that import and explicit endpoint tags, and passes
+  with zero warnings/errors. No product change belongs to this harness correction.
+- ranking-scheduling-regression-before-01 fails compilation on an unused test
+  import. Removing that import yields before-02: the single deterministic case
+  fails because the old calculation posts to a deliberately held caller context.
+  It cancels and drains the old work before asserting, leaving no pending task.
+- ranking-continuation-consumers-01 stops before tests at NETSDK1064. Its generated
+  assets still name CodeQL's working package cache. A targeted locked restore
+  restores the ordinary cache without changing locks/dependencies; consumers-02
+  then executes successfully. The normal App has the same stale-assets condition
+  and receives its targeted locked restore before the successful normal build.
+
+Selected corrected results:
+
+| Unit | Result |
+| --- | --- |
+| Ranking continuation/cancellation/source preparation | 15/15, no skips; 7.772 s. The new two cases prove no post to a held UI context and that even a completed wait moves later slices off that context. Existing between-slice/final-yield cancellation cases use explicit held/released tasks, preserving their assertions. |
+| Thirteen direct host-consumer classes | 85/85, no skips; 9.821 s. Includes source reentry, query/result identity, ordinary dispatch, publication, preview replacement and terminal drain. |
+| Normal App build | Zero warnings/errors; 25.229 s, with current inward inputs. |
+| Corrected native long-name process | 10/10 conditions, no worker defects, normal Stop and process exit 0; 5.843 s. |
+| Affected adversarial units | Application 10/10 and Presentation 17/17, each three consecutive runs, six of six units complete. Durations are 2.839/3.633/2.890 s and 2.866/2.968/3.297 s. This refreshes only the existing selected security-integration evidence invalidated by this continuation change. |
+| Three-file whitespace check | Exit 0, 13.724 s; the existing workspace-load warning remains recorded. |
+
+The corrected native process keeps the original long-name probe bytes and refreshes
+only the actual four inward DLLs from the successful normal App output. Its source
+and bounded binary correspondence are in ranking-continuation-input-binding-01;
+the modified product source is retained alongside it before commit. Original
+sources, builds and results remain untouched. This is the one planned corrected
+process; smaller successful baselines and the separate causal comparison are not
+replayed. Observations for the same long-name workload are:
+
+| Normal native stage | Original completion / longest pulse interval | Corrected completion / longest pulse interval |
+| --- | --- | --- |
+| F3 with empty query | 381.462 / 381.512 ms | 428.358 / 41.973 ms |
+| Exact numeric-tail query | 651.317 / 612.995 ms | 1,132.920 / 22.834 ms |
+| 128-unit unsuccessful query | 224.396 / 180.227 ms | 193.743 / 19.499 ms |
+| Empty-query preparation reuse | 59.017 / 43.931 ms | 104.153 / 27.689 ms |
+
+Native timer progress is retained during computation, but some total result times
+increase, including the exact-tail query. Do not call this an overall speedup or
+claim a bounded response time from one observation. All original/corrected results
+are complete with the expected exact rows; no work is skipped or partial order
+accepted. Stop the performance experiment at this supported scheduling decision;
+further speed tuning requires a separate concrete purpose.
+
+Exact argument arrays, start/end times and raw outputs remain in the named JSON
+receipts/logs/TRX under the existing task output. The preparation scripts, three
+plans and native input-binding records identify each candidate. Commands include:
+
+```powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingMeasurement.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingScheduling.ps1
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-RankingCorrected.ps1
+# Each separate native source uses its recorded EvidenceOutput path and locked restore.
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+# Exact three-class/13-class and adversarial filters are in the corresponding receipts.
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter '<recorded filter>' --report-trx --report-trx-filename '<recorded name>' --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter '<recorded filter>' --report-trx --report-trx-filename '<recorded name>' --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+# Adversarial repetitions additionally use --no-build and the recorded category filter.
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Search/SelectionRankingSession.cs tests/NeNeCommander.Application.Tests/SelectionRankingSessionTests.cs tests/NeNeCommander.Application.Tests/SelectionRankingSchedulingTests.cs --verbosity minimal
+```
+
+Direct responsibility/ownership review finds one changed continuation boundary;
+no shared helper, result algorithm or alternate owner changes. The selected tests
+exercise the new scheduling behavior and actual consumers. Earlier matcher,
+source-bound, admission, preview parser/native-resource and unrelated successful
+proof remains applicable by unchanged inputs. Earlier ranking-specific analysis is
+not relabelled as proof of this new continuation. No mutation score, new coverage
+percentage, full/deep CI or release is claimed here. CodeQL 23ff655 predates this
+source change and the added tests; its seven raw alerts remain preserved. The
+pending policy decision, wider mutation acceptance, isolated physical input/IME,
+Canvas visual/design acceptance and original text03 timing cause still block
+whole-feature integration. Retain the unfinished worktree/evidence; no completed
+task cleanup is due.
+
+## Ranking responsibility mutation unit — December 8, 15:26 JST
+
+After saving 20ccf03, inspect the remaining selected mutation acceptance. The
+initial whole-Application scope was too broad under the current workflow's
+within-layer selection rule. The accepted beta.6 record also illustrates distinct
+responsibility scores without inventing a whole-layer score; it is supporting
+historical context, not new authorization or a threshold waiver.
+
+mutation-application-acceptance-01 starts at 15:16:04.434 JST and reaches its initial
+1,813-test run. It is interrupted through its own execution session before any
+mutation score/report. The session exits 1; its original running receipt and log
+remain untouched. A separate cancellation receipt records the scope correction
+and confirms no matching task-owned mutation/test process remains. The ordinary
+Application test-project Rebuild then passes with zero warnings/errors in 23.175 s.
+The initial count is discovery, not a claim that 1,813 tests passed. No result is
+combined with the corrected unit or silently relabelled.
+
+The corrected unit mutates all files of Application/Search and uses the five test
+classes that directly import that responsibility: SelectionRankingPipelineTests,
+SelectionRankingSpanTests, SelectionSourcePreparationTests,
+SelectionRankingSessionTests and SelectionRankingSchedulingTests. Its 47 cases
+cover rank/order, source/query/work bounds, preparation ownership, cancellation and
+the corrected continuation. The same Complete/VSTest configuration, 95 threshold,
+operators and compiler-generated exclusions remain; no method spans, baseline or
+new exclusions are introduced. This is a complete selected responsibility unit,
+not the whole Application layer or completed feature/security acceptance. Source/
+action admission and preview contracts retain their separate acceptance evidence.
+
+mutation-ranking-unit-plan-01 preserves the decision, exact argument array and
+stopping condition. Run 01 starts at 15:20:06.460 JST on unchanged 20ccf03 product/tests.
+It selects 462 executable mutants and records 28 no-coverage cases. In-progress
+counts are not emitted by this reporter; live execution and current child processes
+are verified without inferring completion percentage or ETA. The original in-progress observation is retained separately from the final result
+below; the unit was not restarted when output observation yielded.
+## Ranking assertion correction and retained failure — December 8, 15:49 JST
+
+The complete selected ranking unit ends at 15:30:19.261 JST, 612.802 s, exit 2:
+323 killed, 46 timeout, 93 survived and 28 no-coverage; score 75.31% against 95.
+Its 20 compile-error and 112 ignored mutants remain in the raw report. The normal
+Application test-project Rebuild then succeeds in 17.791 s, zero warnings/errors.
+No mutation run or score is represented as whole-Application acceptance.
+
+Two new test files add 27 cases at the existing ranking/preparation owners:
+SelectionRankingOracleTests checks all 255 binary labels through length seven
+against all 31 queries through length four, 7,905 pairs. The independent oracle
+uses ordinary substring search, exhaustive windows and a simple greedy subsequence
+check; it does not use the production failure table, dynamic cursor or comparator.
+It checks exact candidate identity, tier, gap, start, length, stable total order
+and completed-source count. The exhaustive binary domain is finite proof, not
+universal Unicode proof. SelectionRankingBoundaryTests separately covers literal
+unpaired UTF-16, exact source/query/total limits, two-row order, stale preparation
+reads, cumulative producer admission, invalid policies and bounded slice charging.
+
+Original attempts are retained rather than retried into a false clean history:
+
+- oracle-boundaries-01 stops before tests on two IDE0305 collection forms. The
+  corrected source preserves the same cases. Run 02 passes 17/22, with five
+  malformed-text fixture failures: unpaired surrogates in attribute strings are
+  encoded as replacements before the test sees them. Constructing those strings
+  inside the body and asserting their actual code units fixes the fixture;
+  boundaries-03 passes 17/17 in 9.331 s. The five successful oracle cases from run
+  02 remain independent. Original source snapshots and TRX/logs are retained.
+- additional-boundaries-01 passes 3/3 in 9.882 s. A later review separates the
+  oracle's contiguous-tier calculation to keep the changed methods within CS-013;
+  the cases and expected values are unchanged. No production mechanism changes.
+- the mutation scope preflight initially expects relative report paths and finds
+  zero spans. Its plan is retained; no mutation command executes from it. The
+  corrected selector requires all requested IDs and exact source equality.
+- format-01 reports LF endings. Normalizing only the two new files to CRLF yields
+  format-02 exit 0 in 13.386 s, with the known workspace-load warning retained.
+
+Follow-up assertion diagnostic 02 selects 39 original undetected mutants in 33
+character spans and only the initial 25 new cases. It ends at 15:41:28.087 JST in
+67.074 s, exit 2: 63 killed, one timeout, 13 survived; 83.12% for those 77 mutants.
+Of the 39 original targets, 28 now fail an assertion, one times out and ten survive.
+Three additional survivors (4365/4446/4740) were already killed by unchanged
+source-preparation/bound-refusal cases in the original unit. Exact source, location,
+replacement and witness correspondence are retained in mutation-ranking-review-03;
+do not replay those successful witnesses merely to improve the narrowed display.
+
+Review identifies a real remaining resource distinction: three shortcut mutations
+can retain the unconstrained rank while exceeding the actual whole-query work cap.
+Two final adversarial cases require contiguous success and impossible-subsequence
+refusal to finish within an 800-tick bound for one 136-unit label/eight-unit query.
+This is a coarse linear-work witness, not an exact private phase/tick sequence or
+wall-clock SLA. The normal cases plus the five reorganized oracle cases pass 7/7
+in 5.621 s. Diagnostic 03 selects only four relevant cursor spans and these two
+cases. It ends at 15:45:20.426 JST in 40.431 s, exit 2: four killed, one survived,
+80.00% for five selected mutants. Original targets 4155/4160/4191 are now killed.
+
+Seven of the original 39 targets remain explained but still counted:
+
+- 4157 performs the first greedy comparison in the transition tick, reaching the
+  same next state with one fewer constant transition tick and at most one scalar
+  comparison; it preserves rank and resource upper bounds.
+- 4237/4239 alter only the tie clause: forward retained starts cannot move backward,
+  and assigning an identical span/start again cannot change the rank. The primary
+  smaller-span condition is unchanged. 4248 chooses Subsequence where the unchanged
+  contiguous pass has already ruled out a gap-free match.
+- 4319 replaces ordinal tie comparison with equality. The sole consumer is the
+  stable left-on-equality merge over source ordinal order, preserving the same rows.
+- 4590/4708 remove the explicit one-unit fallback where the nonempty malformed
+  decoder input already consumes one unit. The [framework contract](https://learn.microsoft.com/en-us/dotnet/api/system.text.rune.decodefromutf16?view=net-10.0)
+  and its [linked source](https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Text/Rune.cs)
+  support this consumption invariant; actual malformed-code-unit tests remain.
+
+No defensive code, mutator, exclusion, threshold or score denominator is changed.
+The other original undetected locations remain in the failed complete unit; this
+bounded diagnostic does not silently accept them. In particular, the explanations
+above do not turn 75.31%, 83.12% or 80.00% into an accepted score. Do not combine
+these different scopes into a synthetic new percentage. Stop this assertion unit
+with its new behavior proof and retained mutation-acceptance blocker.
+
+After mutation, the final ordinary Rebuild passes in 7.617 s, zero warnings/errors.
+The six added ADV-025 cases pass three consecutive runs, 6/6 with no skips each,
+15:46:22.993–15:46:35.438 JST (5.687 / 3.151 / 3.552 s), three of three selected
+units complete. All 27 added cases have successful selected normal evidence; the
+format-only ending change does not invalidate it. Existing product, native and
+other selected successful proof is reused because source, dependencies, shared
+helpers and tool configuration are unchanged from 20ccf03 for this correction.
+
+Exact commands, arguments and timestamps are in the named receipts under the same
+task output. Normal commands use the existing recorder with dotnet test selecting
+the two named classes or exact changed methods, dotnet build -t:Rebuild, and dotnet
+format whitespace --verify-no-changes --include for the two files. Mutation plans
+01/02/03 retain Complete/VSTest, --break-at 95 and their exact distinct scopes.
+The review script initially rejects omitted-source placeholders in narrowed reports;
+its corrected comparison validates only selected source bodies and actual mutant
+locations. It does not treat a placeholder as source evidence.
+
+Draft #613 remains blocked. Required mutation acceptance, current CodeQL and its
+unapproved policy proposal, isolated physical input/IME, Canvas/design and the
+original text03 timing cause remain distinct unfinished boundaries. No full/deep
+CI, integration, release or completed-task cleanup is performed by this unit.
+
+## Ranking contract refusal and ownership proof — December 8, 16:44 JST
+
+The continuation from f797afd adds only SelectionRankingContractTests and this
+record. Nine cases prove invalid slice refusal before work, index refusal outside
+matched rows (including unused allocated capacity), unfinished/reset cursor access,
+completion before immutable preparation construction, and exact retained preparation
+ownership. Foreign or replacement preparation is rejected without poisoning valid
+retention; retaining the same object remains idempotent. These cases use valid
+constructed objects and ordinary lifecycle transitions, without reflection, private-
+state fabrication, diagnostic-message assertions or new null suppressions.
+
+The selected original gaps are guards 4124/4274/4281/4295/4324/4325/4349. The original
+source bodies, positions and replacements match the current unchanged Search code.
+The two slot cases also carry ADV-025. This unit tests an existing boundary; it adds
+no production behavior, public contract, dependency, shared fixture or tool setting.
+
+| Selected unit | Original result |
+| --- | --- |
+| New contract class 01 | 9/9, zero skips; 16:40:37.834–16:40:58.337 JST, 20.504 s, exit 0. |
+| Selected-span mutation diagnostic 04 | 16:41:27.283–16:42:19.659 JST, 52.376 s, dotnet exit 2. Nine killed and four survived; 69.23% against 95. All seven originally undetected target guards are now killed. |
+| Ordinary test-project Rebuild | 8.609 s; zero warnings/errors. |
+| New ownership adversarial cases | 2/2, zero skips, in each of three consecutive runs; 16:43:23.999–16:43:36.176 JST, 5.654/3.160/3.332 s. Three of three selected units complete. |
+| One-file whitespace check | Exit 0, 18.609 s. The existing design-time workspace-load warning remains explicit. |
+
+The four diagnostic survivors only empty internal defensive exception messages
+(4126/4275/4282/4297). Assertions cover refusal type, ownership/state preservation
+and recovery; those messages are not a published UI/protocol contract. They remain
+survivors in the raw report and are not excluded, reclassified or used to waive a
+threshold. Diagnostic 04 is a failed scoped result, not a successful whole-ranking
+score. The earlier 75.31% responsibility failure remains unchanged; do not aggregate
+partial diagnostics or repeat successful unrelated witnesses to manufacture a pass.
+
+ranking-contract-plan-01, ranking-contract-tests-01, mutation-ranking-contract-plan/
+scope/review-04 and mutation-ranking-contract-04 retain exact source correspondence,
+arguments, original logs/TRX/report, timestamps and exits in the existing D output.
+The mutation invocation's outer PowerShell session reports exit 1 while its recorded
+dotnet child reports exit 2; both are failure, and the child score is preserved.
+The remaining commands/receipts are ranking-contract-normal-rebuild-01,
+ranking-contract-adversarial-01/02/03 and ranking-contract-format-01. The test command is:
+
+```powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionRankingContractTests' --report-trx --report-trx-filename ranking-contract-tests-01.trx --results-directory D:/NeNeCommander/outputs/search-pane-preview-20261208/test-results
+```
+
+Direct review finds no changed production or shared-test responsibility. Successful
+prior rank/oracle/continuation/native proof is reused by the unchanged inputs. No
+full/deep CI, new coverage percentage, whole-project mutation, integration or release
+runs for this test-only correction. Draft #613 remains blocked by its existing final
+CodeQL/policy, selected mutation, physical input/IME, Canvas/design and text03 timing
+acceptance. Preserve the unfinished worktree/output; no cleanup is due. This does
+not resolve #561's separate controlled-Windows/Explorer requirement.
+
+## Consolidated current-source CodeQL — December 8, 17:16 JST
+
+Run 03 refreshes the analysis after the ranking continuation correction and its
+consolidated boundary tests. The saved plan names the seven changed C# files since
+23ff655 and freezes clean head 6c4511690cb64552341b502cb99fbc41217c52c6. It uses the
+same CLI, canonical whole-tree build-mode none/security-and-quality suite, obj-only
+source exclusion and existing pinned SDK reference discovery as run 02. No query,
+dependency, source allowlist, suppression or security-policy rule changes.
+
+Extraction runs 16:55:47.548–17:05:08.113 JST (560.566 s), then analysis/export runs
+17:05:08.137–17:09:10.128 (241.992 s); both exit 0. All 1,886 tracked C# paths match
+the expected/extracted artifacts, with no path difference or inline artifact content.
+The clean head and C# path set are unchanged at completion. The original six internal
+package-restore errors remain in the extraction log; the buildless fallback completes
+with eight unresolved types, 121 compilation notices, 20 affected-file diagnostics
+and 317 extraction messages. No cs/extraction-error notification is present. This
+is completed tooling execution, not a fully resolved semantic model or security pass.
+
+The raw report contains 164 reporting rules and eight findings. Seven correspond to
+retained alerts 162/163/166/168/169/170/171. The new cs/empty-block finding identifies
+SelectionRankingBoundaryTests line 167: NextUnit intentionally drains the first label
+before the next StartLabel must refuse cumulative source-text overflow. Add one
+purpose comment inside that loop; executable statements and assertions are unchanged.
+The bundled EmptyBlock.ql explicitly distinguishes a block with a child CommentBlock.
+This is a source explanation, with no suppression or query change. It is reviewed
+against the exact query and test, but no post-comment extraction/readback has run;
+keep alert 172 open and its correction pending scanner confirmation. Do not relabel
+the original eight-result report as seven results or a post-correction success.
+
+Before upload, read-only checks reconfirm the existing public repository and exact
+published head. All artifact paths match that public revision and contain no inline
+source. The unmodified compressed SARIF is accepted without an approval rejection.
+GitHub reports processing complete and analysis 2342316532, bound to that full head,
+refs/heads/docs/536-search-design, category /language:csharp and analysis_key (default),
+with 164 rules/eight results and empty API error/warning fields. All pages of open
+alerts show exactly 162/163/166/168/169/170/171/172 at that commit. No dismissal or
+finding deletion occurs; API success does not erase the local model diagnostics.
+
+Exact commands and original timestamps are retained in codeql-consolidated-plan-03,
+codeql-create/analyze/complete/review-03 and codeql-upload/api-readback-03 receipts:
+
+~~~powershell
+pwsh -NoProfile -File D:/NeNeCommander/outputs/search-pane-preview-20261208/Invoke-CodeqlConsolidated.ps1
+gh api --method POST repos/hideyukiMORI/NeNeCommander/code-scanning/sarifs --input D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-upload-payload-03.json
+~~~
+
+The API readback uses the returned SARIF status/analyses URL and the paginated open
+alerts endpoint. One read-only inspection attempt cannot find python in the sandbox;
+PowerShell reads the same JSON successfully. One guessed upload-helper path does not
+exist; no command is executed from it. These are inspection failures, not product or
+analysis failures. The direct source/query review and git diff --check cover this
+comment/document-only correction; the normal commit hook is retained. No build,
+product test, coverage, mutation or full/deep workflow is selected for that correction.
+Successful unchanged behavioral proof is reused. Existing mutation, native input/IME,
+Canvas/design, text03 timing and pending inactive policy #632 blockers remain. This
+unit neither integrates the feature nor accepts the seven existing findings. Retain
+the unfinished worktree and raw output; no completed-task cleanup is due.
+
+## Adopted CodeQL policy and individual dispositions — December 8, 18:58 JST
+
+hide explicitly approved the concrete #632 adoption. That reviewed documentation
+unit is integrated as main a249677; #631 is closed, local main is synchronized and
+its completed worktree/output were cleaned after evidence retention. Permanent
+receipts are D:/NeNeCommander/evidence/issue-631/2026-12-08. The prior automatic
+approval rejection is resolved by this specific authorization, not bypassed.
+
+This Draft incorporates that main through a normal merge. The three documentation
+conflicts are resolved using the adopted ADR-0102 as canonical, retaining the
+connected-trial state and ADR-0097 scope. SEC-008/013 and the release/workflow/index
+migration remain identical in meaning to accepted main. No product, test, dependency,
+query or scanner configuration changes in this continuation.
+
+Review uses analysis 2342316532 at 6c4511690cb64552341b502cb99fbc41217c52c6, its
+unmodified run-03 SARIF and the complete API readback above. The seven retained
+finding sources are unchanged in current HEAD dce63f1. The only C# difference since
+that analyzed revision is the already-recorded purpose comment for alert 172.
+The following are individual nondefect dispositions under ADR-0102, not an analysis
+rerun, alert dismissal, permanent exception or whole-feature acceptance.
+
+| Alert / query / source location | Exact behavior and reviewer conclusion |
+| --- | --- |
+| 162 and 163, cs/constant-condition, AsyncWorkOwner.cs lines 96 and 137 | CompleteRun invokes disposal/defect callbacks while the owner's lock permits same-thread reentry. The ordinary and Escape rows of StartWhenPriorDisposalStopsOwnerRejectsReplacement reach those second checks and call Stop during retirement. They assert refusal, zero replacement calls, one/two exact disposals and drained ownership. Both rows are Passed in codeql-presentation-tests-01.trx. A prior false stopped value is therefore not invariant across the callback. Retain both guards; reviewed nondefects. |
+| 166, cs/missed-using-statement, PreviewNativePixels.cs line 46 | The provisional lease remains locally owned through ContentPreviewContent.Image and PreviewDecodeOutcome.Completed. Only after both constructions succeed is the local set to null, transferring the live lease to the returned result. Failure leaves it non-null for finally disposal. Image only aliases the lease and checks liveness; lease disposal clears the private byte storage. Native pixel/retirement proof establishes a live, exact returned image. An unconditional using would prematurely retire it; the prior catch/rethrow experiment failed CA2000 and was reverted. Construction-failure cleanup is established by this direct control/ownership argument, not by claiming a native wrapper test reached it. Reviewed nondefect. |
+| 168, cs/linq/missed-select, PreviewPngCompressionTests.cs line 27 | This test iterates 17 positive suffix sizes plus 11 fixed boundary sizes, at most 16,385 bytes each, allocates/fills one suffix and immediately asserts malformed compressed-input refusal. It has no external size input or retained sequence of suffix arrays. A Select projection is an optional expression of the same bounded fixture construction; the explicit allocation/fill/assert sequence keeps the corruption case visible and ordered. No safety, resource-bound or readability defect requires that projection. Reviewed nondefect. |
+| 169, cs/linq/missed-where, CommandEntryView.cs line 73 | RenderSourceMenu constructs the four fixed source entries once, then uses one Tag type-pattern read to both validate and capture SelectionPickerOpening before setting its localized text/automation identifier. A foreign Tag is skipped. The loop retains bounded native updates and the captured typed value; a separate Where predicate adds no admission or localization guarantee. The explicit pattern expresses the consumer contract directly. Reviewed nondefect. |
+| 170, cs/linq/missed-where, SelectionWorkFaults.cs line 20 | Add flattens aggregate exceptions and compares each original by reference against the accumulating list before appending it. This preserves distinct exception instances and suppresses repeated references progressively in original iteration order. Consumers use the accumulated originals after retirement; existing lane/ordinary-failure cases assert all original failures survive. A deferred Where could express the same check, but adds no correctness/resource guarantee and hides the relationship between the evolving predicate state and append. The present loop is the intended clear form. Reviewed nondefect. |
+| 171, cs/string-concatenation-in-loop, WindowsTransferPathObservationLongTests.cs line 70 | The private fixture is called only with fixed target lengths 256, 469 and 1,996. Each iteration increases its relative path by 151 characters, so the remaining length strictly decreases; even the largest case needs fewer than 14 appends and retains less than 1,996 characters. It then creates the owned directory and asserts exact canonical length. No untrusted or production-length loop exists here. StringBuilder is an optional optimization at this small bounded setup boundary and would still require materialization for Resolve. No measurement campaign or destructive-suite rerun is justified by this style finding. Reviewed nondefect. |
+
+The original ordinary/Escape and native result-ownership evidence is reused after
+git diff 7f62743 HEAD confirms no changes in the named owners, lease/content/outcome
+types, cleanup/image tests, their owner helper, Directory.Build.props,
+Directory.Packages.props or global.json. The raw TRX explicitly retains both passed
+reentry rows. The failed CA2000 alternative remains a failure. The earlier independent
+ownership review resolved the concrete guard-location and lease-transfer questions;
+these unchanged facts do not need another routine review round. The four style
+findings also match their exact bundled query descriptions; note severity alone
+does not establish any of the conclusions above.
+
+Current recorded counts are raw open 8, reviewed nondefects 7, pending fix/reanalysis
+1 (172), and unresolved reported findings 1. These categories are not eight closed
+alerts. The separate buildless model has 121 compilation notices, 20 affected-file
+diagnostics and 317 extraction messages, with no cs/extraction-error notification;
+none of the eight reported finding files has a compilation diagnostic. This supports
+review of those concrete locations but does not prove all other model boundaries
+fully resolved. Keep that analysis-scope limitation separate from finding disposition.
+
+Select one current-tree CodeQL refresh after the comment correction because the
+EmptyBlock query explicitly observes a comment child. Use the same existing CLI,
+whole checked-out source, canonical build-mode none/obj-only exclusion and complete
+security-and-quality suite, with the existing pinned-SDK references. Freeze the
+committed tree until extraction and analysis finish. Stop after original output,
+source/ref binding and API readback are recorded; preserve any diagnostics/failure
+without manufacturing a successful security result. No product tests, coverage,
+mutation or full/deep workflow are repeated for this comment/document correction.
+Existing mutation, isolated physical input/IME, Canvas/design and text03 timing
+boundaries remain unfinished; Draft #613 stays blocked and no release is attempted.
+
+## December 12 result review and requested stop
+
+hide requested a bounded stop with a daily report and handoff. The current source and
+published Draft head remain b0da38c. The saved run04 completed December 8 at 19:08:18 JST;
+create/analyze exited 0 in 253.454/156.775 seconds. Review-CodeqlApprovedPolicy.ps1 now
+passes: 1,886 source paths match, no inline artifact contents, 164 rules and seven findings.
+Only cs/empty-block 172 disappeared; no new finding. All seven retained findings match
+the already-reviewed sources. The 121 compilation/20 affected-file/317 extraction-message
+model limitations remain, including the extractor's 317-error summary. No fully resolved
+semantic/security acceptance is claimed. Raw SARIF upload/API readback remains unperformed.
+
+The original review attempt was not executed because automatic approval review hit its
+usage limit. The same command succeeded on December 12 through the normal approval path.
+No analysis, product test, build, coverage, mutation or CI was repeated. The repository's
+required SDK 10.0.404 is currently absent (only 10.0.405 installed), so the normal Commit
+hook cannot start. Stop documents remain local/uncommitted without bypass or SDK changes.
+
+See the [daily report](../reports/2026-12-12-milestone-daily-report.md) and
+[handoff](../handoffs/2026-12-12-milestone-handoff.md) for the explicit paused checkpoint.
+No task process remains running; unfinished work/output is retained and #631 cleanup
+is complete. Wait for hide's explicit resumption before starting another unit.
+
+### December 12 checkpoint synchronization
+
+Main 28bd793 brings the SDK fix (#635) and agent guidance (#637) into the Draft.
+The SDK blocker above describes the earlier stop. The saved run04 belongs to
+b0da38c under the previous SDK. It has not been uploaded or reclassified as a
+scan of the new toolchain. Draft acceptance remains blocked.
+hide explicitly resumed #536 on December 12 after the stop recorded above.
+
+### Run04 readback after resumption, December 12
+
+Before advancing Draft #613, verified the public repository, branch head b0da38c,
+reviewed SARIF SHA-256 and zero inline artifact contents. The initial preflight
+used the wrong start field and stopped before sending. With the recorded Start,
+gh api POST code-scanning/sarifs submitted the original gzip/base64 SARIF once.
+Upload abfab95c-f5e6-11f1-95ad-abc68e34e655 completed. Paginated gh api GET of
+code-scanning/analyses and code-scanning/alerts for refs/heads/docs/536-search-design
+returned analysis 2381136242, 164 rules, seven results, no API error or warning.
+All seven open alerts match run04 by revision, ref, category, rule, file and line.
+162/163/166/168/169/170/171 retain the dispositions above. Five alerts were fixed,
+including 172. No dismissal or exclusion. Raw responses are in analyses-04.json,
+alerts-04.json and codeql-upload-status-04.json in the existing output directory.
+This supersedes the pending upload and pending 172 entries for b0da38c only.
+The extraction limitations and ranking mutation failure remain. This synchronization
+changes no C# or query inputs but updates the SDK. It does not prove analysis of
+the new SDK or authorize integration. No product tests or new scan were run.
+
+## December 12 ranking work and ordering review
+
+Draft only. Starting at 3011c50, exercise cold/warm accounting across slice sizes
+1, 13 and 2048, total-cap refusal without publication, exact versus prefix order
+with two matches, ordinal ties and missing capture/scheduling inputs. The pipeline
+uses its prepared plan's text and one end check (index starts at one, so empty
+and one-scalar queries finish in the same tick as before). Missing phase inputs
+still throw, with phase context. Removed redundant terminal returns.
+
+Evidence in D:/NeNeCommander/outputs/issue-536-ranking-20261212. Initial IDE0004
+(test01.log) corrected by removing a redundant cast. Work tests passed 9/9
+(test02.log). After the pipeline changes all 92 selected cases passed with
+zero skips (ranking01.log, ranking.trx). From the repository root with $d set to
+the evidence directory:
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionRanking|FullyQualifiedName~SelectionSourcePreparationTests' --report-trx --report-trx-filename ranking.trx --results-directory "$d"
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -t:Rebuild -nr:false
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Search/SelectionRankingPipeline.cs tests/NeNeCommander.Application.Tests/SelectionRankingWorkTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+Between test and ordinary rebuild, from tests/NeNeCommander.Application.Tests:
+
+~~~powershell
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Search/*.cs' --test-case-filter 'FullyQualifiedName~SelectionRanking|FullyQualifiedName~SelectionSourcePreparationTests' --break-at 95 --output "$d/ranking05" --skip-version-check
+~~~
+
+Run05, 14:00–14:10 JST (613.007 s tool elapsed, exact times and args in
+ranking05.json, raw ranking05.log and ranking05/reports/mutation-report.json):
+Complete/VSTest, 373 killed, 47 timeout, 37 survived and 9 uncovered, 90.13%,
+exit 2 against 95. This is the whole selected Search responsibility, not the
+Application layer. The earlier 75.31% used fewer tests and different inputs.
+No aggregation or exclusion. The warm charge subtraction and reversed ordinal
+tie behavior no longer survive. Refusal fallthrough (4426/4431/4441/4447),
+extra sorting work (4524/4532) and session retention (4578/4585) need further
+review. Internal diagnostic text and unreachable fallback mutations remain
+counted. No claim that tests alone explain the score change.
+
+Ordinary rebuild succeeded. Formatting passed with the workspace-load warning.
+CS-013 Inspect exited 1 with 13 findings outside Search and the changed tests,
+16,990 unresolved invocations. No waiver. See rebuild.log, format.log, inspect.log
+and findings.json. CodeQL run04 predates this source change. Reassess after
+consolidating corrections. Native, design and timeout limits remain open.
+
+## December 12 ranking admission, matching and retention (run06)
+
+Draft #613, starting at 187764c. Refusals must stop before the next phase and
+charge only admitted text. Prove the final sort budget for zero, one and two
+matches, preserve the first shortest subsequence, distinguish preparation
+failures, and observe reuse and retirement through the session's real slot.
+The internal constructor accepts that slot for controlled tests. Public owners
+still allocate a private slot. One scalar step now serves both query and label
+offsets, keeping unmatched surrogates literal. Dynamic matching is reachable
+only after contiguous failure and subsequence success. Equal spans discovered
+later necessarily start later. Publication reads the result set only by Publish.
+No provider, traversal, UI or policy change.
+
+Use the preceding run05 commands with the same $d, replacing ranking.trx with
+ranking06.trx and ranking05 with ranking06. For format use --include followed
+by the ten paths from git diff --name-only -- '*.cs'. Test 97/97 passed, zero
+skips (ranking06-test.log). Complete Search mutation 15:17:38–15:28:10 JST,
+631.305 s tool time, exit 0, **97.07%** against 95, 384 killed, 46 timeout,
+nine survived, four uncovered (ranking06.json, ranking06.log and
+ranking06/reports/mutation-report.json). This is not an Application-wide score.
+Run05 remains failed. No merged scores or filter changes.
+
+- 4122/4123, 4319–4321 and 4614/4666 change placeholders overwritten before use
+  by cursor reset, result/scratch allocation and label/query initialization.
+- 4314/4403/4446/4583 change diagnostic text on defensive paths. Published
+  indices are filled, phase inputs follow admission, and cancellation returns
+  before outcome mapping. No invalid private state was manufactured.
+- 4534 changes equality in merging. Separate captured rows have unique ordinals,
+  the last tie breaker, and the merged runs are disjoint.
+- 4553 removed the new internal slot null guard. After measurement added a
+  constructor refusal assertion to the existing work-input test. No source
+  changed after measurement. No new mutation score is inferred for that test.
+
+Normal rebuild as above passed with zero warnings/errors (rebuild06.log).
+The additional assertion passed 1/1 (guard06.log) using:
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~SelectionRankingWorkTests.CreateWhenRequiredWorkInputsAreAbsentRejectsConstruction'
+~~~
+
+Whitespace checks passed including the final work test separately, with the
+workspace-load warning (format06.log, format06-guard.log). Same CS-013 Inspect
+command exited 1, 13 findings outside changed files, 17,023 unresolved invocations
+(inspect06.log, findings06.json). No waiver. Current CodeQL, physical keys/IME,
+Canvas/design and the untraced text03 image transition remain open.
+
+## December 12 CodeQL refresh and descendant scope
+
+Run05 on 1da8f1f, current SDK, clean before/after, under the existing
+D:/NeNeCommander/outputs/search-pane-preview-20261208 directory. Exact executable,
+arguments and times in codeql-create-05.json and codeql-analyze-05.json. Same
+CLI 2.27.6, build-mode none, repository configuration, C# security-and-quality
+suite and /language:csharp category. Create 15:31:26–15:36:06 JST and analyze
+15:36:06–15:38:34 both exited 0. All 1,887 C# paths matched the SARIF artifacts,
+zero inline contents. SHA-256 of codeql-results-05.sarif:
+05845F020D956CD6868F16BA42E9AD32295ADF4880FB8DD1BAD58F3F37E4FC43.
+
+gh api POST code-scanning/sarifs upload bcc363be-f5f6-11f1-9713-150803cf1a0f
+completed. Paginated gh api GET of analyses and alerts for the Draft ref
+(analyses-05.json, alerts-05.json) confirms analysis 2381475762, 164 rules,
+seven open findings, zero API errors/warnings. Exact rule/path/line/message
+comparison to run04 has zero differences. The seven previously reviewed
+nondefects 162/163/166/168/169/170/171 have unchanged underlying code and
+retain the behavior and ownership reasons recorded above. No dismissal.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction messages
+remain. None of the 438 location-bearing notices in those groups names a changed
+C# path at its first location. The other 20 lack locations. This does not prove
+complete semantic extraction or release acceptance.
+
+[ADR-0103](../adr/0103-descendant-name-source.md) proposes a separate explicit
+source within the same picker. It adds no traversal. Physical input/IME, Canvas
+and design acceptance, and the original text03 timeout remain unresolved.
+The trace stops after the picker scroll returns to origin, before the image
+transition assertion. It cannot distinguish selection, read and attachment.
+
+## December 12: retire late preview reads before native preparation
+
+Draft #613 from c73ad1d. A read may return owned pixels after replacement
+or stop. The serialized lane previously waited for the obsolete image to
+be prepared before discarding it. SelectionPreviewDriver now retires that
+publication before starting renderer work when cancellation is already
+requested. A preparation already in flight still drains through the original
+owner. Read faults are observed first. No new timer, worker or display path.
+
+Evidence under D:/NeNeCommander/outputs/issue-536-ranking-20261212, December 12
+15:55–15:59 JST. Run from this worktree with the following commands:
+
+~~~powershell
+$t = 'tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $t --locked-mode -p:Configuration=Release
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~WhenSupersededImage|FullyQualifiedName~WhenCancelledReadReturnsImage'
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~SelectionHostSourceReentryTests'
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~WhenLateImageRetirementFails'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/CommanderSelectionHostTests.cs src/NeNeCommander.Presentation.WinUI/Selection/SelectionPreviewDriver.cs
+git diff --check
+$project = 'src/NeNeCommander.App/NeNeCommander.App.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet build $project -c Release --no-restore -nr:false
+~~~
+
+Initial stale restore (NETSDK1064) and CA2000 in the new fixtures corrected
+with locked restore and scoped fallback disposal. Assertions check retirement
+before leaving the scope. Before correction, preview-red03.log shows two
+renderer inputs instead of one after replacement and one instead of zero
+after stop. After correction preview-green.log passes 28/28, including both
+regressions, current image liveness and retirement, and already-started work.
+The additional fault test initially injected after stop when InvalidateView
+intentionally does nothing (preview-fault.log). Injecting on pane-to-picker
+replacement instead proves release and original defect identity, 1/1 passed
+(preview-fault02.log). Formatting passed with workspace-load warning and
+diff check passed. WinUI Release win-x64 build succeeded, zero errors or
+warnings (preview-app-build.log). No native launch or input injection.
+
+This closes a reproducible excess-work case. It does not establish that
+text03 had a cancelled read. Physical keys/IME, Canvas/design and original
+timeout attribution remain open. Run05 CodeQL predates this driver and test
+change. Reuse the unchanged Search ranking proof only for that responsibility.
+
+## December 12: current preview transition and ADR-0103
+
+At 9ec0cc7 the D:/NeNeCommander/outputs/issue-536-transition-20261212 probe
+used the current app XAML, resources and four hash-matched inward DLLs with
+the existing offscreen test composition. The inherited scope string in
+native01.json incorrectly describes the historical baseline. The actual run
+used those current inputs and an additional held completion after the original
+four reads. 16:08:43–16:08:48 JST, exit 0, 16/16 facts true. Long text, PNG,
+restored text, then a real PNG result held until row change: cancellation,
+zero stale native attachments, released pixels and current text confirmed.
+text03's historical cause is unknown. Run06 CodeQL create and analyze exited
+0 on that same commit (same commands as run05 with -06 output names), 1,887
+artifact paths matched and seven unchanged results under 164 rules, same
+121/20/317 model limits. No upload claim for run06. It predates traversal.
+
+hide approved the bounded fixed NTFS scope and confirmed there is no isolated
+input environment. Draft #613 now implements [ADR-0103](../adr/0103-descendant-name-source.md).
+The menu explicitly chooses one capture. Inputs during capture update the
+latest query. Only a complete listing may rank. Reveal revalidates the root
+and target before dispatch and uses the existing navigation reducer. It does
+not keep the target locked through the subsequent direct listing. No preview
+or launch is granted. F3 remains visible-only. Directory records use the
+[FILE_ID_EXTD_DIR_INFO layout](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_extd_dir_info).
+The directory information class is 19 and no-more-files is the only normal
+native termination. The path and handle owners continue to check ancestry.
+
+From the worktree, restore each of App and the three selected test projects
+with dotnet restore <project> --locked-mode -p:Configuration=Release. Logs
+tree-* under D:/NeNeCommander/outputs/issue-536-ranking-20261212.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionSessionTests|FullyQualifiedName~SelectionCommandTests|FullyQualifiedName~SelectionAdmissionAuthorityTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~SelectionRankingSessionTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneNameFilterSessionTests|FullyQualifiedName~DualPaneNavigationTests|FullyQualifiedName~DescendantListingTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionPickerViewStateTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~SelectionCancellationPublicationTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests'
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include @files
+git diff --check
+~~~
+
+Initial stale package assets and analyzer findings (IDE0032/0040/0046/0025,
+CA1861, IDE0005) corrected. Release build zero warnings/errors. Application
+68/68, picker 40/40 including resource/source projection, then changed host
+and drain 22/22 with overlap, native 5/5 including replaced parent with same
+file, junction, hidden visibility, denial, network/root refusal, cancellation
+and exact/over depth. No combined synthetic total. CS-013 Inspect initially
+found three additional issues. After splitting validation and record parsing,
+exit 1 with 13 pre-existing findings outside changed paths and 17,110 unresolved
+invocations. No waiver. Whitespace verified on changed C# paths with existing
+workspace-load warning before the final replacement test.
+
+D:/NeNeCommander/outputs/issue-536-tree-20261212 contains the source, build
+and native01.json of the additional direct WinUI probe. Both probes used:
+
+~~~powershell
+$proj = "$out/source/App/NeNeCommander.App.csproj"
+dotnet restore $proj --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$out/build" -nr:false
+dotnet build $proj -c Release --no-restore "-p:EvidenceOutput=$out/build" -nr:false
+Start-Process -FilePath "$out/build/bin/NeNeCommander.App/Release/net10.0-windows10.0.26100.0/win-x64/NeNeCommander.App.exe" -ArgumentList @("$out/native01.json") -WindowStyle Hidden -PassThru
+~~~
+
+Run 16:25:30–16:25:33 JST, 9/9 facts true. Five menu items, real NTFS
+capture, duplicate names, nested path, mapped Enter, containing folder and
+focus, no preview/launch or errors. Scripted listing, settings and launcher,
+no physical input. Only the nonactivating diagnostic used the test entry.
+Physical keyboard/IME, Canvas/design, deeper provider proof and current analysis
+remain distinct from this Draft trial. No CI or release initiated.
+
+Commit check CS-002 rejected a boolean test parameter. Replaced it with
+observed identity data. Same Presentation test command with filter
+FullyQualifiedName~DescendantPickerTests.SubmitWhen passed 2/2 (tree-picker04.log).
+
+Run07 on 530ed90 (same CodeQL commands, -07 outputs) matched 1,896 paths
+and added two findings to the seven retained results. Use the real Japanese
+resource catalog in DescendantPickerTests instead of a key echo that cannot
+format bookmark labels. The three actual SelectionBookmarkNameFormat resources
+all have both placeholders. Express normal directory termination versus thrown
+provider errors as an explicit switch. Same focused commands above, filters
+FullyQualifiedName~WindowsDescendantSearchTests (5/5) and
+FullyQualifiedName~DescendantPickerTests.SubmitWhen (2/2), tree-native04 and
+tree-picker05. Rebuild the database for changed source and test inputs.
+
+## December 12: descendant listing admission
+
+Run08 on 2d5785c completed before this change. The local SARIF retained
+seven results and neither additional run07 result. Its upload status was
+complete. These facts apply to that revision only.
+
+A controlled provider returning Windows case aliases or a 33rd component
+previously received Complete. Apply the same path comparer as DirectoryListing,
+keep relative ordinal sorting independently and enforce the depth limit at
+publication as well as during the native walk. No provider or input change.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantListingTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/DescendantListing.cs tests/NeNeCommander.Application.Tests/DescendantListingTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhen'
+git diff --check
+git diff --cached --check
+~~~
+
+D:/NeNeCommander/outputs/issue-536-ranking-20261212. Initial NETSDK1064
+resolved by locked restore. listing-red02.log reproduced both failures,
+listing-green1.log 5/5 passed, listing-picker.log 2/2 passed for reverse
+input order, duplicate labels, reveal and identity refusal. Format exit 0
+with workspace load warning. Inspect reported 17123 unresolved invocations.
+All 13 findings matched tree-findings02.json exactly by serialized comparison,
+none in changed files. No suppression or full gate claim.
+
+## December 12: bounded directory pages and cancellation
+
+One internal read delegate supplies controlled pages to WindowsDescendantWalk.
+The sole production constructor route still calls WindowsFileIdentifier.ReadDirectoryPage.
+Held parent opens and lifetime stay real on the NTFS test root. No desktop input.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantWalkTests.CaptureWhenRecordIsInvalid'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs
+git diff --check
+git diff --cached --check
+~~~
+
+D:/NeNeCommander/outputs/issue-536-ranking-20261212 with TEMP and TMP set
+to its temp directory. Fixed CA1068 and IDE0200. walk3.log 8/8 passed,
+including exact and excess observations across pages with hidden, system
+and reparse rows. The real nested read cancelled before row publication,
+both handles were closed and the child directory could be renamed.
+walk-inspect.log recorded 17131 unresolved invocations and the same 13
+findings as tree-findings02.json. The later test-only malformed record matrix
+(walk-record.log) passed 8/8 with no second page request or leaked candidates
+after invalid lengths, offsets or missing identity. Both format exits zero,
+workspace load warning retained. No full gate or isolated UI proof.
+
+## December 12: target absent during reveal
+
+After a successful identity check, a later containing-folder read can omit
+the target. Ordinary navigation falls back to a visible sibling. Reveal now
+refuses that fallback before committing any history, selection or focus change
+and reports the unavailable target through the existing failed-read activity.
+This protects the visible result. It does not make namespace observations
+atomic or authorize opening the file.
+
+~~~powershell
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhenTargetDisappears'
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhen'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~PaneSessionNavigationStateTests'
+git diff --check
+git diff --cached --check
+~~~
+
+In the existing ranking directory, initial NETSDK1064 resolved with locked
+restore after CodeQL. reveal-red02.log reproduced the incorrect pane replacement.
+reveal-green1.log passed 3/3. reveal-nav.log passed 8/8 for ordinary navigation,
+history, visibility and sorting. Format exit 0 with workspace load warning.
+Inspect found the same 13 unrelated findings, 17144 unresolved invocations.
+Local CodeQL run09 on 294d27a matched 1897 paths and retained seven results,
+identical rule, path, line and message to run08. No inline contents. The three
+existing diagnostic groups (121, 20, 317) did not identify the changed walk or
+listing files. Run09 predates the reveal fix and was not uploaded as its proof.
+
+## December 12: descendant search CodeQL and review
+
+Run10 on dcd7161f18f5cf34f288b0acec6f023410cf36f7, Draft #613.
+D:/NeNeCommander/outputs/search-pane-preview-20261208 contains the executable,
+revision, complete argument arrays and times in codeql-create-10.json and
+codeql-analyze-10.json. Same CLI and configuration as run08. Both commands
+exited 0, create 17:43:41–17:46:12 and analyze 17:46:12–17:48:42 JST.
+
+~~~powershell
+$source = 'D:/NeNeCommander/worktrees/issue-536-search-design'
+$out = 'D:/NeNeCommander/outputs/search-pane-preview-20261208'
+$tool = "$out/codeql-tool-2.27.6/codeql/codeql.exe"
+& $tool database create "$out/codeql-database-10" --language=csharp --build-mode=none "--source-root=$source" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$out/codeql-database-10" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$out/codeql-results-10.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+~~~
+
+All 1897 tracked C# paths matched extracted artifacts, zero inline contents.
+SHA-256 B0EADC00EF794445A04F6B31FF2DA62ABFCA545B3E925BD9AE962FAE2B75BC24.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages persist. None in those groups located on the six C# files changed
+since run08. Build-mode none retains type resolution limitations, including
+CS0436 warnings. Reuse the affected compiled tests recorded above.
+
+After verifying the clean Draft revision and digest, gh api POST to
+code-scanning/sarifs returned e6f72ac8-f608-11f1-86e8-5ad0e691404f.
+Processing completed. gh api --paginate --slurp for analyses and alerts on
+refs/heads/docs/536-search-design confirms analysis 2381847074, category
+/language:csharp, 164 rules, seven results, no API error or warning.
+See codeql-upload-10.json, codeql-upload-status-10.json, analyses-10.json and
+alerts-10.json. All open instances name the analyzed SHA. Compare-Object
+against run08 matched alert numbers, rules, paths, lines and messages.
+
+### ADR-0102 review at dcd7161
+
+The December 8 individual dispositions above retain the original evidence.
+The six finding files have no code differences from 1da8f1f. Review the
+changed consumer contexts explicitly.
+
+- 162/163, cs/constant-condition, AsyncWorkOwner.cs 96/137. Ordinary and
+  interrupt retirement still permit synchronous Stop through CompleteRun.
+  The two StartWhenPriorDisposalStopsOwnerRejectsReplacement cases and the
+  guards are unchanged. Retain both checks.
+- 166, cs/missed-using-statement, PreviewNativePixels.cs 46. The image still
+  receives the live lease after construction. Failure alone disposes it here.
+  Skipping later rendering for stale rows does not change that ownership.
+- 168, cs/linq/missed-select, PreviewPngCompressionTests.cs 27, and 171,
+  cs/string-concatenation-in-loop, WindowsTransferPathObservationLongTests.cs
+  70. The original bounded suffix fixtures and fixed path lengths are unchanged.
+  No new inputs or allocations require another projection or builder.
+- 169, cs/linq/missed-where, CommandEntryView.cs 73. The menu now has five
+  fixed entries including Descendants. RenderSourceMenu still tests and
+  captures the same typed Tag once before writing its localized label and
+  automation ID. Foreign tags remain skipped. The five-entry native probe
+  above confirms the changed consumer. A separate predicate would duplicate
+  the type test without strengthening admission.
+- 170, cs/linq/missed-where, SelectionWorkFaults.cs 20. OfferQuery now updates
+  a pending capture in place. It does not change fault retirement. The list
+  still grows inside the reference-identity check, preserving separate
+  exception instances while removing duplicate references in order. Explicit
+  iteration keeps this dependence visible.
+
+Raw open 7, reviewed nondefect 7, fixed awaiting reanalysis 0, unresolved 0.
+No dismissal or suppression. This is candidate analysis only. No full gate,
+release proof or isolated desktop acceptance. Documentation updates use diff
+review and reuse the same C# evidence.
+
+## December 12: descendant listing mutation
+
+Complete focused mutation on DescendantListing at the existing 95% threshold.
+Use the same ranking evidence directory and locked Application restore.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantListing.cs' --test-case-filter 'FullyQualifiedName~DescendantListingTests' --break-at 95 --output "$d/listing-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantListingTests.CaptureWhenLeafLabelsTie|FullyQualifiedName~DescendantListingTests.RefusedWhen'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DescendantListingTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantListing.cs' --test-case-filter 'FullyQualifiedName~DescendantListingTests' --break-at 95 --output "$d/listing-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+listing-mutation01 failed at 77.78% (21 killed, five survivors, one uncovered).
+Explicitly assert relative ordinal ordering of equal leaf labels and assigned
+ordinals, missing inputs and refusal of Complete as a failure reason.
+listing-added.log 2/2 passed, format exit 0. listing-mutation02 reached
+96.30% (26 killed, one survivor, no timeouts, three compile errors and three
+ignored outside the score). Mutant 5207 removes developer exception text.
+The exception type and parameter name are tested without fixing the message
+wording. Both reports retained under reports/mutation-report.json. No change
+to implementation, query or threshold. Run10 predates these test additions.
+
+## December 12: native descendant page boundaries
+
+Exercise WindowsDescendantWalk directly through the existing page reader so
+that the final application checks cannot conceal unnecessary native reads.
+Keep production code, thresholds and exclusions unchanged. Synthetic records
+test parser boundaries only. Real directories use test-owned temporary roots.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-ranking-20261212'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/walk-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation02" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation03" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+walk-mutation01 failed at 73.56% (63 killed, one timeout, 23 survivors).
+After removing unused imports (page1.log IDE0005), page2.log passed 10/10.
+walk-mutation02 failed at 86.21% (74 killed, one timeout, 12 survivors).
+Added pre-cancellation and cancellation on a valid page with exact read
+counts, plus empty and overlapping hidden names. page3.log passed 14/14.
+Whitespace checks exited 0 with a workspace loading warning on the final run.
+walk-mutation03 passed 91.95% with 30 selected tests, 79 killed, one timeout
+and seven survivors. 21 compile errors and five ignored in this file are
+outside the score. The three reports remain in each run's reports/mutation-report.json.
+Mutant 106 removes the page exit, allowing repetition at the final zero
+offset. Count it as a timeout only. Mutant 97 requires a 90-byte remainder
+which aligned offsets into a 65536-byte page cannot produce. Mutant 127
+advances to an empty span rejected on the next iteration. Mutant 68 seeds
+the identity set with default. Mutants 71, 72, 84 and 91 remove root
+revalidation, final cancellation or held directory checks. These remain
+gaps in direct lifecycle proof, with no claim of equivalence or waiver.
+Run10 predates the added tests.
+
+The first commit attempt failed CS-002 on a Boolean test parameter. Split
+the cases and exercise cancellation at end of input. Then invalidate the
+original lease during the last read and add a file inside an enumerated
+child at EOF after fixing its baseline timestamp. Both changes are confined
+to test-owned resources. Commands from the worktree root, with the same $d:
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation04" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRootLease|FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenChildChanges'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation05" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+page4.log 15/15 passed. walk-mutation04 reached 93.10% (80 killed,
+one timeout, six survivors), detecting 72. page5.log 2/2 passed.
+Both format checks returned 0 with a workspace loading warning.
+walk-mutation05 reached 95.40% (33 selected tests, 82 killed, one timeout,
+four survivors, 21 compile errors and five ignored in this file). Both 71
+and 91 were detected. Remaining survivors are 68, 84, 97 and 127. The check
+before the first read (84) remains unisolated. No timing race or production
+hook was added to force it. Reports use the same output convention.
+
+## December 12: page fixture complexity
+
+~~~powershell
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRelativeUnitsReachBudgetStopsAtFirstExcess'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRelativeUnitsReachBudgetStopsAtFirstExcess'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Inspect on f575dc4 reported 14 findings including cognitive complexity 13
+(limit 10) for the budget test. Extract the unchanged page generator.
+First attempt NETSDK1064 for MSTest.Analyzers during CodeQL work. Locked
+restore succeeded. page6.log 2/2 passed, format exit 0 with a workspace
+loading warning. Inspect still exited 1, 17182 unresolved invocations.
+The 13 findings match tree-findings02.json in full (Compare-Object on
+serialized findings, zero differences). No suppression. See latest-test-inspect
+and budget-page-inspect logs and JSON in the ranking output directory.
+walk-mutation05 measured the earlier inline generator. No new mutation score
+is claimed. CodeQL run11 started on f575dc4 before this test-only edit.
+
+## December 12: CodeQL with descendant boundary tests
+
+Run11 on f575dc449cb72d8df9c308bd8713f71e36a4cb53 finished locally. The CS-013 fixture
+change superseded it before upload. Run12 analyzed
+23cc4513043e7b8acb830bf570b43872f5ca631b. Reuse the exact run10 create and analyze
+commands above with output suffix -11 and -12 respectively. Each stage
+exited 0. Both matched all 1898 tracked C# paths, zero embedded source
+contents, seven results and unchanged rule, location and message tuples.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages remain. None of those three groups was located in the two changed
+test files. Build-mode none retains its type resolution limitations.
+
+Run12 SARIF SHA-256 4DAAF19955EBEC434519182190465D413D73BA772DB6C2129D379E103347D7F4.
+After matching clean local and Draft head and digest, gh api POST to
+code-scanning/sarifs returned 3516fa44-f60e-11f1-9a27-7f5685bc17bb.
+Processing completed. Read all pages using gh api --paginate --slurp for
+analyses and alerts on refs/heads/docs/536-search-design. Analysis
+2381949409 (/language:csharp) has 164 rules and seven results with no API
+error or warning. Every open instance references the analyzed commit.
+Compare-Object against run10 matched alert numbers, rules, paths, lines
+and messages. Retain codeql-create-12.json, codeql-analyze-12.json,
+codeql-upload-12.json, codeql-upload-status-12.json, analyses-12.json
+and alerts-12.json in the existing search-pane-preview output directory.
+
+ADR-0102 review: git diff --name-only dcd7161 HEAD -- '*.cs' lists only
+DescendantListingTests and WindowsDescendantPageTests. Neither changes
+the stop/reentry paths (162/163), image lease ownership (166), fixture
+generators (168/171), menu iteration (169) or fault filtering (170).
+The individual run10 and December 8 counterexamples and conclusions above
+therefore still apply. Seven open nondefects, zero unresolved dispositions,
+no suppressions. No native desktop or design acceptance inferred.
+
+## December 12: fixed drive checks throughout capture and reveal (ADV-025)
+
+On test-owned NTFS, rename the parent and insert a junction to it. The old
+name must fail both while absent and through the junction. Confirm that the
+same root and target identities are visible through the new direct path only.
+A cancelled reveal performs no drive lookup. A removable drive at the first
+probe refuses reveal. port-check.log 2/2 passed. Inspect recorded 13 unchanged
+findings and 17195 unresolved invocations.
+
+The initial fixed-drive check was followed by transfer lease checks that
+also admit removable storage. With a controlled drive probe, switching to
+Removable at opening returned Complete and switching at either last lease
+check returned true. port-late01.log failed 3/4, with access denial passing.
+This reproduces a policy mismatch, without physically remapping a drive.
+Limit the adapter's drive view to Fixed on every query. The shared transfer
+policy, local I/O scheduler, lease, picker and navigation paths are unchanged.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenParent|FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenDrive'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantSearchPort.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/port-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests.CaptureAsyncWhenDriveChanges|FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenDriveChangesDuring|FullyQualifiedName~WindowsDescendantSearchTests.CaptureAsyncWhenDriveProbe'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantSearchPort.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/port-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+port-late02.log passed 12/12 including required inputs, rejection before
+enumeration and both final probes. Format exited 0 with a workspace loading
+warning. Inspect exited 1, 17215 unresolved invocations, all 13 findings
+match tree-findings02.json (port-fixed-inspect.json). port-mutation01
+failed 71.43% (20 killed, six survivors, two uncovered).
+port-mutation02 passed 100% at the original 90% threshold. 32 killed,
+no survivors or timeouts, nine compile errors and six ignored outside the
+score. Reports remain under each run's reports/mutation-report.json.
+This score is for WindowsDescendantSearchPort only. CodeQL run12 predates
+the change. Isolated desktop, native IME and design acceptance remain open.
+
+## December 12: CodeQL on the fixed-drive change
+
+Run13 on 99c25e84c15788a56ed8b7ae5c745f8c2641af20 reused the run10 create and
+analyze commands with suffix -13. Both exited 0. The same search-pane-preview
+output directory holds codeql-create-13.json, codeql-analyze-13.json and
+codeql-results-13.sarif (SHA-256
+0D980142414443D09CC5F2FE9C812912AF45B2C2D05341DFBF9F50EA7B645918).
+All 1898 tracked C# paths match, no inline source contents. The existing
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages persist. None of these groups locates a finding on either changed
+file. Keep the build-mode none limitations and the compiled 12/12 evidence.
+
+After checking the Draft revision and digest, the same gh api upload and
+paginated readback as run12 returned 27e7c5b8-f610-11f1-9e51-6ec7a1cf2458,
+complete, analysis 2381986056, /language:csharp, 164 rules, 7 results,
+no API error or warning. See the -13 upload, upload-status, analyses and
+alerts JSON files. All open instances match the analyzed commit.
+Compare-Object against run12 found no differences in numbers, rules,
+paths, lines or messages. The only C# changes are WindowsDescendantSearchPort
+and its tests. Narrowing admissible drive types leaves the cancellation
+and fault publication contracts intact (162/163/170) and changes neither
+image ownership (166), menu traversal (169) nor fixture construction
+(168/171). Retain the individual ADR-0102 reviews above. Seven raw open,
+seven reviewed nondefects, zero pending reanalysis, zero unresolved, no
+suppression. Repeated only the locked infrastructure test project restore
+above after analysis to restore normal package paths (exit 0).

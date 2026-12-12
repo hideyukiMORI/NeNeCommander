@@ -11,7 +11,8 @@ internal static class CommanderFocusView
     internal static KeyboardContext CurrentContext(FrameworkElement root, CommandEntryView commands, PaneFilterView filters)
     {
         object? focused = FocusManager.GetFocusedElement(root.XamlRoot);
-        return filters.ContainsInput(focused) ? KeyboardContext.PaneFilter
+        return commands.IsSourceMenuOpen ? KeyboardContext.ContextMenu
+            : filters.ContainsInput(focused) ? KeyboardContext.PaneFilter
             : focused is TextBox or RichEditBox or PasswordBox or AutoSuggestBox
                 ? KeyboardContext.TextEntry
                 : commands.ContainsFocus(focused) || focused is Button

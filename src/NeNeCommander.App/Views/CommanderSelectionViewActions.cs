@@ -1,0 +1,20 @@
+using System;
+using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Sessions;
+
+namespace NeNeCommander.App.Views;
+
+internal sealed class CommanderSelectionViewActions
+{
+    internal CommanderSelectionViewActions(ICommanderProgressObserver progress, Action<PaneSide?> focus, Action<UserIntent> forward)
+    {
+        Progress = progress;
+        Focus = focus;
+        Forward = forward;
+    }
+
+    internal ICommanderProgressObserver Progress { get; }
+    internal Action<PaneSide?> Focus { get; }
+    internal Action<UserIntent> Forward { get; }
+}

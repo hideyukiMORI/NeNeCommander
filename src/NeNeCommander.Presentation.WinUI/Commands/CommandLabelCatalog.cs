@@ -30,6 +30,8 @@ public static class CommandLabelCatalog
         new(UserIntent.SelectAll, "IntentLabelSelectAll"),
         new(UserIntent.InvertSelection, "IntentLabelInvertSelection"),
         new(UserIntent.ClearSelection, "IntentLabelClearSelection"),
+        new(UserIntent.OpenSelectionPicker, "IntentLabelOpenSelectionPicker"),
+        new(UserIntent.OpenPanePreview, "IntentLabelOpenPanePreview"),
         new(UserIntent.OpenPaneFilter, "IntentLabelOpenPaneFilter"),
         new(UserIntent.ClearPaneFilter, "IntentLabelClearPaneFilter"),
         new(UserIntent.SelectRangeNext, "IntentLabelSelectRangeNext"),

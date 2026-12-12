@@ -1,0 +1,167 @@
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Sessions;
+using NeNeCommander.Application.Settings;
+using NeNeCommander.Domain.Paths;
+using NeNeCommander.Presentation.WinUI.Selection;
+
+namespace NeNeCommander.Presentation.WinUI.Tests;
+
+/// <summary>Exercises the shared picker, ranking lane and reveal with controlled provider completion.</summary>
+[TestClass]
+public sealed class DescendantPickerTests
+{
+    /// <summary>Only the latest query ranks the single capture, then Enter reveals without launching.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    [DataRow("last")]
+    [DataRow("replacement")]
+    public async Task SubmitWhenQueryChangesDuringCaptureValidatesAndRevealsOnlyCurrentTargetAsync(string observedIdentity)
+    {
+        bool current = observedIdentity == "last";
+        ControlledPort port = new() { ObservedIdentity = FileObjectIdentity.Create(observedIdentity) };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        SelectionPickerOpen initial = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        SelectionPickerOpen changed = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Query(initial, "absent")));
+        SelectionPickerOpen open = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Query(changed, "same")));
+        Assert.IsFalse(port.Token.IsCancellationRequested);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.AreSame(open.Query, results.Query);
+        Assert.HasCount(2, results.Candidates);
+        DescendantSelectionCandidate selected = Assert.IsInstanceOfType<DescendantSelectionCandidate>(results.Candidates[1]);
+        PresentationResourceCatalog resources = new("ja-JP");
+        SelectionPickerProjection projection = new(open.Source, resources.Get);
+        Assert.AreEqual(@"two\same.txt", projection.Detail(selected));
+        Assert.IsFalse(context.Commander.Selection.CanPreviewSelection(open, results, selected));
+        context.EnqueueReveal(@"C:\selection-left\two", ["aaa.txt", "same.txt"]);
+
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, selected, context)));
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        PaneState state = Assert.IsInstanceOfType<PaneContentListed>(context.Commander.Current.Panes.Left.Content).State;
+        Assert.AreEqual(current ? @"C:\selection-left\two" : @"C:\selection-left", state.Location.CanonicalText);
+        Assert.AreEqual(current ? selected.Entry.Path.CanonicalText : @"C:\selection-left\alpha.txt", state.FocusItem?.CanonicalText);
+        Assert.AreSame(selected.Entry, port.Checked);
+        Assert.AreEqual(1, port.Count);
+        Assert.HasCount(0, context.Launcher.Requests);
+        Assert.HasCount(0, context.Port.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>A disappearing result cannot silently focus an unrelated sibling after a successful identity check.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task SubmitWhenTargetDisappearsDuringParentReadRetainsOriginalPaneAsync()
+    {
+        ControlledPort port = new() { ObservedIdentity = FileObjectIdentity.Create("last") };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        PaneContent before = context.Commander.Current.Panes.Left.Content;
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        DescendantSelectionCandidate selected = Assert.IsInstanceOfType<DescendantSelectionCandidate>(results.Candidates[1]);
+        context.EnqueueReveal(@"C:\selection-left\two", ["unrelated.txt"]);
+
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, selected, context)));
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        PaneSnapshot after = context.Commander.Current.Panes.Left;
+        Assert.AreSame(selected.Entry, port.Checked);
+        Assert.AreSame(before, after.Content);
+        PaneReadFailed failed = Assert.IsInstanceOfType<PaneReadFailed>(after.Activity);
+        Assert.AreSame(selected.Entry.Path, failed.Target);
+        Assert.AreSame(FileOperationFailureKind.ProviderUnavailable, failed.Failure);
+        Assert.IsEmpty(context.Launcher.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.IsEmpty(context.Defects);
+    }
+
+    /// <summary>Late completion cannot publish or revive the cancelled source.</summary>
+    [TestMethod]
+    public async Task EscapeWhenCaptureIsPendingRevokesLateListingAsync()
+    {
+        ControlledPort port = new();
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Escape));
+        await context.Dispatcher.UntilAsync(() => port.Token.IsCancellationRequested);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.State is SelectionClosed);
+
+        Assert.HasCount(0, open.Source.Candidates);
+        Assert.IsNull(context.Host.Results);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>An unavailable provider reports refusal instead of zero matches in each locale.</summary>
+    [TestMethod]
+    public async Task OpenWhenProviderUnavailablePublishesLocalizedRefusalAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        _ = Open(context);
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.AreEqual(SelectionResultStatus.TraversalUnsupported, results.Status);
+        foreach (string locale in new[] { "ja-JP", "en-US", "zh-Hans" })
+        {
+            PresentationResourceCatalog catalog = new(locale);
+            string notice = SelectionQueryPresenter.Present(context.Dispatcher.Invoke(context.Host.Observe).Query, catalog.Get);
+            Assert.AreEqual(catalog.Get("SelectionTraversalUnsupported"), notice);
+            Assert.AreNotEqual(catalog.Get("SelectionQueryEmpty"), notice);
+        }
+        await context.Dispatcher.CompleteAsync(context.Stop());
+    }
+
+    private static SelectionPickerOpen Open(SelectionHostTestContext context)
+    {
+        return Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Open(
+            SelectionSourceKind.Descendants, static _ => static row => ((DescendantSelectionCandidate)row).Entry.Name)));
+    }
+
+    private sealed class ControlledPort : IDescendantSearchPort
+    {
+        private readonly TaskCompletionSource<DescendantListing> _pending = new();
+        private WindowsLocalPath? _root;
+        internal int Count { get; private set; }
+        internal CancellationToken Token { get; private set; }
+        internal FileObjectIdentity? ObservedIdentity { get; init; }
+        internal DescendantEntry? Checked { get; private set; }
+
+        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken cancellationToken)
+        {
+            Count++;
+            Token = cancellationToken;
+            _root = root;
+            return _pending.Task;
+        }
+
+        internal void Complete()
+        {
+            WindowsLocalPath root = Assert.IsInstanceOfType<WindowsLocalPath>(_root);
+            FileObjectIdentity origin = FileObjectIdentity.Create("root");
+            DescendantEntry first = DescendantEntry.Create(root, (WindowsLocalPath)DualPaneTestContext.ParsePath(@"C:\selection-left\one\same.txt"), origin, FileObjectIdentity.Create("first"));
+            DescendantEntry last = DescendantEntry.Create(root, (WindowsLocalPath)DualPaneTestContext.ParsePath(@"C:\selection-left\two\same.txt"), origin, FileObjectIdentity.Create("last"));
+            _pending.SetResult(DescendantListing.Capture(root, [last, first]));
+        }
+
+        public Task<bool> IsCurrentAsync(DescendantEntry entry, CancellationToken cancellationToken)
+        {
+            Checked = entry;
+            return Task.FromResult(entry.Identity == ObservedIdentity);
+        }
+    }
+}

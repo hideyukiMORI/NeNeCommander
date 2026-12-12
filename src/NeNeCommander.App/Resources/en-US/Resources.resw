@@ -1036,4 +1036,72 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="TransferChildVerified" xml:space="preserve">
     <value>The copied entry was verified. Recorded destination path: {0}</value>
   </data>
+  <data name="PreviewWaiting" xml:space="preserve"><value>Loading preview…</value></data>
+  <data name="PreviewWorkerFailed" xml:space="preserve"><value>Preview stopped because of an unexpected error.</value></data>
+  <data name="PreviewTextFormat" xml:space="preserve"><value>Text preview ({0})</value></data>
+  <data name="PreviewImageFormat" xml:space="preserve"><value>Image preview: {0} × {1} pixels</value></data>
+  <data name="PreviewReadEofFormat" xml:space="preserve"><value>Reached the end of the file. Bytes read: {0}.</value></data>
+  <data name="PreviewReadCapFormat" xml:space="preserve"><value>Read limit reached. Bytes read: {0}; more data was observed.</value></data>
+  <data name="PreviewEncodingUtf8" xml:space="preserve"><value>UTF-8</value></data>
+  <data name="PreviewEncodingUtf16Le" xml:space="preserve"><value>UTF-16 LE</value></data>
+  <data name="PreviewEncodingUtf16Be" xml:space="preserve"><value>UTF-16 BE</value></data>
+  <data name="PreviewDisplayFull" xml:space="preserve"><value>The display limit did not shorten the text.</value></data>
+  <data name="PreviewDisplayCharacters" xml:space="preserve"><value>Text is shortened at the character limit.</value></data>
+  <data name="PreviewDisplayLines" xml:space="preserve"><value>Text is shortened at the line limit.</value></data>
+  <data name="PreviewIncompleteSignature" xml:space="preserve"><value>Not enough bytes were read to identify the content format.</value></data>
+  <data name="PreviewTextInvalid" xml:space="preserve"><value>The bytes read are not valid text in a supported encoding.</value></data>
+  <data name="PreviewTextBinary" xml:space="preserve"><value>The content contains binary control characters and cannot be shown as text.</value></data>
+  <data name="PreviewTextUnsupportedEncoding" xml:space="preserve"><value>This text encoding is not supported for preview.</value></data>
+  <data name="PreviewImageInputLimit" xml:space="preserve"><value>The image exceeds the preview read limit.</value></data>
+  <data name="PreviewImageInvalid" xml:space="preserve"><value>The PNG content failed validation.</value></data>
+  <data name="PreviewImageUnadmitted" xml:space="preserve"><value>This PNG variant is not supported for preview.</value></data>
+  <data name="PreviewImageDimensionLimit" xml:space="preserve"><value>The image width or height exceeds the preview limit.</value></data>
+  <data name="PreviewImagePixelLimit" xml:space="preserve"><value>The image pixel count exceeds the preview limit.</value></data>
+  <data name="PreviewImageChunkLimit" xml:space="preserve"><value>The image contains too many PNG chunks for preview.</value></data>
+  <data name="PreviewImageDecoderRefused" xml:space="preserve"><value>The image decoder could not decode this content.</value></data>
+  <data name="PreviewImageMismatch" xml:space="preserve"><value>The decoded image did not match the validated image information.</value></data>
+  <data name="PreviewTargetRoot" xml:space="preserve"><value>A root location has no file content to preview.</value></data>
+  <data name="PreviewTargetDirectory" xml:space="preserve"><value>Folder content previews are unavailable.</value></data>
+  <data name="PreviewTargetExcluded" xml:space="preserve"><value>This path is excluded from content preview.</value></data>
+  <data name="PreviewAccessDenied" xml:space="preserve"><value>Access to the preview content was denied.</value></data>
+  <data name="PreviewNotFound" xml:space="preserve"><value>The preview target was not found.</value></data>
+  <data name="PreviewProviderUnavailable" xml:space="preserve"><value>Content preview is unavailable at this location.</value></data>
+  <data name="PreviewIdentityChanged" xml:space="preserve"><value>The target changed while its preview was being read.</value></data>
+  <data name="PreviewReadFailed" xml:space="preserve"><value>The preview content could not be read.</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>Searching…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>Search failed. No results are shown.</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>No matches in this source.</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>Matches: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>Search work limit reached. No results are shown.</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>Too many items in this source. No results are shown.</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>A source label is too long. No results are shown.</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>The source contains too much text. No results are shown.</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>The query is too long. No results are shown.</value></data>
+  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>Current visible items. {1}. Source: {0}</value></data>
+  <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>Commands: {0:N0} candidates from the command catalog.</value></data>
+  <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>Bookmarks: {0:N0} saved entries.</value></data>
+  <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>Recent locations: {0:N0} recorded visits, including repeated visits.</value></data>
+  <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>Search and preview</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>Search and preview</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>Filter candidates…</value></data>
+  <data name="SelectionPickerResults" xml:space="preserve"><value>Search results</value></data>
+  <data name="SelectionPickerPreview" xml:space="preserve"><value>Read-only file preview</value></data>
+  <data name="SelectionPickerCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SelectionActionWaiting" xml:space="preserve"><value>Waiting for preview to close…</value></data>
+  <data name="SelectionActionCancelling" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>Choose a result to open it. Names only; no recursive or file-content search.</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>Visible items</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>Bookmarks</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>Search names in subfolders</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>Under {0} (local NTFS) · Ignores pane filter · Enter reveals in parent</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>Choose a folder below a fixed local NTFS drive root.</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>Access denied. Search stopped without partial results.</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>Folder changed or read failed. Search stopped.</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>Traversal limit reached. Choose a smaller folder.</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>Recent locations</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
 </root>

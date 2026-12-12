@@ -37,6 +37,8 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `Shift+PageUp` / `Shift+PageDown` | replace the anchored range half a visible page up/down, clamped |
 | `Shift+Home` / `Shift+End` | replace the anchored range to the first/last visible entry |
 | produced `/` | edit the active pane name filter over its loaded visible entries |
+| `F3` | open search and preview over the active pane's currently visible items (ADR-0097 bounded trial) |
+| `F4` | explicitly preview the exact focused ordinary-pane entry through the shared content lane |
 | `Ctrl+H` | toggle hidden and system entries in the active pane |
 | `Ctrl+F3` | sort the active pane by name; again reverses the direction, from another key starts ascending |
 | `Ctrl+F4` | sort the active pane by extension; again reverses the direction, from another key starts ascending |
@@ -62,7 +64,7 @@ step is one row; first/last targeting is unchanged. The Locations, Settings and 
 their own declared movement behavior.
 
 `Ctrl+F3` and `Ctrl+F4` are declared for the file list and the navigation surface (ADR-0053). Plain
-`F3` and `F4` are unassigned and pass through. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
+`F3` opens the bounded visible-item picker from the file list; `F4` opens the ordinary focused-item preview. `Ctrl+F5` and `Ctrl+F6` are declared for the same two contexts
 (ADR-0056); plain `F5` and `F6` keep copy and move in the file list and `F5` keeps refresh on the
 navigation surface, and the destructive-command repeat guard on `F5` and `F6` also ignores a held
 `Ctrl+F5` or `Ctrl+F6`. Directories always precede files; the order keeps the
@@ -360,7 +362,7 @@ first side/listing/entry, the current snapshot and visible entry, and consumes t
 candidate once. Other intents/owners/work/listings invalidate it. No click timer,
 framework selection owner or direct Shell route is added.
 
-Unmodified initial F10 from ordinary pane input enters the Bookmarks/Settings/Help
+Unmodified initial F10 from ordinary pane input enters the Bookmarks/Settings/Help/Search
 button group. CommandEntry context exists only while those native controls own
 focus and loses precedence to every existing modal/editor/window scope. Native
 Tab/Shift+Tab cycles the three buttons; when transfer-result evidence is visible,
@@ -463,3 +465,56 @@ ClearSelection only clears marks. A pending chord, work, modal or another scope 
 its prior precedence. Both panes keep independent queries. No per-key enumeration,
 recursive search, settings persistence or additional footer shortcut is introduced.
 Localized inline key captions, palette labels and F1 read the canonical mapper/catalog.
+
+## Bounded visible-item picker (ADR-0097 trial)
+
+F3 uses the sole KeyboardIntentMapper to request the shared selection host. The
+query and result list use its existing Up/Down, Enter and Escape actions. Tab,
+modified editing keys and composition remain native; the read-only preview keeps
+native scrolling/text selection/copy and owns Escape. Accepted one-shot presses
+remain consumed across the return to the pane. Native IME/physical-key acceptance
+is still separate from mapper/direct-control proof.
+
+The source is the visible loaded list at open, including its existing filter,
+hidden-item and incomplete-list restrictions. Cancel preserves pane state. Submit
+drains preview work and revalidates the exact current candidate before the existing
+open route. It adds no recursive traversal or content search.
+
+The command-entry Search button opens a native source menu for visible items,
+bookmarks, recent locations and commands. F10 reaches that existing button group;
+Tab and native activation reach Search. While its flyout is open, the existing
+ContextMenu input context retains native arrows/activation/Escape instead of pane
+commands. A source is chosen before opening the picker. Close it before choosing
+another source; there is no in-place source-switch owner. Bookmarks show categories,
+history preserves repeated visits, and unavailable commands explain their refusal.
+Non-file sources perform no content-preview read. All accepted actions use the
+existing post-drain source validation and navigation/command dispatch.
+
+## Explicit descendant source (ADR-0103)
+
+Search menu → Search names in subfolders captures the active folder once.
+The source caption identifies the root and the fact that the pane filter
+does not apply. Typing changes the pending query without restarting the walk.
+The detail is the relative path. Enter rechecks root and target, then reveals
+the matching row in its containing folder through pane navigation, clearing the
+name filter on successful reveal. No preview or launch is requested. Escape
+retires the source. F3 continues to select the visible list.
+
+## Explicit ordinary-pane preview (ADR-0097 trial)
+
+F4 from FileList opens a read-only dock for the exact focused visible entry. It does
+not use all marked files and never follows a later focus automatically. The existing
+content lane, text/PNG policy, native preview controls and image renderer are shared
+with F3. A fresh request captures a fresh receipt; held F4 is consumed across contexts.
+Ctrl+F4 keeps extension sorting; F4 in native text editors remains undeclared.
+
+The dock starts with its close button focused while content may still be loading.
+Native Tab cycles the dock controls and reaches read-only text selection/copy/scroll.
+Native close/cancel Enter and Space presses retain the existing one-shot guard across
+return to a pane, so holding activation cannot open a file or change its selection.
+Escape within preview focus or its close button retires only that exact receipt,
+returns to its owning pane and leaves marks unchanged. File-list Escape retains the
+normal command precedence. Pane snapshots, active-side changes or another input owner
+invalidate the dock. F3 replaces it through the shared content owner. Retired callbacks
+cannot dismiss a newer receipt or detach its image. Closing never claims held native
+work has completed; the existing work owner still drains it at effect/stop boundaries.

@@ -4,6 +4,17 @@ Status: normative
 
 Filesystem behavior is selected from a parsed provider boundary and an explicit capability snapshot. A raw path string never decides business policy.
 
+## Bounded descendant names
+
+[ADR-0103](adr/0103-descendant-name-source.md) authorizes only an explicit
+non-root fixed Windows NTFS folder. WindowsDescendantSearchPort uses the existing
+local I/O boundary and no-follow handle chain. WindowsDescendantWalk enumerates
+direct names and ids on held directories, skips reparse entries and excluded
+hidden/system entries, and checks directory identity before descent. A rejected
+walk returns no prefix. Search and reveal do not launch or read file contents.
+Revalidation before navigation is a point-in-time observation. The normal pane
+listing is a later read and is not guaranteed to be a transactional snapshot.
+
 ## Canonical path model
 
 `FileSystemPath.Parse` is the only entry from text. It returns one of these closed variants:

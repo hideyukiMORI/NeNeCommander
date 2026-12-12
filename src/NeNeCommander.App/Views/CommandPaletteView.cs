@@ -81,7 +81,7 @@ internal sealed class CommandPaletteView
 
     internal void Render(CommanderSnapshot snapshot)
     {
-        CommandPaletteState state = snapshot.Scopes.CommandPalette;
+        SelectionState state = snapshot.Scopes.Selection;
         if (state is not CommandPaletteOpen open || open.Surface != CommandSurface.Palette)
         {
             bool wasOpen = _commandPaletteView is not null;
@@ -89,11 +89,11 @@ internal sealed class CommandPaletteView
             IsComposing = false;
             _root.Visibility = Visibility.Collapsed;
             if (wasOpen &&
-                state is CommandPaletteClosed { FileListFocusSide: PaneSide focusSide })
+                state is SelectionClosed { FileListFocusSide: PaneSide focusSide })
             {
                 _focusFileList(focusSide);
             }
-            else if (wasOpen && state is CommandPaletteClosed && PaletteExecutionLeavesFileListOwner(snapshot))
+            else if (wasOpen && state is SelectionClosed && PaletteExecutionLeavesFileListOwner(snapshot))
             {
                 _focusFileList(snapshot.Panes.ActiveSide);
             }

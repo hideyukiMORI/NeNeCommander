@@ -34,7 +34,7 @@ public sealed class CommanderScopeNullGuardTests
                 new ScriptedSettingsStore(SettingsReadOutcome.Absent()),
                 SettingsReadOutcome.Absent(),
                 static _ => { });
-        CommanderSession commander = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+        CommanderSession commander = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
 
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(
             () => commander.NavigateAsync(null!, NullGuardAssertions.ParsePath("C:\\source"), CancellationToken.None));
@@ -70,7 +70,7 @@ public sealed class CommanderScopeNullGuardTests
                 new ScriptedSettingsStore(SettingsReadOutcome.Absent()),
                 SettingsReadOutcome.Absent(),
                 static _ => { });
-        CommanderSession commander = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+        CommanderSession commander = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
         CommanderSnapshot opened = await commander.HandleAsync(
             UserIntent.OpenSettings,
             new RecordingCommanderObserver(),
@@ -111,7 +111,7 @@ public sealed class CommanderScopeNullGuardTests
             gateway);
         DualPaneSnapshot snapshot = panes.Current;
         AddressEditorSession addressEditor = new();
-        CommandPaletteSession commandPalette = new();
+        SelectionSession commandPalette = new();
         WindowAdjustmentSession windowAdjustment = new();
         LocationsSession locations = new(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog());
         KeyboardHelpSession keyboardHelp = new();
@@ -132,19 +132,19 @@ public sealed class CommanderScopeNullGuardTests
         NullGuardAssertions.AssertInternalConstructorNullGuard(typeof(AddressTargetAccepted), [PaneSide.Left, null]);
 
         Assert.AreSame(AddressEditorState.Closed, addressEditor.Current);
-        Assert.AreSame(CommandPaletteState.Closed, commandPalette.Current);
+        Assert.AreSame(SelectionState.Closed, commandPalette.Current);
     }
 
     private static void AssertTransientScopeSnapshotArguments()
     {
-        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(null!, LocationsState.Closed, PaneFilterState.Closed), CommandPaletteState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed));
+        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(null!, LocationsState.Closed, PaneFilterState.Closed), SelectionState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed));
         NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), null!, WindowAdjustmentState.Closed, KeyboardHelpState.Closed));
-        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), CommandPaletteState.Closed, null!, KeyboardHelpState.Closed));
-        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, null!, PaneFilterState.Closed), CommandPaletteState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed));
-        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), CommandPaletteState.Closed, WindowAdjustmentState.Closed, null!));
+        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), SelectionState.Closed, null!, KeyboardHelpState.Closed));
+        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, null!, PaneFilterState.Closed), SelectionState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed));
+        NullGuardAssertions.AssertNullGuard(() => _ = new TransientScopeSnapshot(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), SelectionState.Closed, WindowAdjustmentState.Closed, null!));
     }
 
-    private static void AssertCommandPaletteArguments(CommandPaletteSession commandPalette, DualPaneSnapshot snapshot)
+    private static void AssertCommandPaletteArguments(SelectionSession commandPalette, DualPaneSnapshot snapshot)
     {
         NullGuardAssertions.AssertNullGuard(() => _ = commandPalette.Open(null!, CommandSurface.Palette, InteractionOwnership.ScopeOwnsInput));
         NullGuardAssertions.AssertNullGuard(() => _ = commandPalette.Open(snapshot, CommandSurface.Palette, null!));

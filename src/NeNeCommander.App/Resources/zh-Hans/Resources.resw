@@ -1036,4 +1036,72 @@
   <data name="TransferChildVerified" xml:space="preserve">
     <value>复制的项目已通过验证。记录的目标路径：{0}</value>
   </data>
+  <data name="PreviewWaiting" xml:space="preserve"><value>正在加载预览…</value></data>
+  <data name="PreviewWorkerFailed" xml:space="preserve"><value>发生意外错误，预览已停止。</value></data>
+  <data name="PreviewTextFormat" xml:space="preserve"><value>文本预览（{0}）</value></data>
+  <data name="PreviewImageFormat" xml:space="preserve"><value>图像预览：{0} × {1} 像素</value></data>
+  <data name="PreviewReadEofFormat" xml:space="preserve"><value>读取 {0} 字节后已到达文件末尾。</value></data>
+  <data name="PreviewReadCapFormat" xml:space="preserve"><value>已达到 {0} 字节的读取上限，仍有后续数据。</value></data>
+  <data name="PreviewEncodingUtf8" xml:space="preserve"><value>UTF-8</value></data>
+  <data name="PreviewEncodingUtf16Le" xml:space="preserve"><value>UTF-16 LE</value></data>
+  <data name="PreviewEncodingUtf16Be" xml:space="preserve"><value>UTF-16 BE</value></data>
+  <data name="PreviewDisplayFull" xml:space="preserve"><value>文本未因显示上限而截短。</value></data>
+  <data name="PreviewDisplayCharacters" xml:space="preserve"><value>文本因字符数上限而截短。</value></data>
+  <data name="PreviewDisplayLines" xml:space="preserve"><value>文本因行数上限而截短。</value></data>
+  <data name="PreviewIncompleteSignature" xml:space="preserve"><value>读取的字节不足以识别内容格式。</value></data>
+  <data name="PreviewTextInvalid" xml:space="preserve"><value>读取的内容不是受支持编码的有效文本。</value></data>
+  <data name="PreviewTextBinary" xml:space="preserve"><value>内容包含二进制控制字符，无法作为文本显示。</value></data>
+  <data name="PreviewTextUnsupportedEncoding" xml:space="preserve"><value>预览不支持此文本编码。</value></data>
+  <data name="PreviewImageInputLimit" xml:space="preserve"><value>图像超出预览读取上限。</value></data>
+  <data name="PreviewImageInvalid" xml:space="preserve"><value>PNG 内容未通过验证。</value></data>
+  <data name="PreviewImageUnadmitted" xml:space="preserve"><value>预览不支持此 PNG 变体。</value></data>
+  <data name="PreviewImageDimensionLimit" xml:space="preserve"><value>图像宽度或高度超出预览上限。</value></data>
+  <data name="PreviewImagePixelLimit" xml:space="preserve"><value>图像总像素数超出预览上限。</value></data>
+  <data name="PreviewImageChunkLimit" xml:space="preserve"><value>PNG 数据块数量超出预览上限。</value></data>
+  <data name="PreviewImageDecoderRefused" xml:space="preserve"><value>图像解码器无法解码此内容。</value></data>
+  <data name="PreviewImageMismatch" xml:space="preserve"><value>解码后的图像与已验证的图像信息不一致。</value></data>
+  <data name="PreviewTargetRoot" xml:space="preserve"><value>根位置没有可预览的文件内容。</value></data>
+  <data name="PreviewTargetDirectory" xml:space="preserve"><value>无法预览文件夹内容。</value></data>
+  <data name="PreviewTargetExcluded" xml:space="preserve"><value>此路径不在内容预览范围内。</value></data>
+  <data name="PreviewAccessDenied" xml:space="preserve"><value>访问预览内容被拒绝。</value></data>
+  <data name="PreviewNotFound" xml:space="preserve"><value>未找到预览目标。</value></data>
+  <data name="PreviewProviderUnavailable" xml:space="preserve"><value>此位置无法使用内容预览。</value></data>
+  <data name="PreviewIdentityChanged" xml:space="preserve"><value>读取预览时目标已发生变化。</value></data>
+  <data name="PreviewReadFailed" xml:space="preserve"><value>无法读取预览内容。</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>正在搜索…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>搜索失败。未显示结果。</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>此搜索来源中没有匹配项。</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>匹配项: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>已达到搜索处理量上限。未显示结果。</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>此搜索来源的项目过多。未显示结果。</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>搜索来源中有标签过长。未显示结果。</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>搜索来源的文本总量过大。未显示结果。</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>搜索词过长。未显示结果。</value></data>
+  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>当前显示的项目。{1}。搜索来源：{0}</value></data>
+  <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>搜索来源：命令列表中的 {0:N0} 个候选项。</value></data>
+  <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>搜索来源：{0:N0} 个已保存的书签。</value></data>
+  <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>搜索来源：最近位置的 {0:N0} 条访问记录，包含重复访问。</value></data>
+  <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>搜索和预览</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>搜索和预览</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>筛选候选项…</value></data>
+  <data name="SelectionPickerResults" xml:space="preserve"><value>搜索结果</value></data>
+  <data name="SelectionPickerPreview" xml:space="preserve"><value>文件内容只读预览</value></data>
+  <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SelectionActionWaiting" xml:space="preserve"><value>正在等待预览关闭…</value></data>
+  <data name="SelectionActionCancelling" xml:space="preserve"><value>正在取消…</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>选择结果并确认。仅搜索名称，不递归搜索或搜索文件内容。</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>可见项目</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>书签</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>搜索子文件夹中的名称</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>{0} 下（本地 NTFS）· 忽略面板筛选 · Enter 在父文件夹中显示</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>请选择固定本地 NTFS 驱动器根目录下的文件夹。</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>访问被拒绝，搜索已停止。</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>文件夹已更改或读取失败，搜索已停止。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>已达到搜索上限。请选择较小的文件夹。</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近位置</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>预览当前项目</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
 </root>

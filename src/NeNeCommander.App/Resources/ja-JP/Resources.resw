@@ -1036,4 +1036,72 @@
   <data name="TransferChildVerified" xml:space="preserve">
     <value>コピーした項目の検証が完了しました。記録した保存先のパス: {0}</value>
   </data>
+  <data name="PreviewWaiting" xml:space="preserve"><value>プレビューを読み込み中…</value></data>
+  <data name="PreviewWorkerFailed" xml:space="preserve"><value>予期しないエラーのためプレビューを停止しました。</value></data>
+  <data name="PreviewTextFormat" xml:space="preserve"><value>テキストプレビュー（{0}）</value></data>
+  <data name="PreviewImageFormat" xml:space="preserve"><value>画像プレビュー: {0} × {1} ピクセル</value></data>
+  <data name="PreviewReadEofFormat" xml:space="preserve"><value>{0} バイトを読み込み、ファイルの末尾に達しました。</value></data>
+  <data name="PreviewReadCapFormat" xml:space="preserve"><value>読み込み上限の {0} バイトで停止しました。続きのデータがあります。</value></data>
+  <data name="PreviewEncodingUtf8" xml:space="preserve"><value>UTF-8</value></data>
+  <data name="PreviewEncodingUtf16Le" xml:space="preserve"><value>UTF-16 LE</value></data>
+  <data name="PreviewEncodingUtf16Be" xml:space="preserve"><value>UTF-16 BE</value></data>
+  <data name="PreviewDisplayFull" xml:space="preserve"><value>表示上限によるテキストの省略はありません。</value></data>
+  <data name="PreviewDisplayCharacters" xml:space="preserve"><value>文字数の上限でテキスト表示を省略しています。</value></data>
+  <data name="PreviewDisplayLines" xml:space="preserve"><value>行数の上限でテキスト表示を省略しています。</value></data>
+  <data name="PreviewIncompleteSignature" xml:space="preserve"><value>読み込んだバイト数では内容の形式を識別できません。</value></data>
+  <data name="PreviewTextInvalid" xml:space="preserve"><value>読み込んだ内容は、対応する文字コードで有効なテキストではありません。</value></data>
+  <data name="PreviewTextBinary" xml:space="preserve"><value>バイナリーの制御文字を含むため、テキストとして表示できません。</value></data>
+  <data name="PreviewTextUnsupportedEncoding" xml:space="preserve"><value>この文字コードのプレビューには対応していません。</value></data>
+  <data name="PreviewImageInputLimit" xml:space="preserve"><value>画像がプレビューの読み込み上限を超えています。</value></data>
+  <data name="PreviewImageInvalid" xml:space="preserve"><value>PNG の内容を検証できませんでした。</value></data>
+  <data name="PreviewImageUnadmitted" xml:space="preserve"><value>この種類の PNG のプレビューには対応していません。</value></data>
+  <data name="PreviewImageDimensionLimit" xml:space="preserve"><value>画像の幅または高さがプレビューの上限を超えています。</value></data>
+  <data name="PreviewImagePixelLimit" xml:space="preserve"><value>画像の総ピクセル数がプレビューの上限を超えています。</value></data>
+  <data name="PreviewImageChunkLimit" xml:space="preserve"><value>PNG のチャンク数がプレビューの上限を超えています。</value></data>
+  <data name="PreviewImageDecoderRefused" xml:space="preserve"><value>画像デコーダーがこの内容を読み取れませんでした。</value></data>
+  <data name="PreviewImageMismatch" xml:space="preserve"><value>読み取った画像が、検証済みの画像情報と一致しませんでした。</value></data>
+  <data name="PreviewTargetRoot" xml:space="preserve"><value>ルートの場所にはプレビューするファイル内容がありません。</value></data>
+  <data name="PreviewTargetDirectory" xml:space="preserve"><value>フォルダーの内容はプレビューできません。</value></data>
+  <data name="PreviewTargetExcluded" xml:space="preserve"><value>このパスは内容プレビューの対象外です。</value></data>
+  <data name="PreviewAccessDenied" xml:space="preserve"><value>プレビュー対象へのアクセスが拒否されました。</value></data>
+  <data name="PreviewNotFound" xml:space="preserve"><value>プレビュー対象が見つかりませんでした。</value></data>
+  <data name="PreviewProviderUnavailable" xml:space="preserve"><value>この場所では内容プレビューを利用できません。</value></data>
+  <data name="PreviewIdentityChanged" xml:space="preserve"><value>プレビューの読み込み中に対象が変わりました。</value></data>
+  <data name="PreviewReadFailed" xml:space="preserve"><value>プレビュー対象の内容を読み込めませんでした。</value></data>
+  <data name="SelectionQueryWaiting" xml:space="preserve"><value>検索中…</value></data>
+  <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>検索に失敗しました。結果は表示されません。</value></data>
+  <data name="SelectionQueryEmpty" xml:space="preserve"><value>この検索元に一致する項目はありません。</value></data>
+  <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>一致する項目: {0}</value></data>
+  <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>検索の処理量上限に達しました。結果は表示されません。</value></data>
+  <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>検索元の項目数が上限を超えています。結果は表示されません。</value></data>
+  <data name="SelectionQueryLabelLengthLimit" xml:space="preserve"><value>検索元に長すぎるラベルがあります。結果は表示されません。</value></data>
+  <data name="SelectionQueryTotalTextLimit" xml:space="preserve"><value>検索元のテキスト総量が上限を超えています。結果は表示されません。</value></data>
+  <data name="SelectionQueryLengthLimit" xml:space="preserve"><value>検索語が長すぎます。結果は表示されません。</value></data>
+  <data name="SelectionSourceVisibleFormat" xml:space="preserve"><value>現在表示中の項目。{1}。検索元: {0}</value></data>
+  <data name="SelectionSourceCommandsFormat" xml:space="preserve"><value>検索元: コマンド一覧の候補 {0:N0} 件。</value></data>
+  <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>検索元: 保存済みブックマーク {0:N0} 件。</value></data>
+  <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>検索元: 最近使った場所の訪問記録 {0:N0} 件。同じ場所への再訪を含みます。</value></data>
+  <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>検索とプレビュー</value></data>
+  <data name="SelectionPickerTitle" xml:space="preserve"><value>検索とプレビュー</value></data>
+  <data name="SelectionPickerQuery" xml:space="preserve"><value>候補を絞り込み…</value></data>
+  <data name="SelectionPickerResults" xml:space="preserve"><value>検索結果</value></data>
+  <data name="SelectionPickerPreview" xml:space="preserve"><value>ファイル内容の読み取り専用プレビュー</value></data>
+  <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SelectionActionWaiting" xml:space="preserve"><value>プレビューの終了を待っています…</value></data>
+  <data name="SelectionActionCancelling" xml:space="preserve"><value>取り消しています…</value></data>
+  <data name="SelectionPickerScope" xml:space="preserve"><value>候補を選んで確定します。名前が対象で、再帰検索・ファイル内容検索は行いません。</value></data>
+  <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>表示中の項目</value></data>
+  <data name="SelectionMenuBookmarks" xml:space="preserve"><value>ブックマーク</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>配下の名前を検索</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>{0} 配下（ローカル NTFS）・一覧フィルター対象外・Enter で親フォルダーに表示</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>固定ローカル NTFS のドライブ直下以外のフォルダーを選んでください。</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>アクセスできない項目があるため検索を中止しました。</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>フォルダーの変更または読み取りエラーのため検索を中止しました。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>探索上限に達しました。検索元を絞ってください。</value></data>
+  <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>
+  <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
+  <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
+  <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
 </root>

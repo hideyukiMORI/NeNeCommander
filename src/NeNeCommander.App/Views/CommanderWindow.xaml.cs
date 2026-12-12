@@ -5,7 +5,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using NeNeCommander.App.Input;
 using NeNeCommander.App.Windowing;
 using NeNeCommander.Application.Commands;
 using NeNeCommander.Application.Input;
@@ -32,7 +31,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private readonly PanePointerMapper _pointerMapper = new();
     private readonly CommanderSession _session;
     private readonly ViewTextResources _resources;
-    private readonly AsyncWorkOwner _paneWork;
+    private readonly CommanderSelectionComposition _selection;
     private readonly BookmarkManagerView _bookmarkView;
     private readonly WindowAdjustmentView _windowAdjustmentView;
     private readonly AppWindowPlacementAdapter _placementAdapter;
@@ -54,6 +53,9 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private DualPanePresentation? _presentation;
     private ColorScheme? _renderedScheme;
     private bool _stopping;
+    private readonly CommanderSelectionView _selectionView;
+
+    private CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible);
 
     /// <summary>Initializes the shell with the sole keyboard mapping and pane coordination mechanisms.</summary>
     /// <param name="dependencies">Complete host dependencies supplied by the composition root.</param>
@@ -68,10 +70,9 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         ArgumentNullException.ThrowIfNull(initialLeftLocation);
         ArgumentNullException.ThrowIfNull(initialRightLocation);
         _keyboardIntentMapper = dependencies.KeyboardIntentMapper;
-        _session = dependencies.Session;
+        _session = dependencies.Services.Session;
         _initialLeftLocation = initialLeftLocation;
         _initialRightLocation = initialRightLocation;
-        _paneWork = new AsyncWorkOwner(dependencies.DefectObserver);
         InitializeComponent();
         _resources = InitializeTextResources();
         _metadataFormat = EntryMetadataFormat.Create(dependencies.LocalZone, _resources.GetString);
@@ -81,10 +82,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _windowAdjustmentView = new WindowAdjustmentView(
             WindowAdjustmentOverlay,
             _resources,
-            new WindowAdjustmentRoute(dependencies.Session, _placementAdapter, dependencies.DefectObserver),
+            new WindowAdjustmentRoute(dependencies.Services.Session, _placementAdapter, dependencies.DefectObserver),
             FocusFileList);
         _locationsView = new LocationsView(LocationsOverlay, _resources, ForwardIntent, FocusFileList);
-        _keyboardHelpView = new KeyboardHelpView(KeyboardHelpOverlay, _resources, dependencies.Session, FocusFileList);
+        _keyboardHelpView = new KeyboardHelpView(KeyboardHelpOverlay, _resources, dependencies.Services.Session, FocusFileList);
         _settingsView = new SettingsEditorView(InputSurface, _resources, ForwardIntent,
             () => FocusFileList(_session.Current.Panes.ActiveSide));
         _themePicker = new SettingsThemePickerView(ThemePickerOverlay, _resources, ForwardIntent, RenderColorScheme);
@@ -98,8 +99,11 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         PanePointerBindings pointer = new(_pointerMapper, ForwardIntent, _contextView.Request);
         _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, pointer);
         _rightPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Right, pointer);
-        _renderedScheme = dependencies.Session.Current.Settings.Settings.Display.ColorScheme;
+        _renderedScheme = dependencies.Services.Session.Current.Settings.Settings.Display.ColorScheme;
         _placementAdapter.Initialize(_session.Current.Settings.Settings.WindowPlacement);
+        _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
+        _selectionView = new CommanderSelectionView(InputSurface, _resources, _selection,
+            new CommanderSelectionViewActions(this, FocusFileList, ForwardIntent));
     }
 
     private ViewTextResources InitializeTextResources()
@@ -130,14 +134,15 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// <inheritdoc />
     public void OperationProgressed(DualPaneSnapshot snapshot)
     {
-        RenderPanes(snapshot, _session.Current.Settings.Settings.Display.KeyHintVisibility);
+        _ = snapshot;
+        _selection.Rendering.Render();
     }
 
     /// <inheritdoc />
     public void SettingsProgressed(SettingsSnapshot snapshot)
     {
         _ = snapshot;
-        _ = DispatcherQueue.TryEnqueue(() => RenderSession(_session.Current));
+        _ = DispatcherQueue.TryEnqueue(_selection.Rendering.Render);
     }
 
     private void OnLoaded(object _, RoutedEventArgs args)
@@ -147,7 +152,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             return;
         }
         FocusFileList(_session.Current.Panes.ActiveSide);
-        _ = _paneWork.TryStart(cancellationToken => RenderAfterAsync(LoadInitialLocationsAsync(cancellationToken)));
+        _ = _selection.Pane.TryStart(cancellationToken => RenderAfterAsync(LoadInitialLocationsAsync(cancellationToken)));
     }
 
     private void OnActivated(object _, WindowActivatedEventArgs args)
@@ -163,56 +168,20 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private void OnKeyDown(object _, KeyRoutedEventArgs args)
     {
         _pointerMapper.Reset();
-        if (_stopping)
-        {
-            args.Handled = true;
-            return;
-        }
-        KeyboardContext context = GetKeyboardContext();
-        // Blank-area clicks can leave the framework scroll host owning character delivery.
-        if (FocusManager.GetFocusedElement(Content.XamlRoot) is ScrollViewer)
+        if (!_stopping && FocusManager.GetFocusedElement(Content.XamlRoot) is ScrollViewer)
         {
             FocusActiveFileListWhenIdle();
         }
-        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, context);
-        bool consumesPendingFocus = _bookmarkView.ObserveInput(input);
-        if (IsTextComposing || _bookmarkView.HasOpenSelector)
-        {
-            _keyboardIntentMapper.ObserveNativeInput(input);
-            _bookmarkView.ObserveNativeInput(input);
-            return;
-        }
-        KeyboardMappingOutcome outcome = _keyboardIntentMapper.Map(input);
-        if (ConflictModal.Visibility == Visibility.Visible ||
-            BookmarkOverlay.Visibility == Visibility.Visible)
-        {
-            outcome = KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome);
-        }
-        args.Handled = consumesPendingFocus || ForwardOutcome(outcome);
-        if (!args.Handled &&
-            (input.RepeatState == KeyRepeatState.Initial || input.Key != KeyboardKey.Other))
-        {
-            _bookmarkView.ObserveNativeInput(input);
-        }
+        KeyboardRoute.KeyDown(args);
     }
 
     private void OnCharacterReceived(object _, CharacterReceivedRoutedEventArgs args)
     {
         _pointerMapper.Reset();
-        if (_stopping)
-        {
-            args.Handled = true;
-            return;
-        }
-        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, GetKeyboardContext());
-        args.Handled = !IsTextComposing && ForwardOutcome(_keyboardIntentMapper.Map(input));
-        if (!args.Handled)
-        {
-            _bookmarkView.ObserveNativeInput(input);
-        }
+        KeyboardRoute.CharacterReceived(args);
     }
 
-    private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing;
+    private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing || _selectionView.IsComposing;
 
     private async Task<CommanderSnapshot> LoadInitialLocationsAsync(CancellationToken cancellationToken)
     {
@@ -226,8 +195,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// </summary>
     private async Task RenderAfterAsync(Task<CommanderSnapshot> work)
     {
-        CommanderSnapshot snapshot = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
-        RenderSession(snapshot);
+        _ = await CommanderRenderWork.AwaitAsync(work, _selection.Rendering.RenderAsync);
+        await _selection.Rendering.RenderAsync();
     }
 
     private async Task RenderIntentAsync(UserIntent intent, PaneFilterEditSubmission? leavingFilter, CancellationToken cancellationToken)
@@ -247,9 +216,9 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             }
         }
         Task<CommanderSnapshot> work = _session.HandleAsync(intent, this, cancellationToken);
-        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, () => RenderSession(_session.Current));
+        CommanderSnapshot after = await CommanderRenderWork.AwaitAsync(work, _selection.Rendering.RenderAsync);
         PaneSide? focusSide = _pointerMapper.ObserveResult(intent, before, after);
-        RenderSession(after);
+        await _selection.Rendering.RenderAsync();
         ReturnPointerFocus(focusSide);
     }
 
@@ -270,7 +239,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
     }
 
-    private void RenderSession(CommanderSnapshot snapshot)
+    private void RenderSessionFrame(CommanderSnapshot snapshot)
     {
         // The final settings write still drains, but its queued observer cannot rebuild closing content.
         if (_stopping)
@@ -286,6 +255,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         RenderPanes(snapshot.Panes, snapshot.Settings.Settings.Display.KeyHintVisibility);
         RenderSettingsSurfaces(snapshot.Settings);
         _paletteView.Render(snapshot);
+        _selectionView.Render(snapshot, _presentation);
         _contextView.Render(snapshot);
         _addressView.Render(snapshot.Scopes.AddressEditor);
         _filterView.Render(snapshot);
@@ -365,7 +335,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
         return outcome switch
         {
-            MappedCommandPaletteAction paletteAction => _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
+            MappedCommandPaletteAction paletteAction => _selectionView.OwnsPickerInput ? _selectionView.Forward(paletteAction.Action)
+                : _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
             _ => outcome is KeyboardAwaitingChord or KeyboardConsumed,
@@ -415,6 +386,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             return;
         }
+        if (_selectionView.Forward(intent))
+        {
+            return;
+        }
         if (intent == UserIntent.FocusAddress && _addressView.IsOpen)
         {
             _addressView.FocusAndSelectAll();
@@ -422,10 +397,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
         UserIntent forwarded = CreateForwardedIntent(intent);
         PaneFilterEditSubmission? leavingFilter = _filterView.CaptureExternalExit(forwarded);
-        if (!_paneWork.TryStartIntent(forwarded, cancellationToken => RenderIntentAsync(forwarded, leavingFilter, cancellationToken)))
+        if (!_selection.Host.Ordinary(forwarded, cancellationToken => RenderIntentAsync(forwarded, leavingFilter, cancellationToken)))
         {
             _pointerMapper.Reset();
-            RenderSession(_session.Current);
+            _selection.Rendering.Render();
         }
     }
 
@@ -471,40 +446,37 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _settingsView.LanguageChecked(sender);
     }
 
-    /// <summary>Cancels and awaits pane work before the application releases operation resources.</summary>
-    /// <returns>The pane drain state after existing session/settings cleanup; cleanup failures propagate.</returns>
-    public async Task<WorkDrainState> StopAsync()
+    /// <summary>Drains pane and selection work before session cleanup and application resource release.</summary>
+    /// <returns>The shared terminal drain state after session/settings cleanup; independent cleanup failures propagate.</returns>
+    public Task<WorkDrainState> StopAsync()
     {
         _stopping = true;
         _windowAdjustmentView.Stop();
         _contextView.Stop();
         _filterView.Stop();
+        _selectionView.Retire();
         InputSurface.IsHitTestVisible = false;
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
-        try
-        {
-            return await _paneWork.StopAsync().ConfigureAwait(true);
-        }
-        finally
-        {
-            await _session.StopAsync(placement, this).ConfigureAwait(true);
-        }
+        return _selection.Host.StopAsync(() => _session.StopAsync(placement, this));
     }
 
     private KeyboardContext GetKeyboardContext()
     {
         return _session.Current.Scopes switch
         {
+            { Selection: SelectionPickerOpen or PendingSelectionAction or SelectionCancelling } =>
+                _selectionView.PickerContext,
             { WindowAdjustment: WindowAdjustmentOpen } => KeyboardContext.WindowAdjustment,
             { KeyboardHelp: KeyboardHelpOpen } => KeyboardContext.KeyboardHelp,
             { Locations: not LocationsClosed } => KeyboardContext.Locations,
-            { CommandPalette: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
+            { Selection: CommandPaletteOpen open } when open.Surface != CommandSurface.Palette => KeyboardContext.ContextMenu,
             _ when CommandPaletteOverlay.Visibility == Visibility.Visible => KeyboardContext.CommandPalette,
             _ when _themePicker.IsOpen => KeyboardContext.CommandPalette,
             _ when SettingsOverlay.Visibility == Visibility.Visible => KeyboardContext.Settings,
             _ when _operationContext == KeyboardContext.Modal => _bookmarkView.OwnedKeyboardContext ?? KeyboardContext.Modal,
             { AddressEditor: not AddressEditorClosed } => KeyboardContext.AddressEntry,
             { NameFilter: PaneFilterEditing } => KeyboardContext.PaneFilter,
+            _ when _selectionView.PaneContext is KeyboardContext preview => preview,
             _ => CommanderFocusView.CurrentContext(InputSurface, _commandEntryView, _filterView),
         };
     }
