@@ -2536,3 +2536,32 @@ workspace-load warning (format06.log, format06-guard.log). Same CS-013 Inspect
 command exited 1, 13 findings outside changed files, 17,023 unresolved invocations
 (inspect06.log, findings06.json). No waiver. Current CodeQL, physical keys/IME,
 Canvas/design and the untraced text03 image transition remain open.
+
+## December 12 CodeQL refresh and descendant scope
+
+Run05 on 1da8f1f, current SDK, clean before/after, under the existing
+D:/NeNeCommander/outputs/search-pane-preview-20261208 directory. Exact executable,
+arguments and times in codeql-create-05.json and codeql-analyze-05.json. Same
+CLI 2.27.6, build-mode none, repository configuration, C# security-and-quality
+suite and /language:csharp category. Create 15:31:26–15:36:06 JST and analyze
+15:36:06–15:38:34 both exited 0. All 1,887 C# paths matched the SARIF artifacts,
+zero inline contents. SHA-256 of codeql-results-05.sarif:
+05845F020D956CD6868F16BA42E9AD32295ADF4880FB8DD1BAD58F3F37E4FC43.
+
+gh api POST code-scanning/sarifs upload bcc363be-f5f6-11f1-9713-150803cf1a0f
+completed. Paginated gh api GET of analyses and alerts for the Draft ref
+(analyses-05.json, alerts-05.json) confirms analysis 2381475762, 164 rules,
+seven open findings, zero API errors/warnings. Exact rule/path/line/message
+comparison to run04 has zero differences. The seven previously reviewed
+nondefects 162/163/166/168/169/170/171 have unchanged underlying code and
+retain the behavior and ownership reasons recorded above. No dismissal.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction messages
+remain. None of the 438 location-bearing notices in those groups names a changed
+C# path at its first location. The other 20 lack locations. This does not prove
+complete semantic extraction or release acceptance.
+
+[ADR-0103](../adr/0103-descendant-name-source.md) proposes a separate explicit
+source within the same picker. It adds no traversal. Physical input/IME, Canvas
+and design acceptance, and the original text03 timeout remain unresolved.
+The trace stops after the picker scroll returns to origin, before the image
+transition assertion. It cannot distinguish selection, read and attachment.
