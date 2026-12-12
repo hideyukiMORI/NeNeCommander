@@ -1,6 +1,4 @@
 using System;
-using System.Buffers;
-using System.Text;
 using System.Threading;
 
 namespace NeNeCommander.Application.Search;
@@ -41,7 +39,7 @@ internal sealed class SelectionRankingPipeline
     internal long CandidateUnits { get; private set; }
     internal int CompletedCandidates { get; private set; }
     internal int MatchedCandidates { get; private set; }
-    internal SelectionRankedResults CompletedRanking { get => Status == SelectionCalculationState.Complete ? (field ?? throw new InvalidOperationException("A completed calculation is required.")) : throw new InvalidOperationException("An unfinished pipeline cannot publish"); private set; }
+    internal SelectionRankedResults CompletedRanking { get => field ?? throw new InvalidOperationException("An unfinished pipeline cannot publish"); private set; }
 
     internal int Advance(int budget, CancellationToken cancellation = default)
     {
@@ -419,12 +417,7 @@ internal sealed class SelectionRankingPipeline
 
     private void NextUnit(string text)
     {
-        if (Rune.DecodeFromUtf16(text.AsSpan(_offset), out _, out int consumed) != OperationStatus.Done)
-        {
-            consumed = 1;
-        }
-
-        _offset += consumed;
+        _offset = SelectionPreparedText.NextOffset(text, _offset);
         _offsets[++_tokens] = _offset;
     }
 }

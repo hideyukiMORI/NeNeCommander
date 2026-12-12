@@ -1,6 +1,4 @@
 using System;
-using System.Buffers;
-using System.Text;
 
 namespace NeNeCommander.Application.Search;
 
@@ -59,12 +57,7 @@ internal sealed class SelectionSourcePreparation
         string label = Source.Items[_index].Label;
         if (_offset < label.Length)
         {
-            if (Rune.DecodeFromUtf16(label.AsSpan(_offset), out _, out int consumed) != OperationStatus.Done)
-            {
-                consumed = 1;
-            }
-
-            _offset += consumed;
+            _offset = SelectionPreparedText.NextOffset(label, _offset);
             _offsets[++_tokens] = _offset;
             Tokens++;
             return true;
@@ -78,11 +71,6 @@ internal sealed class SelectionSourcePreparation
 
     internal SelectionPreparedSource Finish()
     {
-        if (!Complete)
-        {
-            throw new InvalidOperationException("Cannot retain incomplete source preparation.");
-        }
-
         _completed ??= SelectionPreparedSource.Create(this);
         return _completed;
     }

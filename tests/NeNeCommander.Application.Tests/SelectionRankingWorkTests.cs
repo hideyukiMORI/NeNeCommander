@@ -59,7 +59,7 @@ public sealed class SelectionRankingWorkTests
         Assert.AreEqual(SelectionCalculationState.WorkLimitReached, warm.Status);
         Assert.AreEqual(0, warm.CompletedCandidates);
         Assert.IsNull(warm.Preparation);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = warm.CompletedRanking; });
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => { _ = warm.CompletedRanking; }).Message, "unfinished");
         Assert.AreEqual(0, warm.Advance(1));
     }
 
@@ -109,6 +109,8 @@ public sealed class SelectionRankingWorkTests
     public void CreateWhenRequiredWorkInputsAreAbsentRejectsConstruction()
     {
         NullGuardAssertions.AssertInternalConstructorNullGuard(typeof(SelectionRankingSession), [null]);
+        Func<Task> schedule = static () => Task.CompletedTask;
+        NullGuardAssertions.AssertInternalConstructorNullGuard(typeof(SelectionRankingSession), [schedule, null]);
         ArgumentNullException failure = NullGuardAssertions.AssertInternalMethodNullGuard(typeof(SelectionWorkPolicy), nameof(SelectionWorkPolicy.Create), null, [null, 1, 1L]);
         Assert.AreEqual("source", failure.ParamName);
     }
@@ -123,6 +125,38 @@ public sealed class SelectionRankingWorkTests
 
         await AssertMissingInputAsync(session, null, selection, "source");
         await AssertMissingInputAsync(session, source, null, "selection");
+    }
+
+    /// <summary>After ranking, publish without redundant merge passes even at exact powers of two.</summary>
+    [TestMethod]
+    [DataRow("z", 0, 2)]
+    [DataRow("ab", 1, 2)]
+    [DataRow("a", 2, 7)]
+    public async Task AdvanceWhenMatchingEndsPublishesWithinMinimalSortBudgetAsync(string query, int count, int budget)
+    {
+        SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("ab", "a");
+        SelectionRankingPipeline pipeline = new(SelectionRankingTestValues.Request(source, query), SelectionWorkPolicy.Default);
+        while (pipeline.Phase != SelectionCalculationPhase.SortStart)
+        {
+            Assert.AreEqual(1, pipeline.Advance(1));
+        }
+
+        Assert.AreEqual(budget, pipeline.Advance(budget));
+        Assert.AreEqual(SelectionCalculationState.Complete, pipeline.Status);
+        Assert.AreEqual(count, pipeline.CompletedRanking.Count);
+    }
+
+    /// <summary>Later equal or wider windows must not displace the earliest shortest subsequence.</summary>
+    [TestMethod]
+    public async Task AdvanceWhenLaterWindowsWidenKeepsFirstShortestSpanAsync()
+    {
+        SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("a-b-b-a-b-a---b");
+        SelectionRankingPipeline result = SelectionRankingTestValues.Complete(SelectionRankingTestValues.Request(source, "ab"), SelectionWorkPolicy.Default);
+
+        SelectionRank rank = result.CompletedRanking.At(0).Rank;
+        Assert.AreEqual(SelectionRankTier.Subsequence, rank.Tier);
+        Assert.AreEqual(1, rank.Gaps);
+        Assert.AreEqual(0, rank.Start);
     }
 
     private static async Task AssertMissingInputAsync(SelectionRankingSession session, SelectionRankingSource? source, SelectionPickerOpen? selection, string parameter)

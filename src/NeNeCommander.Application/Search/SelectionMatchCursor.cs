@@ -25,7 +25,7 @@ internal sealed class SelectionMatchCursor
         _index = _matched = _fill = 0;
         _part = _plan.Text.Length - 1;
         _bestSpan = int.MaxValue;
-        _bestStart = -1;
+        _bestStart = 0;
         Rank = null;
     }
 
@@ -82,10 +82,8 @@ internal sealed class SelectionMatchCursor
         {
             _index = _matched = 0;
             Phase = SelectionMatchPhase.Subsequence;
-            return;
         }
-
-        if (_candidate.ElementEquals(_index, _plan.Text, _matched))
+        else if (_candidate.ElementEquals(_index, _plan.Text, _matched))
         {
             _matched++;
             _index++;
@@ -182,7 +180,8 @@ internal sealed class SelectionMatchCursor
     private void RetainSpan(int start)
     {
         int span = _index - start + 1;
-        if (span < _bestSpan || (span == _bestSpan && start < _bestStart))
+        // End positions increase strictly, so an equal span always starts later.
+        if (span < _bestSpan)
         {
             _bestSpan = span;
             _bestStart = start;
@@ -191,13 +190,7 @@ internal sealed class SelectionMatchCursor
 
     private void FinishDynamic()
     {
-        if (_bestStart < 0)
-        {
-            Finish(null);
-            return;
-        }
-
-        SelectionRankTier tier = _bestSpan != _plan.Text.Length ? SelectionRankTier.Subsequence : ContiguousTier(_bestStart);
-        Finish(SelectionRank.Create(tier, _bestSpan - _plan.Text.Length, _bestStart, _candidate.Length));
+        // Dynamic matching starts only after contiguous failure and subsequence success.
+        Finish(SelectionRank.Create(SelectionRankTier.Subsequence, _bestSpan - _plan.Text.Length, _bestStart, _candidate.Length));
     }
 }

@@ -11,6 +11,28 @@ namespace NeNeCommander.Application.Tests;
 [TestClass]
 public sealed class SelectionRankingSessionTests
 {
+    /// <summary>Repeated queries share one preparation until explicit retirement revokes its ticket.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task RetireSourceWhenQueriesSharePreparationRevokesOriginalTicketAsync()
+    {
+        SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("alpha");
+        SelectionPreparationSlot slot = new();
+        SelectionPreparationTicket ticket = slot.Begin(source, SelectionWorkPolicy.Default);
+        SelectionRankingSession session = new(static () => Task.CompletedTask, slot);
+        _ = await session.RankAsync(source, SelectionPickerOpen.Create(source.Source, "a"), CancellationToken.None);
+        SelectionPreparedSource? first = slot.Read(ticket);
+        Assert.IsNotNull(first);
+        _ = await session.RankAsync(source, SelectionPickerOpen.Create(source.Source, "al"), CancellationToken.None);
+        Assert.AreSame(first, slot.Read(ticket));
+
+        session.RetireSource();
+
+        Assert.IsNull(slot.Read(ticket));
+        Assert.AreNotSame(ticket, slot.Begin(source, SelectionWorkPolicy.Default));
+    }
+
     /// <summary>The public result preserves exact candidate identities and their completed rank order.</summary>
     [TestMethod]
     public async Task RankAsyncWhenMatchesCompleteReturnsExactQueryAndOrderedCandidatesAsync()
@@ -105,6 +127,7 @@ public sealed class SelectionRankingSessionTests
         SelectionRankingCompleted current = Assert.IsInstanceOfType<SelectionRankingCompleted>(await session.RankAsync(source, selection, CancellationToken.None));
 
         Assert.AreEqual("source", failure.ParamName);
+        StringAssert.Contains(failure.Message, "exact captured source");
         Assert.AreSame(selection.Query, current.Results.Query);
         Assert.AreEqual(1, current.Results.Candidates.Count);
         Assert.AreSame(source.Source.Candidates[0], current.Results.Candidates[0]);

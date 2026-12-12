@@ -61,7 +61,7 @@ public sealed class SelectionSourcePreparationTests
         foreach (SelectionSourceLimits limit in limits)
         {
             SelectionWorkPolicy policy = SelectionWorkPolicy.Create(limit, 128, 50000000);
-            _ = Assert.ThrowsExactly<InvalidOperationException>(() => new SelectionRankingPipeline(request, policy, seed.Preparation));
+            StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => new SelectionRankingPipeline(request, policy, seed.Preparation)).Message, "source policy");
             SelectionPreparationSlot slot = new();
             slot.Retain(slot.Begin(source, SelectionWorkPolicy.Default), seed.Preparation);
             Assert.IsNull(slot.Read(slot.Begin(source, policy)));
@@ -102,9 +102,9 @@ public sealed class SelectionSourcePreparationTests
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("a😀\uD800", "beta");
         SelectionSourcePreparation preparation = SelectionSourcePreparation.Create(source, SelectionWorkPolicy.Default);
         _ = Assert.ThrowsExactly<InvalidOperationException>(preparation.Finish);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = preparation.NextUnit(); });
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => { _ = preparation.NextUnit(); }).Message, "mutable label");
         preparation.StartLabel();
-        _ = Assert.ThrowsExactly<InvalidOperationException>(preparation.StartLabel);
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(preparation.StartLabel).Message, "mutable label");
         _ = preparation.NextUnit();
         _ = Assert.ThrowsExactly<InvalidOperationException>(preparation.Finish);
         while (preparation.NextUnit()) { }
@@ -115,14 +115,14 @@ public sealed class SelectionSourcePreparationTests
 
         Assert.AreSame(prepared, preparation.Finish());
         Assert.AreEqual(12L, prepared.PreparationTicks);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(preparation.StartLabel);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = preparation.NextUnit(); });
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(preparation.StartLabel).Message, "mutable label");
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => { _ = preparation.NextUnit(); }).Message, "mutable label");
         SelectionRankingRequest request = SelectionRankingTestValues.Request(source, "beta");
         SelectionRankingTestValues.Equal(SelectionRankingTestValues.Complete(request, SelectionWorkPolicy.Default), SelectionRankingTestValues.Complete(request, SelectionWorkPolicy.Default, prepared));
         SelectionWorkPolicy shortLabel = SelectionWorkPolicy.Create(SelectionSourceLimits.Create(10000, 1, 4194304), 128, 50000000);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => SelectionSourcePreparation.Create(source, shortLabel).StartLabel());
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => SelectionSourcePreparation.Create(source, shortLabel).StartLabel()).Message, "Whole source");
         SelectionWorkPolicy shortCount = SelectionWorkPolicy.Create(SelectionSourceLimits.Create(1, 32767, 4194304), 128, 50000000);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => SelectionSourcePreparation.Create(source, shortCount));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => SelectionSourcePreparation.Create(source, shortCount)).Message, "Source count");
     }
 
     /// <summary>An empty source has complete preparation and still charges its terminal transition.</summary>

@@ -2490,3 +2490,49 @@ CS-013 Inspect exited 1 with 13 findings outside Search and the changed tests,
 16,990 unresolved invocations. No waiver. See rebuild.log, format.log, inspect.log
 and findings.json. CodeQL run04 predates this source change. Reassess after
 consolidating corrections. Native, design and timeout limits remain open.
+
+## December 12 ranking admission, matching and retention (run06)
+
+Draft #613, starting at 187764c. Refusals must stop before the next phase and
+charge only admitted text. Prove the final sort budget for zero, one and two
+matches, preserve the first shortest subsequence, distinguish preparation
+failures, and observe reuse and retirement through the session's real slot.
+The internal constructor accepts that slot for controlled tests. Public owners
+still allocate a private slot. One scalar step now serves both query and label
+offsets, keeping unmatched surrogates literal. Dynamic matching is reachable
+only after contiguous failure and subsequence success. Equal spans discovered
+later necessarily start later. Publication reads the result set only by Publish.
+No provider, traversal, UI or policy change.
+
+Use the preceding run05 commands with the same $d, replacing ranking.trx with
+ranking06.trx and ranking05 with ranking06. For format use --include followed
+by the ten paths from git diff --name-only -- '*.cs'. Test 97/97 passed, zero
+skips (ranking06-test.log). Complete Search mutation 15:17:38–15:28:10 JST,
+631.305 s tool time, exit 0, **97.07%** against 95, 384 killed, 46 timeout,
+nine survived, four uncovered (ranking06.json, ranking06.log and
+ranking06/reports/mutation-report.json). This is not an Application-wide score.
+Run05 remains failed. No merged scores or filter changes.
+
+- 4122/4123, 4319–4321 and 4614/4666 change placeholders overwritten before use
+  by cursor reset, result/scratch allocation and label/query initialization.
+- 4314/4403/4446/4583 change diagnostic text on defensive paths. Published
+  indices are filled, phase inputs follow admission, and cancellation returns
+  before outcome mapping. No invalid private state was manufactured.
+- 4534 changes equality in merging. Separate captured rows have unique ordinals,
+  the last tie breaker, and the merged runs are disjoint.
+- 4553 removed the new internal slot null guard. After measurement added a
+  constructor refusal assertion to the existing work-input test. No source
+  changed after measurement. No new mutation score is inferred for that test.
+
+Normal rebuild as above passed with zero warnings/errors (rebuild06.log).
+The additional assertion passed 1/1 (guard06.log) using:
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~SelectionRankingWorkTests.CreateWhenRequiredWorkInputsAreAbsentRejectsConstruction'
+~~~
+
+Whitespace checks passed including the final work test separately, with the
+workspace-load warning (format06.log, format06-guard.log). Same CS-013 Inspect
+command exited 1, 13 findings outside changed files, 17,023 unresolved invocations
+(inspect06.log, findings06.json). No waiver. Current CodeQL, physical keys/IME,
+Canvas/design and the untraced text03 image transition remain open.

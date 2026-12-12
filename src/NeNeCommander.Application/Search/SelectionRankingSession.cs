@@ -7,7 +7,7 @@ namespace NeNeCommander.Application.Search;
 /// <summary>Runs bounded query calculations and retains at most one exact completed source preparation.</summary>
 public sealed class SelectionRankingSession
 {
-    private readonly SelectionPreparationSlot _preparation = new();
+    private readonly SelectionPreparationSlot _preparation;
     private readonly Func<Task> _betweenSlices;
 
     /// <summary>Creates an owner whose bounded CPU continuations do not capture the caller context.</summary>
@@ -17,8 +17,14 @@ public sealed class SelectionRankingSession
 
     // A controlled wait proves cancellation and retirement at a slice boundary;
     // the continuation policy below remains the same for every caller.
-    internal SelectionRankingSession(Func<Task> betweenSlices)
+    internal SelectionRankingSession(Func<Task> betweenSlices) : this(betweenSlices, new SelectionPreparationSlot())
     {
+    }
+
+    internal SelectionRankingSession(Func<Task> betweenSlices, SelectionPreparationSlot preparation)
+    {
+        ArgumentNullException.ThrowIfNull(preparation);
+        _preparation = preparation;
         ArgumentNullException.ThrowIfNull(betweenSlices);
         _betweenSlices = betweenSlices;
     }

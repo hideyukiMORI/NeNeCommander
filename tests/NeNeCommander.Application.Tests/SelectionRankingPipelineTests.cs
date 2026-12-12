@@ -92,6 +92,12 @@ public sealed class SelectionRankingPipelineTests
         SelectionRankingPipeline pipeline = SelectionRankingTestValues.Complete(SelectionRankingTestValues.Request(source, "alpha"), policies[index]);
 
         Assert.AreEqual(expected[index], pipeline.Status);
+        SelectionCalculationPhase[] stopped = [SelectionCalculationPhase.Start, SelectionCalculationPhase.Admission,
+            SelectionCalculationPhase.Admission, SelectionCalculationPhase.Start, SelectionCalculationPhase.Admission];
+        Assert.AreEqual(stopped[index], pipeline.Phase);
+        Assert.AreEqual(index == 2 ? 5L : 0L, pipeline.CandidateUnits);
+        Assert.IsNull(pipeline.Preparation);
+        Assert.AreEqual(0, pipeline.Advance(1));
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = pipeline.CompletedRanking; });
     }
 

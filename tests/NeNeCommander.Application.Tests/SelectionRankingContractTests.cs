@@ -52,19 +52,19 @@ public sealed class SelectionRankingContractTests
         SelectionPreparedText text = new("a", [0, 1], 1);
         SelectionMatchCursor cursor = new(new SelectionPreparedQuery(text));
         cursor.Reset(text);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = cursor.Rank; });
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => { _ = cursor.Rank; }).Message, "unfinished");
         while (!cursor.Done)
         {
             cursor.Tick();
         }
         Assert.IsNotNull(cursor.Rank);
         Assert.AreEqual(SelectionRankTier.Exact, cursor.Rank.Tier);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(cursor.Tick);
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(cursor.Tick).Message, "unfinished");
 
         cursor.Reset(text);
 
         Assert.IsFalse(cursor.Done);
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => { _ = cursor.Rank; });
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => { _ = cursor.Rank; }).Message, "unfinished");
     }
 
     /// <summary>The immutable preparation wrapper cannot be obtained before its producer finishes.</summary>
@@ -74,10 +74,12 @@ public sealed class SelectionRankingContractTests
         SelectionRankingSource source = await SelectionRankingTestValues.SourceAsync("a");
         SelectionSourcePreparation preparation = SelectionSourcePreparation.Create(source, SelectionWorkPolicy.Default);
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => SelectionPreparedSource.Create(preparation));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => SelectionPreparedSource.Create(preparation)).Message, "complete source");
+        SelectionMatchCursor cursor = new(new SelectionPreparedQuery(new SelectionPreparedText("a", [0, 1], 1)));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => preparation.ResetCursor(cursor, 0)).Message, "incomplete");
         preparation.StartLabel();
         Assert.IsTrue(preparation.NextUnit());
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => SelectionPreparedSource.Create(preparation));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => SelectionPreparedSource.Create(preparation)).Message, "complete source");
         Assert.IsFalse(preparation.NextUnit());
         SelectionPreparedSource accepted = preparation.Finish();
 
@@ -98,7 +100,7 @@ public sealed class SelectionRankingContractTests
         SelectionPreparationSlot slot = new();
         SelectionPreparationTicket ticket = slot.Begin(source, SelectionWorkPolicy.Default);
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => slot.Retain(ticket, other));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => slot.Retain(ticket, other)).Message, "Foreign");
 
         Assert.IsNull(slot.Read(ticket));
         slot.Retain(ticket, own);
@@ -119,7 +121,7 @@ public sealed class SelectionRankingContractTests
         SelectionPreparationTicket ticket = slot.Begin(source, SelectionWorkPolicy.Default);
         slot.Retain(ticket, first);
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => slot.Retain(ticket, second));
+        StringAssert.Contains(Assert.ThrowsExactly<InvalidOperationException>(() => slot.Retain(ticket, second)).Message, "replaced");
 
         Assert.AreSame(first, slot.Read(ticket));
         slot.Retain(ticket, first);
