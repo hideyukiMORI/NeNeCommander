@@ -2850,3 +2850,31 @@ Raw open 7, reviewed nondefect 7, fixed awaiting reanalysis 0, unresolved 0.
 No dismissal or suppression. This is candidate analysis only. No full gate,
 release proof or isolated desktop acceptance. Documentation updates use diff
 review and reuse the same C# evidence.
+
+## December 12: descendant listing mutation
+
+Complete focused mutation on DescendantListing at the existing 95% threshold.
+Use the same ranking evidence directory and locked Application restore.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantListing.cs' --test-case-filter 'FullyQualifiedName~DescendantListingTests' --break-at 95 --output "$d/listing-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantListingTests.CaptureWhenLeafLabelsTie|FullyQualifiedName~DescendantListingTests.RefusedWhen'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DescendantListingTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantListing.cs' --test-case-filter 'FullyQualifiedName~DescendantListingTests' --break-at 95 --output "$d/listing-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+listing-mutation01 failed at 77.78% (21 killed, five survivors, one uncovered).
+Explicitly assert relative ordinal ordering of equal leaf labels and assigned
+ordinals, missing inputs and refusal of Complete as a failure reason.
+listing-added.log 2/2 passed, format exit 0. listing-mutation02 reached
+96.30% (26 killed, one survivor, no timeouts, three compile errors and three
+ignored outside the score). Mutant 5207 removes developer exception text.
+The exception type and parameter name are tested without fixing the message
+wording. Both reports retained under reports/mutation-report.json. No change
+to implementation, query or threshold. Run10 predates these test additions.

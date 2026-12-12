@@ -92,6 +92,37 @@ public sealed class DescendantListingTests
         Assert.HasCount(0, refused.Candidates);
     }
 
+    /// <summary>Use ordinal relative paths, independent of enumeration order or culture, before assigning ordinals.</summary>
+    [TestMethod]
+    public void CaptureWhenLeafLabelsTieOrdersByRelativePathBeforeAssigningOrdinals()
+    {
+        WindowsLocalPath root = Parse(@"C:\scope");
+        FileObjectIdentity origin = FileObjectIdentity.Create("root");
+        DescendantEntry first = DescendantEntry.Create(root, Parse(@"C:\scope\Z\same"), origin, FileObjectIdentity.Create("first"));
+        DescendantEntry last = DescendantEntry.Create(root, Parse(@"C:\scope\a\same"), origin, FileObjectIdentity.Create("last"));
+
+        DescendantListing listing = DescendantListing.Capture(root, [last, first]);
+
+        Assert.HasCount(2, listing.Candidates);
+        Assert.AreSame(first, Assert.IsInstanceOfType<DescendantSelectionCandidate>(listing.Candidates[0]).Entry);
+        Assert.AreSame(last, Assert.IsInstanceOfType<DescendantSelectionCandidate>(listing.Candidates[1]).Entry);
+        Assert.AreEqual(0, listing.Candidates[0].Ordinal);
+        Assert.AreEqual(1, listing.Candidates[1].Ordinal);
+    }
+
+    /// <summary>Missing provider arguments and false success cannot produce a usable empty listing.</summary>
+    [TestMethod]
+    public void RefusedWhenReasonIsMissingOrCompleteRejectsInvalidState()
+    {
+        NullGuardAssertions.AssertStaticNullGuard(typeof(DescendantListing), nameof(DescendantListing.Refused), [null]);
+        NullGuardAssertions.AssertStaticNullGuard(typeof(DescendantListing), nameof(DescendantListing.Capture), [null, Array.Empty<DescendantEntry>()]);
+        NullGuardAssertions.AssertStaticNullGuard(typeof(DescendantListing), nameof(DescendantListing.Capture), [Parse(@"C:\scope"), null]);
+
+        ArgumentException error = Assert.ThrowsExactly<ArgumentException>(() => DescendantListing.Refused(SelectionResultStatus.Complete));
+
+        Assert.AreEqual("status", error.ParamName);
+    }
+
     private static WindowsLocalPath Parse(string text)
     {
         return Assert.IsInstanceOfType<WindowsLocalPath>(Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(text)).Path);
