@@ -625,3 +625,25 @@ the test-only fixture extension. Exposed the exact original Move request in
 the mixed merge fixture. paste-directory.log shows 10/10 including the new
 selective removal case and affected validation tests. Both format checks
 passed. Scripted provider only, no actual file operations or native calls.
+
+## December 12: active paste destination
+
+Capture uses the existing CanInteractWithPanes guard and the exact active
+listed pane, even for an empty folder with an absent passive pane. A request
+must carry the captured location object. Cancellation, a different active
+side, replacement of the pane snapshot or concurrent external work prevents
+a match. This predicate checks only the destination. It cannot replace
+session-owned operation identity, admission, cancellation or shutdown.
+F5/F6 and the session command routes are unchanged. No input binding added.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDestinationTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FilePasteDestination.cs tests/NeNeCommander.Application.Tests/FilePasteDestinationTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+IDE0046 fixed before tests. Same output directory, paste-destination02.log
+4/4 passed with zero skips, whitespace passed, destination-inspect.log
+zero findings and 15371 unresolved invocations. Scripted session snapshots
+only. No clipboard access or filesystem mutation.
