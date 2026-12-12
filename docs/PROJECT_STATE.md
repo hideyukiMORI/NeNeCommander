@@ -15,6 +15,12 @@ Do not append an entire session log here or treat an old pending entry as curren
 
 ## Current checkpoint
 
+On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
+Draft #613 now includes a bounded fixed-local-NTFS descendant source in the
+Search menu, alongside the F3 visible list. See the [task record](quality/2026-12-08-pane-preview-connection.md).
+This is an unmerged trial. hide confirmed there is no dedicated input environment
+at present. Physical keyboard, IME, focus and Explorer are not automated here.
+
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
 records are integrated through PR #622. The completed #620 worktree was removed

@@ -326,5 +326,9 @@ closed state before releasing its work, and the native view releases its source.
 
 The App composition supplies the existing WindowsContentPreviewPort and the explicit
 bounded text/PNG policy in ADR-0097. No second reader, decoder, executor or independent
-pane state is introduced. This connected trial does not accept recursive search,
-other sources/formats or final design/release.
+pane state is introduced. [ADR-0103](adr/0103-descendant-name-source.md) adds a separate explicit source
+within that same picker. SelectionRankingDriver coalesces edits during one
+descendant capture. SelectionSession accepts the snapshot only for the current
+source. CommanderSelectionCommands rechecks identity before CommanderSession
+consumes the exact pending candidate. The reveal uses PaneSession navigation
+with preferred focus. It grants no preview, launch or destructive authority.

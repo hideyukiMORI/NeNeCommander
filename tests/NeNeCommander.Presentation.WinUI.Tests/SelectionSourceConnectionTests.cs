@@ -18,7 +18,7 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class SelectionSourceConnectionTests
 {
-    /// <summary>The localized menu exposes four typed choices while F3 retains its visible-item request.</summary>
+    /// <summary>The localized menu exposes five typed choices while F3 retains its visible-item request.</summary>
     [TestMethod]
     [DataRow("en-US")]
     [DataRow("ja-JP")]
@@ -27,7 +27,7 @@ public sealed class SelectionSourceConnectionTests
     {
         PresentationResourceCatalog catalog = new(locale);
         CollectionAssert.AreEqual(new[] { SelectionSourceKind.VisibleItems, SelectionSourceKind.Bookmarks,
-            SelectionSourceKind.RecentLocations, SelectionSourceKind.Commands },
+            SelectionSourceKind.RecentLocations, SelectionSourceKind.Commands, SelectionSourceKind.Descendants },
             SelectionPickerSourceMenu.Entries.Select(entry => entry.Source).ToArray());
         Assert.AreEqual(UserIntent.OpenSelectionPicker, SelectionPickerSourceMenu.Entries[0]);
         foreach (SelectionPickerOpening entry in SelectionPickerSourceMenu.Entries)

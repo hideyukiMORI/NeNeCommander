@@ -1092,6 +1092,12 @@
   <data name="SelectionPickerScope" xml:space="preserve"><value>候補を選んで確定します。名前が対象で、再帰検索・ファイル内容検索は行いません。</value></data>
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>表示中の項目</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>ブックマーク</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>配下の名前を検索</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>{0} 配下（ローカル NTFS）・一覧フィルター対象外・Enter で親フォルダーに表示</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>固定ローカル NTFS のドライブ直下以外のフォルダーを選んでください。</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>アクセスできない項目があるため検索を中止しました。</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>フォルダーの変更または読み取りエラーのため検索を中止しました。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>探索上限に達しました。検索元を絞ってください。</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>

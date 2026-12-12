@@ -31,10 +31,6 @@ individual disposition; query/source scope and release freshness are unchanged.
 Number allocation includes all records below. ADR-0097 now accepts only its bounded
 current-visible-items connection trial; later source/design expansion remains proposed.
 
-## Proposed decisions
-
-- [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
-
 ## Accepted decisions
 
 - [ADR-0001: Strictness is mechanically enforced](0001-strictness-is-mechanically-enforced.md)
@@ -141,6 +137,7 @@ current-visible-items connection trial; later source/design expansion remains pr
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+- [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
 
 ## Superseded decisions
 

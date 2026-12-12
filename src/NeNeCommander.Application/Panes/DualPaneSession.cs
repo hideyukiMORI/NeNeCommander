@@ -78,6 +78,13 @@ public sealed class DualPaneSession
             : ReportAfterAsync(SessionOf(side).NavigateAsync(location, cancellationToken));
     }
 
+    internal Task<DualPaneSnapshot> RevealAsync(PaneSide side, FileSystemPath target, CancellationToken cancellationToken)
+    {
+        return IsFrozen || target.Parent is not FileSystemPath parent
+            ? Task.FromResult(Current)
+            : ReportAfterAsync(SessionOf(side).NavigateFocusingAsync(parent, target, cancellationToken));
+    }
+
     /// <summary>
     /// Applies one intent: activation switches the active side without touching either pane's
     /// focus; move, copy, and delete start gateway operations; create directory and rename open a

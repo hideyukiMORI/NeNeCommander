@@ -18,6 +18,9 @@ internal abstract record PaneNavigationAction
     /// <summary>Gets the action that commits one successful Forward read.</summary>
     internal static PaneNavigationAction Forward { get; } = new ForwardAction();
 
+    internal static PaneNavigationAction Reveal { get; } = new RevealAction();
+    private sealed record RevealAction : PaneNavigationAction;
+
     private PaneNavigationAction()
     {
     }

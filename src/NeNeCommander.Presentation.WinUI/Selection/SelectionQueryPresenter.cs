@@ -35,6 +35,10 @@ internal static class SelectionQueryPresenter
     {
         return status switch
         {
+            _ when status == SelectionResultStatus.TraversalUnsupported => "SelectionTraversalUnsupported",
+            _ when status == SelectionResultStatus.TraversalDenied => "SelectionTraversalDenied",
+            _ when status == SelectionResultStatus.TraversalFailed => "SelectionTraversalFailed",
+            _ when status == SelectionResultStatus.TraversalLimit => "SelectionTraversalLimit",
             _ when status == SelectionResultStatus.WorkLimitReached => "SelectionQueryWorkLimit",
             _ when status == SelectionResultStatus.SourceCountLimit => "SelectionQuerySourceCountLimit",
             _ when status == SelectionResultStatus.LabelLengthLimit => "SelectionQueryLabelLengthLimit",

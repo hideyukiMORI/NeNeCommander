@@ -1092,6 +1092,12 @@
   <data name="SelectionPickerScope" xml:space="preserve"><value>选择结果并确认。仅搜索名称，不递归搜索或搜索文件内容。</value></data>
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>可见项目</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>书签</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>搜索子文件夹中的名称</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>{0} 下（本地 NTFS）· 忽略面板筛选 · Enter 在父文件夹中显示</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>请选择固定本地 NTFS 驱动器根目录下的文件夹。</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>访问被拒绝，搜索已停止。</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>文件夹已更改或读取失败，搜索已停止。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>已达到搜索上限。请选择较小的文件夹。</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近位置</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>

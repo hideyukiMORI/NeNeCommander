@@ -1,4 +1,8 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using NeNeCommander.Application.Search;
+using NeNeCommander.Domain.Paths;
 using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
@@ -32,6 +36,55 @@ public sealed class CommanderSelectionCommands
 
     /// <summary>Gets the current published selection result, or absence while work is pending or invalidated.</summary>
     public SelectionResults? CurrentSelectionResults => _selection.CurrentResults;
+
+    /// <summary>Loads a single bounded snapshot for the current descendant picker.</summary>
+    public async Task<SelectionRankingSource?> CaptureDescendantsAsync(SelectionSource source, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (_selection.Current is not SelectionPickerOpen open || !ReferenceEquals(open.Source, source) ||
+            source.Kind != SelectionSourceKind.Descendants || source.TraversalStatus is not null ||
+            !source.Retains(_panes.Current, _settings.Current.Settings, SelectionOwnership(_panes.Current)))
+        {
+            return null;
+        }
+        PaneState state = ((PaneContentListed)_panes.Current.Of(source.Side).Content).State;
+        DescendantListing listing;
+        try
+        {
+            listing = state.Location is WindowsLocalPath { Parent: not null } root && _selection.Descendants is IDescendantSearchPort port
+                ? await port.CaptureAsync(root, state.HiddenItemVisibility, cancellationToken)
+                : DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+        if (listing.Candidates.Count > 0 && ((DescendantSelectionCandidate)listing.Candidates[0]).Entry.Root != state.Location)
+        {
+            listing = DescendantListing.Refused(SelectionResultStatus.TraversalFailed);
+        }
+        return !cancellationToken.IsCancellationRequested && _selection.AcceptListing(source, listing, CaptureContext(_panes.Current))
+            ? SelectionRankingSource.Create(source, static row => ((DescendantSelectionCandidate)row).Entry.Name) : null;
+    }
+
+    internal async Task ValidatePendingAsync(PendingSelectionAction expected, CancellationToken token)
+    {
+        if (token.IsCancellationRequested)
+        {
+            _selection.CancelSelection(expected);
+            return;
+        }
+        if (expected.Candidate is not DescendantSelectionCandidate selected ||
+            !ReferenceEquals(_selection.Current, expected))
+        {
+            return;
+        }
+        if (_selection.Descendants is not IDescendantSearchPort port ||
+            !await port.IsCurrentAsync(selected.Entry, token) || token.IsCancellationRequested)
+        {
+            _selection.CancelSelection(expected);
+        }
+    }
 
     internal bool HandleOwnedIntent(UserIntent intent)
     {

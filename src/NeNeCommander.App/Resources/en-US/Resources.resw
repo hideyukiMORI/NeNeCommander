@@ -1092,6 +1092,12 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionPickerScope" xml:space="preserve"><value>Choose a result to open it. Names only; no recursive or file-content search.</value></data>
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>Visible items</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>Bookmarks</value></data>
+  <data name="SelectionMenuDescendants" xml:space="preserve"><value>Search names in subfolders</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>Under {0} (local NTFS) · Ignores pane filter · Enter reveals in parent</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>Choose a folder below a fixed local NTFS drive root.</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>Access denied. Search stopped without partial results.</value></data>
+  <data name="SelectionTraversalFailed" xml:space="preserve"><value>Folder changed or read failed. Search stopped.</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>Traversal limit reached. Choose a smaller folder.</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>Recent locations</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>

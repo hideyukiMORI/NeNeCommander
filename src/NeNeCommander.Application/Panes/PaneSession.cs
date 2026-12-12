@@ -67,11 +67,16 @@ public sealed class PaneSession
     /// <returns>The snapshot current after the read completed or was superseded.</returns>
     public Task<PaneSnapshot> NavigateAsync(FileSystemPath location, CancellationToken cancellationToken)
     {
+        return NavigateFocusingAsync(location, null, cancellationToken);
+    }
+
+    internal Task<PaneSnapshot> NavigateFocusingAsync(FileSystemPath location, FileSystemPath? focus, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(location);
         ThrowOrphanedReadFault();
         return Current.Activity is PaneLaunching
             ? Task.FromResult(Current)
-            : NavigateAsync(location, null, PaneNavigationAction.Append, cancellationToken);
+            : NavigateAsync(location, focus, focus is null ? PaneNavigationAction.Append : PaneNavigationAction.Reveal, cancellationToken);
     }
 
     /// <summary>
@@ -398,7 +403,8 @@ public sealed class PaneSession
             _visiblePageCapacity,
             preferredFocus,
             ResolveHiddenItemVisibility());
-        PaneState filtered = PaneReducer.CarryNameFilter(previousState, navigated);
+        PaneState filtered = action == PaneNavigationAction.Reveal
+            ? navigated : PaneReducer.CarryNameFilter(previousState, navigated);
         PaneState ordered = PaneReducer.ApplySortOrder(
             filtered,
             previousState?.SortOrder ?? _initialSortOrder,
@@ -407,7 +413,7 @@ public sealed class PaneSession
         {
             ordered = PaneReducer.RecoverRefreshFocus(previousState, ordered, preferredFocus);
         }
-        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action);
+        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action == PaneNavigationAction.Reveal ? PaneNavigationAction.Append : action);
         return PaneSnapshot.IdleWith(new PaneContentListed(committed, succeeded.Listing, succeeded.DriveKind));
     }
 

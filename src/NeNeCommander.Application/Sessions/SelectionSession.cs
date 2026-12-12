@@ -14,6 +14,32 @@ namespace NeNeCommander.Application.Sessions;
 /// </summary>
 public sealed class SelectionSession
 {
+    /// <summary>Creates a selection owner without filesystem traversal.</summary>
+    public SelectionSession() { }
+
+    /// <summary>Creates a selection owner with a bounded descendant provider.</summary>
+    public SelectionSession(IDescendantSearchPort descendants)
+    {
+        ArgumentNullException.ThrowIfNull(descendants);
+        Descendants = descendants;
+    }
+
+    internal IDescendantSearchPort? Descendants { get; }
+
+    internal bool AcceptListing(SelectionSource source, DescendantListing listing, SelectionContext context)
+    {
+        lock (_sync)
+        {
+            if (_state is not SelectionPickerOpen open || !ReferenceEquals(open.Source, source) ||
+                source.TraversalStatus is not null || !source.Retains(context.Panes, context.Settings, context.Ownership))
+            {
+                return false;
+            }
+            source.AcceptListing(listing);
+            return true;
+        }
+    }
+
     private readonly Lock _sync = new();
     private SelectionState _state = SelectionState.Closed;
 
@@ -194,6 +220,8 @@ public sealed class SelectionSession
         lock (_sync)
         {
             if (!ReferenceEquals(_state, expected) || !ReferenceEquals(expected.Query, captured.Query) ||
+                (expected.Source.Kind == SelectionSourceKind.Descendants &&
+                    expected.Source.TraversalStatus != SelectionResultStatus.Complete && expected.Source.TraversalStatus != captured.Status) ||
                 !expected.Source.Retains(context.Panes, context.Settings, context.Ownership) ||
                 captured.Candidates.Any(row => row is null || !expected.Source.Contains(row)) ||
                 captured.Candidates.Distinct(System.Collections.Generic.ReferenceEqualityComparer.Instance).Count() != captured.Candidates.Count)

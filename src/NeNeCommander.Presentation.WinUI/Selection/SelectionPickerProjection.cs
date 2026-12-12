@@ -31,6 +31,7 @@ internal sealed class SelectionPickerProjection
     {
         return candidate switch
         {
+            DescendantSelectionCandidate descendant => descendant.Entry.Name,
             PaneSelectionCandidate item => item.Entry.Name,
             BookmarkSelectionCandidate bookmark => string.Format(CultureInfo.InvariantCulture,
                 _localize("SelectionBookmarkNameFormat"), bookmark.Entry.Name.Value,
@@ -45,6 +46,7 @@ internal sealed class SelectionPickerProjection
     {
         return candidate switch
         {
+            DescendantSelectionCandidate descendant => descendant.Entry.RelativePath,
             PaneSelectionCandidate item => item.Entry.Path.CanonicalText,
             BookmarkSelectionCandidate bookmark => bookmark.Entry.Path.Value.CanonicalText,
             HistorySelectionCandidate history => history.Path.CanonicalText,

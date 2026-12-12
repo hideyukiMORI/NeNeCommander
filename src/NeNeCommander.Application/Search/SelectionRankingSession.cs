@@ -35,6 +35,10 @@ public sealed class SelectionRankingSession
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(selection);
         SelectionRankingRequest request = SelectionRankingRequest.Create(source, selection);
+        if (selection.Source.TraversalStatus is SelectionResultStatus status && status != SelectionResultStatus.Complete)
+        {
+            return SelectionRankingCompleted.Create(SelectionResults.Create(selection.Query, [], status));
+        }
         SelectionWorkPolicy policy = SelectionWorkPolicy.Default;
         SelectionPreparationTicket ticket = _preparation.Begin(source, policy);
         SelectionRankingPipeline pipeline = new(request, policy, _preparation.Read(ticket));

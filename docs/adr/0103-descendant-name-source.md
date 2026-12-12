@@ -1,11 +1,11 @@
 # ADR-0103: Bound an explicit descendant name source for the selection picker
 
-Status: proposed
+Status: accepted by hide on 2026-12-12 for the bounded source below
 
 Date: 2026-12-12
 
 Issue: #536. Extends the source decision in [ADR-0097](0097-bounded-search-selection-and-preview.md).
-This proposal authorizes no new provider access.
+Only this explicit selection source may initiate the bounded walk.
 
 ## Context
 
@@ -35,7 +35,7 @@ and volume before descent. Skip reparse entries without following or previewing
 them. Reject cycles, ambiguous identity or changes to the held chain. Do not
 open file contents to rank names. Keep direct listings on IDirectoryReadPort.
 
-Proposed initial bounds, subject to provider proof:
+Accepted bounds, subject to provider proof:
 
 - Depth-first walk, one enumerator per level, at most 32 levels below the
   captured root. A directory at the depth boundary requiring descent makes
@@ -78,7 +78,7 @@ time, never a transaction or permission to mutate a later object.
 
 ## Migration and removal
 
-After acceptance, add source selection, the query port and adapter, lifecycle,
+Add source selection, the query port and adapter, lifecycle,
 localized states, reveal action and proof together. No legacy search path is
 removed. No temporary flag or independent command dispatcher is introduced.
 
@@ -94,4 +94,4 @@ identity changes before reveal, cancellation and handle release. Verify actual
 menu input, IME and focus on an isolated desktop. Apply ADV-025 to ranking and
 extend the threat mapping for traversal before activation. Select verification
 under ADR-0061/0099 and assess the new provider trust boundary before integration.
-No executable checker changes in this proposal.
+No executable checker changes in this decision.

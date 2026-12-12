@@ -49,6 +49,10 @@ internal sealed class SelectionWorkLanes
         {
             return false;
         }
+        if (_ranking.UpdateCapture(open))
+        {
+            return true;
+        }
         SelectionQueryWork request = new(source, open);
         return _rank.Offer(request) && ReferenceEquals(_rank.Current, request);
     }

@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NeNeCommander.Domain.Paths;
+
+namespace NeNeCommander.Application.Sessions;
+
+/// <summary>A complete immutable traversal or a refusal with no publishable entries.</summary>
+public sealed class DescendantListing
+{
+    private DescendantListing(SelectionResultStatus status, SelectionCandidates candidates)
+    {
+        Status = status;
+        Candidates = candidates;
+    }
+
+    /// <summary>Gets the complete or refused source status.</summary>
+    public SelectionResultStatus Status { get; }
+    /// <summary>Gets only completed candidates in relative path order.</summary>
+    public SelectionCandidates Candidates { get; }
+
+    /// <summary>Creates a refusal without retaining any partial rows.</summary>
+    public static DescendantListing Refused(SelectionResultStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        return status == SelectionResultStatus.Complete
+            ? throw new ArgumentException("A refusal requires a reason.", nameof(status))
+            : new DescendantListing(status, SelectionCandidates.Capture([]));
+    }
+
+    /// <summary>Bounds and sorts one root's entries before assigning stable ordinals.</summary>
+    public static DescendantListing Capture(WindowsLocalPath root, IReadOnlyList<DescendantEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        ArgumentNullException.ThrowIfNull(entries);
+        Dictionary<string, DescendantEntry> paths = new(StringComparer.Ordinal);
+        DescendantEntry? first = null;
+        int remaining = MaximumUnits;
+        foreach (DescendantEntry entry in entries)
+        {
+            if (paths.Count == MaximumCount || entry.RelativePath.Length > remaining)
+            {
+                return Refused(SelectionResultStatus.TraversalLimit);
+            }
+            first ??= entry;
+            if (entry.Root != root || first.RootIdentity != entry.RootIdentity || !paths.TryAdd(entry.RelativePath, entry))
+            {
+                return Refused(SelectionResultStatus.TraversalFailed);
+            }
+            remaining -= entry.RelativePath.Length;
+        }
+        IEnumerable<SelectionCandidate> rows = paths.Keys.Order(StringComparer.Ordinal)
+            .Select((key, index) => new DescendantSelectionCandidate(index, paths[key]));
+        return new DescendantListing(SelectionResultStatus.Complete, SelectionCandidates.Capture(rows));
+    }
+
+    /// <summary>Maximum observations, including filtered entries.</summary>
+    public const int MaximumCount = 10000;
+    /// <summary>Maximum retained relative path units.</summary>
+    public const int MaximumUnits = 4194304;
+    /// <summary>Maximum number of child components.</summary>
+    public const int MaximumDepth = 32;
+}

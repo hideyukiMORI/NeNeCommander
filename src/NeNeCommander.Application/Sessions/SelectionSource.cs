@@ -5,7 +5,7 @@ using NeNeCommander.Application.Commands;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Settings;
 namespace NeNeCommander.Application.Sessions;
-/// <summary>Immutable source capture; exact pane, settings and history identities qualify later use.</summary>
+/// <summary>Source capture with one immutable candidate snapshot; exact pane, settings and history identities qualify later use.</summary>
 public sealed class SelectionSource
 {
     private readonly UserSettings _settings;
@@ -19,6 +19,7 @@ public sealed class SelectionSource
         _commands = kind == SelectionSourceKind.Commands ? CommandCatalog.Capture(panes, CommandSurface.Palette) : Array.Empty<CommandCandidate>();
         IEnumerable<SelectionCandidate> rows = kind switch
         {
+            _ when kind == SelectionSourceKind.Descendants => Array.Empty<SelectionCandidate>(),
             _ when kind == SelectionSourceKind.VisibleItems => state.VisibleEntries.Select((entry, index) => (SelectionCandidate)PaneSelectionCandidate.Create(index, entry)),
             _ when kind == SelectionSourceKind.Commands => _commands.Select((command, index) => (SelectionCandidate)CommandSelectionCandidate.Create(index, command)),
             _ when kind == SelectionSourceKind.Bookmarks => settings.Bookmarks.Bookmarks.Select((entry, index) => (SelectionCandidate)BookmarkSelectionCandidate.Create(index, entry)),
@@ -41,7 +42,17 @@ public sealed class SelectionSource
     /// <summary>Gets the source kind used for candidate capture and revalidation.</summary>
     public SelectionSourceKind Kind { get; }
     /// <summary>Gets the owned source-order candidate references.</summary>
-    public SelectionCandidates Candidates { get; }
+    public SelectionCandidates Candidates => _listing?.Candidates ?? field;
+    private volatile DescendantListing? _listing;
+    internal SelectionResultStatus? TraversalStatus => _listing?.Status;
+    internal void AcceptListing(DescendantListing listing)
+    {
+        if (Kind != SelectionSourceKind.Descendants || _listing is not null)
+        {
+            throw new InvalidOperationException("Only a pending descendant source accepts a listing.");
+        }
+        _listing = listing;
+    }
     internal bool Retains(DualPaneSnapshot panes, UserSettings settings, InteractionOwnership ownership)
     {
         return ownership == InteractionOwnership.ScopeOwnsInput && panes.CanInteractWithPanes &&
@@ -60,6 +71,7 @@ public sealed class SelectionSource
     {
         return Contains(row) && row switch
         {
+            DescendantSelectionCandidate => Kind == SelectionSourceKind.Descendants,
             PaneSelectionCandidate item => ((PaneContentListed)panes.Of(Side).Content).State.VisibleEntries.Any(entry => ReferenceEquals(entry, item.Entry)),
             CommandSelectionCandidate command => SelectionSession.AdmitCommand(_commands, command.Command.Intent) is not null &&
                 SelectionSession.AdmitCommand(CommandCatalog.Capture(panes, CommandSurface.Palette), command.Command.Intent) is not null,

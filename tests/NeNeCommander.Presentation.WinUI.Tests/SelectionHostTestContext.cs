@@ -22,7 +22,7 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
     private readonly ScriptedDirectoryReadPort _left = ScriptedDirectoryReadPort.Create();
     private readonly ScriptedDirectoryReadPort _right = ScriptedDirectoryReadPort.Create();
 
-    private SelectionHostTestContext()
+    private SelectionHostTestContext(IDescendantSearchPort? descendants)
     {
         _gateway = new FileOperationGateway(QueuedFileOperationPort.Create());
         VisiblePageCapacity capacity = Assert.IsInstanceOfType<VisiblePageCapacityAccepted>(VisiblePageCapacity.Create(4)).Capacity;
@@ -33,7 +33,7 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         SettingsSession settings = new(new CompletedSettingsStore(), SettingsReadOutcome.Absent(), static _ => { });
         TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(),
             new LocationsSession(new PendingDriveCatalog(), new PendingWslDistributionCatalog()), new PaneFilterSession()),
-            new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
+            descendants is null ? new SelectionSession() : new SelectionSession(descendants), new WindowAdjustmentSession(), new KeyboardHelpSession());
         Commander = new CommanderSession(panes, settings, scopes, new CommanderBookmarkCommands(panes, settings));
         Pane = new AsyncWorkOwner(Defects.Add);
         Host = Dispatcher.Invoke(() => new CommanderSelectionHost(Commander, Pane,
@@ -55,9 +55,9 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
     internal int Finalizations { get; private set; }
     internal ContentPreviewPolicy Policy { get; } = CreatePolicy();
 
-    internal static async Task<SelectionHostTestContext> CreateAsync()
+    internal static async Task<SelectionHostTestContext> CreateAsync(IDescendantSearchPort? descendants = null)
     {
-        SelectionHostTestContext context = new();
+        SelectionHostTestContext context = new(descendants);
         DirectoryListing left = Listing(@"C:\selection-left", ["alpha.txt", "beta.txt"]);
         DirectoryListing right = Listing(@"C:\selection-right", ["other.txt"]);
         context._left.Enqueue(DirectoryReadOutcome.Succeeded(left, null));
@@ -65,6 +65,11 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         _ = await context.Commander.NavigateAsync(PaneSide.Left, left.Location, CancellationToken.None);
         _ = await context.Commander.NavigateAsync(PaneSide.Right, right.Location, CancellationToken.None);
         return context;
+    }
+
+    internal void EnqueueReveal(string parent, string[] names)
+    {
+        _left.Enqueue(DirectoryReadOutcome.Succeeded(Listing(parent, names), null));
     }
 
     internal SelectionPickerOpen Open()

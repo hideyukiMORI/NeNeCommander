@@ -19,6 +19,8 @@ internal static class SelectionSourcePresenter
         {
             _ when !ReferenceEquals(captured, pane.SourceSnapshot) =>
                 throw new ArgumentException("The pane projection must belong to the captured source.", nameof(pane)),
+            _ when source.Kind == SelectionSourceKind.Descendants =>
+                string.Format(CultureInfo.InvariantCulture, localize("SelectionSourceDescendantsFormat"), pane.AddressText),
             _ when source.Kind == SelectionSourceKind.VisibleItems =>
                 string.Format(CultureInfo.InvariantCulture, localize("SelectionSourceVisibleFormat"),
                     pane.AddressText, PaneCountsLine.Compose(pane, localize)),

@@ -490,6 +490,16 @@ history preserves repeated visits, and unavailable commands explain their refusa
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
 
+## Explicit descendant source (ADR-0103)
+
+Search menu → Search names in subfolders captures the active folder once.
+The source caption identifies the root and the fact that the pane filter
+does not apply. Typing changes the pending query without restarting the walk.
+The detail is the relative path. Enter rechecks root and target, then reveals
+the matching row in its containing folder through pane navigation, clearing the
+name filter on successful reveal. No preview or launch is requested. Escape
+retires the source. F3 continues to select the visible list.
+
 ## Explicit ordinary-pane preview (ADR-0097 trial)
 
 F4 from FileList opens a read-only dock for the exact focused visible entry. It does

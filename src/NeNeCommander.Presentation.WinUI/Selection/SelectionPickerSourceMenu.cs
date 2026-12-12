@@ -14,6 +14,7 @@ internal static class SelectionPickerSourceMenu
         UserIntent.OpenSelectionSource(SelectionSourceKind.Bookmarks),
         UserIntent.OpenSelectionSource(SelectionSourceKind.RecentLocations),
         UserIntent.OpenSelectionSource(SelectionSourceKind.Commands),
+        UserIntent.OpenSelectionSource(SelectionSourceKind.Descendants),
     ]);
 
     internal static string LabelFor(SelectionSourceKind source)
@@ -23,6 +24,7 @@ internal static class SelectionPickerSourceMenu
             _ when source == SelectionSourceKind.VisibleItems => "SelectionMenuVisibleItems",
             _ when source == SelectionSourceKind.Bookmarks => "SelectionMenuBookmarks",
             _ when source == SelectionSourceKind.RecentLocations => "SelectionMenuRecentLocations",
+            _ when source == SelectionSourceKind.Descendants => "SelectionMenuDescendants",
             _ when source == SelectionSourceKind.Commands => "SelectionMenuCommands",
             _ => throw new ArgumentException("Unknown selection source.", nameof(source)),
         };

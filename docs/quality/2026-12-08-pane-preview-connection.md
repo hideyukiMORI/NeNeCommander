@@ -2608,3 +2608,76 @@ This closes a reproducible excess-work case. It does not establish that
 text03 had a cancelled read. Physical keys/IME, Canvas/design and original
 timeout attribution remain open. Run05 CodeQL predates this driver and test
 change. Reuse the unchanged Search ranking proof only for that responsibility.
+
+## December 12: current preview transition and ADR-0103
+
+At 9ec0cc7 the D:/NeNeCommander/outputs/issue-536-transition-20261212 probe
+used the current app XAML, resources and four hash-matched inward DLLs with
+the existing offscreen test composition. The inherited scope string in
+native01.json incorrectly describes the historical baseline. The actual run
+used those current inputs and an additional held completion after the original
+four reads. 16:08:43–16:08:48 JST, exit 0, 16/16 facts true. Long text, PNG,
+restored text, then a real PNG result held until row change: cancellation,
+zero stale native attachments, released pixels and current text confirmed.
+text03's historical cause is unknown. Run06 CodeQL create and analyze exited
+0 on that same commit (same commands as run05 with -06 output names), 1,887
+artifact paths matched and seven unchanged results under 164 rules, same
+121/20/317 model limits. No upload claim for run06. It predates traversal.
+
+hide approved the bounded fixed NTFS scope and confirmed there is no isolated
+input environment. Draft #613 now implements [ADR-0103](../adr/0103-descendant-name-source.md).
+The menu explicitly chooses one capture. Inputs during capture update the
+latest query. Only a complete listing may rank. Reveal revalidates the root
+and target before dispatch and uses the existing navigation reducer. It does
+not keep the target locked through the subsequent direct listing. No preview
+or launch is granted. F3 remains visible-only. Directory records use the
+[FILE_ID_EXTD_DIR_INFO layout](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_extd_dir_info).
+The directory information class is 19 and no-more-files is the only normal
+native termination. The path and handle owners continue to check ancestry.
+
+From the worktree, restore each of App and the three selected test projects
+with dotnet restore <project> --locked-mode -p:Configuration=Release. Logs
+tree-* under D:/NeNeCommander/outputs/issue-536-ranking-20261212.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionSessionTests|FullyQualifiedName~SelectionCommandTests|FullyQualifiedName~SelectionAdmissionAuthorityTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~SelectionRankingSessionTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneNameFilterSessionTests|FullyQualifiedName~DualPaneNavigationTests|FullyQualifiedName~DescendantListingTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionPickerViewStateTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~SelectionCancellationPublicationTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests'
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include @files
+git diff --check
+~~~
+
+Initial stale package assets and analyzer findings (IDE0032/0040/0046/0025,
+CA1861, IDE0005) corrected. Release build zero warnings/errors. Application
+68/68, picker 40/40 including resource/source projection, then changed host
+and drain 22/22 with overlap, native 5/5 including replaced parent with same
+file, junction, hidden visibility, denial, network/root refusal, cancellation
+and exact/over depth. No combined synthetic total. CS-013 Inspect initially
+found three additional issues. After splitting validation and record parsing,
+exit 1 with 13 pre-existing findings outside changed paths and 17,110 unresolved
+invocations. No waiver. Whitespace verified on changed C# paths with existing
+workspace-load warning before the final replacement test.
+
+D:/NeNeCommander/outputs/issue-536-tree-20261212 contains the source, build
+and native01.json of the additional direct WinUI probe. Both probes used:
+
+~~~powershell
+$proj = "$out/source/App/NeNeCommander.App.csproj"
+dotnet restore $proj --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$out/build" -nr:false
+dotnet build $proj -c Release --no-restore "-p:EvidenceOutput=$out/build" -nr:false
+Start-Process -FilePath "$out/build/bin/NeNeCommander.App/Release/net10.0-windows10.0.26100.0/win-x64/NeNeCommander.App.exe" -ArgumentList @("$out/native01.json") -WindowStyle Hidden -PassThru
+~~~
+
+Run 16:25:30–16:25:33 JST, 9/9 facts true. Five menu items, real NTFS
+capture, duplicate names, nested path, mapped Enter, containing folder and
+focus, no preview/launch or errors. Scripted listing, settings and launcher,
+no physical input. Only the nonactivating diagnostic used the test entry.
+Physical keyboard/IME, Canvas/design, deeper provider proof and current analysis
+remain distinct from this Draft trial. No CI or release initiated.
+
+Commit check CS-002 rejected a boolean test parameter. Replaced it with
+observed identity data. Same Presentation test command with filter
+FullyQualifiedName~DescendantPickerTests.SubmitWhen passed 2/2 (tree-picker04.log).

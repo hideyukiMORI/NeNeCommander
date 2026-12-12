@@ -27,6 +27,19 @@ public abstract record SelectionResultStatus
     /// <summary>The query exceeds the text allowance.</summary>
     public static SelectionResultStatus QueryLengthLimit { get; } = new QueryLengthLimitCase();
 
+    /// <summary>Refuses a partial descendant listing (unsupported).</summary>
+    public static SelectionResultStatus TraversalUnsupported { get; } = new TraversalUnsupportedCase();
+    private sealed record TraversalUnsupportedCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+    /// <summary>Refuses a partial descendant listing (denied).</summary>
+    public static SelectionResultStatus TraversalDenied { get; } = new TraversalDeniedCase();
+    private sealed record TraversalDeniedCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+    /// <summary>Refuses a partial descendant listing (failed).</summary>
+    public static SelectionResultStatus TraversalFailed { get; } = new TraversalFailedCase();
+    private sealed record TraversalFailedCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+    /// <summary>Refuses a partial descendant listing (limit).</summary>
+    public static SelectionResultStatus TraversalLimit { get; } = new TraversalLimitCase();
+    private sealed record TraversalLimitCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+
     private sealed record CompleteCase : SelectionResultStatus
     {
         private protected override void RestrictDerivation()
