@@ -34,6 +34,13 @@ internal sealed class SelectionPreviewDriver
             return SelectionWorkCancelled<SelectionPreviewRequest, SelectionPreviewPublication>.Instance;
         }
         SelectionPreviewPublication publication = new(request, content, _callbacks);
+        // A read can complete with owned pixels after replacement or shutdown.
+        // Retire through the same owner before starting any native preparation.
+        if (cancellationToken.IsCancellationRequested)
+        {
+            publication.Dispose();
+            return SelectionWorkCancelled<SelectionPreviewRequest, SelectionPreviewPublication>.Instance;
+        }
         await faults.ObserveAsync(() => PrepareAsync(publication));
         if (faults.HasFailures)
         {

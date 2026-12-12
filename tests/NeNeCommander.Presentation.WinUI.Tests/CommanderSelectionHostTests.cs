@@ -38,6 +38,98 @@ public sealed class CommanderSelectionHostTests
         Assert.HasCount(0, context.Defects);
     }
 
+    /// <summary>A late image for the previous row must not enter the renderer ahead of its replacement.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
+    public async Task SelectPreviewWhenSupersededImageArrivesPreparesOnlyCurrentRowAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        SelectionPickerOpen open = context.Open();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        PaneSelectionCandidate first = Assert.IsInstanceOfType<PaneSelectionCandidate>(results.Candidates[0]);
+        PaneSelectionCandidate next = Assert.IsInstanceOfType<PaneSelectionCandidate>(results.Candidates[1]);
+        TaskCompletionSource<ContentPreviewReadOutcome> pending = new();
+        context.Port.Read = (_, _) => pending.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.SelectPreview(open, results, first)));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+        PreviewImageLease? current = null;
+        context.Port.Read = (request, _) => Task.FromResult(context.ImageOutcome(request, out current));
+
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.SelectPreview(open, results, next)));
+        Assert.IsTrue(context.Port.Tokens[0].IsCancellationRequested);
+        ContentPreviewReadOutcome late = context.ImageOutcome(context.Port.Requests[0], out PreviewImageLease pixels);
+        using PreviewImageLease stale = pixels;
+        pending.SetResult(late);
+        await context.Dispatcher.UntilAsync(() => context.Host.CurrentPreview is not null);
+
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => stale.CopyTo(new byte[4]));
+        Assert.HasCount(2, context.Port.Requests);
+        Assert.IsNotNull(current);
+        Assert.HasCount(1, context.Renderer.Inputs);
+        Assert.AreSame(current, context.Renderer.Inputs[0]);
+        current.CopyTo(new byte[4]);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => current.CopyTo(new byte[4]));
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>Closing during the read releases a late image without scheduling new native work.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
+    public async Task StopAsyncWhenCancelledReadReturnsImageRetiresWithoutPreparationAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        TaskCompletionSource<ContentPreviewReadOutcome> pending = new();
+        context.Port.Read = (_, _) => pending.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+
+        Task stopping = context.Stop();
+        Assert.IsTrue(context.Port.Tokens[0].IsCancellationRequested);
+        Assert.IsFalse(stopping.IsCompleted);
+        ContentPreviewReadOutcome late = context.ImageOutcome(context.Port.Requests[0], out PreviewImageLease pixels);
+        using PreviewImageLease stale = pixels;
+        pending.SetResult(late);
+        await context.Dispatcher.CompleteAsync(stopping);
+
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => stale.CopyTo(new byte[4]));
+        Assert.HasCount(0, context.Renderer.Inputs);
+        Assert.IsNull(context.Host.CurrentPreview);
+        Assert.AreEqual(1, context.Finalizations);
+        Assert.HasCount(0, context.Defects);
+    }
+
+    /// <summary>Cancellation must not hide a failure while retiring a pane image superseded by the picker.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-028")]
+    public async Task StopAsyncWhenLateImageRetirementFailsReportsOriginalAfterReleaseAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        TaskCompletionSource<ContentPreviewReadOutcome> pending = new();
+        context.Port.Read = (_, _) => pending.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+        _ = context.Open();
+        Assert.IsTrue(context.Port.Tokens[0].IsCancellationRequested);
+        InvalidOperationException failure = new("Late image retirement failed.");
+        context.Invalidate = () => throw failure;
+
+        ContentPreviewReadOutcome late = context.ImageOutcome(context.Port.Requests[0], out PreviewImageLease pixels);
+        using PreviewImageLease stale = pixels;
+        pending.SetResult(late);
+        await context.Dispatcher.UntilAsync(() => context.Host.PreviewFailure is not null);
+        AggregateException observed = await SelectionDrainAssertions.ObserveHostAsync(context);
+
+        Assert.AreSame(failure, observed.Flatten().InnerExceptions.Single());
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => stale.CopyTo(new byte[4]));
+        Assert.HasCount(0, context.Renderer.Inputs);
+        Assert.AreEqual(1, context.Finalizations);
+    }
+
     /// <summary>Proves Stop waits for prepared native presentation before retirement and finalization.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

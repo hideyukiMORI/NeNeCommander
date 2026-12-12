@@ -2565,3 +2565,46 @@ source within the same picker. It adds no traversal. Physical input/IME, Canvas
 and design acceptance, and the original text03 timeout remain unresolved.
 The trace stops after the picker scroll returns to origin, before the image
 transition assertion. It cannot distinguish selection, read and attachment.
+
+## December 12: retire late preview reads before native preparation
+
+Draft #613 from c73ad1d. A read may return owned pixels after replacement
+or stop. The serialized lane previously waited for the obsolete image to
+be prepared before discarding it. SelectionPreviewDriver now retires that
+publication before starting renderer work when cancellation is already
+requested. A preparation already in flight still drains through the original
+owner. Read faults are observed first. No new timer, worker or display path.
+
+Evidence under D:/NeNeCommander/outputs/issue-536-ranking-20261212, December 12
+15:55–15:59 JST. Run from this worktree with the following commands:
+
+~~~powershell
+$t = 'tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $t --locked-mode -p:Configuration=Release
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~WhenSupersededImage|FullyQualifiedName~WhenCancelledReadReturnsImage'
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~SelectionHostSourceReentryTests'
+dotnet test --project $t -c Release --no-restore -- --filter 'FullyQualifiedName~WhenLateImageRetirementFails'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Presentation.WinUI.Tests/CommanderSelectionHostTests.cs src/NeNeCommander.Presentation.WinUI/Selection/SelectionPreviewDriver.cs
+git diff --check
+$project = 'src/NeNeCommander.App/NeNeCommander.App.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet build $project -c Release --no-restore -nr:false
+~~~
+
+Initial stale restore (NETSDK1064) and CA2000 in the new fixtures corrected
+with locked restore and scoped fallback disposal. Assertions check retirement
+before leaving the scope. Before correction, preview-red03.log shows two
+renderer inputs instead of one after replacement and one instead of zero
+after stop. After correction preview-green.log passes 28/28, including both
+regressions, current image liveness and retirement, and already-started work.
+The additional fault test initially injected after stop when InvalidateView
+intentionally does nothing (preview-fault.log). Injecting on pane-to-picker
+replacement instead proves release and original defect identity, 1/1 passed
+(preview-fault02.log). Formatting passed with workspace-load warning and
+diff check passed. WinUI Release win-x64 build succeeded, zero errors or
+warnings (preview-app-build.log). No native launch or input injection.
+
+This closes a reproducible excess-work case. It does not establish that
+text03 had a cancelled read. Physical keys/IME, Canvas/design and original
+timeout attribution remain open. Run05 CodeQL predates this driver and test
+change. Reuse the unchanged Search ranking proof only for that responsibility.
