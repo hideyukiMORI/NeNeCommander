@@ -495,3 +495,40 @@ The pending 16:18 isolated-Windows question has no answer recorded. Do not infer
 permission from elapsed time or this proposal. Keep Draft #633, its transport ADR,
 actual Explorer/input/design acceptance unfinished. No completed-task cleanup is due. The
 existing output/worktree and raw earlier failures remain retained.
+
+## December 12: in-memory file list admission
+
+hide confirmed there is currently no isolated Windows environment. No shared
+clipboard access, export, input injection, provider work or Explorer experiment.
+Main 28bd793 supplies the current pinned SDK. The Draft now contains the pure
+WindowsFileDrop decoder and FilePasteRequest validation. This supersedes older
+documentation-only status for this part. No transport/lifetime ADR is adopted.
+The decoder takes already bounded bytes and an optional decoded preference.
+The future native owner must cap the actual allocation before copying, distinguish
+absent preference from malformed data and keep the exact acquired offer alive.
+
+Accept an even in-range byte offset past the 20-byte header, a nonzero Unicode
+flag, at most 1 MiB, 4096 paths and 32767 UTF-16 units per path. Stop at the
+list terminator. Preserve code units and ignore padding. Missing preference or
+1 maps to Copy and 2 maps to Move. The existing domain parser, copy/move
+factories and path comparer retain provider semantics. No partial request,
+new execution route or source removal. Root offers are refused at admission.
+
+From the existing #561 worktree:
+
+~~~powershell
+$project = 'tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteRequest.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs src/NeNeCommander.Application/FileOperations/FileOperationRequestFailureKind.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Evidence in D:/NeNeCommander/outputs/file-clipboard-20261208. CA1062 corrected
+in the data-driven test before the first 12 passes. Three further tests passed
+on Unicode/length/rejection reasons. CS-013 Inspect found cognitive complexity
+16 in Decode. Separate header and name handling. Final 15/15 passed, zero
+skips (drop04.log), changed-file whitespace passed, final Inspect zero findings,
+15290 unresolved invocations (drop-complexity02.log). No product key binding,
+completion notification, native transport or release acceptance is implied.

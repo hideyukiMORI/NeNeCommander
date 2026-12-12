@@ -36,6 +36,13 @@ exposing mutable storage through public collection APIs. This keeps listing-base
 file handoff and visible focus consistent after publication. It is an in-process
 ownership guarantee, not a filesystem identity lock or a new provider admission rule.
 
+ADV-016 covers the bounded in-memory DROPFILES import in #561.
+WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
+provider-aware duplicates and the exact size/count/path boundaries. The input
+is untrusted. A future transport must check the size of the whole native
+allocation before copying. A decoded request is never proof of effects,
+permission to overwrite, or authorization for an external delete callback.
+
 ADV-016 also covers the accepted FileOperationRequest source sequence. Its existing
 owner copies each accepted sequence once and does not expose mutable backing
 storage through public collection APIs. Provider callbacks cannot change its
