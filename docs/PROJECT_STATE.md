@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, Issue #631. This is the current checkpoint and navigation map.
+Updated: 2026-12-12, Issue #635. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -79,6 +79,11 @@ The one-time #94 screen confirmation was reported by hide on November 19. Its
 [manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
 including the unrecorded exact scale and absence of independent captures. It is not
 an unperformed mandatory matrix; later affected native/UI proof is selected by impact.
+
+The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on December 12
+through Issue #635, after the installed SDK on the development machine was replaced.
+[ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
+thresholds and package versions are unchanged.
 
 ## Unfinished work and retained context
 
