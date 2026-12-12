@@ -813,3 +813,34 @@ git diff --cached --check
 
 4/4 passed (skip-copy01.log), format exit 0. The earlier mutation results
 describe the earlier test inputs. No production change or new score claimed.
+
+## December 12: identical callback failures before and after observation
+
+The proposed ADR-0104 advisory rule needs a counterexample to inferring
+non-delivery from a failed return. Use a synthetic in-process IDataObject
+across two STAs. Four independent calls use marker bytes, not Shell effects.
+No retry, publication, clipboard access, file transfer or product change.
+
+D:/NeNeCommander/outputs/file-clipboard-20261208/media-20261212-04
+retains plan.txt, Program.cs, project, SDK file, logs and result.json.
+The existing offline source configuration was reused.
+
+~~~powershell
+dotnet restore ApartmentProbe.csproj --configfile ../NuGet.Config
+dotnet build ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet bin/Release/net10.0/ApartmentProbe.dll result.json
+~~~
+
+Build passed with zero warnings. All 12 conditions passed. Four owner STA
+callbacks returned E_FAIL (0x80004005). With release=0 the receiver recorded
+only marker 1 of 0 and 1. With release=1 it recorded only marker 3 of 2 and
+3. Each original medium remained readable on return and was released by
+the caller. Both apartments exited. These controlled outcomes show why a
+failure alone cannot distinguish an unrecorded advisory from a recorded one.
+Keep notification uncertainty separate from file completion and never repeat
+file work or infer deletion permission. This provides no Explorer evidence,
+cross-process proof or decision on notification order or transport activation.
+
+The prior skip test change also passed
+`pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect`
+on a655ae1 (zero findings, 15433 unresolved invocations).
