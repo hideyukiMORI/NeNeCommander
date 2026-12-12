@@ -478,7 +478,7 @@ public sealed class DualPaneSession
     {
     }
 
-    private static IReadOnlyList<FileSystemPath> SelectSources(PaneState state)
+    internal static IReadOnlyList<FileSystemPath> SelectSources(PaneState state)
     {
         return state.Selection.Count > 0
             ? state.Selection

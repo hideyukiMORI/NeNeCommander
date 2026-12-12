@@ -647,3 +647,24 @@ IDE0046 fixed before tests. Same output directory, paste-destination02.log
 4/4 passed with zero skips, whitespace passed, destination-inspect.log
 zero findings and 15371 unresolved invocations. Scripted session snapshots
 only. No clipboard access or filesystem mutation.
+
+## December 12: source selection
+
+The internal FileClipboardOffer captures the active side, Copy/Move preference
+and immutable selection or focus fallback from DualPaneSession.SelectSources.
+The only change to that shared method is assembly visibility. No publication,
+cut marker, mutation, input handling or platform adapter is activated. The
+size in bytes is checked separately at encoding.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FileClipboardOfferTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FileClipboardOffer.cs tests/NeNeCommander.Application.Tests/FileClipboardOfferTests.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Same output directory. paste-offer01.log 17/17 passed, zero skips including
+the existing Copy, Move and Delete session callers, active side, selection
+changes, focus, blocked input and the 4096/4097 boundary. Format passed.
+offer-inspect.log reports zero findings and 15394 unresolved invocations.
