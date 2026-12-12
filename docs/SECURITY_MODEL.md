@@ -29,6 +29,14 @@ are added. The pane's drive-kind report is descriptive, never permission to muta
 - Enforcement: `eng/adversarial-cases.json`, security scan, and adversarial tests.
 
 Every material threat has a stable ID, owner, expected defense, and test mapping. A security-relevant behavior change updates the threat model and its test in the same change.
+Under [ADR-0104](adr/0104-file-clipboard-lifetime.md), ADV-005 also covers
+late clipboard acquisition, replayed conflict decisions and cancellation
+after a verified move. PaneOperationSession freezes input before acquisition,
+checks the active listing identity, retains one offer across conflict and
+keeps notification status separate from file effects. FilePasteSessionTests
+exercises these boundaries through the existing gateway with controlled
+offers. A notification cannot authorize deletion or retry. Native callbacks,
+shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility
 owners; one internal DirectoryEntrySnapshot owns each published sequence without

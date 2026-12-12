@@ -903,3 +903,43 @@ isolated Explorer and lifetime proof. Neither the candidate callback sequence
 nor a shutdown flush is authorized for use on a shared desktop. Reviewed
 decision text, local links with Test-Path and git diff --check. Documentation
 only, no build, test or CI required.
+
+## December 12: session-owned paste without native activation
+
+DualPaneSession now admits an internal paste against the active listed pane.
+PaneOperationSession owns the existing gateway dispatch, conflict resume and
+cancellation for the session. Only that owner retains the acquired clipboard
+object. The session freezes competing actions before acquisition and through
+release. A rejected or stale result performs no file work. Repeated conflict
+retains the original request. Terminal success without skips may notify once.
+Use the gateway outcome for file effects even when notification is uncertain.
+Keep the shortcut, native adapter, publication and window shutdown unwired.
+
+Commands from the #561 root (Release, scripted ports only):
+
+~~~powershell
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenCancelledInside|FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenNotAdmitted'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneSessionTests|FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenNotificationThrows'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Application/Panes/PasteNotification.cs src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationKind.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/DualPaneSnapshot.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+adopt-build01 IDE0040 resolved with explicit interface visibility. Release
+builds 02/03 passed without warnings. Initial CS-013 Inspect reported
+DualPaneSession size 369 and handler complexity 11. Separating the gateway
+lifetime resolved both. session-test01 CA2000 and IDE diagnostics resolved
+by separating the scripted acquisition port from its per-call lease and
+correcting the test code. session-test02 5/5, session-test03 50/50,
+session-test04 2/2. The session-test03 and 05 filter is identical. After unifying completion construction and guaranteeing
+refresh on advisory failure, session-test05 passed 52/52. session-test06
+adds one passing transport exception test. Count 53 distinct cases, including
+11 paste cases and 42 regressions for the directly shared operation owner.
+No real files, clipboard or input devices used by these tests. Changed-file
+whitespace passed. Final Inspect exited 0 with no findings and 15520 unresolved invocations. Earlier mutation measurements apply only to the indicated
+helpers. Native interaction, shutdown drain and full integration proof remain
+open for Draft #633.

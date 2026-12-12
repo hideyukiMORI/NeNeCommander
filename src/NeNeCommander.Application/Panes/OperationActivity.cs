@@ -16,6 +16,17 @@ public abstract record OperationActivity
     /// <summary>Gets the activity when no operation is running and none has been reported.</summary>
     public static OperationActivity Idle { get; } = new OperationIdle();
 
+    internal bool IsRunning => this is OperationRunning || this == ClipboardPending;
+
+    internal static OperationActivity ClipboardPending { get; } = new PendingClipboard();
+
+    private sealed record PendingClipboard : OperationActivity
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record OperationIdle : OperationActivity
     {
         private protected override void RestrictDerivation()
