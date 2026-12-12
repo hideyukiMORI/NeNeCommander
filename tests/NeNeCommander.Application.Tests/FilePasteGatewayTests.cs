@@ -57,14 +57,17 @@ public sealed class FilePasteGatewayTests
 
     /// <summary>A successful resume can still leave one or every original source behind.</summary>
     [TestMethod]
-    [DataRow("all")]
-    [DataRow("one")]
-    public async Task ResumeAsyncWhenSkippedRejectsWholeOfferAndPreservesActualMove(string skipped)
+    [DataRow("copy", "all")]
+    [DataRow("copy", "one")]
+    [DataRow("move", "all")]
+    [DataRow("move", "one")]
+    public async Task ResumeAsyncWhenSkippedRejectsWholeOfferAndPreservesActualTransfer(string action, string skipped)
     {
-        MoveRequest request = Assert.IsInstanceOfType<MoveRequest>(Request(OperationKind.Move,
-            skipped == "all" ? [@"C:\skip"] : [@"C:\skip", @"C:\item"]));
+        FileOperationRequest request = Request(action == "copy" ? OperationKind.Copy : OperationKind.Move,
+            skipped == "all" ? [@"C:\skip"] : [@"C:\skip", @"C:\item"]);
+        FileSystemPath destination = request is MoveRequest move ? move.Destination : Assert.IsInstanceOfType<CopyRequest>(request).Destination;
         FileSystemPath source = request.Sources[0];
-        TransferConflict conflict = TransferConflictTestContext.Conflict(source, request.Destination, "skip (2)");
+        TransferConflict conflict = TransferConflictTestContext.Conflict(source, destination, "skip (2)");
         ScriptedFileOperationPort port = ScriptedFileOperationPort.Create(null, null);
         port.EnqueueInspection(TransferConflictTestContext.Inspection(source));
         port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
@@ -93,10 +96,10 @@ public sealed class FilePasteGatewayTests
         Assert.HasCount(1, outcome.NotTransferred);
         Assert.AreSame(source, outcome.NotTransferred[0]);
         Assert.IsFalse(FilePasteCompletion.IsComplete(request, outcome));
-        Assert.HasCount(request.Sources.Count - 1, port.DeletionModes);
+        Assert.HasCount(request is MoveRequest ? request.Sources.Count - 1 : 0, port.DeletionModes);
         if (skipped == "one")
         {
-            Assert.AreSame(FileOperationEffectKind.SourceDeleted, outcome.Effects[^1].Kind);
+            Assert.AreSame(request is MoveRequest ? FileOperationEffectKind.SourceDeleted : FileOperationEffectKind.Verified, outcome.Effects[^1].Kind);
             Assert.AreSame(request.Sources[1], outcome.Effects[^1].Source);
         }
     }

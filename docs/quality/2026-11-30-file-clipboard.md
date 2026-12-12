@@ -796,3 +796,20 @@ case. offer-guards.log 1/1 passed and changed-file format passed.
 offer-mutation02 passed at 100%, 16 killed, six compile errors outside the
 score. Both reports retained under reports/mutation-report.json within
 their output directories. This score applies only to FileClipboardOffer.
+
+## December 12: copy and move skips on resume
+
+Exercise the existing gateway and scripted provider for both transfer kinds.
+A successful resume with any skipped item must still reject whole-offer
+completion. Check that the non-skipped item ends at verification for a copy
+with no deletion, and at source removal for a move. No native callback or
+shared clipboard is involved.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteGatewayTests.ResumeAsyncWhenSkipped'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+git diff --cached --check
+~~~
+
+4/4 passed (skip-copy01.log), format exit 0. The earlier mutation results
+describe the earlier test inputs. No production change or new score claimed.
