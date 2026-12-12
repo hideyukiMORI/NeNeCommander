@@ -2691,3 +2691,34 @@ provider errors as an explicit switch. Same focused commands above, filters
 FullyQualifiedName~WindowsDescendantSearchTests (5/5) and
 FullyQualifiedName~DescendantPickerTests.SubmitWhen (2/2), tree-native04 and
 tree-picker05. Rebuild the database for changed source and test inputs.
+
+## December 12: descendant listing admission
+
+Run08 on 2d5785c completed before this change. The local SARIF retained
+seven results and neither additional run07 result. Its upload status was
+complete. These facts apply to that revision only.
+
+A controlled provider returning Windows case aliases or a 33rd component
+previously received Complete. Apply the same path comparer as DirectoryListing,
+keep relative ordinal sorting independently and enforce the depth limit at
+publication as well as during the native walk. No provider or input change.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantListingTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/DescendantListing.cs tests/NeNeCommander.Application.Tests/DescendantListingTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhen'
+git diff --check
+git diff --cached --check
+~~~
+
+D:/NeNeCommander/outputs/issue-536-ranking-20261212. Initial NETSDK1064
+resolved by locked restore. listing-red02.log reproduced both failures,
+listing-green1.log 5/5 passed, listing-picker.log 2/2 passed for reverse
+input order, duplicate labels, reveal and identity refusal. Format exit 0
+with workspace load warning. Inspect reported 17123 unresolved invocations.
+All 13 findings matched tree-findings02.json exactly by serialized comparison,
+none in changed files. No suppression or full gate claim.

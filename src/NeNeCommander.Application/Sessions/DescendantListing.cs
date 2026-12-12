@@ -33,24 +33,25 @@ public sealed class DescendantListing
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(entries);
-        Dictionary<string, DescendantEntry> paths = new(StringComparer.Ordinal);
+        Dictionary<FileSystemPath, DescendantEntry> paths = new(FileSystemPathIdentityComparer.Instance);
         DescendantEntry? first = null;
         int remaining = MaximumUnits;
         foreach (DescendantEntry entry in entries)
         {
-            if (paths.Count == MaximumCount || entry.RelativePath.Length > remaining)
+            if (paths.Count == MaximumCount || entry.RelativePath.Length > remaining ||
+                entry.RelativePath.AsSpan().Count('\\') >= MaximumDepth)
             {
                 return Refused(SelectionResultStatus.TraversalLimit);
             }
             first ??= entry;
-            if (entry.Root != root || first.RootIdentity != entry.RootIdentity || !paths.TryAdd(entry.RelativePath, entry))
+            if (entry.Root != root || first.RootIdentity != entry.RootIdentity || !paths.TryAdd(entry.Path, entry))
             {
                 return Refused(SelectionResultStatus.TraversalFailed);
             }
             remaining -= entry.RelativePath.Length;
         }
-        IEnumerable<SelectionCandidate> rows = paths.Keys.Order(StringComparer.Ordinal)
-            .Select((key, index) => new DescendantSelectionCandidate(index, paths[key]));
+        IEnumerable<SelectionCandidate> rows = paths.Values.OrderBy(entry => entry.RelativePath, StringComparer.Ordinal)
+            .Select((entry, index) => new DescendantSelectionCandidate(index, entry));
         return new DescendantListing(SelectionResultStatus.Complete, SelectionCandidates.Capture(rows));
     }
 

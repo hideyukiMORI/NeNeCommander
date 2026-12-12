@@ -56,6 +56,42 @@ public sealed class DescendantListingTests
         Assert.AreEqual(SelectionResultStatus.TraversalFailed, DescendantListing.Capture(Parse(@"C:\other"), [first]).Status);
     }
 
+    /// <summary>Ambiguous Windows names cannot identify two independent focus targets.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public void CaptureWhenNamesDifferOnlyByCaseRejectsWholeSource()
+    {
+        WindowsLocalPath root = Parse(@"C:\scope");
+        FileObjectIdentity origin = FileObjectIdentity.Create("root");
+        DescendantEntry upper = DescendantEntry.Create(root, Parse(@"C:\scope\Folder\A.txt"), origin, FileObjectIdentity.Create("one"));
+        DescendantEntry lower = DescendantEntry.Create(root, Parse(@"C:\scope\folder\a.txt"), origin, FileObjectIdentity.Create("two"));
+
+        DescendantListing result = DescendantListing.Capture(root, [upper, lower]);
+
+        Assert.AreEqual(SelectionResultStatus.TraversalFailed, result.Status);
+        Assert.HasCount(0, result.Candidates);
+    }
+
+    /// <summary>A provider cannot publish more components than the native walk admits.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public void CaptureWhenProviderExceedsDepthRejectsEveryRow()
+    {
+        WindowsLocalPath root = Parse(@"C:\scope");
+        FileObjectIdentity origin = FileObjectIdentity.Create("root");
+        string path = root.CanonicalText + string.Concat(System.Linq.Enumerable.Repeat(@"\a", DescendantListing.MaximumDepth));
+        DescendantEntry last = DescendantEntry.Create(root, Parse(path), origin, FileObjectIdentity.Create("last"));
+        DescendantEntry extra = DescendantEntry.Create(root, Parse(path + @"\b"), origin, FileObjectIdentity.Create("extra"));
+
+        Assert.AreEqual(SelectionResultStatus.Complete, DescendantListing.Capture(root, [last]).Status);
+        DescendantListing refused = DescendantListing.Capture(root, [last, extra]);
+
+        Assert.AreEqual(SelectionResultStatus.TraversalLimit, refused.Status);
+        Assert.HasCount(0, refused.Candidates);
+    }
+
     private static WindowsLocalPath Parse(string text)
     {
         return Assert.IsInstanceOfType<WindowsLocalPath>(Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(text)).Path);
