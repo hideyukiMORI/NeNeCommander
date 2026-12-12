@@ -893,3 +893,13 @@ or a count of callbacks to establish exclusive transfer ownership or to
 authorize removal. Actual Explorer behavior across processes, a second
 consumer between two different Shell formats and recreated paths still
 require isolated proof. ADR-0104 remains proposed.
+
+## December 12: ADR-0104 accepted by hide
+
+The decision supersedes the proposed status in earlier entries. Use one
+clipboard port and the existing file operation gateway. Implementation may
+proceed. Keep product shortcuts and native activation disabled pending
+isolated Explorer and lifetime proof. Neither the candidate callback sequence
+nor a shutdown flush is authorized for use on a shared desktop. Reviewed
+decision text, local links with Test-Path and git diff --check. Documentation
+only, no build, test or CI required.

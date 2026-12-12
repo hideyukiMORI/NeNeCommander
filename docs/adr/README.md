@@ -34,9 +34,6 @@ includes reservations and all records below. ADR-0024 and ADR-0080 are integrate
 no longer have pending reservations.
 
 ADR-0103 belongs to the descendant search decision on Draft PR #613.
-[ADR-0104](0104-file-clipboard-lifetime.md) is proposed for file clipboard
-ownership on [Draft PR #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633).
-It does not authorize native activation.
 
 ## Accepted decisions
 
@@ -143,6 +140,8 @@ It does not authorize native activation.
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+
+- [ADR-0104: Bind file clipboard offers to the existing transfer lifetime](0104-file-clipboard-lifetime.md)
 
 ## Superseded decisions
 

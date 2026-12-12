@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-12, Issue #635. This is the current checkpoint and navigation map.
+Updated: 2026-12-12, Issues #635 and #561. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -14,6 +14,12 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
 ## Current checkpoint
+
+hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
+December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
+owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md).
+File-list shortcuts and native integration remain inactive pending isolated
+Explorer, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

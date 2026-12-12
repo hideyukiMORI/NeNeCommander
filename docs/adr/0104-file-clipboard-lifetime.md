@@ -1,11 +1,13 @@
 # ADR-0104: Bind file clipboard offers to the existing transfer lifetime
 
-Status: proposed
+Status: accepted by hide on 2026-12-12
 
 Date: 2026-12-12
 
 Issue [#561](https://github.com/hideyukiMORI/NeNeCommander/issues/561), Draft [#633](https://github.com/hideyukiMORI/NeNeCommander/pull/633).
-This proposal grants no production activation or permission to use a shared desktop.
+Acceptance covers the architecture and implementation. Keep shortcuts and native
+activation disabled until isolated Explorer interoperability and lifetime proof pass.
+This decision grants no permission to use a shared desktop or clipboard.
 
 ## Context
 
@@ -22,7 +24,7 @@ and [evidence](../quality/2026-11-30-file-clipboard.md).
 
 ## Decision
 
-Propose one application clipboard port with a Windows OLE adapter. It publishes
+Use one application clipboard port with a Windows OLE adapter. It publishes
 one immutable offer or acquires one exact object with an owned lifetime. It can
 report the outcome to that retained object and release it. The port exposes no
 COM handles and has no provider, deletion or pane commands.
@@ -116,7 +118,7 @@ showing stale information. Report that separately without repeating file work.
 ## Migration and removal
 
 There is no existing file clipboard command to migrate. Keep keyboard activation,
-composition, localization and design handoff together after acceptance. Reuse
+composition, localization and design handoff together after the isolated checks. Reuse
 the pure capture, codec and completion checks in the draft. Remove temporary
 diagnostic substitutes once the adapter tests cover their observations.
 
@@ -132,5 +134,5 @@ diagnostic substitutes once the adapter tests cover their observations.
   consumers and recreated paths. Run Explorer Copy and Cut both ways with
   same-volume, cross-volume, conflict, skip, cancellation and disappearance.
 - Apply ADR-0061 and ADR-0099 to implementation, including security review of
-  the new native boundary. This proposal changes no gate or conformance rule.
+  the new native boundary. This decision changes no gate or conformance rule.
   Review text, local links and diff only for this document change.
