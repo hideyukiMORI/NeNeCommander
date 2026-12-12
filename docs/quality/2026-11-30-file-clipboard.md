@@ -677,3 +677,35 @@ No ADR acceptance or transport implementation. Reviewed the template sections,
 checked local links in the ADR and index using Get-Content, regex link extraction
 and Test-Path, then git diff --check and git diff --cached --check. Documentation
 only, no product build, test, mutation or workflow run.
+
+## December 12: rejected media, custom release owner and nested callback
+
+Three separate offline x64 diagnostics adapted the earlier apartment probe in
+D:/NeNeCommander/outputs/file-clipboard-20261208/media-20261212-01 through
+media-20261212-03. Each retains its plan.txt, Program.cs, project and pinned
+SDK file, restore.log, build.log, run.log and result.json. These are temporary
+diagnostic sources outside the product. No new dependency or product code.
+Each directory used the following commands with package sources cleared.
+
+~~~powershell
+dotnet restore ApartmentProbe.csproj --configfile ../NuGet.Config
+dotnet build ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet bin/Release/net10.0/ApartmentProbe.dll result.json
+~~~
+
+All three builds succeeded without warnings. Each result recorded no failure,
+distinct owner and caller STAs, and all observed callbacks on the owner.
+
+| Run | Observed result |
+| --- | --- |
+| 01 | 14 recorded conditions. Failed GetData returned no medium. Rejected SetData with either release flag left the original bytes readable by the caller, which released the medium. No advisory was recorded. A local HGLOBAL-backed stream supplied the custom release owner and reached zero on the independent final release. |
+| 02 | 10 recorded conditions. GetData returned a medium with nonzero pUnkForRelease across the STA boundary. After the client used ReleaseStgMedium, the source stream retained its exact handle and bytes. The final release returned zero in this run. |
+| 03 | 7 recorded conditions. A cross-STA borrowed SetData synchronously called through the same object's native GetData entry on its owner thread. Independent bytes survived the nested call. The outer advisory was recorded once and the borrowed bytes remained readable. |
+
+Reviewed result.json with ConvertFrom-Json and checked the sources for global
+clipboard and input calls with Select-String. No desktop input, real filesystem
+transfer, global clipboard call, format registration or Explorer process.
+The nested entry was deliberate and local to the receiving apartment. It does
+not establish behavior of a foreign process, replacement races or application
+shutdown. No notification protocol or production transport is accepted.
+Text and diff review only for this evidence update.
