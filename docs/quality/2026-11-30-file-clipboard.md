@@ -844,3 +844,24 @@ cross-process proof or decision on notification order or transport activation.
 The prior skip test change also passed
 `pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect`
 on a655ae1 (zero findings, 15433 unresolved invocations).
+
+## December 12: file drop guard coverage
+
+Default reference array slots provide missing runtime collaborators without
+nullable suppression. Check the four guard parameter names, null list member
+refusal and zero committed bytes. No clipboard or file transfer.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests.ConvertWhenRequiredInputsAreMissing'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation03" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+drop-guards.log passed 1/1, format exited 0. drop-mutation03 reached
+96.34% at the unchanged 90% threshold, 79 killed and three survivors
+(981, 995, 1014 as analyzed in run02), no timeouts, seven compile errors
+and nine ignored outside the score. The four guard omissions are detected.
+See drop-mutation03/reports/mutation-report.json. This is a codec-only result.

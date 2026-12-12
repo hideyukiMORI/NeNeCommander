@@ -271,6 +271,28 @@ public sealed class WindowsFileDropTests
         Assert.AreEqual(sources[^1].CanonicalText, accepted.Request.Sources[^1].CanonicalText);
     }
 
+    /// <summary>Missing collaborators must be rejected before even an empty payload is interpreted.</summary>
+    [TestMethod]
+    public void ConvertWhenRequiredInputsAreMissingRejectsBeforeProcessing()
+    {
+        // Default reference array slots model absent inputs at a runtime boundary.
+        IBufferWriter<byte>[] writers = new IBufferWriter<byte>[1];
+        OperationKind[] preferences = new OperationKind[1];
+        FileSystemPath[] paths = new FileSystemPath[1];
+        ArrayBufferWriter<byte> output = new();
+
+        Assert.AreEqual("output", Assert.ThrowsExactly<ArgumentNullException>(
+            () => WindowsFileDrop.Encode([], writers[0])).ParamName);
+        Assert.AreEqual("output", Assert.ThrowsExactly<ArgumentNullException>(
+            () => WindowsFileDrop.EncodePreference(OperationKind.Copy, writers[0])).ParamName);
+        Assert.AreEqual("preference", Assert.ThrowsExactly<ArgumentNullException>(
+            () => WindowsFileDrop.EncodePreference(preferences[0], output)).ParamName);
+        Assert.AreEqual("destination", Assert.ThrowsExactly<ArgumentNullException>(
+            () => WindowsFileDrop.Decode([], null, paths[0])).ParamName);
+        Assert.AreSame(FileOperationRequestFailureKind.NullSource, WindowsFileDrop.Encode(paths, output));
+        Assert.AreEqual(0, output.WrittenCount);
+    }
+
     private static ReadOnlyMemory<byte> Effect(uint value)
     {
         byte[] bytes = new byte[sizeof(uint)];
