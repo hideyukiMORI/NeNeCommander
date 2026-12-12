@@ -2445,3 +2445,48 @@ This supersedes the pending upload and pending 172 entries for b0da38c only.
 The extraction limitations and ranking mutation failure remain. This synchronization
 changes no C# or query inputs but updates the SDK. It does not prove analysis of
 the new SDK or authorize integration. No product tests or new scan were run.
+
+## December 12 ranking work and ordering review
+
+Draft only. Starting at 3011c50, exercise cold/warm accounting across slice sizes
+1, 13 and 2048, total-cap refusal without publication, exact versus prefix order
+with two matches, ordinal ties and missing capture/scheduling inputs. The pipeline
+uses its prepared plan's text and one end check (index starts at one, so empty
+and one-scalar queries finish in the same tick as before). Missing phase inputs
+still throw, with phase context. Removed redundant terminal returns.
+
+Evidence in D:/NeNeCommander/outputs/issue-536-ranking-20261212. Initial IDE0004
+(test01.log) corrected by removing a redundant cast. Work tests passed 9/9
+(test02.log). After the pipeline changes all 92 selected cases passed with
+zero skips (ranking01.log, ranking.trx). From the repository root with $d set to
+the evidence directory:
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionRanking|FullyQualifiedName~SelectionSourcePreparationTests' --report-trx --report-trx-filename ranking.trx --results-directory "$d"
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -t:Rebuild -nr:false
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Search/SelectionRankingPipeline.cs tests/NeNeCommander.Application.Tests/SelectionRankingWorkTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+Between test and ordinary rebuild, from tests/NeNeCommander.Application.Tests:
+
+~~~powershell
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Search/*.cs' --test-case-filter 'FullyQualifiedName~SelectionRanking|FullyQualifiedName~SelectionSourcePreparationTests' --break-at 95 --output "$d/ranking05" --skip-version-check
+~~~
+
+Run05, 14:00–14:10 JST (613.007 s tool elapsed, exact times and args in
+ranking05.json, raw ranking05.log and ranking05/reports/mutation-report.json):
+Complete/VSTest, 373 killed, 47 timeout, 37 survived and 9 uncovered, 90.13%,
+exit 2 against 95. This is the whole selected Search responsibility, not the
+Application layer. The earlier 75.31% used fewer tests and different inputs.
+No aggregation or exclusion. The warm charge subtraction and reversed ordinal
+tie behavior no longer survive. Refusal fallthrough (4426/4431/4441/4447),
+extra sorting work (4524/4532) and session retention (4578/4585) need further
+review. Internal diagnostic text and unreachable fallback mutations remain
+counted. No claim that tests alone explain the score change.
+
+Ordinary rebuild succeeded. Formatting passed with the workspace-load warning.
+CS-013 Inspect exited 1 with 13 findings outside Search and the changed tests,
+16,990 unresolved invocations. No waiver. See rebuild.log, format.log, inspect.log
+and findings.json. CodeQL run04 predates this source change. Reassess after
+consolidating corrections. Native, design and timeout limits remain open.

@@ -184,7 +184,6 @@ internal sealed class SelectionRankingPipeline
         }
 
         Phase = SelectionCalculationPhase.Admission;
-        return;
     }
 
     private void AdmitCandidate()
@@ -212,7 +211,6 @@ internal sealed class SelectionRankingPipeline
 
         CandidateUnits += length;
         _candidateIndex++;
-        return;
     }
 
     private void AllocatePreparation()
@@ -223,7 +221,6 @@ internal sealed class SelectionRankingPipeline
         }
 
         Phase = SelectionCalculationPhase.AllocateResults;
-        return;
     }
 
     private void AllocateResults()
@@ -231,7 +228,6 @@ internal sealed class SelectionRankingPipeline
         int count = Request.Source.Items.Count;
         _results = new SelectionRankedCandidate?[count];
         Phase = SelectionCalculationPhase.AllocateScratch;
-        return;
     }
 
     private void AllocateScratch()
@@ -239,12 +235,16 @@ internal sealed class SelectionRankingPipeline
         int count = Request.Source.Items.Count;
         _scratch = new SelectionRankedCandidate?[count];
         Phase = _reuse is null ? SelectionCalculationPhase.PrepareLabelStart : SelectionCalculationPhase.ReusePreparation;
-        return;
+    }
+
+    private InvalidOperationException MissingPhaseInput(string input)
+    {
+        return new InvalidOperationException($"Ranking phase {Phase} requires {input}.");
     }
 
     private void StartLabel()
     {
-        if ((_preparing ?? throw new InvalidOperationException("The active calculation phase requires _preparing.")).Complete)
+        if ((_preparing ?? throw MissingPhaseInput(nameof(_preparing))).Complete)
         {
             Preparation = _preparing.Finish();
             _preparing = null;
@@ -254,25 +254,22 @@ internal sealed class SelectionRankingPipeline
 
         _preparing.StartLabel();
         Phase = SelectionCalculationPhase.PrepareLabelUnit;
-        return;
     }
 
     private void PrepareLabelUnit()
     {
-        if ((_preparing ?? throw new InvalidOperationException("The active calculation phase requires _preparing.")).NextUnit())
+        if ((_preparing ?? throw MissingPhaseInput(nameof(_preparing))).NextUnit())
         {
             return;
         }
 
         Phase = SelectionCalculationPhase.PrepareLabelStart;
-        return;
     }
 
     private void StartQuery()
     {
         StartText(Request.Query);
         Phase = SelectionCalculationPhase.PrepareQueryUnit;
-        return;
     }
 
     private void PrepareQueryUnit()
@@ -285,53 +282,45 @@ internal sealed class SelectionRankingPipeline
 
         _queryText = new SelectionPreparedText(Request.Query, _offsets, _tokens);
         Phase = SelectionCalculationPhase.BuildQueryStart;
-        return;
     }
 
     private void StartQueryPlan()
     {
-        _queryPlan = new SelectionPreparedQuery(_queryText ?? throw new InvalidOperationException("The active calculation phase requires _queryText."));
+        _queryPlan = new SelectionPreparedQuery(_queryText ?? throw MissingPhaseInput(nameof(_queryText)));
         _queryIndex = 1;
         _queryMatched = 0;
         Phase = SelectionCalculationPhase.BuildQuery;
-        return;
     }
 
     private void BuildQueryPlan()
     {
-        if (_queryIndex == (_queryText ?? throw new InvalidOperationException("The active calculation phase requires _queryText.")).Length)
+        SelectionPreparedQuery plan = _queryPlan ?? throw MissingPhaseInput(nameof(_queryPlan));
+        SelectionPreparedText text = plan.Text;
+        if (_queryIndex >= text.Length)
         {
             Phase = SelectionCalculationPhase.RankStart;
             return;
         }
 
-        if (_queryText.Length == 0)
-        {
-            Phase = SelectionCalculationPhase.RankStart;
-            return;
-        }
-
-        if (_queryText.ElementEquals(_queryIndex, _queryText, _queryMatched))
+        if (text.ElementEquals(_queryIndex, text, _queryMatched))
         {
             _queryMatched++;
-            (_queryPlan ?? throw new InvalidOperationException("The active calculation phase requires _queryPlan.")).SetFailure(_queryIndex++, _queryMatched);
+            plan.SetFailure(_queryIndex++, _queryMatched);
         }
         else if (_queryMatched == 0)
         {
-            (_queryPlan ?? throw new InvalidOperationException("The active calculation phase requires _queryPlan.")).SetFailure(_queryIndex++, 0);
+            plan.SetFailure(_queryIndex++, 0);
         }
         else
         {
-            _queryMatched = (_queryPlan ?? throw new InvalidOperationException("The active calculation phase requires _queryPlan.")).FailureAt(_queryMatched - 1);
+            _queryMatched = plan.FailureAt(_queryMatched - 1);
         }
-
-        return;
     }
 
     private void StartRanking()
     {
         int count = Request.Source.Items.Count;
-        _cursor = new SelectionMatchCursor(_queryPlan ?? throw new InvalidOperationException("The active calculation phase requires _queryPlan."));
+        _cursor = new SelectionMatchCursor(_queryPlan ?? throw MissingPhaseInput(nameof(_queryPlan)));
         _candidateIndex = 0;
         if (count == 0)
         {
@@ -339,15 +328,14 @@ internal sealed class SelectionRankingPipeline
             return;
         }
 
-        (Preparation ?? throw new InvalidOperationException("The active calculation phase requires Preparation.")).ResetCursor(_cursor, 0);
+        (Preparation ?? throw MissingPhaseInput(nameof(Preparation))).ResetCursor(_cursor, 0);
         Phase = SelectionCalculationPhase.RankCandidate;
-        return;
     }
 
     private void RankCandidate()
     {
         int count = Request.Source.Items.Count;
-        if (!(_cursor ?? throw new InvalidOperationException("The active calculation phase requires _cursor.")).Done)
+        if (!(_cursor ?? throw MissingPhaseInput(nameof(_cursor))).Done)
         {
             _cursor.Tick();
             return;
@@ -365,10 +353,8 @@ internal sealed class SelectionRankingPipeline
         }
         else
         {
-            (Preparation ?? throw new InvalidOperationException("The active calculation phase requires Preparation.")).ResetCursor(_cursor, _candidateIndex);
+            (Preparation ?? throw MissingPhaseInput(nameof(Preparation))).ResetCursor(_cursor, _candidateIndex);
         }
-
-        return;
     }
 
     private void StartSort()
@@ -376,7 +362,6 @@ internal sealed class SelectionRankingPipeline
         _width = 1;
         _runStart = 0;
         Phase = MatchedCandidates < 2 ? SelectionCalculationPhase.Publish : SelectionCalculationPhase.SortRun;
-        return;
     }
 
     private void StartSortRun()
@@ -400,7 +385,6 @@ internal sealed class SelectionRankingPipeline
         _end = Math.Min(_runStart + (2 * _width), MatchedCandidates);
         _target = _runStart;
         Phase = SelectionCalculationPhase.SortMerge;
-        return;
     }
 
     private void MergeSortItem()
@@ -412,16 +396,19 @@ internal sealed class SelectionRankingPipeline
             return;
         }
 
-        bool takeLeft = _left != _middle && (_right == _end || SelectionRankedCandidate.Compare(_results[_left] ?? throw new InvalidOperationException("Left match is absent."), _results[_right] ?? throw new InvalidOperationException("Right match is absent.")) <= 0);
+        bool takeLeft = _left != _middle && (_right == _end || SelectionRankedCandidate.Compare(MatchAt(_left), MatchAt(_right)) <= 0);
         _scratch[_target++] = takeLeft ? _results[_left++] : _results[_right++];
-        return;
+    }
+
+    private SelectionRankedCandidate MatchAt(int index)
+    {
+        return _results[index] ?? throw MissingPhaseInput(nameof(_results));
     }
 
     private void Publish()
     {
         CompletedRanking = new SelectionRankedResults(Request, _results, MatchedCandidates);
         Status = SelectionCalculationState.Complete;
-        return;
     }
 
     private void StartText(string text)
