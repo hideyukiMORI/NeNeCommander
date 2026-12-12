@@ -2878,3 +2878,76 @@ ignored outside the score). Mutant 5207 removes developer exception text.
 The exception type and parameter name are tested without fixing the message
 wording. Both reports retained under reports/mutation-report.json. No change
 to implementation, query or threshold. Run10 predates these test additions.
+
+## December 12: native descendant page boundaries
+
+Exercise WindowsDescendantWalk directly through the existing page reader so
+that the final application checks cannot conceal unnecessary native reads.
+Keep production code, thresholds and exclusions unchanged. Synthetic records
+test parser boundaries only. Real directories use test-owned temporary roots.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-ranking-20261212'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/walk-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation02" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation03" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+walk-mutation01 failed at 73.56% (63 killed, one timeout, 23 survivors).
+After removing unused imports (page1.log IDE0005), page2.log passed 10/10.
+walk-mutation02 failed at 86.21% (74 killed, one timeout, 12 survivors).
+Added pre-cancellation and cancellation on a valid page with exact read
+counts, plus empty and overlapping hidden names. page3.log passed 14/14.
+Whitespace checks exited 0 with a workspace loading warning on the final run.
+walk-mutation03 passed 91.95% with 30 selected tests, 79 killed, one timeout
+and seven survivors. 21 compile errors and five ignored in this file are
+outside the score. The three reports remain in each run's reports/mutation-report.json.
+Mutant 106 removes the page exit, allowing repetition at the final zero
+offset. Count it as a timeout only. Mutant 97 requires a 90-byte remainder
+which aligned offsets into a 65536-byte page cannot produce. Mutant 127
+advances to an empty span rejected on the next iteration. Mutant 68 seeds
+the identity set with default. Mutants 71, 72, 84 and 91 remove root
+revalidation, final cancellation or held directory checks. These remain
+gaps in direct lifecycle proof, with no claim of equivalence or waiver.
+Run10 predates the added tests.
+
+The first commit attempt failed CS-002 on a Boolean test parameter. Split
+the cases and exercise cancellation at end of input. Then invalidate the
+original lease during the last read and add a file inside an enumerated
+child at EOF after fixing its baseline timestamp. Both changes are confined
+to test-owned resources. Commands from the worktree root, with the same $d:
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation04" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRootLease|FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenChildChanges'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/walk-mutation05" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+page4.log 15/15 passed. walk-mutation04 reached 93.10% (80 killed,
+one timeout, six survivors), detecting 72. page5.log 2/2 passed.
+Both format checks returned 0 with a workspace loading warning.
+walk-mutation05 reached 95.40% (33 selected tests, 82 killed, one timeout,
+four survivors, 21 compile errors and five ignored in this file). Both 71
+and 91 were detected. Remaining survivors are 68, 84, 97 and 127. The check
+before the first read (84) remains unisolated. No timing race or production
+hook was added to force it. Reports use the same output convention.
