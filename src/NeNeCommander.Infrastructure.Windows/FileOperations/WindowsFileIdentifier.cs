@@ -54,7 +54,11 @@ internal static partial class WindowsFileIdentifier
         }
         int error = Marshal.GetLastWin32Error();
         const int noMoreFiles = 18;
-        return error == noMoreFiles ? false : throw CreateQueryFailure(error);
+        return error switch
+        {
+            noMoreFiles => false,
+            _ => throw CreateQueryFailure(error)
+        };
     }
 
     internal static string Describe(string path)

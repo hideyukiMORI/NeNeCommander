@@ -36,7 +36,8 @@ public sealed class DescendantPickerTests
         Assert.AreSame(open.Query, results.Query);
         Assert.HasCount(2, results.Candidates);
         DescendantSelectionCandidate selected = Assert.IsInstanceOfType<DescendantSelectionCandidate>(results.Candidates[1]);
-        SelectionPickerProjection projection = new(open.Source, static key => key);
+        PresentationResourceCatalog resources = new("ja-JP");
+        SelectionPickerProjection projection = new(open.Source, resources.Get);
         Assert.AreEqual(@"two\same.txt", projection.Detail(selected));
         Assert.IsFalse(context.Commander.Selection.CanPreviewSelection(open, results, selected));
         context.EnqueueReveal(@"C:\selection-left\two", ["aaa.txt", "same.txt"]);

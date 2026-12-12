@@ -2681,3 +2681,13 @@ remain distinct from this Draft trial. No CI or release initiated.
 Commit check CS-002 rejected a boolean test parameter. Replaced it with
 observed identity data. Same Presentation test command with filter
 FullyQualifiedName~DescendantPickerTests.SubmitWhen passed 2/2 (tree-picker04.log).
+
+Run07 on 530ed90 (same CodeQL commands, -07 outputs) matched 1,896 paths
+and added two findings to the seven retained results. Use the real Japanese
+resource catalog in DescendantPickerTests instead of a key echo that cannot
+format bookmark labels. The three actual SelectionBookmarkNameFormat resources
+all have both placeholders. Express normal directory termination versus thrown
+provider errors as an explicit switch. Same focused commands above, filters
+FullyQualifiedName~WindowsDescendantSearchTests (5/5) and
+FullyQualifiedName~DescendantPickerTests.SubmitWhen (2/2), tree-native04 and
+tree-picker05. Rebuild the database for changed source and test inputs.
