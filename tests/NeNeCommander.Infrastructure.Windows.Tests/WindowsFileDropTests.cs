@@ -228,6 +228,49 @@ public sealed class WindowsFileDropTests
         CollectionAssert.AreEqual(new byte[] { 1, 0, 0, 0, 2, 0, 0, 0 }, output.WrittenSpan.ToArray());
     }
 
+    /// <summary>Even a syntactically valid name cannot start in the header or at an odd byte.</summary>
+    [TestMethod]
+    [DataRow(18)]
+    [DataRow(21)]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-016")]
+    public void DecodeWhenOffsetWouldExposeOverlappingOrMisalignedNameRejectsOffer(int offset)
+    {
+        byte[] bytes = new byte[64];
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, offset);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(16), 1);
+        MemoryMarshal.AsBytes("C:\\item\0\0".AsSpan()).CopyTo(bytes.AsSpan(offset));
+
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(2), Destination()));
+    }
+
+    /// <summary>An aligned out-of-range offset is rejected before forming the payload slice.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-016")]
+    public void DecodeWhenOffsetIsJustPastEndRejectsWithoutSlicing()
+    {
+        byte[] bytes = Payload("C:\\item\0\0");
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, bytes.Length + 2);
+
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(1), Destination()));
+    }
+
+    /// <summary>The full item limit is valid for publication and preserves the final name.</summary>
+    [TestMethod]
+    public void EncodeWhenExactlyAtItemLimitRoundTripsLastItem()
+    {
+        FileSystemPath[] sources = [.. Enumerable.Range(0, 4096).Select(index => Parse(@"C:\" + index.ToString(CultureInfo.InvariantCulture)))];
+        ArrayBufferWriter<byte> output = new();
+
+        Assert.IsNull(WindowsFileDrop.Encode(sources, output));
+        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(
+            WindowsFileDrop.Decode(output.WrittenSpan, Effect(1), Destination()));
+
+        Assert.HasCount(4096, accepted.Request.Sources);
+        Assert.AreEqual(sources[^1].CanonicalText, accepted.Request.Sources[^1].CanonicalText);
+    }
+
     private static ReadOnlyMemory<byte> Effect(uint value)
     {
         byte[] bytes = new byte[sizeof(uint)];

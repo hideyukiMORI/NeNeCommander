@@ -709,3 +709,34 @@ The nested entry was deliberate and local to the receiving apartment. It does
 not establish behavior of a foreign process, replacement races or application
 shutdown. No notification protocol or production transport is accepted.
 Text and diff review only for this evidence update.
+
+## December 12: file drop mutation review
+
+At a082da7 the first focused Complete run failed at 86.59% (71 killed,
+11 survived, exit 2). Add a valid path misaligned or overlapping the header,
+an aligned offset two bytes past the allocation and an exact 4096-name
+round trip. No production or threshold changes. From the #561 worktree,
+$d points to D:/NeNeCommander/outputs/file-clipboard-20261208.
+
+~~~powershell
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DecodeWhenOffsetWould|FullyQualifiedName~DecodeWhenOffsetIsJust|FullyQualifiedName~EncodeWhenExactlyAtItemLimit'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+git diff --check
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+drop-added.log 4/4 passed and changed-file whitespace passed. Both reports
+retained in drop-mutation01 and drop-mutation02 under reports/mutation-report.json.
+Run02 found 24 tests and reached 91.46% (75 killed, seven survived,
+no timeouts, exit 0, threshold 90%). The result applies only to WindowsFileDrop.
+925/956/957/969 remove required non-null collaborator guards. Their omission
+remains untested. 981 and 995 move an equality boundary where four remaining
+bytes cannot contain a valid absolute path with two terminators. 1014 changes
+the zero case already handled by the preceding immediate return. No baseline,
+suppression, coverage claim or inference about native transport.
