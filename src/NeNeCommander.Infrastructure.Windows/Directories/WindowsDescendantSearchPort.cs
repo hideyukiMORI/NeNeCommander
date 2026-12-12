@@ -24,8 +24,10 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     internal WindowsDescendantSearchPort(WindowsLocalIoExecutionBoundary execution, WindowsDriveBoundary drive)
     {
         ArgumentNullException.ThrowIfNull(execution);
+        ArgumentNullException.ThrowIfNull(drive);
         _execution = execution;
-        _drive = drive;
+        // Keep the fixed-only policy on every lease probe, including parent and root revalidation.
+        _drive = new WindowsDriveBoundary(path => drive.ReadType(path) == DriveType.Fixed ? DriveType.Fixed : DriveType.Unknown);
     }
 
     /// <inheritdoc/>

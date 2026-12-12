@@ -3006,3 +3006,49 @@ generators (168/171), menu iteration (169) or fault filtering (170).
 The individual run10 and December 8 counterexamples and conclusions above
 therefore still apply. Seven open nondefects, zero unresolved dispositions,
 no suppressions. No native desktop or design acceptance inferred.
+
+## December 12: fixed drive checks throughout capture and reveal (ADV-025)
+
+On test-owned NTFS, rename the parent and insert a junction to it. The old
+name must fail both while absent and through the junction. Confirm that the
+same root and target identities are visible through the new direct path only.
+A cancelled reveal performs no drive lookup. A removable drive at the first
+probe refuses reveal. port-check.log 2/2 passed. Inspect recorded 13 unchanged
+findings and 17195 unresolved invocations.
+
+The initial fixed-drive check was followed by transfer lease checks that
+also admit removable storage. With a controlled drive probe, switching to
+Removable at opening returned Complete and switching at either last lease
+check returned true. port-late01.log failed 3/4, with access denial passing.
+This reproduces a policy mismatch, without physically remapping a drive.
+Limit the adapter's drive view to Fixed on every query. The shared transfer
+policy, local I/O scheduler, lease, picker and navigation paths are unchanged.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenParent|FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenDrive'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantSearchPort.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/port-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests.CaptureAsyncWhenDriveChanges|FullyQualifiedName~WindowsDescendantSearchTests.IsCurrentAsyncWhenDriveChangesDuring|FullyQualifiedName~WindowsDescendantSearchTests.CaptureAsyncWhenDriveProbe'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantSearchTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantSearchPort.cs' --test-case-filter 'FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/port-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+port-late02.log passed 12/12 including required inputs, rejection before
+enumeration and both final probes. Format exited 0 with a workspace loading
+warning. Inspect exited 1, 17215 unresolved invocations, all 13 findings
+match tree-findings02.json (port-fixed-inspect.json). port-mutation01
+failed 71.43% (20 killed, six survivors, two uncovered).
+port-mutation02 passed 100% at the original 90% threshold. 32 killed,
+no survivors or timeouts, nine compile errors and six ignored outside the
+score. Reports remain under each run's reports/mutation-report.json.
+This score is for WindowsDescendantSearchPort only. CodeQL run12 predates
+the change. Isolated desktop, native IME and design acceptance remain open.

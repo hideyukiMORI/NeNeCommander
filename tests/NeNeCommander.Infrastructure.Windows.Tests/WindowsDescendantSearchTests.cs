@@ -72,6 +72,149 @@ public sealed class WindowsDescendantSearchTests
         Assert.HasCount(0, refused.Candidates);
     }
 
+    /// <summary>A junction to the original parent cannot revive a captured path, even for the same file.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task IsCurrentAsyncWhenParentBecomesJunctionRejectsSameFileAsync()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        string parent = root.CreateDirectory("parent");
+        _ = root.CreateFile(@"parent\item.txt");
+        WindowsDescendantSearchPort port = new(new WindowsLocalIoExecutionBoundary());
+        DescendantListing before = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+        DescendantEntry entry = before.Candidates.Cast<DescendantSelectionCandidate>()
+            .Single(candidate => candidate.Entry.RelativePath == @"parent\item.txt").Entry;
+        Assert.IsTrue(await port.IsCurrentAsync(entry, CancellationToken.None));
+
+        Directory.Move(parent, root.Resolve("original"));
+        Assert.IsFalse(await port.IsCurrentAsync(entry, CancellationToken.None));
+        _ = root.CreateJunction("parent", "original");
+
+        Assert.IsFalse(await port.IsCurrentAsync(entry, CancellationToken.None));
+        DescendantListing after = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+        Assert.AreEqual(SelectionResultStatus.Complete, after.Status);
+        DescendantEntry actual = after.Candidates.Cast<DescendantSelectionCandidate>()
+            .Single(candidate => candidate.Entry.RelativePath == @"original\item.txt").Entry;
+        Assert.AreEqual(entry.Identity, actual.Identity);
+        Assert.AreEqual(entry.RootIdentity, actual.RootIdentity);
+        Assert.HasCount(2, after.Candidates);
+        Assert.IsTrue(await port.IsCurrentAsync(actual, CancellationToken.None));
+    }
+
+    /// <summary>Changing drive classification invalidates reveal, and pre-cancellation skips even the probe.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task IsCurrentAsyncWhenDriveChangesRejectsBeforeOpeningAsync()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        _ = root.CreateFile("item.txt");
+        int probes = 0;
+        DriveType type = DriveType.Fixed;
+        WindowsDriveBoundary drive = new(_ => { probes++; return type; });
+        WindowsDescendantSearchPort port = new(new WindowsLocalIoExecutionBoundary(), drive);
+        DescendantListing before = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+        DescendantEntry entry = Assert.IsInstanceOfType<DescendantSelectionCandidate>(before.Candidates[0]).Entry;
+        int initial = probes;
+
+        Assert.IsFalse(await port.IsCurrentAsync(entry, new CancellationToken(true)));
+        Assert.AreEqual(initial, probes);
+        type = DriveType.Removable;
+        Assert.IsFalse(await port.IsCurrentAsync(entry, CancellationToken.None));
+        Assert.AreEqual(initial + 1, probes);
+    }
+
+    /// <summary>Fixed-only admission cannot broaden to removable volumes when acquiring the lease.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task CaptureAsyncWhenDriveChangesDuringAdmissionRejectsBeforeWalkAsync()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        _ = root.CreateFile("item.txt");
+        int reads = 0;
+        WindowsDriveBoundary drive = new(_ => ++reads == 1 ? DriveType.Fixed : DriveType.Removable);
+        WindowsDescendantSearchPort port = new(new WindowsLocalIoExecutionBoundary(), drive);
+
+        DescendantListing result = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+
+        Assert.AreEqual(SelectionResultStatus.TraversalFailed, result.Status);
+        Assert.HasCount(0, result.Candidates);
+        Assert.AreEqual(2, reads);
+    }
+
+    /// <summary>Both the parent and root must remain admitted at their last lease check.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    [DataRow("parent", 3)]
+    [DataRow("root", 4)]
+    public async Task IsCurrentAsyncWhenDriveChangesDuringRevalidationRejectsRevealAsync(string scope, int lastProbe)
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        _ = root.CreateDirectory("folder");
+        _ = root.CreateFile(@"folder\item.txt");
+        WindowsLocalIoExecutionBoundary execution = new();
+        WindowsDescendantSearchPort capture = new(execution);
+        DescendantListing before = await capture.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+        DescendantEntry entry = before.Candidates.Cast<DescendantSelectionCandidate>()
+            .Single(candidate => candidate.Entry.RelativePath == @"folder\item.txt").Entry;
+        FileSystemPath watched = scope == "parent" ? Assert.IsInstanceOfType<WindowsLocalPath>(entry.Path.Parent) : root.Path;
+        int probes = 0;
+        WindowsDriveBoundary drive = new(path => path == watched && ++probes == lastProbe ? DriveType.Removable : DriveType.Fixed);
+        WindowsDescendantSearchPort port = new(execution, drive);
+
+        Assert.IsFalse(await port.IsCurrentAsync(entry, CancellationToken.None));
+        Assert.AreEqual(lastProbe, probes);
+    }
+
+    /// <summary>Access denied at the drive probe cannot publish names or authorize a reveal.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task CaptureAsyncWhenDriveProbeDeniedRefusesBothOperationsAsync()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        _ = root.CreateFile("item.txt");
+        WindowsLocalIoExecutionBoundary execution = new();
+        WindowsDescendantSearchPort capture = new(execution);
+        DescendantListing before = await capture.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+        DescendantEntry entry = Assert.IsInstanceOfType<DescendantSelectionCandidate>(before.Candidates[0]).Entry;
+        WindowsDescendantSearchPort denied = new(execution, new WindowsDriveBoundary(_ => throw new UnauthorizedAccessException()));
+
+        DescendantListing result = await denied.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+
+        Assert.AreEqual(SelectionResultStatus.TraversalDenied, result.Status);
+        Assert.HasCount(0, result.Candidates);
+        Assert.IsFalse(await denied.IsCurrentAsync(entry, CancellationToken.None));
+    }
+
+    /// <summary>Missing dependencies and query inputs must fail synchronously before I/O scheduling.</summary>
+    [TestMethod]
+    public void SearchWhenRequiredInputsAreMissingRejectsBeforeScheduling()
+    {
+        WindowsLocalIoExecutionBoundary[] executions = new WindowsLocalIoExecutionBoundary[1];
+        WindowsDriveBoundary[] drives = new WindowsDriveBoundary[1];
+        WindowsLocalPath[] roots = new WindowsLocalPath[1];
+        HiddenItemVisibility[] visibility = new HiddenItemVisibility[1];
+        DescendantEntry[] entries = new DescendantEntry[1];
+        WindowsLocalIoExecutionBoundary execution = new();
+        WindowsDescendantSearchPort port = new(execution);
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+
+        Assert.AreEqual("execution", Assert.ThrowsExactly<ArgumentNullException>(
+            () => new WindowsDescendantSearchPort(executions[0])).ParamName);
+        Assert.AreEqual("drive", Assert.ThrowsExactly<ArgumentNullException>(
+            () => new WindowsDescendantSearchPort(execution, drives[0])).ParamName);
+        Assert.AreEqual("root", Assert.ThrowsExactly<ArgumentNullException>(
+            () => port.CaptureAsync(roots[0], HiddenItemVisibility.Hidden, CancellationToken.None)).ParamName);
+        Assert.AreEqual("visibility", Assert.ThrowsExactly<ArgumentNullException>(
+            () => port.CaptureAsync(root.Path, visibility[0], CancellationToken.None)).ParamName);
+        Assert.AreEqual("entry", Assert.ThrowsExactly<ArgumentNullException>(
+            () => port.IsCurrentAsync(entries[0], CancellationToken.None)).ParamName);
+    }
+
     /// <summary>Denied descent must discard all siblings rather than report partial success.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
