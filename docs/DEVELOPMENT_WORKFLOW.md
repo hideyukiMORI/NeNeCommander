@@ -105,11 +105,44 @@ the actual disputed boundary. Once the decision is supported, stop; extra precis
 unrelated optimization or a new measurement framework needs a separate purpose.
 Report observed scope and uncertainty without converting API timing into UI latency.
 
-The current agent owns investigation, design, implementation and verification unless
-hide assigns work differently. Do not require a new agent/model for each stage. Where
-authorized, an independent review should answer a concrete high-impact or unresolved
-question; it is not a mandatory ritual for small changes. Reuse completed review when
-its relevant inputs and conclusions remain valid.
+## Agent operation and token efficiency
+
+hide's 2026-12-12 clarification: when quality is equal, choose the operation with
+the lower total token cost. The current agent selects from the models, reasoning
+controls and tools actually available at that time, considering the task's difficulty,
+uncertainty, risk and necessary context. Standing rules must not fix model names or
+versions, model-to-role assignments, reasoning presets, agent counts or stage-by-stage
+replacement. Use only supported controls; do not claim a model switch
+that the environment cannot perform. This section owns the procedure.
+
+- Own investigation, design, implementation and verification in the current agent
+  by default. Unless hide explicitly assigns work differently for this project/task,
+  delegation is limited to a necessary read-only independent review of a concrete
+  high-impact or unresolved question. A small change does not require another agent.
+  An explicit division applies only within its stated scope.
+- Before delegating, consider the total cost of instructions, transferred context,
+  repeated reading, result review and likely rework, as well as the quality benefit.
+  Parallel execution alone does not establish token savings. Keep useful context in
+  the current session; a new stage alone is not a reason to start a new agent.
+  Reuse completed review when its relevant inputs and conclusions remain valid.
+- Give a delegated review one bounded question, its acceptance/stop condition,
+  read-only boundary, applicable instructions and exact source/evidence references.
+  Include necessary decisions, failures and unresolved risks; do not copy the whole
+  conversation or all reports by default. Request actionable findings with locations,
+  evidence and remaining uncertainty, rather than another full task narrative.
+  If hide authorizes implementation delegation, also state file ownership, the
+  D-drive work/output location and the existing completion/cleanup obligations.
+- Read the mandatory entry documents completely, then search and read only relevant
+  rules, source and evidence. Reuse unchanged context; revisit it when inputs or the
+  question change. Return bounded search/tool output and expand it when needed.
+  Link the single task/evidence record instead of duplicating reports. Keep output
+  as short as the decision allows, without arbitrary line/token caps that lose proof.
+- Preserve all applicable quality, safety and verification requirements. Do not accept
+  lower quality or omit necessary context/proof merely to save tokens.
+  If a usage limit threatens completion, tell hide the observed usage/remaining
+  figures and the impact before changing the approach; say when figures are unavailable.
+  Do not invent consumption or savings. This procedure requires no new cost ledger,
+  routine review stage or repeated verification beyond the selected scope.
 
 ## Decision protocol
 

@@ -54,7 +54,12 @@ Architectural decisions live under [docs/adr](docs/adr/README.md). Temporary exc
 
 The [workflow](docs/DEVELOPMENT_WORKFLOW.md) is the single owner of execution scope, evidence reuse, stop conditions and completion reporting (ADR-0099). Keep one current task/evidence record and link it; do not create a new reporting Issue, four parallel reports, a whole-repository hash census or another review loop at every step. Add stronger provenance or independent review only for a concrete unresolved risk. Read-only features still prove their actual input, resource and lifecycle boundaries; unrelated destructive suites are not inherited by proximity.
 
-Work directly as the current agent by default. Use delegation only within hide's applicable instruction; no fixed model assignment or mandatory multi-agent stage is implied by old reports. Choose the most token-efficient approach that preserves quality. Historical state, old approvals and completed evidence are context, not new authorization or today's work queue.
+Work directly as the current agent by default. Follow the workflow's
+[agent operation and token efficiency](docs/DEVELOPMENT_WORKFLOW.md#agent-operation-and-token-efficiency):
+preserve quality, then choose the lowest expected total token cost using the capabilities
+available for the task. Do not fix model names, versions or role assignments in
+standing rules. Historical state, old approvals and completed evidence are context,
+not new authorization or today's work queue.
 
 ## Absolute prohibitions
 
