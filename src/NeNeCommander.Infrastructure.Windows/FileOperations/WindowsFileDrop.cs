@@ -75,11 +75,30 @@ internal static class WindowsFileDrop
         }
     }
 
-    internal static FileOperationRequestCreation Decode(ReadOnlySpan<byte> allocation, uint? preferredEffect, FileSystemPath destination)
+    internal static FileOperationRequestFailureKind? EncodePreference(OperationKind preference, IBufferWriter<byte> output)
+    {
+        ArgumentNullException.ThrowIfNull(preference);
+        ArgumentNullException.ThrowIfNull(output);
+        if (preference != OperationKind.Copy && preference != OperationKind.Move)
+        {
+            return FileOperationRequestFailureKind.InvalidOffer;
+        }
+        BinaryPrimitives.WriteUInt32LittleEndian(output.GetSpan(sizeof(uint)), preference == OperationKind.Move ? 2U : 1U);
+        output.Advance(sizeof(uint));
+        return null;
+    }
+
+    // Only an absent format defaults to Copy. The transport supplies the logical DWORD without allocator padding.
+    internal static FileOperationRequestCreation Decode(ReadOnlySpan<byte> allocation, ReadOnlyMemory<byte>? preferenceBytes, FileSystemPath destination)
     {
         ArgumentNullException.ThrowIfNull(destination);
+        if (preferenceBytes is { Length: not sizeof(uint) })
+        {
+            return FilePasteRequest.InvalidOffer;
+        }
+        uint preferredEffect = preferenceBytes is { } bytes ? BinaryPrimitives.ReadUInt32LittleEndian(bytes.Span) : 1U;
         if (allocation.Length is < HeaderLength + 4 or > MaximumBytes ||
-            preferredEffect is not (null or 1 or 2) || BinaryPrimitives.ReadUInt32LittleEndian(allocation[16..]) == 0)
+            preferredEffect is not (1 or 2) || BinaryPrimitives.ReadUInt32LittleEndian(allocation[16..]) == 0)
         {
             return FilePasteRequest.InvalidOffer;
         }

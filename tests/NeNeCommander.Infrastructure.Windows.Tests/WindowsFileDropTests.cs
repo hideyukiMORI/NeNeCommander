@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Panes;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.FileOperations;
 
@@ -25,7 +26,7 @@ public sealed class WindowsFileDropTests
         FileSystemPath destination = Destination();
         byte[] payload = Payload("C:\\資料\\日本語😀.txt\0D:\\b.txt\0\0C:\\padding\0\0");
         FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(
-            WindowsFileDrop.Decode(payload, (uint?)effect, destination));
+            WindowsFileDrop.Decode(payload, effect.HasValue ? Effect((uint)effect.Value) : (ReadOnlyMemory<byte>?)null, destination));
 
         Array.Clear(payload);
         Assert.HasCount(2, accepted.Request.Sources);
@@ -52,7 +53,7 @@ public sealed class WindowsFileDropTests
     public void DecodeWhenAnyEntryFailsRejectsEntireOffer(string names)
     {
         ArgumentNullException.ThrowIfNull(names);
-        _ = Assert.IsInstanceOfType<FileOperationRequestRejected>(WindowsFileDrop.Decode(Payload(names), 2, Destination()));
+        _ = Assert.IsInstanceOfType<FileOperationRequestRejected>(WindowsFileDrop.Decode(Payload(names), Effect(2), Destination()));
     }
 
     /// <summary>Invalid flags, header sizes, item alignment and incomplete lists cannot become a Move.</summary>
@@ -63,20 +64,20 @@ public sealed class WindowsFileDropTests
         FileSystemPath destination = Destination();
         foreach (uint effect in new uint[] { 0, 3, 4, uint.MaxValue })
         {
-            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, effect, destination));
+            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(effect), destination));
         }
         for (int end = 0; end < bytes.Length; end++)
         {
-            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes.AsSpan(0, end), 2, destination));
+            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes.AsSpan(0, end), Effect(2), destination));
         }
         foreach (uint offset in new uint[] { 0, 19, 21, uint.MaxValue })
         {
             BinaryPrimitives.WriteUInt32LittleEndian(bytes, offset);
-            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, 2, destination));
+            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(2), destination));
         }
         BinaryPrimitives.WriteUInt32LittleEndian(bytes, 20);
         bytes[16] = 0;
-        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, 2, destination));
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(2), destination));
     }
 
     /// <summary>Exact allocation and count limits are inclusive. Neither overrun yields a prefix.</summary>
@@ -90,8 +91,8 @@ public sealed class WindowsFileDropTests
         FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(WindowsFileDrop.Decode(exact, null, destination));
         Assert.HasCount(4096, accepted.Request.Sources);
         Array.Resize(ref exact, 1048577);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(exact, 1, destination));
-        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(Payload(names + "C:\\extra\0\0"), 1, destination));
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(exact, Effect(1), destination));
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(Payload(names + "C:\\extra\0\0"), Effect(1), destination));
     }
 
     /// <summary>WSL path casing remains significant even though the distribution identity ignores case.</summary>
@@ -99,7 +100,7 @@ public sealed class WindowsFileDropTests
     public void DecodeWhenWslPathsDifferOnlyByLeafCaseRetainsBoth()
     {
         byte[] payload = Payload("\\\\wsl.localhost\\Ubuntu\\home\\a\0\\\\wsl.localhost\\ubuntu\\home\\A\0\0");
-        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(WindowsFileDrop.Decode(payload, 1, Destination()));
+        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(WindowsFileDrop.Decode(payload, Effect(1), Destination()));
         Assert.HasCount(2, accepted.Request.Sources);
     }
 
@@ -136,7 +137,7 @@ public sealed class WindowsFileDropTests
             WindowsFileDrop.Decode(Payload(exact + "\0\0"), null, destination));
 
         Assert.AreEqual(exact, accepted.Request.Sources[0].CanonicalText);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(Payload(exact + "b\0\0"), 2, destination));
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(Payload(exact + "b\0\0"), Effect(2), destination));
     }
 
     /// <summary>Input validation preserves the existing typed rejection reasons for duplicate and root.</summary>
@@ -145,11 +146,11 @@ public sealed class WindowsFileDropTests
     {
         FileSystemPath destination = Destination();
         FileOperationRequestRejected duplicate = Assert.IsInstanceOfType<FileOperationRequestRejected>(
-            WindowsFileDrop.Decode(Payload("C:\\a\0c:\\A\0\0"), 2, destination));
+            WindowsFileDrop.Decode(Payload("C:\\a\0c:\\A\0\0"), Effect(2), destination));
         FileOperationRequestRejected root = Assert.IsInstanceOfType<FileOperationRequestRejected>(
-            WindowsFileDrop.Decode(Payload("C:\\\0\0"), 2, destination));
+            WindowsFileDrop.Decode(Payload("C:\\\0\0"), Effect(2), destination));
         FileOperationRequestRejected same = Assert.IsInstanceOfType<FileOperationRequestRejected>(
-            WindowsFileDrop.Decode(Payload("d:\\TARGET\0\0"), 2, destination));
+            WindowsFileDrop.Decode(Payload("d:\\TARGET\0\0"), Effect(2), destination));
 
         Assert.AreEqual(FileOperationRequestFailureKind.DuplicateSource, duplicate.Kind);
         Assert.AreEqual(FileOperationRequestFailureKind.SourceIsRoot, root.Kind);
@@ -169,7 +170,7 @@ public sealed class WindowsFileDropTests
         byte[] expected = Payload(first.CanonicalText + "\0" + second.CanonicalText + "\0\0");
         Assert.IsTrue(output.WrittenSpan.SequenceEqual(expected));
         FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(
-            WindowsFileDrop.Decode(output.WrittenSpan, 2, Destination()));
+            WindowsFileDrop.Decode(output.WrittenSpan, Effect(2), Destination()));
         _ = Assert.IsInstanceOfType<MoveRequest>(accepted.Request);
         CollectionAssert.AreEqual(new[] { first, second }, accepted.Request.Sources.ToArray());
     }
@@ -200,6 +201,38 @@ public sealed class WindowsFileDropTests
         sources[15] = Parse(sources[15].CanonicalText + "x");
         Assert.AreSame(FileOperationRequestFailureKind.InvalidOffer, WindowsFileDrop.Encode(sources, output));
         Assert.AreEqual(WindowsFileDrop.MaximumBytes, output.WrittenCount);
+    }
+
+    /// <summary>A present but invalid effect can never silently request Copy or Move.</summary>
+    [TestMethod]
+    public void DecodeWhenPreferenceIsMalformedRefusesEntireOffer()
+    {
+        byte[] names = Payload("C:\\item\0\0");
+        byte[] raw = [2, 0, 0, 0, 0];
+        foreach (int length in new[] { 0, 1, 2, 3, 5 })
+        {
+            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(names, raw.AsMemory(0, length), Destination()));
+        }
+        Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(names, Effect(0x02000000), Destination()));
+    }
+
+    /// <summary>Both supported effects use exactly one little-endian DWORD.</summary>
+    [TestMethod]
+    public void EncodePreferenceWhenOperationIsNotTransferWritesNothing()
+    {
+        ArrayBufferWriter<byte> output = new();
+        Assert.AreSame(FileOperationRequestFailureKind.InvalidOffer, WindowsFileDrop.EncodePreference(OperationKind.Delete, output));
+        Assert.AreEqual(0, output.WrittenCount);
+        Assert.IsNull(WindowsFileDrop.EncodePreference(OperationKind.Copy, output));
+        Assert.IsNull(WindowsFileDrop.EncodePreference(OperationKind.Move, output));
+        CollectionAssert.AreEqual(new byte[] { 1, 0, 0, 0, 2, 0, 0, 0 }, output.WrittenSpan.ToArray());
+    }
+
+    private static ReadOnlyMemory<byte> Effect(uint value)
+    {
+        byte[] bytes = new byte[sizeof(uint)];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes, value);
+        return bytes;
     }
 
     private static FileSystemPath Parse(string name)

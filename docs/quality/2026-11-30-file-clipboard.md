@@ -579,3 +579,23 @@ output directory encode03.log records 18/18 passed with zero skips, including
 dirty output storage, Unicode round trip, invalid batches and the exact 1 MiB
 boundary plus one UTF-16 unit. Whitespace passed. encode-inspect.log reports
 zero findings and 15322 unresolved invocations.
+
+## December 12: preferred drop effect in owned memory
+
+Decode now accepts the logical preference bytes. Absence alone defaults to Copy.
+A supplied value must be one little-endian DWORD equal to 1 or 2. The eventual
+native reader must distinguish allocation padding from the logical value and
+refuse failed retrieval. Encoding rejects non-transfer kinds before writing.
+No shared clipboard, COM or filesystem operation is involved.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Locked restore reused. Same output directory, preference1.log 20/20 passed,
+zero skips. Whitespace passed. pref-inspect.log recorded zero findings and
+15329 unresolved invocations.
