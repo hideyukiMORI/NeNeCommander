@@ -668,3 +668,12 @@ Same output directory. paste-offer01.log 17/17 passed, zero skips including
 the existing Copy, Move and Delete session callers, active side, selection
 changes, focus, blocked input and the 4096/4097 boundary. Format passed.
 offer-inspect.log reports zero findings and 15394 unresolved invocations.
+
+## December 12: proposed transport lifetime
+
+[ADR-0104](../adr/0104-file-clipboard-lifetime.md) proposes one OLE adapter
+and retains the isolated shutdown and notification proof as open conditions.
+No ADR acceptance or transport implementation. Reviewed the template sections,
+checked local links in the ADR and index using Get-Content, regex link extraction
+and Test-Path, then git diff --check and git diff --cached --check. Documentation
+only, no product build, test, mutation or workflow run.

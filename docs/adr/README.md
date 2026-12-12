@@ -33,6 +33,11 @@ It remains proposed on that branch and is not accepted by this index. Number all
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
 
+ADR-0103 belongs to the descendant search decision on Draft PR #613.
+[ADR-0104](0104-file-clipboard-lifetime.md) is proposed for file clipboard
+ownership on [Draft PR #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633).
+It does not authorize native activation.
+
 ## Accepted decisions
 
 - [ADR-0001: Strictness is mechanically enforced](0001-strictness-is-mechanically-enforced.md)
