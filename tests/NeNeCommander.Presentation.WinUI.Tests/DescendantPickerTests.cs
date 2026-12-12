@@ -56,6 +56,37 @@ public sealed class DescendantPickerTests
         Assert.HasCount(0, context.Defects);
     }
 
+    /// <summary>A disappearing result cannot silently focus an unrelated sibling after a successful identity check.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task SubmitWhenTargetDisappearsDuringParentReadRetainsOriginalPaneAsync()
+    {
+        ControlledPort port = new() { ObservedIdentity = FileObjectIdentity.Create("last") };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        PaneContent before = context.Commander.Current.Panes.Left.Content;
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        DescendantSelectionCandidate selected = Assert.IsInstanceOfType<DescendantSelectionCandidate>(results.Candidates[1]);
+        context.EnqueueReveal(@"C:\selection-left\two", ["unrelated.txt"]);
+
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, selected, context)));
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        PaneSnapshot after = context.Commander.Current.Panes.Left;
+        Assert.AreSame(selected.Entry, port.Checked);
+        Assert.AreSame(before, after.Content);
+        PaneReadFailed failed = Assert.IsInstanceOfType<PaneReadFailed>(after.Activity);
+        Assert.AreSame(selected.Entry.Path, failed.Target);
+        Assert.AreSame(FileOperationFailureKind.ProviderUnavailable, failed.Failure);
+        Assert.IsEmpty(context.Launcher.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.IsEmpty(context.Defects);
+    }
+
     /// <summary>Late completion cannot publish or revive the cancelled source.</summary>
     [TestMethod]
     public async Task EscapeWhenCaptureIsPendingRevokesLateListingAsync()

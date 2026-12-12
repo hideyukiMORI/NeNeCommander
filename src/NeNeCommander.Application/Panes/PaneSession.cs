@@ -3,6 +3,7 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Launching;
 using NeNeCommander.Application.Settings;
@@ -403,6 +404,12 @@ public sealed class PaneSession
             _visiblePageCapacity,
             preferredFocus,
             ResolveHiddenItemVisibility());
+        // Ordinary navigation can fall back to a nearby item. Reveal must never select a different row.
+        if (action == PaneNavigationAction.Reveal && preferredFocus is not null &&
+            !FileSystemPathIdentityComparer.Instance.Equals(navigated.FocusItem, preferredFocus))
+        {
+            return Current.WithActivity(new PaneReadFailed(preferredFocus, FileOperationFailureKind.ProviderUnavailable));
+        }
         PaneState filtered = action == PaneNavigationAction.Reveal
             ? navigated : PaneReducer.CarryNameFilter(previousState, navigated);
         PaneState ordered = PaneReducer.ApplySortOrder(

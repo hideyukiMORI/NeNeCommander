@@ -2750,3 +2750,37 @@ findings as tree-findings02.json. The later test-only malformed record matrix
 (walk-record.log) passed 8/8 with no second page request or leaked candidates
 after invalid lengths, offsets or missing identity. Both format exits zero,
 workspace load warning retained. No full gate or isolated UI proof.
+
+## December 12: target absent during reveal
+
+After a successful identity check, a later containing-folder read can omit
+the target. Ordinary navigation falls back to a visible sibling. Reveal now
+refuses that fallback before committing any history, selection or focus change
+and reports the unavailable target through the existing failed-read activity.
+This protects the visible result. It does not make namespace observations
+atomic or authorize opening the file.
+
+~~~powershell
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhenTargetDisappears'
+$project='tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests.SubmitWhen'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~PaneSessionNavigationStateTests'
+git diff --check
+git diff --cached --check
+~~~
+
+In the existing ranking directory, initial NETSDK1064 resolved with locked
+restore after CodeQL. reveal-red02.log reproduced the incorrect pane replacement.
+reveal-green1.log passed 3/3. reveal-nav.log passed 8/8 for ordinary navigation,
+history, visibility and sorting. Format exit 0 with workspace load warning.
+Inspect found the same 13 unrelated findings, 17144 unresolved invocations.
+Local CodeQL run09 on 294d27a matched 1897 paths and retained seven results,
+identical rule, path, line and message to run08. No inline contents. The three
+existing diagnostic groups (121, 20, 317) did not identify the changed walk or
+listing files. Run09 predates the reveal fix and was not uploaded as its proof.
