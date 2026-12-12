@@ -2784,3 +2784,69 @@ Local CodeQL run09 on 294d27a matched 1897 paths and retained seven results,
 identical rule, path, line and message to run08. No inline contents. The three
 existing diagnostic groups (121, 20, 317) did not identify the changed walk or
 listing files. Run09 predates the reveal fix and was not uploaded as its proof.
+
+## December 12: descendant search CodeQL and review
+
+Run10 on dcd7161f18f5cf34f288b0acec6f023410cf36f7, Draft #613.
+D:/NeNeCommander/outputs/search-pane-preview-20261208 contains the executable,
+revision, complete argument arrays and times in codeql-create-10.json and
+codeql-analyze-10.json. Same CLI and configuration as run08. Both commands
+exited 0, create 17:43:41–17:46:12 and analyze 17:46:12–17:48:42 JST.
+
+~~~powershell
+$source = 'D:/NeNeCommander/worktrees/issue-536-search-design'
+$out = 'D:/NeNeCommander/outputs/search-pane-preview-20261208'
+$tool = "$out/codeql-tool-2.27.6/codeql/codeql.exe"
+& $tool database create "$out/codeql-database-10" --language=csharp --build-mode=none "--source-root=$source" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$out/codeql-database-10" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$out/codeql-results-10.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+~~~
+
+All 1897 tracked C# paths matched extracted artifacts, zero inline contents.
+SHA-256 B0EADC00EF794445A04F6B31FF2DA62ABFCA545B3E925BD9AE962FAE2B75BC24.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages persist. None in those groups located on the six C# files changed
+since run08. Build-mode none retains type resolution limitations, including
+CS0436 warnings. Reuse the affected compiled tests recorded above.
+
+After verifying the clean Draft revision and digest, gh api POST to
+code-scanning/sarifs returned e6f72ac8-f608-11f1-86e8-5ad0e691404f.
+Processing completed. gh api --paginate --slurp for analyses and alerts on
+refs/heads/docs/536-search-design confirms analysis 2381847074, category
+/language:csharp, 164 rules, seven results, no API error or warning.
+See codeql-upload-10.json, codeql-upload-status-10.json, analyses-10.json and
+alerts-10.json. All open instances name the analyzed SHA. Compare-Object
+against run08 matched alert numbers, rules, paths, lines and messages.
+
+### ADR-0102 review at dcd7161
+
+The December 8 individual dispositions above retain the original evidence.
+The six finding files have no code differences from 1da8f1f. Review the
+changed consumer contexts explicitly.
+
+- 162/163, cs/constant-condition, AsyncWorkOwner.cs 96/137. Ordinary and
+  interrupt retirement still permit synchronous Stop through CompleteRun.
+  The two StartWhenPriorDisposalStopsOwnerRejectsReplacement cases and the
+  guards are unchanged. Retain both checks.
+- 166, cs/missed-using-statement, PreviewNativePixels.cs 46. The image still
+  receives the live lease after construction. Failure alone disposes it here.
+  Skipping later rendering for stale rows does not change that ownership.
+- 168, cs/linq/missed-select, PreviewPngCompressionTests.cs 27, and 171,
+  cs/string-concatenation-in-loop, WindowsTransferPathObservationLongTests.cs
+  70. The original bounded suffix fixtures and fixed path lengths are unchanged.
+  No new inputs or allocations require another projection or builder.
+- 169, cs/linq/missed-where, CommandEntryView.cs 73. The menu now has five
+  fixed entries including Descendants. RenderSourceMenu still tests and
+  captures the same typed Tag once before writing its localized label and
+  automation ID. Foreign tags remain skipped. The five-entry native probe
+  above confirms the changed consumer. A separate predicate would duplicate
+  the type test without strengthening admission.
+- 170, cs/linq/missed-where, SelectionWorkFaults.cs 20. OfferQuery now updates
+  a pending capture in place. It does not change fault retirement. The list
+  still grows inside the reference-identity check, preserving separate
+  exception instances while removing duplicate references in order. Explicit
+  iteration keeps this dependence visible.
+
+Raw open 7, reviewed nondefect 7, fixed awaiting reanalysis 0, unresolved 0.
+No dismissal or suppression. This is candidate analysis only. No full gate,
+release proof or isolated desktop acceptance. Documentation updates use diff
+review and reuse the same C# evidence.
