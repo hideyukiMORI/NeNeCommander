@@ -740,3 +740,35 @@ remains untested. 981 and 995 move an equality boundary where four remaining
 bytes cannot contain a valid absolute path with two terminators. 1014 changes
 the zero case already handled by the preceding immediate return. No baseline,
 suppression, coverage claim or inference about native transport.
+
+## December 12: paste request, destination and completion mutation
+
+Application-only Complete mutation at the protected 95% threshold. Keep the
+same existing $d output root and locked restore. Exercise FilePasteRequest
+directly so native decoding cannot mask an admission error.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRequestTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteRequestTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FilePaste*.cs' --test-case-filter 'FullyQualifiedName~FilePaste' --break-at 95 --output "$d/paste-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRequestTests.CreateWhenCopyRequested|FullyQualifiedName~FilePasteRequestTests.CreateWhenArguments|FullyQualifiedName~FilePasteDestinationTests.MatchesWhenRequest|FullyQualifiedName~FilePasteDestinationTests.MatchesWhenArguments'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteRequestTests.cs tests/NeNeCommander.Application.Tests/FilePasteDestinationTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FilePaste*.cs' --test-case-filter 'FullyQualifiedName~FilePaste' --break-at 95 --output "$d/paste-mutation02" --skip-version-check
+Set-Location ../..
+git diff --check
+git diff --cached --check
+~~~
+
+request1.log 3/3 passed. paste-mutation01 failed at 88.14% with 52 killed,
+five survivors and two uncovered. Explicitly require CopyRequest for Copy,
+reject unrelated requests even on successful completion, and check missing
+arguments before cancellation or invalid-count short circuits. request2.log
+4/4 passed. Both format checks passed. paste-mutation02 found 21 tests and
+killed all 59 executable mutants (26 completion, 21 request, 12 destination)
+without timeouts, 100%, exit 0. Stryker also reported 13 compile errors and
+10 ignored mutations in those files outside the scored set. See both output
+directories under reports/mutation-report.json. No source or policy change,
+no combined score and no claim for native integration.

@@ -91,6 +91,43 @@ public sealed class FilePasteDestinationTests
         Assert.IsEmpty(context.Port.Calls);
     }
 
+    /// <summary>Even a successful unrelated operation cannot qualify for paste completion.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task MatchesWhenRequestIsNotTransferRejectsUnrelatedSuccess()
+    {
+        using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
+        await context.ListBothAsync(DualPaneSessionTestContext.Listing(@"C:\left"), DualPaneSessionTestContext.Listing(@"C:\right"));
+        DualPaneSnapshot snapshot = context.Panes.Current;
+        FilePasteDestination destination = Capture(snapshot);
+        FileOperationRequest unrelated = Assert.IsInstanceOfType<FileOperationRequestAccepted>(
+            DeleteRequest.Create([GatewayTestContext.ParsePath(@"D:\item")], null)).Request;
+
+        Assert.IsFalse(destination.Matches(snapshot, unrelated, CancellationToken.None));
+        Assert.IsFalse(FilePasteCompletion.IsComplete(unrelated, FileOperationOutcome.Succeeded(FileOperationEffectSummary.Empty)));
+        Assert.IsEmpty(context.Port.Calls);
+    }
+
+    /// <summary>Missing state and request arguments are checked even before cancellation short-circuits matching.</summary>
+    [TestMethod]
+    public async Task MatchesWhenArgumentsAreMissingGuardsBeforeCancellation()
+    {
+        using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
+        await context.ListBothAsync(DualPaneSessionTestContext.Listing(@"C:\left"), DualPaneSessionTestContext.Listing(@"C:\right"));
+        DualPaneSnapshot snapshot = context.Panes.Current;
+        FilePasteDestination destination = Capture(snapshot);
+        FileOperationRequest request = Request(OperationKind.Copy, destination.Location);
+        CancellationToken cancelled = new(true);
+
+        Assert.AreEqual("before", NullGuardAssertions.AssertInternalMethodNullGuard(
+            typeof(FilePasteDestination), nameof(FilePasteDestination.Capture), null, [null]).ParamName);
+        Assert.AreEqual("current", NullGuardAssertions.AssertInternalMethodNullGuard(
+            typeof(FilePasteDestination), nameof(FilePasteDestination.Matches), destination, [null, request, cancelled]).ParamName);
+        Assert.AreEqual("request", NullGuardAssertions.AssertInternalMethodNullGuard(
+            typeof(FilePasteDestination), nameof(FilePasteDestination.Matches), destination, [snapshot, null, cancelled]).ParamName);
+    }
+
     private static FilePasteDestination Capture(DualPaneSnapshot snapshot)
     {
         return Assert.IsInstanceOfType<FilePasteDestination>(FilePasteDestination.Capture(snapshot));
