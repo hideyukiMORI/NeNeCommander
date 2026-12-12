@@ -557,3 +557,25 @@ Same evidence directory as above. Corrected line endings, cognitive complexity
 including WSL case sensitivity and skipped descendants. Whitespace passed.
 completion-inspect03.log reports zero findings and 15307 unresolved invocations.
 No desktop, clipboard, filesystem transfer or Explorer interaction.
+
+## December 12: bounded Unicode export in owned memory
+
+WindowsFileDrop.Encode validates and snapshots canonical paths before requesting
+any output storage. It clears the exact payload including header padding and
+terminators, and preserves UTF-16 units. This code handles only CF_HDROP bytes.
+It does not acquire clipboard ownership, publish a preference or execute a transfer.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Existing locked restore reused. Fixed IDE0046, IDE0058 and IDE0305. In the same
+output directory encode03.log records 18/18 passed with zero skips, including
+dirty output storage, Unicode round trip, invalid batches and the exact 1 MiB
+boundary plus one UTF-16 unit. Whitespace passed. encode-inspect.log reports
+zero findings and 15322 unresolved invocations.

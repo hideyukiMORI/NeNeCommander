@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -8,12 +9,71 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
-// Pure CF_HDROP decoding. The transport must enforce the allocation cap before copying.
+// Pure CF_HDROP codec. The transport must enforce the allocation cap before copying.
 internal static class WindowsFileDrop
 {
     internal const int MaximumBytes = 1048576;
     private const int HeaderLength = 20;
     private const int MaximumPathUnits = 32767;
+
+    // No bytes are committed until the complete source list has passed validation.
+    internal static FileOperationRequestFailureKind? Encode(ReadOnlySpan<FileSystemPath> sources, IBufferWriter<byte> output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        if (sources.IsEmpty)
+        {
+            return FileOperationRequestFailureKind.EmptySources;
+        }
+        if (sources.Length > FilePasteRequest.MaximumItems)
+        {
+            return FileOperationRequestFailureKind.TooManySources;
+        }
+
+        HashSet<FileSystemPath> identities = new(FileSystemPathIdentityComparer.Instance);
+        List<string> names = new(sources.Length);
+        int size = HeaderLength + sizeof(char);
+        foreach (FileSystemPath source in sources)
+        {
+            FileOperationRequestFailureKind? failure = ValidateSource(source, identities);
+            if (failure is not null)
+            {
+                return failure;
+            }
+            size += (source.CanonicalText.Length + 1) * sizeof(char);
+            if (size > MaximumBytes)
+            {
+                return FileOperationRequestFailureKind.InvalidOffer;
+            }
+            names.Add(source.CanonicalText);
+        }
+        WriteNames(names, output.GetSpan(size)[..size]);
+        output.Advance(size);
+        return null;
+    }
+
+    private static FileOperationRequestFailureKind? ValidateSource(FileSystemPath source, HashSet<FileSystemPath> identities)
+    {
+        return source switch
+        {
+            null => FileOperationRequestFailureKind.NullSource,
+            { Parent: null } => FileOperationRequestFailureKind.SourceIsRoot,
+            _ when !identities.Add(source) => FileOperationRequestFailureKind.DuplicateSource,
+            _ => null,
+        };
+    }
+
+    private static void WriteNames(List<string> names, Span<byte> payload)
+    {
+        payload.Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(payload, HeaderLength);
+        BinaryPrimitives.WriteUInt32LittleEndian(payload[16..], 1);
+        Span<char> remaining = MemoryMarshal.Cast<byte, char>(payload[HeaderLength..]);
+        foreach (string name in names)
+        {
+            name.AsSpan().CopyTo(remaining);
+            remaining = remaining[(name.Length + 1)..];
+        }
+    }
 
     internal static FileOperationRequestCreation Decode(ReadOnlySpan<byte> allocation, uint? preferredEffect, FileSystemPath destination)
     {

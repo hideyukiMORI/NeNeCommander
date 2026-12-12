@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Linq;
@@ -155,6 +156,56 @@ public sealed class WindowsFileDropTests
         Assert.AreEqual(FileOperationRequestFailureKind.DestinationIsSource, same.Kind);
     }
 
+
+    /// <summary>Only the exact header and ordered Unicode list are written into reused storage.</summary>
+    [TestMethod]
+    public void EncodeWhenNamesAreValidRoundTripsExactCodeUnits()
+    {
+        FileSystemPath first = Parse(@"C:\資料\😀");
+        FileSystemPath second = Parse("D:\\x\uD800");
+        ArrayBufferWriter<byte> output = new(512);
+        output.GetSpan().Fill(255);
+        Assert.IsNull(WindowsFileDrop.Encode([first, second], output));
+        byte[] expected = Payload(first.CanonicalText + "\0" + second.CanonicalText + "\0\0");
+        Assert.IsTrue(output.WrittenSpan.SequenceEqual(expected));
+        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(
+            WindowsFileDrop.Decode(output.WrittenSpan, 2, Destination()));
+        _ = Assert.IsInstanceOfType<MoveRequest>(accepted.Request);
+        CollectionAssert.AreEqual(new[] { first, second }, accepted.Request.Sources.ToArray());
+    }
+
+    /// <summary>Invalid batches leave the output untouched, even after a valid prefix.</summary>
+    [TestMethod]
+    public void EncodeWhenSourceSetIsInvalidRejectsWithoutWriting()
+    {
+        ArrayBufferWriter<byte> output = new();
+        FileSystemPath source = Parse(@"C:\a");
+        Assert.AreSame(FileOperationRequestFailureKind.EmptySources, WindowsFileDrop.Encode([], output));
+        Assert.AreSame(FileOperationRequestFailureKind.SourceIsRoot, WindowsFileDrop.Encode([source, Parse(@"D:\")], output));
+        Assert.AreSame(FileOperationRequestFailureKind.DuplicateSource, WindowsFileDrop.Encode([source, Parse(@"c:\A")], output));
+        Assert.AreSame(FileOperationRequestFailureKind.TooManySources, WindowsFileDrop.Encode(new FileSystemPath[4097], output));
+        Assert.AreEqual(0, output.WrittenCount);
+    }
+
+    /// <summary>The allocation cap includes all separators and the final extra null.</summary>
+    [TestMethod]
+    public void EncodeWhenBatchFillsAllocationRejectsOneMoreCodeUnit()
+    {
+        FileSystemPath[] sources = [.. Enumerable.Range(0, 16)
+            .Select(index => Parse(@"C:\" + new string((char)('a' + index), 32764)))];
+        sources[15] = Parse(@"C:\" + new string('p', 32753));
+        ArrayBufferWriter<byte> output = new();
+        Assert.IsNull(WindowsFileDrop.Encode(sources, output));
+        Assert.AreEqual(WindowsFileDrop.MaximumBytes, output.WrittenCount);
+        sources[15] = Parse(sources[15].CanonicalText + "x");
+        Assert.AreSame(FileOperationRequestFailureKind.InvalidOffer, WindowsFileDrop.Encode(sources, output));
+        Assert.AreEqual(WindowsFileDrop.MaximumBytes, output.WrittenCount);
+    }
+
+    private static FileSystemPath Parse(string name)
+    {
+        return Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(name)).Path;
+    }
 
     private static FileSystemPath Destination()
     {
