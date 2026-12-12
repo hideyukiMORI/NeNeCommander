@@ -26,7 +26,7 @@ internal static class FilePasteCompletion
     {
         foreach (FileOperationEffect effect in effects)
         {
-            if (effect.Kind == FileOperationEffectKind.Copied || effect.Kind == FileOperationEffectKind.Verified)
+            if (IsCopyEffect(effect.Kind))
             {
                 continue;
             }
@@ -36,6 +36,13 @@ internal static class FilePasteCompletion
             }
         }
         return remaining is null || remaining.Count == 0;
+    }
+
+    // Target creation remains in the journal after successful verification.
+    private static bool IsCopyEffect(FileOperationEffectKind kind)
+    {
+        return kind == FileOperationEffectKind.CopyTargetCreated ||
+            kind == FileOperationEffectKind.Copied || kind == FileOperationEffectKind.Verified;
     }
 
     private static bool IsMoveTerminal(FileOperationEffectKind kind)

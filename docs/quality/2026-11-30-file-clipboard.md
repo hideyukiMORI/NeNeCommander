@@ -599,3 +599,29 @@ git diff --cached --check
 Locked restore reused. Same output directory, preference1.log 20/20 passed,
 zero skips. Whitespace passed. pref-inspect.log recorded zero findings and
 15329 unresolved invocations.
+
+## December 12: completion through gateway and directory execution
+
+The existing gateway records CopyTargetCreated before copy verification and
+retains it on success. The original predicate rejected both verified routes
+(paste-gateway01.log, 2 failures in 9). Accept that intermediate fact only
+under the existing success and no-skip checks. Move still requires every root
+terminal exactly once. No new provider calls, transport or deletion authority.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePaste'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteCompletion.cs tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteGatewayTests.MoveAsyncWhenDirectoryRetainsSkippedChild|FullyQualifiedName~ProviderDirectoryRemovalValidationTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DirectoryTransferExecutionTestContext.cs tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+git diff --check
+git diff --cached --check
+~~~
+
+In the same evidence directory paste-gateway02.log shows 10/10 including
+failed verification without source deletion, pause, all Skip and mixed Move.
+gateway-inspect.log shows zero findings, 15348 unresolved invocations before
+the test-only fixture extension. Exposed the exact original Move request in
+the mixed merge fixture. paste-directory.log shows 10/10 including the new
+selective removal case and affected validation tests. Both format checks
+passed. Scripted provider only, no actual file operations or native calls.
