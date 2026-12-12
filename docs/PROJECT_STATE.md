@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, connected Issue #536 trial after #631. This is the current checkpoint and navigation map.
+Updated: 2026-12-12, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -58,13 +58,13 @@ The [task record](quality/2026-12-08-codeql-policy.md) preserves authorization a
 verification. This adopts no #536 finding or feature, waives no failed mutation/native/
 design proof, and changes no query, source exclusion, scanner setting or alert state.
 
-## Active connected trial
+## Resumed connected trial
 
-hide's December 8 07:19 resumption remains active until a new stop. The
+hide requested a stop on December 12. The [current handoff](handoffs/2026-12-12-milestone-handoff.md) and [daily report](reports/2026-12-12-milestone-daily-report.md) record that checkpoint. hide explicitly resumed #536 later the same day. The
 [current task record](quality/2026-12-08-pane-preview-connection.md) owns F4's exact
 receipt, shared content-view connection and selected proof. It now also owns the
 actual six-board Canvas, the original native long-path failure and its corrected
-45-condition geometry/tooltip/peer result. Accepted main is `a249677`; F3/F4 trial
+45-condition geometry/tooltip/peer result. Accepted main is `28bd793`; F3/F4 trial
 behavior remains on Draft #613 and the beta.6 package is unchanged.
 
 The preceding F3/source-entry and threat mapping results remain in the
@@ -94,6 +94,11 @@ The one-time #94 screen confirmation was reported by hide on November 19. Its
 [manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
 including the unrecorded exact scale and absence of independent captures. It is not
 an unperformed mandatory matrix; later affected native/UI proof is selected by impact.
+
+The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on December 12
+through Issue #635, after the installed SDK on the development machine was replaced.
+[ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
+thresholds and package versions are unchanged.
 
 ## Unfinished work and retained context
 

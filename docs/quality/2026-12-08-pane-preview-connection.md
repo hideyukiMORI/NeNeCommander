@@ -2397,3 +2397,51 @@ without manufacturing a successful security result. No product tests, coverage,
 mutation or full/deep workflow are repeated for this comment/document correction.
 Existing mutation, isolated physical input/IME, Canvas/design and text03 timing
 boundaries remain unfinished; Draft #613 stays blocked and no release is attempted.
+
+## December 12 result review and requested stop
+
+hide requested a bounded stop with a daily report and handoff. The current source and
+published Draft head remain b0da38c. The saved run04 completed December 8 at 19:08:18 JST;
+create/analyze exited 0 in 253.454/156.775 seconds. Review-CodeqlApprovedPolicy.ps1 now
+passes: 1,886 source paths match, no inline artifact contents, 164 rules and seven findings.
+Only cs/empty-block 172 disappeared; no new finding. All seven retained findings match
+the already-reviewed sources. The 121 compilation/20 affected-file/317 extraction-message
+model limitations remain, including the extractor's 317-error summary. No fully resolved
+semantic/security acceptance is claimed. Raw SARIF upload/API readback remains unperformed.
+
+The original review attempt was not executed because automatic approval review hit its
+usage limit. The same command succeeded on December 12 through the normal approval path.
+No analysis, product test, build, coverage, mutation or CI was repeated. The repository's
+required SDK 10.0.404 is currently absent (only 10.0.405 installed), so the normal Commit
+hook cannot start. Stop documents remain local/uncommitted without bypass or SDK changes.
+
+See the [daily report](../reports/2026-12-12-milestone-daily-report.md) and
+[handoff](../handoffs/2026-12-12-milestone-handoff.md) for the explicit paused checkpoint.
+No task process remains running; unfinished work/output is retained and #631 cleanup
+is complete. Wait for hide's explicit resumption before starting another unit.
+
+### December 12 checkpoint synchronization
+
+Main 28bd793 brings the SDK fix (#635) and agent guidance (#637) into the Draft.
+The SDK blocker above describes the earlier stop. The saved run04 belongs to
+b0da38c under the previous SDK. It has not been uploaded or reclassified as a
+scan of the new toolchain. Draft acceptance remains blocked.
+hide explicitly resumed #536 on December 12 after the stop recorded above.
+
+### Run04 readback after resumption, December 12
+
+Before advancing Draft #613, verified the public repository, branch head b0da38c,
+reviewed SARIF SHA-256 and zero inline artifact contents. The initial preflight
+used the wrong start field and stopped before sending. With the recorded Start,
+gh api POST code-scanning/sarifs submitted the original gzip/base64 SARIF once.
+Upload abfab95c-f5e6-11f1-95ad-abc68e34e655 completed. Paginated gh api GET of
+code-scanning/analyses and code-scanning/alerts for refs/heads/docs/536-search-design
+returned analysis 2381136242, 164 rules, seven results, no API error or warning.
+All seven open alerts match run04 by revision, ref, category, rule, file and line.
+162/163/166/168/169/170/171 retain the dispositions above. Five alerts were fixed,
+including 172. No dismissal or exclusion. Raw responses are in analyses-04.json,
+alerts-04.json and codeql-upload-status-04.json in the existing output directory.
+This supersedes the pending upload and pending 172 entries for b0da38c only.
+The extraction limitations and ranking mutation failure remain. This synchronization
+changes no C# or query inputs but updates the SDK. It does not prove analysis of
+the new SDK or authorize integration. No product tests or new scan were run.
