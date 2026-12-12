@@ -125,17 +125,7 @@ public sealed class WindowsDescendantPageTests
         WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (_, page, _) =>
         {
             calls++;
-            if (count == 8192)
-            {
-                return false;
-            }
-            for (int index = 0; index < 32; index++)
-            {
-                count++;
-                string name = count.ToString(CultureInfo.InvariantCulture).PadRight(count == 8192 ? 512 + extra : 512, 'x');
-                WriteRow(page.AsSpan(index * 1120), index == 31 ? 0 : 1120, name, count);
-            }
-            return true;
+            return FillBudgetPage(page, extra, ref count);
         }, CancellationToken.None);
 
         DescendantListing result = walk.Capture();
@@ -272,6 +262,21 @@ public sealed class WindowsDescendantPageTests
 
         _ = Assert.ThrowsExactly<System.IO.IOException>(walk.Capture);
         Assert.IsNotNull(added);
+    }
+
+    private static bool FillBudgetPage(byte[] page, int extra, ref int count)
+    {
+        if (count == 8192)
+        {
+            return false;
+        }
+        for (int index = 0; index < 32; index++)
+        {
+            count++;
+            string name = count.ToString(CultureInfo.InvariantCulture).PadRight(count == 8192 ? 512 + extra : 512, 'x');
+            WriteRow(page.AsSpan(index * 1120), index == 31 ? 0 : 1120, name, count);
+        }
+        return true;
     }
 
     private static WindowsTransferPathLease Open(TestOwnedTemporaryRoot root)

@@ -2951,3 +2951,26 @@ four survivors, 21 compile errors and five ignored in this file). Both 71
 and 91 were detected. Remaining survivors are 68, 84, 97 and 127. The check
 before the first read (84) remains unisolated. No timing race or production
 hook was added to force it. Reports use the same output convention.
+
+## December 12: page fixture complexity
+
+~~~powershell
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRelativeUnitsReachBudgetStopsAtFirstExcess'
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests.CaptureWhenRelativeUnitsReachBudgetStopsAtFirstExcess'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Inspect on f575dc4 reported 14 findings including cognitive complexity 13
+(limit 10) for the budget test. Extract the unchanged page generator.
+First attempt NETSDK1064 for MSTest.Analyzers during CodeQL work. Locked
+restore succeeded. page6.log 2/2 passed, format exit 0 with a workspace
+loading warning. Inspect still exited 1, 17182 unresolved invocations.
+The 13 findings match tree-findings02.json in full (Compare-Object on
+serialized findings, zero differences). No suppression. See latest-test-inspect
+and budget-page-inspect logs and JSON in the ranking output directory.
+walk-mutation05 measured the earlier inline generator. No new mutation score
+is claimed. CodeQL run11 started on f575dc4 before this test-only edit.
