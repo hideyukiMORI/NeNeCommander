@@ -532,3 +532,28 @@ on Unicode/length/rejection reasons. CS-013 Inspect found cognitive complexity
 skips (drop04.log), changed-file whitespace passed, final Inspect zero findings,
 15290 unresolved invocations (drop-complexity02.log). No product key binding,
 completion notification, native transport or release acceptance is implied.
+
+## December 12: whole-offer transfer facts
+
+FilePasteCompletion checks the final gateway facts in memory. Succeeded excludes
+failure and pending conflict by construction. Any skip prevents completion.
+Empty merged copies qualify. Move requires exactly one terminal effect per
+original root under provider-aware path identity, even for mixed routes.
+This internal check alone cannot establish offer ownership, authorize removal
+or issue a notification. Exact acquisition, cancellation and single-attempt
+ownership remain pending with the transport decision.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteCompletionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteCompletion.cs tests/NeNeCommander.Application.Tests/FilePasteCompletionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Same evidence directory as above. Corrected line endings, cognitive complexity
+13 (limit 10) and IDE0046. Final completion04.log shows 5/5 passed, zero skips,
+including WSL case sensitivity and skipped descendants. Whitespace passed.
+completion-inspect03.log reports zero findings and 15307 unresolved invocations.
+No desktop, clipboard, filesystem transfer or Explorer interaction.
