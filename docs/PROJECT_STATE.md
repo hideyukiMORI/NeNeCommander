@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-08, Issue #629. This is the current checkpoint and navigation map.
+Updated: 2026-12-12, Issue #635. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -50,6 +50,14 @@ The [task record](quality/2026-12-08-coverage-policy.md) owns implementation evi
 The original #536 89.80% failure is retained and this policy does not accept that
 unfinished feature or its native/design limits.
 
+Issue #631 adopts [ADR-0102](adr/0102-evidence-based-codeql-disposition.md) after
+hide's explicit approval of PR #632. Selected CodeQL acceptance requires successful
+applicable analysis, complete readback and zero unresolved/actionable owned findings.
+Raw alerts remain visible; a nondefect needs exact behavioral evidence and review.
+The [task record](quality/2026-12-08-codeql-policy.md) preserves authorization and
+verification. This adopts no #536 finding or feature, waives no failed mutation/native/
+design proof, and changes no query, source exclusion, scanner setting or alert state.
+
 ## Product and release boundary
 
 The latest published Preview is
@@ -71,6 +79,11 @@ The one-time #94 screen confirmation was reported by hide on November 19. Its
 [manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
 including the unrecorded exact scale and absence of independent captures. It is not
 an unperformed mandatory matrix; later affected native/UI proof is selected by impact.
+
+The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on December 12
+through Issue #635, after the installed SDK on the development machine was replaced.
+[ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
+thresholds and package versions are unchanged.
 
 ## Unfinished work and retained context
 
@@ -98,7 +111,8 @@ and [ADR-0099](adr/0099-complete-bounded-work-with-impact-scoped-evidence.md) go
 verification selection and reuse within layers, bounded completion and concise evidence.
 Full/deep workflows are manual-only; documents start no CI or product tests. Keep
 compiler/nullable/analyzer guarantees, one owner/path, dependency direction, typed
-boundaries, destructive safety, positive/negative checker proof and protected mutation thresholds. ADR-0101 governs coverage gap review.
+boundaries, destructive safety, positive/negative checker proof and protected mutation thresholds.
+ADR-0101 governs coverage gap review; ADR-0102 governs CodeQL finding disposition.
 
 CS-013 remains enforced by review and its standalone measurement tool, not a global
 CI gate. Historical census counts and completed refactor plans are not current findings.
