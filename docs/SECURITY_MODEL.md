@@ -29,12 +29,27 @@ are added. The pane's drive-kind report is descriptive, never permission to muta
 - Enforcement: `eng/adversarial-cases.json`, security scan, and adversarial tests.
 
 Every material threat has a stable ID, owner, expected defense, and test mapping. A security-relevant behavior change updates the threat model and its test in the same change.
+Under [ADR-0104](adr/0104-file-clipboard-lifetime.md), ADV-005 also covers
+late clipboard acquisition, replayed conflict decisions and cancellation
+after a verified move. PaneOperationSession freezes input before acquisition,
+checks the active listing identity, retains one offer across conflict and
+keeps notification status separate from file effects. FilePasteSessionTests
+exercises these boundaries through the existing gateway with controlled
+offers. A notification cannot authorize deletion or retry. Native callbacks,
+shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility
 owners; one internal DirectoryEntrySnapshot owns each published sequence without
 exposing mutable storage through public collection APIs. This keeps listing-based
 file handoff and visible focus consistent after publication. It is an in-process
 ownership guarantee, not a filesystem identity lock or a new provider admission rule.
+
+ADV-016 covers the bounded in-memory DROPFILES import in #561.
+WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
+provider-aware duplicates and the exact size/count/path boundaries. The input
+is untrusted. A future transport must check the size of the whole native
+allocation before copying. A decoded request is never proof of effects,
+permission to overwrite, or authorization for an external delete callback.
 
 ADV-016 also covers the accepted FileOperationRequest source sequence. Its existing
 owner copies each accepted sequence once and does not expose mutable backing

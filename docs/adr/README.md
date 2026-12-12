@@ -33,6 +33,8 @@ It remains proposed on that branch and is not accepted by this index. Number all
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
 
+ADR-0103 belongs to the descendant search decision on Draft PR #613.
+
 ## Accepted decisions
 
 - [ADR-0001: Strictness is mechanically enforced](0001-strictness-is-mechanically-enforced.md)
@@ -138,6 +140,8 @@ no longer have pending reservations.
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+
+- [ADR-0104: Bind file clipboard offers to the existing transfer lifetime](0104-file-clipboard-lifetime.md)
 
 ## Superseded decisions
 

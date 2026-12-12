@@ -29,6 +29,16 @@ public abstract record FileOperationRequestFailureKind
     /// <summary>Gets the failure for a source that is a provider root and therefore has no parent to rename it in.</summary>
     public static FileOperationRequestFailureKind SourceIsRoot { get; } = new SourceIsRootFailure();
 
+    /// <summary>Gets the failure for malformed or ambiguous clipboard input.</summary>
+    public static FileOperationRequestFailureKind InvalidOffer { get; } = new InvalidOfferFailure();
+
+    private sealed record InvalidOfferFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private FileOperationRequestFailureKind()
     {
     }

@@ -10,13 +10,16 @@ public sealed record OperationCompleted : OperationActivity
     {
     }
 
-    internal OperationCompleted(OperationKind kind, FileOperationOutcome outcome)
+    internal OperationCompleted(OperationKind kind, FileOperationOutcome outcome, PasteNotification? notification = null)
     {
+        Notification = notification;
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(outcome);
         Kind = kind;
         Outcome = outcome;
     }
+
+    internal PasteNotification? Notification { get; }
 
     /// <summary>Gets the kind of the completed operation.</summary>
     public OperationKind Kind { get; }

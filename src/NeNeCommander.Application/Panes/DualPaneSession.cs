@@ -24,15 +24,12 @@ namespace NeNeCommander.Application.Panes;
 /// </summary>
 public sealed class DualPaneSession
 {
-    private static readonly Action CancelNothingAction = CancelNothing;
-
-    private readonly FileOperationGateway _gateway;
+    private readonly PaneOperationSession _operations;
     private readonly PaneSession _left;
     private readonly PaneSession _right;
     private PaneSide _activeSide;
     private OperationActivity _operation;
     private OtherPaneNavigationState _otherPaneNavigation;
-    private Action _cancelRunningOperation;
 
     /// <summary>Initializes the coordinator over two distinct pane sessions with the left pane active.</summary>
     /// <param name="left">Left pane session.</param>
@@ -50,17 +47,16 @@ public sealed class DualPaneSession
         }
         _left = left;
         _right = right;
-        _gateway = gateway;
+        _operations = new PaneOperationSession(gateway, () => Current, activity => _operation = activity, RefreshBothAsync);
         _activeSide = PaneSide.Left;
         _operation = OperationActivity.Idle;
         _otherPaneNavigation = OtherPaneNavigationState.Idle;
-        _cancelRunningOperation = CancelNothingAction;
     }
 
     /// <summary>Gets the current immutable snapshot of both panes and the operation activity.</summary>
     public DualPaneSnapshot Current => new(_left.Current, _right.Current, _activeSide, _operation);
 
-    private bool IsFrozen => _operation is OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict;
+    private bool IsFrozen => _operation.IsRunning || _operation is OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict;
 
     /// <summary>Reads a location into one side regardless of which side is active, unless an operation runs or awaits confirmation.</summary>
     /// <param name="side">Pane to read into.</param>
@@ -99,11 +95,11 @@ public sealed class DualPaneSession
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(observer);
-        if (_operation is OperationRunning)
+        if (_operation.IsRunning)
         {
             if (intent == UserIntent.Escape)
             {
-                _cancelRunningOperation();
+                _operations.Cancel();
             }
             return Task.FromResult(Current);
         }
@@ -117,7 +113,7 @@ public sealed class DualPaneSession
         }
         if (_operation is OperationAwaitingConflict awaitingConflict)
         {
-            return ResolveConflictAsync(awaitingConflict, intent, observer, cancellationToken);
+            return _operations.ResolveConflictAsync(awaitingConflict, intent, observer, cancellationToken);
         }
         if (intent is PaneInteraction interaction)
         {
@@ -251,7 +247,7 @@ public sealed class DualPaneSession
             return Task.FromResult(Current);
         }
         return intent is NameSubmission submission
-            ? StartAsync(awaiting.Kind, CreateNamedRequest(awaiting, submission.Name), observer, cancellationToken)
+            ? _operations.StartAsync(awaiting.Kind, CreateNamedRequest(awaiting, submission.Name), observer, cancellationToken)
             : Task.FromResult(Current);
     }
 
@@ -304,55 +300,13 @@ public sealed class DualPaneSession
         FileOperationRequestCreation confirmed = DeleteRequest.Create(
             awaiting.Request.Sources,
             PermanentDeletionConfirmation.CreateFor(awaiting.Request));
-        return StartAsync(OperationKind.Delete, confirmed, observer, cancellationToken);
+        return _operations.StartAsync(OperationKind.Delete, confirmed, observer, cancellationToken);
     }
 
-    private Task<DualPaneSnapshot> ResolveConflictAsync(
-        OperationAwaitingConflict awaiting,
-        UserIntent intent,
-        IDualPaneProgressObserver observer,
-        CancellationToken cancellationToken)
+    internal Task<DualPaneSnapshot> PasteAsync(
+        IFileClipboardPort port, IDualPaneProgressObserver observer, CancellationToken cancellationToken)
     {
-        return intent == UserIntent.Escape
-            ? ResumeConflictAsync(
-                awaiting,
-                TransferConflictResponse.Create(TransferConflictDecision.Cancel, TransferConflictScope.Current),
-                observer,
-                cancellationToken)
-            : intent is ConflictDecisionSubmission submission && ReferenceEquals(submission.ExpectedState, awaiting)
-            ? ResumeConflictAsync(
-                awaiting,
-                TransferConflictResponse.Create(submission.Decision, submission.Scope),
-                observer,
-                cancellationToken)
-            : Task.FromResult(Current);
-    }
-
-    private async Task<DualPaneSnapshot> ResumeConflictAsync(
-        OperationAwaitingConflict awaiting,
-        TransferConflictResponse response,
-        IDualPaneProgressObserver observer,
-        CancellationToken cancellationToken)
-    {
-        _operation = new OperationRunning(
-            awaiting.Kind,
-            FileOperationProgress.Create(0, awaiting.Continuation.Sources.Count));
-        FileOperationOutcome outcome = await RunCancellableAsync(
-            token => _gateway.ResumeAsync(
-                awaiting.Continuation,
-                response,
-                new ProgressRelay(this, awaiting.Kind, observer),
-                token),
-            cancellationToken);
-        if (outcome.Conflicts is ConflictSet conflicts)
-        {
-            TransferContinuation continuation = outcome.Continuation!;
-            _operation = new OperationAwaitingConflict(awaiting.Kind, conflicts, continuation);
-            return Current;
-        }
-        _operation = new OperationCompleted(awaiting.Kind, outcome);
-        await RefreshBothAsync(awaiting.Continuation.Request, outcome, cancellationToken);
-        return Current;
+        return _operations.PasteAsync(port, observer, cancellationToken);
     }
 
     private Task<DualPaneSnapshot> TransferAsync(
@@ -369,7 +323,7 @@ public sealed class DualPaneSession
         IReadOnlyList<FileSystemPath> sources = SelectSources(active.State);
         return sources.Count == 0
             ? Task.FromResult(Current)
-            : StartAsync(kind, createRequest(sources, passive.Listing.Location), observer, cancellationToken);
+            : _operations.StartAsync(kind, createRequest(sources, passive.Listing.Location), observer, cancellationToken);
     }
 
     private Task<DualPaneSnapshot> DeleteAsync(IDualPaneProgressObserver observer, CancellationToken cancellationToken)
@@ -381,41 +335,7 @@ public sealed class DualPaneSession
         IReadOnlyList<FileSystemPath> sources = SelectSources(active.State);
         return sources.Count == 0
             ? Task.FromResult(Current)
-            : StartAsync(OperationKind.Delete, DeleteRequest.Create(sources, null), observer, cancellationToken);
-    }
-
-    private async Task<DualPaneSnapshot> StartAsync(
-        OperationKind kind,
-        FileOperationRequestCreation creation,
-        IDualPaneProgressObserver observer,
-        CancellationToken cancellationToken)
-    {
-        if (creation is FileOperationRequestRejected rejected)
-        {
-            _operation = new OperationRequestRejected(kind, rejected.Kind);
-            return Current;
-        }
-
-        FileOperationRequest request = ((FileOperationRequestAccepted)creation).Request;
-        _operation = new OperationRunning(kind, FileOperationProgress.Create(0, request.Sources.Count));
-        FileOperationOutcome outcome = await RunCancellableAsync(
-            token => _gateway.ExecuteAsync(request, new ProgressRelay(this, kind, observer), token),
-            cancellationToken);
-        if (request is DeleteRequest unconfirmed && outcome.Failure == FileOperationFailureKind.ConfirmationRequired)
-        {
-            _operation = new OperationAwaitingConfirmation(unconfirmed);
-            return Current;
-        }
-        if (outcome.Conflicts is ConflictSet conflicts &&
-            outcome.Continuation is TransferContinuation continuation)
-        {
-            _operation = new OperationAwaitingConflict(kind, conflicts, continuation);
-            return Current;
-        }
-
-        _operation = new OperationCompleted(kind, outcome);
-        await RefreshBothAsync(request, outcome, cancellationToken);
-        return Current;
+            : _operations.StartAsync(OperationKind.Delete, DeleteRequest.Create(sources, null), observer, cancellationToken);
     }
 
     private async Task RefreshBothAsync(
@@ -449,36 +369,7 @@ public sealed class DualPaneSession
         };
     }
 
-    /// <summary>
-    /// Runs one gateway attempt under a session-owned cancellation source so Escape can cancel it,
-    /// and leaves no running activity behind when the attempt throws.
-    /// </summary>
-    private async Task<FileOperationOutcome> RunCancellableAsync(
-        Func<CancellationToken, Task<FileOperationOutcome>> attempt,
-        CancellationToken cancellationToken)
-    {
-        using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        try
-        {
-            _cancelRunningOperation = owned.Cancel;
-            return await attempt(owned.Token);
-        }
-        catch
-        {
-            _operation = OperationActivity.Idle;
-            throw;
-        }
-        finally
-        {
-            _cancelRunningOperation = CancelNothingAction;
-        }
-    }
-
-    private static void CancelNothing()
-    {
-    }
-
-    private static IReadOnlyList<FileSystemPath> SelectSources(PaneState state)
+    internal static IReadOnlyList<FileSystemPath> SelectSources(PaneState state)
     {
         return state.Selection.Count > 0
             ? state.Selection
@@ -494,25 +385,5 @@ public sealed class DualPaneSession
     private PaneSession SessionOf(PaneSide side)
     {
         return side == PaneSide.Left ? _left : _right;
-    }
-
-    private sealed class ProgressRelay : IFileOperationProgressObserver
-    {
-        private readonly OperationKind _kind;
-        private readonly IDualPaneProgressObserver _observer;
-        private readonly DualPaneSession _session;
-
-        internal ProgressRelay(DualPaneSession session, OperationKind kind, IDualPaneProgressObserver observer)
-        {
-            _session = session;
-            _kind = kind;
-            _observer = observer;
-        }
-
-        public void Report(FileOperationProgress progress)
-        {
-            _session._operation = new OperationRunning(_kind, progress);
-            _observer.OperationProgressed(_session.Current);
-        }
     }
 }
