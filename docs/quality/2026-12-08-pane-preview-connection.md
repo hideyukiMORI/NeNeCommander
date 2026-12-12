@@ -3052,3 +3052,30 @@ no survivors or timeouts, nine compile errors and six ignored outside the
 score. Reports remain under each run's reports/mutation-report.json.
 This score is for WindowsDescendantSearchPort only. CodeQL run12 predates
 the change. Isolated desktop, native IME and design acceptance remain open.
+
+## December 12: CodeQL on the fixed-drive change
+
+Run13 on 99c25e84c15788a56ed8b7ae5c745f8c2641af20 reused the run10 create and
+analyze commands with suffix -13. Both exited 0. The same search-pane-preview
+output directory holds codeql-create-13.json, codeql-analyze-13.json and
+codeql-results-13.sarif (SHA-256
+0D980142414443D09CC5F2FE9C812912AF45B2C2D05341DFBF9F50EA7B645918).
+All 1898 tracked C# paths match, no inline source contents. The existing
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages persist. None of these groups locates a finding on either changed
+file. Keep the build-mode none limitations and the compiled 12/12 evidence.
+
+After checking the Draft revision and digest, the same gh api upload and
+paginated readback as run12 returned 27e7c5b8-f610-11f1-9e51-6ec7a1cf2458,
+complete, analysis 2381986056, /language:csharp, 164 rules, 7 results,
+no API error or warning. See the -13 upload, upload-status, analyses and
+alerts JSON files. All open instances match the analyzed commit.
+Compare-Object against run12 found no differences in numbers, rules,
+paths, lines or messages. The only C# changes are WindowsDescendantSearchPort
+and its tests. Narrowing admissible drive types leaves the cancellation
+and fault publication contracts intact (162/163/170) and changes neither
+image ownership (166), menu traversal (169) nor fixture construction
+(168/171). Retain the individual ADR-0102 reviews above. Seven raw open,
+seven reviewed nondefects, zero pending reanalysis, zero unresolved, no
+suppression. Repeated only the locked infrastructure test project restore
+above after analysis to restore normal package paths (exit 0).
