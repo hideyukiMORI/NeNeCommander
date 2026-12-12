@@ -2974,3 +2974,35 @@ serialized findings, zero differences). No suppression. See latest-test-inspect
 and budget-page-inspect logs and JSON in the ranking output directory.
 walk-mutation05 measured the earlier inline generator. No new mutation score
 is claimed. CodeQL run11 started on f575dc4 before this test-only edit.
+
+## December 12: CodeQL with descendant boundary tests
+
+Run11 on f575dc449cb72d8df9c308bd8713f71e36a4cb53 finished locally. The CS-013 fixture
+change superseded it before upload. Run12 analyzed
+23cc4513043e7b8acb830bf570b43872f5ca631b. Reuse the exact run10 create and analyze
+commands above with output suffix -11 and -12 respectively. Each stage
+exited 0. Both matched all 1898 tracked C# paths, zero embedded source
+contents, seven results and unchanged rule, location and message tuples.
+121 compilation notices, 20 affected-file diagnostics and 317 extraction
+messages remain. None of those three groups was located in the two changed
+test files. Build-mode none retains its type resolution limitations.
+
+Run12 SARIF SHA-256 4DAAF19955EBEC434519182190465D413D73BA772DB6C2129D379E103347D7F4.
+After matching clean local and Draft head and digest, gh api POST to
+code-scanning/sarifs returned 3516fa44-f60e-11f1-9a27-7f5685bc17bb.
+Processing completed. Read all pages using gh api --paginate --slurp for
+analyses and alerts on refs/heads/docs/536-search-design. Analysis
+2381949409 (/language:csharp) has 164 rules and seven results with no API
+error or warning. Every open instance references the analyzed commit.
+Compare-Object against run10 matched alert numbers, rules, paths, lines
+and messages. Retain codeql-create-12.json, codeql-analyze-12.json,
+codeql-upload-12.json, codeql-upload-status-12.json, analyses-12.json
+and alerts-12.json in the existing search-pane-preview output directory.
+
+ADR-0102 review: git diff --name-only dcd7161 HEAD -- '*.cs' lists only
+DescendantListingTests and WindowsDescendantPageTests. Neither changes
+the stop/reentry paths (162/163), image lease ownership (166), fixture
+generators (168/171), menu iteration (169) or fault filtering (170).
+The individual run10 and December 8 counterexamples and conclusions above
+therefore still apply. Seven open nondefects, zero unresolved dispositions,
+no suppressions. No native desktop or design acceptance inferred.
