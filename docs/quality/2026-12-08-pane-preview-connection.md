@@ -2722,3 +2722,31 @@ input order, duplicate labels, reveal and identity refusal. Format exit 0
 with workspace load warning. Inspect reported 17123 unresolved invocations.
 All 13 findings matched tree-findings02.json exactly by serialized comparison,
 none in changed files. No suppression or full gate claim.
+
+## December 12: bounded directory pages and cancellation
+
+One internal read delegate supplies controlled pages to WindowsDescendantWalk.
+The sole production constructor route still calls WindowsFileIdentifier.ReadDirectoryPage.
+Held parent opens and lifetime stay real on the NTFS test root. No desktop input.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet restore $project --locked-mode -p:Configuration=Release -nr:false
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantSearchTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantWalkTests.CaptureWhenRecordIsInvalid'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs
+git diff --check
+git diff --cached --check
+~~~
+
+D:/NeNeCommander/outputs/issue-536-ranking-20261212 with TEMP and TMP set
+to its temp directory. Fixed CA1068 and IDE0200. walk3.log 8/8 passed,
+including exact and excess observations across pages with hidden, system
+and reparse rows. The real nested read cancelled before row publication,
+both handles were closed and the child directory could be renamed.
+walk-inspect.log recorded 17131 unresolved invocations and the same 13
+findings as tree-findings02.json. The later test-only malformed record matrix
+(walk-record.log) passed 8/8 with no second page request or leaked candidates
+after invalid lengths, offsets or missing identity. Both format exits zero,
+workspace load warning retained. No full gate or isolated UI proof.

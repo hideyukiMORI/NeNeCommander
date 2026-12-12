@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Microsoft.Win32.SafeHandles;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Application.Settings;
@@ -16,13 +17,21 @@ internal sealed class WindowsDescendantWalk
     private readonly WindowsTransferPathLease _root;
     private readonly HiddenItemVisibility _visibility;
     private readonly CancellationToken _token;
+    private readonly Func<SafeFileHandle, byte[], CancellationToken, bool> _readPage;
     private readonly List<DescendantEntry> _entries = [];
     private readonly HashSet<FileObjectIdentity> _directories = [];
     private int _remaining = DescendantListing.MaximumUnits;
     private int _observations;
 
     internal WindowsDescendantWalk(WindowsTransferPathLease root, HiddenItemVisibility visibility, CancellationToken token)
+        : this(root, visibility, WindowsFileIdentifier.ReadDirectoryPage, token)
     {
+    }
+
+    internal WindowsDescendantWalk(WindowsTransferPathLease root, HiddenItemVisibility visibility,
+        Func<SafeFileHandle, byte[], CancellationToken, bool> readPage, CancellationToken token)
+    {
+        _readPage = readPage;
         _root = root;
         _visibility = visibility;
         _token = token;
@@ -37,7 +46,7 @@ internal sealed class WindowsDescendantWalk
             ? DescendantListing.Capture(_root.Path, _entries) : DescendantListing.Refused(status);
     }
 
-    private SelectionResultStatus Visit(Microsoft.Win32.SafeHandles.SafeFileHandle parent, WindowsLocalPath path,
+    private SelectionResultStatus Visit(SafeFileHandle parent, WindowsLocalPath path,
         FileObjectIdentity expected, int depth)
     {
         _token.ThrowIfCancellationRequested();
@@ -53,7 +62,7 @@ internal sealed class WindowsDescendantWalk
             return SelectionResultStatus.TraversalFailed;
         }
         byte[] buffer = new byte[65536];
-        while (WindowsFileIdentifier.ReadDirectoryPage(held.Handle, buffer, _token))
+        while (_readPage(held.Handle, buffer, _token))
         {
             SelectionResultStatus status = ReadPage(held, buffer, depth);
             if (status != SelectionResultStatus.Complete)
