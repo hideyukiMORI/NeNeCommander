@@ -865,3 +865,31 @@ drop-guards.log passed 1/1, format exited 0. drop-mutation03 reached
 (981, 995, 1014 as analyzed in run02), no timeouts, seven compile errors
 and nine ignored outside the score. The four guard omissions are detected.
 See drop-mutation03/reports/mutation-report.json. This is a codec-only result.
+
+## December 12: simultaneous snapshots survive withdrawal
+
+Two offline x64 diagnostics in the same file-clipboard output directory,
+media-20261212-05 and media-20261212-06, reuse the offline restore, build
+and execution commands from run04. Each directory retains the source, plan,
+project, SDK file, logs and result.json. Both builds passed without warnings.
+The custom object lives on its own pumping STA. Marshal a separate stream
+to each of two simultaneous caller STAs. Both must obtain their own HGLOBAL
+before either sends a synthetic marker. Both must finish their single calls
+before either checks its original bytes. No global clipboard, actual Shell
+advisory, external process, file operation or publication is involved.
+
+- Run05 recorded two distinct handles and intact payloads after both calls.
+  Sent [1,1] and Effects [1,1] show that per-caller single delivery permits
+  two identical notifications. Ignore the inherited outer unwind check
+  (no nested call in this version) and the older two-apartment wording.
+- Run06 withdrew further reads at the first notification. All nine checks
+  passed. Six callbacks ran on the owner. Each repeat read returned
+  DV_E_FORMATETC with an empty medium. Both original snapshots remained
+  readable, with the same two advisories and distinct live handles. All
+  three apartments exited.
+
+Refusing new reads cannot revoke acquired bytes. Never rely on withdrawal
+or a count of callbacks to establish exclusive transfer ownership or to
+authorize removal. Actual Explorer behavior across processes, a second
+consumer between two different Shell formats and recreated paths still
+require isolated proof. ADR-0104 remains proposed.
