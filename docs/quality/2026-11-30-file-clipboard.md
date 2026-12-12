@@ -772,3 +772,27 @@ without timeouts, 100%, exit 0. Stryker also reported 13 compile errors and
 10 ignored mutations in those files outside the scored set. See both output
 directories under reports/mutation-report.json. No source or policy change,
 no combined score and no claim for native integration.
+
+## December 12: clipboard source capture mutation
+
+The isolated Application selection capture has its own Complete measurement.
+Same output root and threshold, unchanged production.
+
+~~~powershell
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FileClipboardOffer.cs' --test-case-filter 'FullyQualifiedName~FileClipboardOfferTests' --break-at 95 --output "$d/offer-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FileClipboardOfferTests.CaptureWhenRequiredInputs'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FileClipboardOfferTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FileClipboardOffer.cs' --test-case-filter 'FullyQualifiedName~FileClipboardOfferTests' --break-at 95 --output "$d/offer-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+offer-mutation01 failed at 87.50%, 14 killed and two missing-argument guards
+survived. Use the existing null-guard assertions against the unlisted pane
+case. offer-guards.log 1/1 passed and changed-file format passed.
+offer-mutation02 passed at 100%, 16 killed, six compile errors outside the
+score. Both reports retained under reports/mutation-report.json within
+their output directories. This score applies only to FileClipboardOffer.

@@ -101,6 +101,17 @@ public sealed class FileClipboardOfferTests
         Assert.IsEmpty(context.Port.Calls);
     }
 
+    /// <summary>Missing inputs are composition errors even when no folder is listed.</summary>
+    [TestMethod]
+    public void CaptureWhenRequiredInputsAreAbsentRejectsBeforeLookingForItems()
+    {
+        using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
+        Assert.AreEqual("snapshot", NullGuardAssertions.AssertInternalMethodNullGuard(
+            typeof(FileClipboardOffer), nameof(FileClipboardOffer.Capture), null, [null, OperationKind.Copy]).ParamName);
+        Assert.AreEqual("preference", NullGuardAssertions.AssertInternalMethodNullGuard(
+            typeof(FileClipboardOffer), nameof(FileClipboardOffer.Capture), null, [context.Panes.Current, null]).ParamName);
+    }
+
     private static async Task ApplyAsync(DualPaneSessionTestContext context, UserIntent intent)
     {
         _ = await context.Panes.HandleAsync(intent, RecordingDualPaneObserver.Create(), CancellationToken.None);
