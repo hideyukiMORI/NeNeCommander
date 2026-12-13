@@ -67,8 +67,9 @@ Bound the native allocation before copying. Admit a Unicode CF_HDROP list of
 at most 1 MiB, 4096 entries and 32767 UTF-16 units per path. Preserve code units.
 Validate every path through the domain parser and existing provider-aware
 comparer. No virtual files or text conversion. The logical Preferred DropEffect
-is one little-endian DWORD. Only absence defaults to Copy. Accept exactly 1
-or 2 and reject unreadable or ambiguous values. Provider policy remains unchanged.
+is one little-endian DWORD. Under [ADR-0105](0105-explorer-copy-preference.md), absence,
+1 and 5 mean Copy. Only 2 means Move. Reject unreadable values and all other
+combinations. Provider policy remains unchanged.
 
 Require the owning request's final success without skips. Copy can finish an
 empty directory merge without root effects. CopyTargetCreated can remain after

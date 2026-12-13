@@ -54,7 +54,7 @@ silently replacing undecodable text. Allocation padding is not another filename.
 ANSI, virtual file content, text paths and arbitrary format conversion are outside
 this initial proposed importer. Capabilities remain provider decisions in the gateway.
 
-Absent Preferred DropEffect would mean Copy. Only an exact Copy or Move value would
+Historical proposal (superseded by [ADR-0105](../adr/0105-explorer-copy-preference.md) for value 5). Absent Preferred DropEffect would mean Copy. Only an exact Copy or Move value would
 select the corresponding request; ambiguous bit sets and Link are refused. A requested
 Move is an intent, not evidence that anything was copied or deleted.
 

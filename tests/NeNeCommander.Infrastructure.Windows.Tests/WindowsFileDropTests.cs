@@ -21,6 +21,7 @@ public sealed class WindowsFileDropTests
     [DataRow(null)]
     [DataRow(1)]
     [DataRow(2)]
+    [DataRow(5)]
     public void DecodeWhenOfferIsValidCreatesFrozenOrderedTransfer(int? effect)
     {
         FileSystemPath destination = Destination();
@@ -62,7 +63,7 @@ public sealed class WindowsFileDropTests
     {
         byte[] bytes = Payload("C:\\item\0\0");
         FileSystemPath destination = Destination();
-        foreach (uint effect in new uint[] { 0, 3, 4, uint.MaxValue })
+        foreach (uint effect in new uint[] { 0, 3, 4, 6, 7, 9, 0x80000005, uint.MaxValue })
         {
             Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDrop.Decode(bytes, Effect(effect), destination));
         }

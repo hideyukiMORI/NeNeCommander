@@ -98,7 +98,7 @@ internal static class WindowsFileDrop
         }
         uint preferredEffect = preferenceBytes is { } bytes ? BinaryPrimitives.ReadUInt32LittleEndian(bytes.Span) : 1U;
         if (allocation.Length is < HeaderLength + 4 or > MaximumBytes ||
-            preferredEffect is not (1 or 2) || BinaryPrimitives.ReadUInt32LittleEndian(allocation[16..]) == 0)
+            preferredEffect is not (1 or 2 or 5) || BinaryPrimitives.ReadUInt32LittleEndian(allocation[16..]) == 0)
         {
             return FilePasteRequest.InvalidOffer;
         }
@@ -109,6 +109,7 @@ internal static class WindowsFileDrop
         }
         // Windows is little endian. Preserve individual code units, including unpaired surrogates.
         ReadOnlySpan<char> remaining = MemoryMarshal.Cast<byte, char>(allocation[(int)offset..]);
+        // Explorer offers Copy plus Link (5) for Ctrl+C. Only an exact Move (2) can request removal.
         return ReadNames(remaining, preferredEffect == 2 ? OperationKind.Move : OperationKind.Copy, destination);
     }
 

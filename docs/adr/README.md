@@ -143,6 +143,8 @@ ADR-0103 belongs to the descendant search decision on Draft PR #613.
 
 - [ADR-0104: Bind file clipboard offers to the existing transfer lifetime](0104-file-clipboard-lifetime.md)
 
+- [ADR-0105: Interpret Explorer Copy plus Link as Copy](0105-explorer-copy-preference.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

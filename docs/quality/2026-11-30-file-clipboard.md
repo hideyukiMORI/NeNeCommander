@@ -943,3 +943,45 @@ No real files, clipboard or input devices used by these tests. Changed-file
 whitespace passed. Final Inspect exited 0 with no findings and 15520 unresolved invocations. Earlier mutation measurements apply only to the indicated
 helpers. Native interaction, shutdown drain and full integration proof remain
 open for Draft #633.
+
+## December 13: Explorer Copy preference (ADR-0105)
+
+On the dedicated FAMICOM local console (Windows 26300 x64), hide confirmed
+no concurrent use, history/sync off and disposable contents. Registry reads
+for history/sync were inconclusive. The isolated COM check passed 9/9.
+Explorer to Explorer copy preserved both 65-byte files (SHA-256 matched HERO).
+The initial comparison used array length by mistake. Per-file comparison passed.
+These observations are separate from application transfer proof.
+
+With the 72243e9 decoder, the read-only OLE probe observed the same 118-byte
+drop length for both actions. Ctrl+C returned DWORD 5 and was rejected.
+Ctrl+X returned 2 and produced Move. Both preference allocations were 4 bytes.
+The original file digest was unchanged. See D:/NeNeCommander/outputs/famicom-20261213
+($d below), ExplorerRead/ExplorerRead-20261213-102220-876-Copy.json and
+ExplorerRead/ExplorerRead-20261213-102228-450-Cut.json.
+
+hide approved [ADR-0105](../adr/0105-explorer-copy-preference.md). Only exact
+5 joins Copy. Unknown flags, Link alone and combinations with Move remain
+rejected. No new operation or outbound effect. Existing request factory,
+gateway, source limits and notification code are unchanged.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation" --skip-version-check
+Set-Location "$d/ExplorerRead5"
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/ExplorerRead.exe --self-test
+'' | ./dist/ExplorerRead.exe
+~~~
+
+Before the fix only the new 5 case failed (25/26). Afterward 26/26 passed.
+Focused mutation 19:26:39–19:27:28 JST, 96.39% against 90%. All scored
+mutants at the preference check and request selection were killed. Three
+surviving equality changes concern unchanged size, offset and name limits.
+No whole-layer claim. The diagnostic links WindowsFileDrop.cs directly.
+Six codec cases, x64 layouts and bounded medium release passed. HERO refused
+normal launch (exit 2). All 198 ZIP entries and remote SHA-256 matched:
+ExplorerRead5.zip 71BDD17229BDECEF2F2DE6DB531A3BC5333416DB1D7D7609BEEAED6A96A0F770.
+Updated FAMICOM readback pending. No paste, notification, replacement, shutdown
+or shortcut activation proved by this diagnostic. Keep #633 Draft.
