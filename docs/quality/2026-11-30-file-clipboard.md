@@ -1068,3 +1068,35 @@ This proves live single-file Copy to Explorer and observed loss of ownership.
 It does not establish the replacement contents after exit, own-offer
 persistence, shutdown races, Cut, or production shortcut readiness.
 Keep #633 in Draft.
+
+## December 13: controlled process exit and replacement
+
+FAMICOM Lifetime561 (ZIP SHA-256 D70192EC089D0C062B674CFAD41DB1C63F2067E196B51FD4BC917F477FDFBC33)
+used the two NeNe-Out-561.txt paths above. hide confirmed isolation.
+HERO recovered both JSON files in D:/NeNeCommander/outputs/famicom-20261213/Lifetime561
+and verified both against Results with Get-FileHash. Both file fixtures
+still matched the original digest.
+
+- Lifetime561-20261213-133637-730-OwnExit.json: the child owned the
+  Inbox offer before normal exit (code 0). The first OleGetClipboard
+  failed with CLIPBRD_E_CANT_OPEN (800401D0). No data was read.
+  Persistence remains unproved. The error alone does not establish loss.
+- Lifetime561-20261213-133637-878-Replacement.json: after the child
+  reported ownership, the parent published the Results path. The child
+  observed loss of ownership and exited normally. The parent then read
+  the exact replacement Copy and still owned it. This proves that ordering
+  only. No clear, restore or explicit flush occurred.
+
+The follow-up ExitTiming561 takes three separate observations after a
+single publisher exit. Keep all samples, including failures. The first
+read can affect later reads. The replacement case is not repeated.
+For each kit in its own named output directory, HERO ran:
+~~~powershell
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/Lifetime561.exe --self-test
+'' | ./dist/Lifetime561.exe
+~~~
+Use ExitTiming561.exe for the second kit. COM and dry child-process
+tests passed, including retention of a simulated first acquisition error
+in the timing kit. Normal HERO launch refused (exit 2). No product
+activation or shutdown decision follows from these partial results.
