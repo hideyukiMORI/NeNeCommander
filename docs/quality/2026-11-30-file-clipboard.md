@@ -1033,3 +1033,38 @@ This establishes a single same-volume copy from an Explorer offer.
 The probe directly submitted the decoded request. Application Ctrl+V,
 retained-object notification, Move, outbound publication and shutdown
 remain unproved. Keep native activation disabled and #633 in Draft.
+
+## December 13: live Copy publication to Explorer
+
+On FAMICOM, hide confirmed isolation before Publish561 offered only
+NeNe-Out-561.txt from Inbox. The diagnostic linked WindowsFileDrop.Encode
+and EncodePreference at d6b135d and hosted its own pumping STA and IDataObject.
+It kept the source open for reading. The application UI was not involved.
+
+HERO commands in D:/NeNeCommander/outputs/famicom-20261213/Publish561:
+~~~powershell
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/Publish561.exe --self-test
+'' | ./dist/Publish561.exe
+~~~
+The in-process test passed format enumeration, separate media, Copy
+roundtrip and refusals. Normal launch on HERO refused (exit 2). All 203
+entries matched. The received Publish561.zip SHA-256 was
+16A587D58E8B6AA4F203342EF4D32F521BD537C3CC0CF0273ACEE20695C0E5A5.
+
+At 21:56:32 JST, Publish561-20261213-125632-366.json reported Pass,
+TargetMatches and Replaced. HERO verified the recovered JSON against
+the Results share. Get-Item and Get-FileHash confirmed the HERO original,
+Inbox source and Results target each contained 60 bytes with SHA-256
+5FF3E14A1512EA8E9ECC60692C285C60F206B279653E48B512B4FD25EDA4E083.
+See Publish561-comparison.json in the same evidence directory.
+
+The offer served 33 file-list reads and 89 preference reads. It refused
+all 59 SetData calls by design. The diagnostic recorded neither format
+nor caller for those calls. These counts cannot identify completed
+transfers, callback ordering or notification acceptance. OleIsCurrentClipboard
+returned S_FALSE before exit. No clear, restore or flush was requested.
+This proves live single-file Copy to Explorer and observed loss of ownership.
+It does not establish the replacement contents after exit, own-offer
+persistence, shutdown races, Cut, or production shortcut readiness.
+Keep #633 in Draft.
