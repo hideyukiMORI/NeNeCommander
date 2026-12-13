@@ -1,0 +1,80 @@
+using System.Threading;
+using System.Threading.Tasks;
+using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Panes;
+using NeNeCommander.Domain.Paths;
+
+namespace NeNeCommander.Application.Tests;
+
+internal sealed class ScriptedPasteOffer : IFileClipboardPort
+{
+    private readonly TaskCompletionSource<FileOperationRequestCreation> _received = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<PasteNotification> _reported = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _called = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _disposing = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    internal int Acquisitions { get; private set; }
+    internal int Notifications { get; private set; }
+    internal int Disposals { get; private set; }
+    internal Task Called => _called.Task;
+    internal Task Disposing => _disposing.Task;
+
+    public async Task<IFilePasteOffer> AcquireAsync(FileSystemPath destination, CancellationToken cancellationToken)
+    {
+        Acquisitions++;
+        return new Lease(this, await _received.Task);
+    }
+
+    internal void Supply(FileOperationRequestCreation request)
+    {
+        _received.SetResult(request);
+    }
+
+    internal void Report(PasteNotification result)
+    {
+        _reported.SetResult(result);
+    }
+
+    internal void CancelNotification()
+    {
+        _reported.SetCanceled();
+    }
+
+    internal void FaultNotification()
+    {
+        _reported.SetException(new System.InvalidOperationException("Advisory transport fault."));
+    }
+
+    internal void Release()
+    {
+        _released.SetResult();
+    }
+
+    private sealed class Lease : IFilePasteOffer
+    {
+        private readonly ScriptedPasteOffer _port;
+
+        internal Lease(ScriptedPasteOffer port, FileOperationRequestCreation creation)
+        {
+            _port = port;
+            Creation = creation;
+        }
+
+        public FileOperationRequestCreation Creation { get; }
+
+        public Task<PasteNotification> NotifyAsync(CancellationToken cancellationToken)
+        {
+            _port.Notifications++;
+            _ = _port._called.TrySetResult();
+            return _port._reported.Task;
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            _port.Disposals++;
+            _ = _port._disposing.TrySetResult();
+            return new ValueTask(_port._released.Task);
+        }
+    }
+}

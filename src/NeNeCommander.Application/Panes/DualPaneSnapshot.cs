@@ -38,7 +38,8 @@ public sealed record DualPaneSnapshot
         CanInteractWithPanes;
 
     /// <summary>Gets whether shared pane work and operation decisions admit qualified pointer input.</summary>
-    public bool CanInteractWithPanes => !HasExternalWork && Operation is not (OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict);
+    public bool CanInteractWithPanes => !HasExternalWork && !Operation.IsRunning &&
+        Operation is not (OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict);
 
     internal bool HasExternalWork => Left.Activity is PaneLoading or PaneLaunching || Right.Activity is PaneLoading or PaneLaunching;
 

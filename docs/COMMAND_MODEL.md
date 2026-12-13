@@ -147,6 +147,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 |---|---|
 | filesystem path parsing | `FileSystemPath.Parse` |
 | filesystem mutations | `FileOperationGateway` |
+| file-list clipboard publication, acquisition and advisory | one application clipboard port with a Windows OLE adapter under [ADR-0104](adr/0104-file-clipboard-lifetime.md). Paste uses the active destination and submits the validated copy or move only through `FileOperationGateway`. A cut indication or callback never authorizes removal. |
 | Windows-side file-operation provider routing | `ProviderFileOperationPort` |
 | current drive type and admission to local storage operations | `WindowsDriveBoundary`, queried inside existing Windows I/O workers and reused at effect revalidations (ADR-0072) |
 | Windows local file-operation provider | `WindowsLocalFileOperationAdapter` behind the provider router |
