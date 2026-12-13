@@ -983,5 +983,17 @@ No whole-layer claim. The diagnostic links WindowsFileDrop.cs directly.
 Six codec cases, x64 layouts and bounded medium release passed. HERO refused
 normal launch (exit 2). All 198 ZIP entries and remote SHA-256 matched:
 ExplorerRead5.zip 71BDD17229BDECEF2F2DE6DB531A3BC5333416DB1D7D7609BEEAED6A96A0F770.
-Updated FAMICOM readback pending. No paste, notification, replacement, shutdown
+FAMICOM readback passed 2/2 with the 2e55c3f decoder. hide reconfirmed
+isolation and used Explorer on the same Inbox file. Ctrl+C (5) produced
+Copy at 19:38:14 JST and Ctrl+X (2) produced Move (displayed as Cut) at
+19:38:22 JST. Both returned 118 bytes and a four-byte preference, no error.
+HERO compared both JSON files with the Results share using Get-FileHash
+and checked the expected and observed actions, effect, lengths and pass flags.
+Evidence under $d/ExplorerRead5:
+- ExplorerRead5-20261213-103814-630-Copy.json
+- ExplorerRead5-20261213-103822-772-Cut.json
+
+The Inbox source SHA-256 still matched the original
+123E4E5193CF9C3785575A551EF9F64E6E75657A0927C448EA7BA1C90688BD2B.
+This proves Explorer-to-decoder recognition only. No paste, notification, replacement, shutdown
 or shortcut activation proved by this diagnostic. Keep #633 Draft.
