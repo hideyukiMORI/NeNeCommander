@@ -997,3 +997,39 @@ The Inbox source SHA-256 still matched the original
 123E4E5193CF9C3785575A551EF9F64E6E75657A0927C448EA7BA1C90688BD2B.
 This proves Explorer-to-decoder recognition only. No paste, notification, replacement, shutdown
 or shortcut activation proved by this diagnostic. Keep #633 Draft.
+
+## December 13: Explorer Copy through FileOperationGateway
+
+The isolated FAMICOM Paste561 diagnostic used the 2e55c3f decoder and
+the existing FileOperationGateway with ProviderFileOperationPort. Only
+NeNe-Paste-561.txt from the local Inbox could be copied to Results.
+The harness required the known digest and refused existing targets.
+
+Under D:/NeNeCommander/outputs/famicom-20261213/Paste561 on HERO:
+~~~powershell
+dotnet build -c Release -p:DefineConstants=HERO_TEST -o localtest
+./localtest/Paste561.exe
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+'' | ./dist/Paste561.exe
+~~~
+Offline copy, verification, selection, effect and collision checks passed.
+The distributed build refused HERO (exit 2). Paste561.zip SHA-256 was
+42AC5DE810182E6169BDD1C9FD0E5BD34F8B49DFFBA9D94749A8BE4B5A65F614.
+
+- 20:06:58 JST, Paste561-20261213-110658-810.json: admission failed
+  before dispatch. Source unchanged and target absent. The exact input
+  mismatch is unknown. The separate PasteCheck561 diagnostic does not
+  establish the cause of this failure.
+- 20:26:34 JST, Paste561-20261213-112634-698.json: hide used Explorer
+  Ctrl+C and confirmed with Y. The original Paste561 reported effect 5,
+  one completion, CopiedEffect then VerifiedEffect and no failure.
+  HERO compared the recovered JSON against the share and checked all
+  three files with Get-Item and Get-FileHash. The original, Inbox source
+  and Results copy were 60 bytes each, SHA-256
+  ED2F7F85640BC457D29DF091F4F24664155A8AE5CF02B05C7B0E84B6A6059611.
+  See Paste561-112634-comparison.json alongside both original results.
+
+This establishes a single same-volume copy from an Explorer offer.
+The probe directly submitted the decoded request. Application Ctrl+V,
+retained-object notification, Move, outbound publication and shutdown
+remain unproved. Keep native activation disabled and #633 in Draft.
