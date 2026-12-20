@@ -4,7 +4,7 @@ using NeNeCommander.Application.FileOperations;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
-/// <summary>Copies a bounded HGLOBAL on its owning STA. A successful GetData transfers one release obligation.</summary>
+/// <summary>Transfers a bounded HGLOBAL on its owning STA. Each successful GetData transfers one release obligation.</summary>
 internal sealed partial class WindowsFileDropMedium
 {
     internal const ushort FileList = 15;
@@ -13,6 +13,7 @@ internal sealed partial class WindowsFileDropMedium
     private const int MaximumPreferenceAllocation = 64;
 
     private readonly Func<IntPtr, IntPtr> _lockMemory;
+    private readonly Func<uint, nuint, IntPtr> _allocate;
 
     internal WindowsFileDropMedium()
         : this(GlobalLock)
@@ -21,23 +22,40 @@ internal sealed partial class WindowsFileDropMedium
 
     // A failed lock must refuse a valid-sized allocation without dereferencing it.
     internal WindowsFileDropMedium(Func<IntPtr, IntPtr> lockMemory)
+        : this(lockMemory, GlobalAlloc)
+    {
+    }
+
+    internal WindowsFileDropMedium(Func<IntPtr, IntPtr> lockMemory, Func<uint, nuint, IntPtr> allocate)
     {
         ArgumentNullException.ThrowIfNull(lockMemory);
+        ArgumentNullException.ThrowIfNull(allocate);
         _lockMemory = lockMemory;
+        _allocate = allocate;
     }
 
     // FORMATETC has a pointer-aligned target device followed by three 32-bit fields.
-    // Reserve the larger 64-bit layout also on 32-bit Windows.
+    internal static int FormatSize => IntPtr.Size == 8 ? 32 : 20;
+
     internal static IntPtr AllocateFormat(ushort format)
     {
-        IntPtr descriptor = Marshal.AllocHGlobal(32);
+        IntPtr descriptor = Marshal.AllocHGlobal(FormatSize);
+        WriteFormat(descriptor, format);
+        return descriptor;
+    }
+
+    internal static void WriteFormat(IntPtr descriptor, ushort format)
+    {
         Marshal.WriteIntPtr(descriptor, IntPtr.Zero);
         Marshal.WriteInt16(descriptor, unchecked((short)format));
         Marshal.WriteIntPtr(descriptor, IntPtr.Size, IntPtr.Zero);
         Marshal.WriteInt32(descriptor, 2 * IntPtr.Size, Content);
         Marshal.WriteInt32(descriptor, (2 * IntPtr.Size) + 4, -1);
         Marshal.WriteInt32(descriptor, (2 * IntPtr.Size) + 8, GlobalMemory);
-        return descriptor;
+        if (IntPtr.Size == 8)
+        {
+            Marshal.WriteInt32(descriptor, 28, 0);
+        }
     }
 
     internal FileOperationRequestFailureKind? Read(INativeWindowsFileOffer source, ushort format, out ReadOnlyMemory<byte> bytes)
@@ -60,9 +78,7 @@ internal sealed partial class WindowsFileDropMedium
         IntPtr medium = Marshal.AllocHGlobal(3 * IntPtr.Size);
         try
         {
-            Marshal.WriteIntPtr(medium, IntPtr.Zero);
-            Marshal.WriteIntPtr(medium, IntPtr.Size, IntPtr.Zero);
-            Marshal.WriteIntPtr(medium, 2 * IntPtr.Size, IntPtr.Zero);
+            Clear(medium);
             if (source.GetData(descriptor, medium) != 0)
             {
                 return FileOperationRequestFailureKind.InvalidOffer;
@@ -82,7 +98,8 @@ internal sealed partial class WindowsFileDropMedium
         }
     }
 
-    private FileOperationRequestFailureKind? CopyBytes(IntPtr medium, ushort format, out ReadOnlyMemory<byte> bytes)
+    // Borrow a live medium. The caller retains the release obligation.
+    internal FileOperationRequestFailureKind? CopyBytes(IntPtr medium, ushort format, out ReadOnlyMemory<byte> bytes)
     {
         bytes = ReadOnlyMemory<byte>.Empty;
         IntPtr handle = Marshal.ReadIntPtr(medium, IntPtr.Size);
@@ -118,6 +135,58 @@ internal sealed partial class WindowsFileDropMedium
         }
     }
 
+    internal static void Clear(IntPtr medium)
+    {
+        Marshal.WriteIntPtr(medium, IntPtr.Zero);
+        Marshal.WriteIntPtr(medium, IntPtr.Size, IntPtr.Zero);
+        Marshal.WriteIntPtr(medium, 2 * IntPtr.Size, IntPtr.Zero);
+    }
+
+    // Each caller receives a separate, movable allocation. Never lend out the captured bytes.
+    internal int Write(IntPtr medium, byte[] bytes)
+    {
+        const uint movableZeroed = 0x0042;
+        const int outOfMemory = unchecked((int)0x8007000E);
+        IntPtr handle = _allocate(movableZeroed, (nuint)bytes.Length);
+        if (handle == IntPtr.Zero)
+        {
+            return outOfMemory;
+        }
+        try
+        {
+            IntPtr address = _lockMemory(handle);
+            if (address == IntPtr.Zero)
+            {
+                return outOfMemory;
+            }
+            try
+            {
+                Marshal.Copy(bytes, 0, address, bytes.Length);
+            }
+            finally
+            {
+                _ = GlobalUnlock(handle);
+            }
+            Marshal.WriteInt32(medium, GlobalMemory);
+            Marshal.WriteIntPtr(medium, IntPtr.Size, handle);
+            handle = IntPtr.Zero;
+            return 0;
+        }
+        finally
+        {
+            if (handle != IntPtr.Zero)
+            {
+                _ = GlobalFree(handle);
+            }
+        }
+    }
+
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr GlobalAlloc(uint flags, nuint size);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial IntPtr GlobalFree(IntPtr handle);
+
     [LibraryImport("kernel32.dll")]
     private static partial nuint GlobalSize(IntPtr handle);
 
@@ -128,5 +197,5 @@ internal sealed partial class WindowsFileDropMedium
     private static partial int GlobalUnlock(IntPtr handle);
 
     [LibraryImport("ole32.dll")]
-    private static partial void ReleaseStgMedium(IntPtr medium);
+    internal static partial void ReleaseStgMedium(IntPtr medium);
 }

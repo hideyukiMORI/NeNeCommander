@@ -58,6 +58,12 @@ format enumeration and a failed second GetData. Only a corroborated missing
 preference defaults to Copy. A decoded request is never proof of effects,
 permission to overwrite, or authorization for an external delete callback.
 
+For outbound offers, WindowsClipboardDataTests covers ADV-016 and ADV-005.
+Render only frozen CF_HDROP and Preferred DropEffect bytes. Give every
+successful read an independent medium. Refused SetData never takes ownership
+or changes the captured intent, even with a release request. A Cut preference
+does not authorize deletion. No advisory connections or live activation.
+
 ADV-016 also covers the accepted FileOperationRequest source sequence. Its existing
 owner copies each accepted sequence once and does not expose mutable backing
 storage through public collection APIs. Provider callbacks cannot change its

@@ -68,18 +68,32 @@ internal sealed class WindowsFileDropReader
     // consistent DATADIR_GET enumeration before applying the absent-format default.
     private static bool ConfirmsAbsence(INativeWindowsFileOffer source, ushort preferenceFormat, CancellationToken cancellationToken)
     {
-        int status = source.EnumFormatEtc(1, out INativeWindowsOfferFormats? formats);
+        int status = source.EnumFormatEtc(1, out IntPtr pointer);
+        if (status != 0 || pointer == IntPtr.Zero)
+        {
+            return false;
+        }
         try
         {
-            return status == 0 && formats is not null && ListsOnlyOtherFormats(formats, preferenceFormat, cancellationToken);
+            return InspectFormats(pointer, preferenceFormat, cancellationToken);
         }
         finally
         {
-            object? native = formats;
-            if (native is not null)
-            {
-                ((ComObject)native).FinalRelease();
-            }
+            _ = Marshal.Release(pointer);
+        }
+    }
+
+    private static bool InspectFormats(IntPtr pointer, ushort preferenceFormat, CancellationToken cancellationToken)
+    {
+        StrategyBasedComWrappers wrappers = new();
+        object native = wrappers.GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.UniqueInstance);
+        try
+        {
+            return native is INativeWindowsOfferFormats formats && ListsOnlyOtherFormats(formats, preferenceFormat, cancellationToken);
+        }
+        finally
+        {
+            ((ComObject)native).FinalRelease();
         }
     }
 

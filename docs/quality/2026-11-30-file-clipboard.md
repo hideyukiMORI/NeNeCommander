@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 OLE acquisition and lifetime section
+Status: Draft #633, Issue #561. The December 20 immutable outbound IDataObject section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1438,3 +1438,79 @@ Acceptance remains blocked. Still required are isolated acquisition and
 Explorer proof, safe publication and replacement across shutdown, advisory
 safety, host close ordering and keyboard/IME acceptance. No release, full
 gate, broad mutation or publication was requested by this focused change.
+
+## December 20: immutable outbound IDataObject
+
+Draft #633 on 1390a98 plus this change. WindowsClipboardData prepares a
+single read-only object from captured paths and Copy or Move. It calls the
+existing WindowsFileDrop encoders before exposing an object. No clipboard
+or file access, pane lookups or deletion callbacks are part of rendering.
+No selection logic, execution route, content conversion or dependency added.
+
+The shared source-generated IDataObject now has all nine slots. Only
+CF_HDROP and the registered Preferred DropEffect are readable.
+[QueryGetData](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-querygetdata)
+and GetData validate the same format, device, aspect, index and HGLOBAL
+mask. Each read returns a new zero-initialized movable allocation. A failed
+write does not transfer a handle. Refusing SetData leaves the caller's
+medium intact regardless of the release flag. No outgoing advisory or
+incoming subscription is enabled.
+
+Use [SHCreateStdEnumFmtEtc](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shcreatestdenumfmtetc)
+for independent GET cursors with exactly two descriptors. The shared ABI
+passes the enumeration pointer directly. On import the reader wraps the
+successful result uniquely, then releases the wrapper and original owned
+reference on the same STA. No absence default on enumeration failure.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-export-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardDataTests' --coverage --coverage-output-format cobertura --coverage-output "$out/data1.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/data2.cobertura.xml"
+dotnet run --project "$out/shell/ShellRead.csproj" -c Release
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsFileOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardData.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardDataTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Initial build stopped on IDE0046. After correction, 36 existing reader
+and lifetime cases passed. First 12 outbound cases passed. Added canonical
+format and missing pointer checks, failed allocation and lock, and checked
+the actual DWORD after rejected SetData. Because the medium and ABI are
+shared, the final x64 Release run includes all three impacted classes:
+14 outbound, 24 reader and 12 lifetime cases passed (50/50, zero skipped).
+Format and CS-013 Inspect passed with zero findings. Unchanged application
+capture and codec inputs reuse the existing FileClipboardOfferTests and
+WindowsFileDropTests evidence. No whole-layer coverage or CI claim.
+
+QLT-008 focused data2.cobertura.xml and separate Windows evidence:
+
+- WindowsClipboardData covered 66/66 lines and all measured branches.
+  Ordered Unicode round trips passed through the generated COM producer and
+  consumer after clearing the original source array. The framework's typed
+  IEnumFORMATETC observed exactly the two intended descriptors. Refusals,
+  independent handles, registration bounds and unchanged caller-owned bytes
+  have direct assertions.
+- WindowsFileDropMedium 80/80 lines. Only the 32-bit FORMATETC stride
+  alternative was unobserved on x64. WindowsFileDropReader 59/59 lines.
+  A non-null successful enumerator without the required COM interface was
+  not fabricated. The type guard refuses it before calling Next. The
+  controlled provider implements the declared interface and failed or
+  inconsistent lists are covered. This does not certify arbitrary malformed
+  native pointers or other architectures.
+- Independent process-local probe ShellRead uses the Release assembly and the
+  framework's IDataObject, without WindowsFileDropReader. For each of Copy
+  and Move it cleared the input array, retrieved CF_HDROP twice and verified
+  both paths in order via [DragQueryFileW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragqueryfilew),
+  including Japanese and a surrogate pair. It read the logical preference
+  between calls (1 then 2 in the respective runs) and released each medium.
+  Both passed. Retain the probe, logs and reports under $out for this draft.
+
+Activation remains blocked under ADR-0104. No OleSetClipboard, live clipboard,
+Explorer transfer, external Cut completion, shutdown flush or shortcut was
+exercised or enabled. Next connect the captured offer to publication on the
+same retained STA. Still require isolated replacement and exit proof before
+activation. The private probe makes no claim about the live Shell consumer.
