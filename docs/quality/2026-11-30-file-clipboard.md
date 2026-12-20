@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 registration kit 04 section
+Status: Draft #633, Issue #561. The December 20 close observation section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1648,3 +1648,65 @@ No live OLE success, cross-process Explorer transfer, simultaneous external
 replacement or post-process persistence follows from this diagnostic.
 The latter still requires separate proof under ADR-0104. Do not activate
 shortcuts, advisory delivery or exit flushing based on this test.
+
+## December 20: observe the last publication at close
+
+The Windows port now keeps at most one confirmed outbound identity on its
+own STA. WindowsClipboardPublisher owns the existing submission and ownership
+mapping. A refusal before submission leaves the prior identity alone. Clear
+the local reference before attempting the next write. If delivery or ownership
+is uncertain, keep that outcome without falling back to an older identity.
+A known replacement stays retired. These rules never clear the clipboard.
+
+On normal close, finish admitted work and release the exact paste wrapper
+before observing a still-confirmed publication once on that same STA outside
+the gate, before OleUninitialize. Repeated disposals join the same lifetime.
+ExitPublication exposes the last observation only after successful apartment
+shutdown. Refused means nothing reached submission. Published means the
+identity matched at the observation point only. The observation grants no
+authority to flush, retry, restore or run file operations.
+
+Focused ADR-0061 scope covers the port, publication, held acquisition and
+close. No new native API, format, application contract or UI activation.
+Reuse prior decoder, exporter and application proofs for unchanged inputs.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-close-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests' --coverage --coverage-output-format cobertura --coverage-output "$out/winfinal.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Observe561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- The initial build reported IDE0032. The final Release test build used
+  an auto-property with a guarded getter and passed 36/36, including ten
+  close cases. Formatting passed. CS-013 reported zero findings.
+- Cobertura showed all lines and branches of WindowsClipboardPublisher
+  and the nested Publication covered. WindowsFileClipboardPort had all
+  lines and 98% branches. Its only gap was the previously reviewed
+  acquisition cancellation exception filter at line 206. No exemption.
+- The separate Observe561 diagnostic links the changed port and publisher,
+  excludes WindowsClipboardSource and has no global clipboard mode. It passed
+  Copy, Cut, replacement before the final check and replacement between
+  sampling identity and returning the answer (4/4). It marshals real COM
+  interfaces between STA threads and checks both Unicode names, order,
+  operation and destination. The private transport captured both formats
+  from the winning object, released the media and decoded the owned bytes
+  after all three apartments stopped. The newer offer was also read from
+  another STA after the first publisher stopped.
+- In the last case the old owner still received Published. Only the
+  diagnostic's private lock and second identity comparison prevented
+  capturing the stale bytes. That lock cannot exclude another process.
+  This is a counterexample to treating an observation as permission,
+  not a claim about Windows flush behavior. No global reads, writes or
+  flushes, file effects or interactive desktop changes were exercised.
+  Keep this diagnostic under the D output directory while #561 is open.
+  Kit 04 remains a separate earlier snapshot.
+
+ADR-0104 still requires isolated Windows post-process readback and preservation
+of a newer external offer, actual host drain, Explorer interoperability and
+advisory safety. No persistence strategy was enabled.

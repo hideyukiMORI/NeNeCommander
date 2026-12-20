@@ -37,6 +37,13 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         _lifetime = ObserveAsync(WindowsClipboardApartment.StartAsync(Run));
     }
 
+    // The last submitted offer, observed after drain. Never report ownership from a faulted or still-running STA.
+    internal FileClipboardPublication ExitPublication
+    {
+        get => _lifetime.IsCompletedSuccessfully ? field : FileClipboardPublication.Uncertain;
+        private set;
+    } = FileClipboardPublication.Uncertain;
+
     public Task<FileClipboardPublication> PublishAsync(
         IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken)
     {
@@ -136,11 +143,12 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
 
     private void Run()
     {
+        WindowsClipboardPublisher publisher = new(_source);
         while (Next() is { } current)
         {
             if (current is Publication publication)
             {
-                FileClipboardPublication result = publication.Submit(_source, _stop.Token);
+                FileClipboardPublication result = publication.Submit(publisher, _stop.Token);
                 lock (_gate)
                 {
                     _active = null;
@@ -152,6 +160,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
                 CompleteAcquisition((Acquisition)current);
             }
         }
+        ExitPublication = publisher.ObserveAtClose();
     }
 
     private void CompleteAcquisition(Acquisition current)
@@ -288,51 +297,9 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             _ = Ready.TrySetException(fault.InnerExceptions);
         }
 
-        internal FileClipboardPublication Submit(IWindowsClipboardSource source, CancellationToken stop)
+        internal FileClipboardPublication Submit(WindowsClipboardPublisher publisher, CancellationToken stop)
         {
-            if (stop.IsCancellationRequested || Token.IsCancellationRequested)
-            {
-                return FileClipboardPublication.Refused;
-            }
-
-            uint format;
-            try
-            {
-                format = source.RegisterPreference();
-            }
-            catch (COMException)
-            {
-                return FileClipboardPublication.Refused;
-            }
-            FileOperationRequestFailureKind? failure = WindowsClipboardData.Create(
-                _sources, _preference, format, out WindowsClipboardData? data);
-            return failure is null && data is not null && !stop.IsCancellationRequested && !Token.IsCancellationRequested
-                ? SubmitOnce(source, data)
-                : FileClipboardPublication.Refused;
-        }
-
-        // OleSetClipboard owns a reference for delayed rendering. Never infer non-delivery from a
-        // late error, retry the write, or compensate by clearing or restoring a global clipboard.
-        private static FileClipboardPublication SubmitOnce(IWindowsClipboardSource source, WindowsClipboardData data)
-        {
-            try
-            {
-                if (source.Publish(data) != 0)
-                {
-                    return FileClipboardPublication.Uncertain;
-                }
-                int ownership = source.IsCurrent(data);
-                return ownership switch
-                {
-                    0 => FileClipboardPublication.Published,
-                    1 => FileClipboardPublication.Replaced,
-                    _ => FileClipboardPublication.Uncertain,
-                };
-            }
-            catch (COMException)
-            {
-                return FileClipboardPublication.Uncertain;
-            }
+            return publisher.Submit(_sources, _preference, Token, stop);
         }
     }
 

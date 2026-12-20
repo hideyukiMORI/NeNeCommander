@@ -43,7 +43,10 @@ FileClipboardPublicationTests and WindowsClipboardPublicationTests extend
 ADV-005 and ADV-016 to the same admission slot for Copy and Cut. Freeze the
 complete list before calling OLE. After submission, cancellation, replacement
 or a failed ownership check never permits replay, clearing or restoration.
-Drain the call before apartment shutdown. A positive ownership observation
+WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
+wrapper before the final check on the publishing STA. Retire a previous
+identity on a new submission even when the result is uncertain. Never
+fall back to an older offer. A positive ownership observation
 is not authority to flush. Notifications remain disabled. Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.

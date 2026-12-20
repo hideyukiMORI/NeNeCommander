@@ -19,9 +19,9 @@ internal sealed class TestClipboardSource : IWindowsClipboardSource
 
     internal Action? DuringRegistration { get; init; }
     internal Action<INativeWindowsFileOffer>? DuringPublication { get; init; }
-    internal Action? DuringCheck { get; init; }
-    internal int PublicationStatus { get; init; }
-    internal int OwnerStatus { get; init; }
+    internal Action? DuringCheck { get; set; }
+    internal int PublicationStatus { get; set; }
+    internal int OwnerStatus { get; set; }
     internal int Publications { get; private set; }
     internal int Checks { get; private set; }
     internal INativeWindowsFileOffer? Published { get; private set; }
