@@ -15,8 +15,8 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class WindowsPasteAdvisoryTests
 {
-    private const int Performed = 0xC200;
-    private const int Succeeded = 0xC201;
+    private const int Performed = IsolatedPasteSource.Performed;
+    private const int Succeeded = IsolatedPasteSource.Succeeded;
 
     /// <summary>Only the original object sees the advisory, once, on the acquisition apartment.</summary>
     [TestMethod]
@@ -27,7 +27,7 @@ public sealed class WindowsPasteAdvisoryTests
     public async Task NotifyAsyncWhenReplacedUsesOriginalIdentityAndExactOrderAsync(int effect)
     {
         Receiver sink = new();
-        IsolatedSource source = new(sink, effect);
+        IsolatedPasteSource source = CreateSource(sink, effect);
         OwnedFileDropOffer original = source.Inner.Data;
         int baseline = TestClipboardSource.ReferenceCount(original);
         await using WindowsFileClipboardPort port = new(source);
@@ -68,7 +68,7 @@ public sealed class WindowsPasteAdvisoryTests
     public async Task NotifyAsyncWhenCallIsAmbiguousStopsAtThatCallAsync(int effect, int index, int status)
     {
         Receiver sink = new() { FailAt = index, Status = status };
-        await using WindowsFileClipboardPort port = new(new IsolatedSource(sink, effect));
+        await using WindowsFileClipboardPort port = new(CreateSource(sink, effect));
         await using IFilePasteOffer held = await AcquireAsync(port);
         Assert.AreSame(PasteNotification.Uncertain, await held.NotifyAsync(CancellationToken.None));
         Assert.AreSame(PasteNotification.Refused, await held.NotifyAsync(CancellationToken.None));
@@ -86,7 +86,11 @@ public sealed class WindowsPasteAdvisoryTests
     public async Task NotifyAsyncWhenFormatsAreInvalidRefusesBeforeCallingAsync(int first, int second)
     {
         Receiver sink = new();
-        IsolatedSource source = new(sink, 2) { PerformedFormat = (uint)first, SucceededFormat = (uint)second };
+        IsolatedPasteSource source = new(new OwnedFileDropOffer { Receive = sink.Receive })
+        {
+            PerformedFormat = (uint)first,
+            SucceededFormat = (uint)second
+        };
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer held = await AcquireAsync(port);
         Assert.AreSame(PasteNotification.Refused, await held.NotifyAsync(CancellationToken.None));
@@ -100,7 +104,7 @@ public sealed class WindowsPasteAdvisoryTests
     public async Task NotifyAsyncWhenCancelledOrReleasedNeverEntersReceiverAsync()
     {
         Receiver sink = new();
-        await using WindowsFileClipboardPort port = new(new IsolatedSource(sink, 2));
+        await using WindowsFileClipboardPort port = new(CreateSource(sink, 2));
         await using IFilePasteOffer held = await AcquireAsync(port);
         Assert.AreSame(PasteNotification.Refused, await held.NotifyAsync(new CancellationToken(true)));
         Assert.AreSame(PasteNotification.Refused, await held.NotifyAsync(CancellationToken.None));
@@ -134,7 +138,7 @@ public sealed class WindowsPasteAdvisoryTests
                 Assert.IsTrue(resume.WaitOne(TimeSpan.FromSeconds(15)));
             }
         };
-        IsolatedSource source = new(sink, 2);
+        IsolatedPasteSource source = CreateSource(sink, 2);
         int baseline = TestClipboardSource.ReferenceCount(source.Inner.Data);
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer held = await AcquireAsync(port);
@@ -171,7 +175,7 @@ public sealed class WindowsPasteAdvisoryTests
     [TestMethod]
     public void SendWhenAllocationFailsOrRequestIsUnsupportedNeverAttemptsDelivery()
     {
-        IsolatedSource source = new(new Receiver(), 1);
+        IsolatedPasteSource source = CreateSource(new Receiver(), 1);
         FileSystemPath item = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"C:\one")).Path;
         FileSystemPath target = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"D:\target")).Path;
         FileOperationRequest copy = Assert.IsInstanceOfType<FileOperationRequestAccepted>(CopyRequest.Create([item], target)).Request;
@@ -196,7 +200,7 @@ public sealed class WindowsPasteAdvisoryTests
     public async Task NotifyAsyncWhenPumpFailsSettlesAllWaitersAsync()
     {
         Receiver sink = new();
-        IsolatedSource source = new(sink, 2);
+        IsolatedPasteSource source = CreateSource(sink, 2);
         int baseline = TestClipboardSource.ReferenceCount(source.Inner.Data);
         using ManualResetEvent resume = new(false);
         InvalidOperationException fault = new("Controlled notification pump failure");
@@ -237,36 +241,9 @@ public sealed class WindowsPasteAdvisoryTests
         return offer;
     }
 
-    private sealed class IsolatedSource : IIsolatedPasteSource
+    private static IsolatedPasteSource CreateSource(Receiver receiver, int effect)
     {
-        internal IsolatedSource(Receiver receiver, int effect)
-        {
-            Inner.Data = new OwnedFileDropOffer { Effect = effect, Receive = receiver.Receive };
-        }
-
-        internal TestClipboardSource Inner { get; } = new();
-        public uint PerformedFormat { get; init; } = Performed;
-        public uint SucceededFormat { get; init; } = Succeeded;
-
-        public uint RegisterPreference()
-        {
-            return Inner.RegisterPreference();
-        }
-
-        public int Acquire(out INativeWindowsFileOffer? data)
-        {
-            return Inner.Acquire(out data);
-        }
-
-        public int Publish(INativeWindowsFileOffer data)
-        {
-            throw new AssertFailedException();
-        }
-
-        public int IsCurrent(INativeWindowsFileOffer data)
-        {
-            throw new AssertFailedException();
-        }
+        return new IsolatedPasteSource(new OwnedFileDropOffer { Effect = effect, Receive = receiver.Receive });
     }
 
     private sealed class Receiver

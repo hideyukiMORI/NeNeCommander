@@ -228,6 +228,11 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             {
                 return creation;
             }
+            // Keep the decoded intent exact. Refuse an unbound Move before handing a request to the session.
+            if (accepted.Request is MoveRequest && !_source.IsIsolatedMoveTrial)
+            {
+                return FilePasteRequest.InvalidOffer;
+            }
             Retain(current, accepted, new WindowsPasteAdvisory(data, format), cancellationToken);
             return creation;
         }

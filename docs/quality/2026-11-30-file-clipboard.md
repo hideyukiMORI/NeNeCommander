@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 isolated paste advisory section
+Status: Draft #633, Issue #561. The December 20 competing consumers section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1781,3 +1781,93 @@ No shared clipboard, Explorer, user input or actual file transfer was used.
 This is an isolated candidate only. Competing consumers, recreated paths,
 interprocess behavior and actual Explorer acceptance still require proof.
 No host shutdown persistence or shortcut behavior is claimed.
+
+## December 20: competing consumers and recreated paths
+
+**Move activation blocked by a reproduced late-inspection hazard.**
+A consumer holding an old CF_HDROP list can first inspect the named entry
+after another consumer has moved it and a different file exists at that
+path. The gateway then observes the replacement as its initial source.
+Checking that observation again cannot associate it with the old offer.
+The transfer was deliberately stopped at a destination conflict. No loss
+or Explorer behavior is inferred from that observation.
+
+Under ADR-0104, IWindowsClipboardSource now defaults to refusing Move.
+WindowsClipboardPublisher rejects Cut before registering a format or
+submitting data. The port releases an incoming Move without exposing an
+accepted request to the session. It never substitutes Copy. Only isolated
+test transports opt in. The Windows adapter inherits the refusal. No
+change to the ADR-0105 decoder, gateway, F5/F6 or host composition.
+An earlier diagnostic binary such as kit 04 predates this guard.
+
+### Evidence
+
+- WindowsPasteRaceTests acquires the same private offer on two STAs.
+  One gateway pauses on an existing destination before the other moves
+  the file atomically. Recreate the same-length source before notification
+  or during the first SetData. While that callback is blocked, resume
+  KeepBoth using the original continuation. Both runs reject with
+  IdentityChanged, no effects, provider steps or new continuation.
+  File IDs and bytes of the moved original, replacement and existing
+  destination survive. After releasing both leases and closing the winner,
+  the other port can still acquire the newer Copy sentinel.
+- Consumers561 used a private marshaled COM object, two separate consumer
+  STAs, one publisher STA, two gateways and owned NTFS files. Both readers
+  decoded the same Cut before the first move. With the first advisory
+  held, the late gateway saw the replacement ID, distinct from the moved
+  original. Cancelled before any second effect. The publisher observed
+  Performed=0 and PasteSucceeded=2. This schedule overlaps the first
+  callback, without asserting what happens in the gap after it returns.
+- The guarded diagnostic repeated the same scenario with the second
+  transport first using the default, then opting into the isolated trial.
+  Default returned InvalidOffer and refused notification. Opt-in reproduced
+  the replacement observation. All three files retained their expected IDs
+  and contents after each shutdown. The separate D sources, logs and
+  synthetic fixtures remain for open #561. These are in-process COM results.
+  No global clipboard, Explorer, other user's files or external process
+  participated.
+
+### Focused verification
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-race-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsPasteRaceTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests'
+Push-Location $out
+dotnet run --project ./src/Consumers561.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/IsolatedPasteSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteAdvisoryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteRaceTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardMoveAdmissionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./guarded/Consumers561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+The first diagnostic ran before introducing the default refusal. Use the
+guarded version to compare both cases on the changed sources. Corrected
+a redundant cast and extracted the lease checks after an initial CS-013
+finding (42 lines). The initial race cases passed 2/2 and affected fixture
+consumers 79/79. Changing the shared source contract and both admission
+points required rechecking those boundaries. Final Release passed 85/85,
+including four default-policy cases, both race cases, acquisition, retained
+lease, publication, notification and shutdown. Format passed and CS-013
+reported zero findings. No product-wide gate requested for this restricted
+Windows adapter change. Reuse unchanged decoder, gateway and session proof.
+
+Cobertura covered all lines and branches of the interface default and
+publisher. The port had all lines and 98.57% branches with only the
+previously reviewed cancellation filter alternative at line 207 absent.
+The real source was constructed to check its default policy without any
+native clipboard call. No coverage exemption or activation claim.
+
+A general Move solution still needs evidence tying the original object to
+the authorized transfer, including consumers outside this process. Per-lease
+notification, withdrawal of subsequent reads and extra path-existence checks
+do not supply that evidence. Post-exit persistence, external replacement,
+Explorer and host input acceptance remain open.

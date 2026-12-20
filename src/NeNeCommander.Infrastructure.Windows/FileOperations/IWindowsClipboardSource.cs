@@ -3,6 +3,9 @@ namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 /// <summary>The only global OLE boundary. A returned unique COM wrapper belongs to the calling apartment.</summary>
 internal interface IWindowsClipboardSource
 {
+    // A path list cannot bind a later consumer to the original file. Only isolated transports may exercise Move.
+    public bool IsIsolatedMoveTrial => false;
+
     public uint RegisterPreference();
     public int Publish(INativeWindowsFileOffer data);
     public int IsCurrent(INativeWindowsFileOffer data);

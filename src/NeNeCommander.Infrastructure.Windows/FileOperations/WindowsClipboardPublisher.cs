@@ -22,7 +22,8 @@ internal sealed class WindowsClipboardPublisher
     internal FileClipboardPublication Submit(
         ReadOnlySpan<FileSystemPath> sources, OperationKind preference, CancellationToken token, CancellationToken stop)
     {
-        if (stop.IsCancellationRequested || token.IsCancellationRequested)
+        if (stop.IsCancellationRequested || token.IsCancellationRequested ||
+            (preference == OperationKind.Move && !_source.IsIsolatedMoveTrial))
         {
             return FileClipboardPublication.Refused;
         }

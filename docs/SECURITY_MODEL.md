@@ -53,7 +53,14 @@ Claim the exact lease once, keep each borrowed medium alive until return
 and never retry an uncertain call. Stop before the second Move notification
 on cancellation, release, close or failure. Neither an advisory nor its
 result grants deletion authority. WindowsClipboardSource supplies no
-advisory formats. External notifications remain disabled. Live publication,
+advisory formats. External notifications remain disabled.
+WindowsPasteRaceTests covers ADV-004 and ADV-005 across competing gateways.
+A resumed conflict must retain the original identity. A consumer first
+inspecting a recreated path can instead bind the replacement. Under ADR-0104
+deny Move by default on both clipboard publication and acquisition. Only
+isolated test transports opt in. WindowsClipboardMoveAdmissionTests proves
+the default policy, preservation of Copy and refusal without conversion.
+Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,

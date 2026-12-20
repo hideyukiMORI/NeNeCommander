@@ -9,6 +9,7 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 /// <summary>Produces private COM wrappers. Never register a Windows format or inspect the system clipboard.</summary>
 internal sealed class TestClipboardSource : IWindowsClipboardSource
 {
+    public bool IsIsolatedMoveTrial { get; init; } = true;
     internal OwnedFileDropOffer Data { get; set; } = new();
     internal uint Preference { get; init; } = OwnedFileDropOffer.Preference;
     internal int Status { get; init; }

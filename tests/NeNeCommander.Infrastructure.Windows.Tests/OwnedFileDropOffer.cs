@@ -15,6 +15,7 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
     internal const int Unavailable = unchecked((int)0x80040064);
     internal const int Busy = unchecked((int)0x800401D0);
 
+    internal string ItemPath { get; init; } = @"C:\資料\写真.jpg";
     internal int FileStatus { get; init; }
     internal int QueryStatus { get; init; }
     internal int PreferenceStatus { get; init; }
@@ -144,7 +145,7 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
     private STGMEDIUM WriteFiles()
     {
         ArrayBufferWriter<byte> data = new();
-        FileSystemPath item = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"C:\資料\写真.jpg")).Path;
+        FileSystemPath item = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(ItemPath)).Path;
         Assert.IsNull(WindowsFileDrop.Encode([item], data));
         int size = FileSize == 0 ? data.WrittenCount : FileSize;
         STGMEDIUM medium = Allocate(size);
