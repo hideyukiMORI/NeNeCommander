@@ -1,9 +1,8 @@
 # File clipboard investigation — November 30, 2026
 
-Status: investigation/proposed design only; resumed December 8, 2026. No product
-implementation or clipboard mutation has run. Issue #561 follows the basic-operation
-tracker #564. The dated sections preserve their original facts; the December 8
-continuation below owns the current checkpoint. #560 is now integrated on main.
+Status: Draft #633, Issue #561. The December 20 Surface shutdown trial below
+owns the current checkpoint. Earlier sections retain their dated scope.
+Production clipboard activation remains blocked.
 
 ## Scope and current facts
 
@@ -1100,3 +1099,78 @@ Use ExitTiming561.exe for the second kit. COM and dry child-process
 tests passed, including retention of a simulated first acquisition error
 in the timing kit. Normal HERO launch refused (exit 2). No product
 activation or shutdown decision follows from these partial results.
+
+## December 20: Surface shutdown trial
+
+[ADR-0104](../adr/0104-file-clipboard-lifetime.md) requires both availability
+after exit and preservation of newer offers. This Copy-only diagnostic uses
+the draft's WindowsFileDrop codec and OLE STA. It performs no file transfer.
+The production shutdown policy and key bindings remain on hold.
+
+### Without explicit rendering
+
+At 16:39 JST hide ran Surface561-01 on a dedicated Windows build 26300 x64
+Surface. The checklist was confirmed and the in-process COM checks passed
+9/9. The controller observed normal publisher exit. OleGetClipboard succeeded
+at each observation. GetData for CF_HDROP returned DV_E_FORMATETC (80040064)
+each time, before the Preferred DropEffect read. Both availability flags
+were false. The sequence number was 11 before and after each read. A window
+was reported only after the first read. These observations do not rule out
+an earlier replacement or identify the opener.
+
+| Planned ms | Observed start/end ms | Readback |
+| --- | --- | --- |
+| 0 | 0–4 | GetData 15: 80040064 |
+| 250 | 256–256 | GetData 15: 80040064 |
+| 1500 | 1507–1507 | GetData 15: 80040064 |
+
+The three observations came from one run. Earlier reads can influence later
+ones. Keep the separate December 13 acquisition failure. A fixed delay did
+not recover the offer in the observed interval. Under
+`D:/NeNeCommander/outputs/issue-561-surface-20261220`, the screen transcript
+and pasted JSON share stem `ExitTiming561-Surface-20261220-073913-303`
+with suffixes `-screen.md` and `-chat.json`. All three rows match. The pasted
+data has no byte-level binding to the Surface file. ZIP SHA-256
+`584B22D9391BD03156AC6F0F6F9CC7A1450705B83DDC2E8E5DE3B0788DE97C3A`.
+
+### Conditional rendering and replacement
+
+Surface561-02 under `D:/NeNeCommander/outputs/issue-561-surface-close-20261220`
+retains the child publisher, the same 60-byte source and the three sample
+targets. A separate controller can publish a second path. Pipes order the
+actions without racing sleeps. A positive initial and final ownership check
+and matching nonzero sequence numbers allow a single OleFlushClipboard.
+There is no clear, restore or retry. The last check and the call are separate.
+The trial cannot establish atomicity between them.
+
+| Case | Controlled order | Required observation after child exit |
+| --- | --- | --- |
+| BeforeFlush | Controller replaces after close begins, before final guard | Skip rendering. Controller still owns the exact replacement Copy. |
+| AfterFlush | Controller replaces after successful rendering, before publisher exit | Controller still owns the exact replacement Copy. |
+| OwnExit | No replacement | Both formats available and exact original Copy after successful rendering. |
+
+Each sample checks the single decoded path and Copy effect. Wrong ownership,
+unexplained sequence movement or an incomplete run blocks acceptance. A result
+from a live controller does not prove persistence after that controller exits.
+
+HERO commands in the respective output roots, using the pinned SDK and
+the existing #561 build inputs (draft 4e958bd for the second trial):
+
+~~~powershell
+dotnet publish src/ExitTiming561.csproj -c Release -r win-x64 --self-contained true -o Surface561
+& ./Surface561/ExitTiming561.exe --self-test
+'' | ./Surface561/ExitTiming561.exe
+dotnet publish src/Close561.csproj -c Release -r win-x64 --self-contained true -o SurfaceClose561
+& ./SurfaceClose561/Close561.exe --self-test
+'' | ./SurfaceClose561/Close561.exe
+~~~
+
+Both builds and offline tests passed. Normal redirected launches refused
+with exit 2. The second self-test passed COM 9/9, admission 32/32, media
+and refusal checks, three dry child handshakes and negative verdict checks
+including the two earlier error types. No live clipboard use on HERO.
+SurfaceClose561.zip contains 200 entries checked against the staged files
+by length and SHA-256, 44,465,817 bytes compressed, SHA-256
+`56F93D6F02D9398C0B8641EF80E0695F80597D9B72452A869A6E0015334810A9`.
+Offline results do not establish any live case. Retain the per-case JSONL
+and any partial failures from the isolated run before deciding on shutdown.
