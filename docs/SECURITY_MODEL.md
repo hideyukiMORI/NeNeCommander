@@ -35,7 +35,11 @@ after a verified move. PaneOperationSession freezes input before acquisition,
 checks the active listing identity, retains one offer across conflict and
 keeps notification status separate from file effects. FilePasteSessionTests
 exercises these boundaries through the existing gateway with controlled
-offers. A notification cannot authorize deletion or retry. Native callbacks,
+offers. A notification cannot authorize deletion or retry.
+WindowsFileClipboardPortTests covers one admission per STA, cancellable
+acquisition, the exact retained COM reference, stale and duplicate disposal,
+refusal during close, apartment failure and drain after an in-flight call.
+Notifications remain disabled. Live clipboard acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility

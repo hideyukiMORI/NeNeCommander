@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 retained Windows offer reader below
+Status: Draft #633, Issue #561. The December 20 OLE acquisition and lifetime section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1351,3 +1351,90 @@ and releasing the exact offer on its apartment in the actual port. Recheck
 interprocess behavior, Explorer interoperability, lifetime through shutdown,
 replacement, notification and physical input before activation. The December
 20 Surface results above used diagnostic binaries, not this reader.
+
+## December 20: OLE acquisition and lifetime
+
+Draft #633 on db82d39 plus this change. Under ADR-0104 and ADR-0071,
+WindowsFileClipboardPort implements the existing application port. Its single
+STA owns OLE initialization, one admission slot and the exact unique wrapper
+until the owner releases the offer. There is no pending operation queue or
+new transfer command. The two application interfaces and the closed advisory
+result cross the assembly boundary without exposing COM. The session entry
+remains internal. There is no UI composition or product activation.
+
+- Close refuses admission, cancels acquisition and drains through OleUninitialize.
+  The port does not issue cancellation to an already delivered session. The
+  session must cancel or resolve its conflict and dispose that offer before
+  the host awaits the port's final shutdown. Shutdown may wait on a foreign
+  call. Duplicate and stale disposal cannot release a replacement.
+- The worker never holds the admission lock across native work or message
+  dispatch. A failed read releases the wrapper before returning a refusal.
+  An unexpected apartment fault reaches the acquisition or release waiter
+  and shutdown. NotifyAsync always reports Refused without sending SetData.
+- The reader, codec, gateway and conflict policy are unchanged. Reuse the
+  prior 24 reader tests for wire and medium behavior. The two focused suites
+  below separately exercise the port with real local COM wrappers and the
+  existing session with its controlled port. They do not prove a composed UI.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-lifetime-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet restore src/NeNeCommander.Presentation.WinUI/NeNeCommander.Presentation.WinUI.csproj --locked-mode -p:Configuration=Release
+dotnet build src/NeNeCommander.Presentation.WinUI/NeNeCommander.Presentation.WinUI.csproj -c Release --no-restore
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -Mode Product
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port2.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port3.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port4.cobertura.xml"
+$dll=(Resolve-Path 'src/NeNeCommander.Infrastructure.Windows/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Infrastructure.Windows.dll').Path
+dotnet run --project "$out/pump/Pump.csproj" -c Release -- $dll
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Application/Panes/PasteNotification.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardApartment.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Build ownership and unused-return diagnostics were corrected. The first
+CS-002 inspection needed the missing Presentation assembly. Locked restore
+and Release build passed, then 178 abstract records and 161 visible closed
+roots gave zero failures. The 11 FilePasteSessionTests passed. Test compilation
+initially rejected a directly constructed COMException and later detected a
+test lease disposal path. Use the HRESULT translation and awaited disposal.
+The first nine Windows tests all failed on CoWaitForMultipleHandles returning
+0x80004021 here. Keep the failed report as partial. The single replacement
+pump uses [MsgWaitForMultipleObjectsEx](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-msgwaitformultipleobjectsex)
+and rechecks ownership after at most one dispatched message. Nine passed,
+then eleven with a null object and a worker fault. CS-013 inspection rejected
+primary constructor syntax. Use an explicit constructor. Final x64 Release
+12/12 passed including a wait fault after delivery. Format passed. Final
+CS-013 Inspect reported zero findings.
+
+QLT-008 review of port4.cobertura.xml and separate evidence:
+
+- Verified native reference count above baseline while retained and back to
+  baseline on release, late cancellation, read refusal and post-delivery fault.
+  One STA was reused across replacements. Close during blocked GetData did
+  not complete before the test released the call. The unobserved cancellation
+  filter alternative does not turn an unrelated error into a normal refusal.
+  Cancellation checks with the linked token end at handoff. Both phases of
+  unexpected worker failure have explicit waiter assertions.
+- The suite exercised event wakeup. The separate local pump probe posted
+  through a WindowsFormsSynchronizationContext from another thread to the
+  actual WindowsClipboardApartment. The callback ran on its owner STA 4 and
+  the worker drained. It used no shared clipboard. A wake with no queued
+  message simply returns to the ownership check. Native wait failure itself
+  was not forced using an invalid handle. The controlled wait exception
+  tested propagation and release. Retain logs, reports and the probe under
+  $out while the draft remains open.
+- WindowsClipboardSource.RegisterPreference and Acquire remain unexecuted.
+  No global reads or writes, Explorer, live transfer or interprocess proof
+  here. [OleGetClipboard](https://learn.microsoft.com/windows/win32/api/ole2/nf-ole2-olegetclipboard)
+  retains provider resources. Verify consequences across long conflicts and
+  replacement on an isolated Windows desktop before activation.
+
+Acceptance remains blocked. Still required are isolated acquisition and
+Explorer proof, safe publication and replacement across shutdown, advisory
+safety, host close ordering and keyboard/IME acceptance. No release, full
+gate, broad mutation or publication was requested by this focused change.

@@ -6,10 +6,11 @@ using NeNeCommander.Application.FileOperations;
 namespace NeNeCommander.Application.Panes;
 
 /// <summary>Retains one immutable decoded request and the exact object that supplied it across conflicts.</summary>
-internal interface IFilePasteOffer : IAsyncDisposable
+public interface IFilePasteOffer : IAsyncDisposable
 {
+    /// <summary>Gets the frozen request or refusal without consulting the clipboard again.</summary>
     public FileOperationRequestCreation Creation { get; }
 
-    // Report expected refusal or ambiguous delivery separately from gateway success.
+    /// <summary>Report advisory delivery separately from gateway success. Cancellation cannot undo a transfer.</summary>
     public Task<PasteNotification> NotifyAsync(CancellationToken cancellationToken);
 }
