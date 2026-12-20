@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 replacement while reading section
+Status: Draft #633, Issue #561. The December 21 Explorer first read kit 05 section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -2167,3 +2167,69 @@ git diff --cached --check
   stop for Cut. Retain both updated harnesses and owned results under the
   output root while #561 is open. Older linked harnesses target the earlier
   internal transport contract.
+
+## December 21: Explorer first read kit 05
+
+Read561-05 checks one controlled Explorer Copy against the actual acquisition
+path from ba74fef. A successful read must decode exactly the packaged sample,
+the expected destination and Copy, with all three sequence observations
+equal and nonzero. The destination is just a parsed name. No gateway,
+notification, transfer, deletion or publication is invoked in the live
+trial. A user copying the sample replaces the existing clipboard contents.
+
+**Isolated Windows only.** The executable rejects HERO, redirected input
+and output, remote sessions, elevated or non-local users and unsupported
+devices. Check Windows 11 x64, a dedicated local Surface or FAMICOM account
+with no personal data, history and synchronization off and sharing tools
+stopped. Extract the complete archive to local NTFS and launch
+Start-Read561.cmd. Confirm with TEST only after the on-screen checklist.
+After the prompt select only Sample/NeNe561.txt in Explorer and press Ctrl+C
+once. Return to the console and press Enter.
+
+Require a new nonzero sequence after confirmation. Check the
+[clipboard owner](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardowner)
+and the local Explorer executable before the attempt and recheck the same
+window and process at the acquisition checkpoints. These checks can refuse
+a legitimate offer. They cannot prove origin or make the read atomic.
+Only the dedicated environment permits this diagnostic. No global clipboard
+or desktop access was authorized on the development machine.
+
+Read561-05-*.jsonl records the kit, revision, OS build, UTC timestamps,
+baseline, sequence samples, acquisition HRESULT when called, match flag and
+verdict. No path, clipboard payload, account or machine name is recorded.
+A missing or incomplete log is inconclusive. A changed first read can be
+followed by one explicit additional read with 2 and Enter only while the
+last sequence and owner still match. Do not recopy. A second success exits
+5 and leaves the original failure intact. A change is not proof of delayed
+rendering. Do not infer a safe retry interval or relax the production guard.
+
+### Evidence and commands
+
+This is a diagnostic-only checkpoint. Retain sources and offline evidence
+in D:/NeNeCommander/outputs/issue-561-explorer-read-20261221 while #561 is
+open. Read561 links the existing Windows adapter files and the same Release
+Application and Domain dependencies. The private fixture allows constructing
+a Move for the refusal test. The live reader never opts into Move.
+Reuse the December 20 port and shutdown results for unchanged production
+inputs. No new production behavior, user clipboard or Explorer result.
+
+~~~powershell
+dotnet publish ./src/Read561.csproj -c Release -r win-x64 --self-contained true -o ./Read561
+& ./Read561/Read561.exe --self-test
+& './展開テスト 05/Read561.exe' --self-test
+'' | & './展開テスト 05/Start-Read561.cmd'
+'' | & './incomplete/Start-Read561.cmd'
+Get-FileHash -LiteralPath ./Read561-05.zip
+git diff --cached --check
+~~~
+
+- Corrected a private fixture that refused its own Move before the reader
+  could reject it. Final offline checks passed 8/8 private COM and guard
+  cases plus all 128 admission combinations.
+- The archive (44,508,534 bytes) was extracted to a path with spaces
+  and Japanese characters. All 203 entries matched by size and SHA-256.
+  Extracted self-test passed. The redirected launcher refused HERO with
+  exit 2 and produced no live log. The incomplete launcher exited 3.
+- Read561-05.zip SHA-256 B190FA74669090422E6F9B67FAC06435DF6BCD2158C50E8CEE356AEBA72B327B.
+- Live run pending. No post-exit preservation, Explorer interoperability or
+  readiness for shortcut activation follows from these offline results.
