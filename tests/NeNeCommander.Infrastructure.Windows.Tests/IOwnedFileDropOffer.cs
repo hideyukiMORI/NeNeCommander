@@ -25,8 +25,9 @@ public interface IOwnedFileDropOffer
     [PreserveSig]
     public int GetCanonicalFormatEtc(ref FORMATETC formatIn, out FORMATETC formatOut);
 
-    /// <summary>Unsupported write slot. The reader must never call it.</summary>
-    public void SetData(ref FORMATETC format, ref STGMEDIUM medium, int release);
+    /// <summary>Inspect the caller's borrowed medium without taking ownership or translating HRESULTs.</summary>
+    [PreserveSig]
+    public int SetData(System.IntPtr format, System.IntPtr medium, int release);
 
     /// <summary>Supplies a controlled enumeration of readable formats.</summary>
     public IEnumFORMATETC EnumFormatEtc(DATADIR direction);

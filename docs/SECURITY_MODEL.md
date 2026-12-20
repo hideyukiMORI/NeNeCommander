@@ -47,7 +47,13 @@ WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
 wrapper before the final check on the publishing STA. Retire a previous
 identity on a new submission even when the result is uncertain. Never
 fall back to an older offer. A positive ownership observation
-is not authority to flush. Notifications remain disabled. Live publication,
+is not authority to flush.
+WindowsPasteAdvisoryTests extends ADV-005 to a private COM receiver only.
+Claim the exact lease once, keep each borrowed medium alive until return
+and never retry an uncertain call. Stop before the second Move notification
+on cancellation, release, close or failure. Neither an advisory nor its
+result grants deletion authority. WindowsClipboardSource supplies no
+advisory formats. External notifications remain disabled. Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,

@@ -92,7 +92,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             return WindowsFilePasteOffer.Refusal;
         }
         FileOperationRequestCreation creation = await current.Ready.Task.ConfigureAwait(false);
-        return new WindowsFilePasteOffer(creation, () => ReleaseAsync(current));
+        return new WindowsFilePasteOffer(creation, token => NotifyAsync(current, token), () => ReleaseAsync(current));
     }
 
     public async ValueTask DisposeAsync()
@@ -169,6 +169,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         lock (_gate)
         {
             _active = null;
+            _ = current.Notified?.TrySetResult(PasteNotification.Refused);
             current.Released.SetResult();
             _ = current.Ready.TrySetResult(result);
         }
@@ -223,11 +224,11 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
                 return FilePasteRequest.InvalidOffer;
             }
             FileOperationRequestCreation creation = _reader.Read(data, format, current.Destination, cancellationToken);
-            if (creation is FileOperationRequestRejected)
+            if (creation is not FileOperationRequestAccepted accepted)
             {
                 return creation;
             }
-            Retain(current, creation, cancellationToken);
+            Retain(current, accepted, new WindowsPasteAdvisory(data, format), cancellationToken);
             return creation;
         }
         finally
@@ -240,7 +241,8 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         }
     }
 
-    private void Retain(Acquisition current, FileOperationRequestCreation creation, CancellationToken cancellationToken)
+    private void Retain(
+        Acquisition current, FileOperationRequestAccepted creation, WindowsPasteAdvisory advisory, CancellationToken cancellationToken)
     {
         lock (_gate)
         {
@@ -251,7 +253,44 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         while (!current.ReleaseRequested)
         {
             _pump(_wake);
+            DispatchAdvisory(current, creation.Request, advisory, cancellationToken);
         }
+    }
+
+    private Task<PasteNotification> NotifyAsync(Acquisition current, CancellationToken token)
+    {
+        lock (_gate)
+        {
+            if (_closing || current.ReleaseRequested || !ReferenceEquals(current, _active) ||
+                current.Notified is not null || _source is not IIsolatedPasteSource)
+            {
+                return Task.FromResult(PasteNotification.Refused);
+            }
+
+            // Claim once before any callback. Even a cancelled claim cannot be replayed.
+            current.NotificationToken = token;
+            current.Notified = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = _wake.Set();
+            return current.Notified.Task;
+        }
+    }
+
+    private void DispatchAdvisory(
+        Acquisition current, FileOperationRequest request, WindowsPasteAdvisory advisory, CancellationToken lifetime)
+    {
+        TaskCompletionSource<PasteNotification>? pending;
+        lock (_gate)
+        {
+            pending = current.Notified;
+        }
+        if (pending is null || pending.Task.IsCompleted)
+        {
+            return;
+        }
+        // Only the STA dispatches. Release, stop and Escape can interrupt between calls, never free a borrowed medium.
+        PasteNotification result = advisory.Send((IIsolatedPasteSource)_source, request,
+            () => current.ReleaseRequested || lifetime.IsCancellationRequested || current.NotificationToken.IsCancellationRequested);
+        pending.SetResult(result);
     }
 
     private ValueTask ReleaseAsync(Acquisition current)
@@ -315,11 +354,14 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         internal TaskCompletionSource<FileOperationRequestCreation> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource Released { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal volatile bool ReleaseRequested;
+        internal CancellationToken NotificationToken { get; set; }
+        internal TaskCompletionSource<PasteNotification>? Notified { get; set; }
 
         internal override void Fail(AggregateException fault)
         {
             if (!Ready.TrySetException(fault.InnerExceptions))
             {
+                _ = Notified?.TrySetException(fault.InnerExceptions);
                 _ = Released.TrySetException(fault.InnerExceptions);
             }
         }

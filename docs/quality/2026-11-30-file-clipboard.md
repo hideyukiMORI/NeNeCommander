@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 close observation section
+Status: Draft #633, Issue #561. The December 20 isolated paste advisory section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1710,3 +1710,74 @@ git diff --cached --check
 ADR-0104 still requires isolated Windows post-process readback and preservation
 of a newer external offer, actual host drain, Explorer interoperability and
 advisory safety. No persistence strategy was enabled.
+
+## December 20: isolated paste advisory
+
+The existing PaneOperationSession completion check remains the only caller
+after a verified transfer. In WindowsFileClipboardPort the retained lease
+can now claim one advisory, including a claim cancelled before dispatch.
+Only an IIsolatedPasteSource supplies the candidate format IDs. The actual
+WindowsClipboardSource does not implement that contract and cannot send
+this advisory. No system format registration or UI activation was added.
+
+The owning STA uses the exact acquired object and decoded request after
+its message pump wakes. No gate spans SetData. Never reacquire, dispatch
+a file operation or retry. Validate registered IDs against the preference
+format and each other before the Move sequence. Copy sends Performed=1.
+Move sends Performed=0, then PasteSucceeded=2 only after S_OK and another
+cancellation check. Never send Performed=2. Each DWORD is in an independent
+movable HGLOBAL borrowed with fRelease=FALSE, released by the caller even
+on failure. A pre-call refusal differs from a nonzero result or incomplete
+sequence, which remains uncertain. This cannot change verified file effects.
+
+Focused ADR-0061 scope includes the Windows lease and shared port, lifecycle
+and publication, and the reader because its private COM fixture now exposes
+the SetData slot with raw pointers and preserved HRESULTs. Reuse the earlier
+application completion, conflict, refresh and gateway tests for unchanged
+inputs. No new dependency, native import or global data path. Keep the
+ADR-0104 trust-boundary review and isolated acceptance open before activation.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-advisory-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/advisory.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IIsolatedPasteSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsPasteAdvisory.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteAdvisoryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Advisory561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Corrected IDE0046 in the sequence and IDE0055, IDE0017 and CA2000 in
+  the fixtures. Release test build passed 79/79 including 19 new cases.
+  Formatting passed and CS-013 reported zero findings.
+- The private tests cover byte values and format order, replacement,
+  reentrant duplicate claims, stale leases, allocation failure, invalid
+  identifiers, unexpected request type, failed or positive nonzero HRESULTs,
+  pump failure and interruption by Escape, release or close while the
+  medium is borrowed. The receiver reads the medium after interruption.
+  Reference counts return to baseline and the waiting tasks settle.
+- Cobertura: WindowsFilePasteOffer had all lines and branches. The port
+  retained its previously reviewed acquisition cancellation filter gap
+  (line 207), with all lines covered. WindowsPasteAdvisory had all branches
+  and 95.24% lines. The defensive COMException handler at lines 95 and 97
+  was not entered. The PreserveSig slot returns receiver failures directly
+  as HRESULTs, including E_FAIL across apartments. Those failure paths
+  exercised uncertainty and release. A managed COM interop exception at
+  the call boundary remains unobserved. No exception injection through
+  unrelated cancellation code and no exemption.
+- The D-only Advisory561 diagnostic linked the changed adapter sources,
+  excluding WindowsClipboardSource. A private COM stream connected two
+  real pumping STA ports. Copy, Move, rejection of the first Move call
+  and rejection of the second passed 4/4. All callbacks ran on the
+  publisher's thread, distinct from the reader. A nested file-list read
+  left the borrowed bytes intact. The successful sequences were 1 and
+  0 then 2. E_FAIL on call one stopped at 0. E_FAIL on call two stopped
+  after 0 then 2. Both were uncertain. All duplicate claims were refused.
+  Retain that source and evidence in the same D directory for open #561.
+
+No shared clipboard, Explorer, user input or actual file transfer was used.
+This is an isolated candidate only. Competing consumers, recreated paths,
+interprocess behavior and actual Explorer acceptance still require proof.
+No host shutdown persistence or shortcut behavior is claimed.

@@ -26,6 +26,7 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
     internal int PreferenceSize { get; init; } = 16;
     internal int Effect { get; init; } = 2;
     internal STGMEDIUM? Loan { get; init; }
+    internal Func<IntPtr, IntPtr, int, int>? Receive { get; init; }
     internal Action? AfterFiles { get; init; }
     internal Action? AfterPreference { get; init; }
     internal Action? AfterQuery { get; init; }
@@ -111,9 +112,9 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
         throw new AssertFailedException();
     }
 
-    public void SetData(ref FORMATETC format, ref STGMEDIUM medium, int release)
+    public int SetData(IntPtr format, IntPtr medium, int release)
     {
-        throw new AssertFailedException();
+        return Receive?.Invoke(format, medium, release) ?? throw new AssertFailedException();
     }
 
     public int Skip(int count)
