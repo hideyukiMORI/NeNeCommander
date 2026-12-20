@@ -1172,5 +1172,44 @@ including the two earlier error types. No live clipboard use on HERO.
 SurfaceClose561.zip contains 200 entries checked against the staged files
 by length and SHA-256, 44,465,817 bytes compressed, SHA-256
 `56F93D6F02D9398C0B8641EF80E0695F80597D9B72452A869A6E0015334810A9`.
-Offline results do not establish any live case. Retain the per-case JSONL
-and any partial failures from the isolated run before deciding on shutdown.
+
+### Surface561-02 live result, 17:06 JST
+
+hide ran `Close561.exe` with `TEST` on Windows build 26300 x64. The local
+isolation checklist was confirmed and COM passed 9/9. The controller
+recorded three normal child exits and **2/3 cases passed**. Each row is a
+single ordered run. Times are milliseconds after observing the child exit.
+
+| Case | Close and ownership | Readback at actual start times |
+| --- | --- | --- |
+| BeforeFlush | Sequence 39 to 44. Final owner check S_FALSE. Rendering skipped. | Exact replacement Copy at 1, 254 and 1502 ms. |
+| AfterFlush | Render succeeded, sequence 49 to 51. Replacement at 56. | Exact replacement Copy at 0, 259 and 1509 ms. |
+| OwnExit | Render succeeded, sequence 61 to 63. | GetData 49318 failed with 800401D0 at 0–3 ms. Exact original Copy at 256 and 1502 ms. **Failed.** |
+
+The controller retained the replacement in all six relevant observations.
+Both formats were advertised in all nine observations. Each read ended
+with the same sequence number it started with. In OwnExit the first call
+to OleGetClipboard and the CF_HDROP read succeeded. The next request for
+Preferred DropEffect failed with CLIPBRD_E_CANT_OPEN. The registered
+format number is specific to this run. This is separate from the December
+13 acquisition failure and the missing formats in Surface561-01. No
+window was reported at the sample boundaries. The cause remains unknown.
+
+Both later reads succeeded without republishing. They do not erase the
+first failure or establish a safe wait duration. Do not guess Copy or
+dispatch a transfer when a present preference cannot be read. Keep the
+last-check-to-render race and immediate availability unresolved under
+ADR-0104. No repeated live run, automatic retry, product activation or
+integration follows from this trial.
+
+HERO retained `Close561-20261220-080610-299.jsonl` in the Surface561-02
+output root. The received download and saved copy both measured 2,524
+bytes with SHA-256
+`0FE394DD7DAF7490C1D2645F358E134A3703B5BA6354BAF3B1230BBBC4046C21`.
+No separate digest was collected at the Surface. HERO used
+`Get-FileHash -LiteralPath $source` and `Get-FileHash -LiteralPath $dest`,
+then `Get-Content -LiteralPath $dest | ForEach-Object { ConvertFrom-Json -InputObject $_ }`.
+The five records matched the expected kit, case order and summary.
+Independent checks of the guards, HRESULTs, replacement ownership, three
+timestamps per case, sequence numbers, format flags and readbacks yielded
+3/3, 3/3 and 2/3 exact reads respectively.
