@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.FileOperations;
@@ -13,6 +14,33 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
     private readonly TaskCompletionSource _called = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _disposing = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private readonly TaskCompletionSource<FileClipboardPublication> _publication = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    internal int Publications { get; private set; }
+    internal IReadOnlyList<FileSystemPath> Sources { get; private set; } = [];
+    internal OperationKind? Preference { get; private set; }
+    internal CancellationToken PublicationToken { get; private set; }
+
+    public Task<FileClipboardPublication> PublishAsync(
+        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken)
+    {
+        Publications++;
+        Sources = sources;
+        Preference = preference;
+        PublicationToken = cancellationToken;
+        return _publication.Task;
+    }
+
+    internal void CompletePublication(FileClipboardPublication result)
+    {
+        _publication.SetResult(result);
+    }
+
+    internal void CancelPublication()
+    {
+        _publication.SetCanceled();
+    }
 
     internal int Acquisitions { get; private set; }
     internal int Notifications { get; private set; }

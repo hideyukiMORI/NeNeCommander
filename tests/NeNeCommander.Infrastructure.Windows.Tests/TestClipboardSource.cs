@@ -17,8 +17,39 @@ internal sealed class TestClipboardSource : IWindowsClipboardSource
     internal int Calls { get; private set; }
     internal Thread? Apartment { get; private set; }
 
+    internal Action? DuringRegistration { get; init; }
+    internal Action<INativeWindowsFileOffer>? DuringPublication { get; init; }
+    internal Action? DuringCheck { get; init; }
+    internal int PublicationStatus { get; init; }
+    internal int OwnerStatus { get; init; }
+    internal int Publications { get; private set; }
+    internal int Checks { get; private set; }
+    internal INativeWindowsFileOffer? Published { get; private set; }
+    internal INativeWindowsFileOffer? Checked { get; private set; }
+    internal Thread? PublicationApartment { get; private set; }
+    internal Thread? CheckApartment { get; private set; }
+
+    public int Publish(INativeWindowsFileOffer data)
+    {
+        Publications++;
+        Published = data;
+        PublicationApartment = Thread.CurrentThread;
+        DuringPublication?.Invoke(data);
+        return PublicationStatus;
+    }
+
+    public int IsCurrent(INativeWindowsFileOffer data)
+    {
+        Checks++;
+        Checked = data;
+        CheckApartment = Thread.CurrentThread;
+        DuringCheck?.Invoke();
+        return OwnerStatus;
+    }
+
     public uint RegisterPreference()
     {
+        DuringRegistration?.Invoke();
         return Preference;
     }
 

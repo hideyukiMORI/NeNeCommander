@@ -39,7 +39,13 @@ offers. A notification cannot authorize deletion or retry.
 WindowsFileClipboardPortTests covers one admission per STA, cancellable
 acquisition, the exact retained COM reference, stale and duplicate disposal,
 refusal during close, apartment failure and drain after an in-flight call.
-Notifications remain disabled. Live clipboard acquisition, native callbacks,
+FileClipboardPublicationTests and WindowsClipboardPublicationTests extend
+ADV-005 and ADV-016 to the same admission slot for Copy and Cut. Freeze the
+complete list before calling OLE. After submission, cancellation, replacement
+or a failed ownership check never permits replay, clearing or restoration.
+Drain the call before apartment shutdown. A positive ownership observation
+is not authority to flush. Notifications remain disabled. Live publication,
+acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility

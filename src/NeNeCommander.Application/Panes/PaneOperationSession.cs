@@ -102,6 +102,36 @@ internal sealed class PaneOperationSession
         return Current;
     }
 
+    internal async Task<FileClipboardPublication> PublishAsync(
+        IFileClipboardPort port, OperationKind preference, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(port);
+        DualPaneSnapshot snapshot = Current;
+        if (cancellationToken.IsCancellationRequested ||
+            FileClipboardOffer.Capture(snapshot, preference) is not FileClipboardOffer offer)
+        {
+            return FileClipboardPublication.Refused;
+        }
+
+        using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _cancelRunningOperation = owned.Cancel;
+        _publish(OperationActivity.ClipboardPending);
+        try
+        {
+            return await port.PublishAsync(offer.Sources, offer.Preference, owned.Token);
+        }
+        catch (OperationCanceledException) when (owned.IsCancellationRequested)
+        {
+            // Once the port has started, cancellation alone does not establish non-delivery.
+            return FileClipboardPublication.Uncertain;
+        }
+        finally
+        {
+            _cancelRunningOperation = CancelNothingAction;
+            _publish(snapshot.Operation);
+        }
+    }
+
     internal Task<DualPaneSnapshot> PasteAsync(
         IFileClipboardPort port, IDualPaneProgressObserver observer, CancellationToken cancellationToken)
     {

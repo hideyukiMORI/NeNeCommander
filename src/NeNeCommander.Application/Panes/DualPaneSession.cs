@@ -303,6 +303,12 @@ public sealed class DualPaneSession
         return _operations.StartAsync(OperationKind.Delete, confirmed, observer, cancellationToken);
     }
 
+    internal Task<FileClipboardPublication> PublishAsync(
+        IFileClipboardPort port, OperationKind preference, CancellationToken cancellationToken)
+    {
+        return _operations.PublishAsync(port, preference, cancellationToken);
+    }
+
     internal Task<DualPaneSnapshot> PasteAsync(
         IFileClipboardPort port, IDualPaneProgressObserver observer, CancellationToken cancellationToken)
     {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 using System.Threading;
@@ -9,7 +10,7 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
-/// <summary>One OLE apartment and one admitted paste. Never queue a competing clipboard operation.</summary>
+/// <summary>One OLE apartment and one admitted clipboard operation. Never queue a competing clipboard operation.</summary>
 internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposable
 {
     private readonly Lock _gate = new();
@@ -19,7 +20,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     private readonly WindowsFileDropReader _reader = new(new WindowsFileDropMedium());
     private readonly Action<AutoResetEvent> _pump;
     private readonly Task _lifetime;
-    private Acquisition? _active;
+    private Attempt? _active;
     private bool _closing;
 
     internal WindowsFileClipboardPort(IWindowsClipboardSource source)
@@ -36,23 +37,53 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         _lifetime = ObserveAsync(WindowsClipboardApartment.StartAsync(Run));
     }
 
+    public Task<FileClipboardPublication> PublishAsync(
+        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        ArgumentNullException.ThrowIfNull(preference);
+        int count = sources.Count;
+        if (count is < 1 or > FilePasteRequest.MaximumItems || cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromResult(FileClipboardPublication.Refused);
+        }
+
+        // No caller-controlled list access under the admission lock or on the OLE apartment.
+        FileSystemPath[] snapshot = new FileSystemPath[count];
+        for (int index = 0; index < count; index++)
+        {
+            snapshot[index] = sources[index];
+        }
+        Publication current = new(snapshot, preference, cancellationToken);
+        return Admit(current) ? current.Ready.Task : Task.FromResult(FileClipboardPublication.Refused);
+    }
+
     public Task<IFilePasteOffer> AcquireAsync(FileSystemPath destination, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(destination);
+        return DeliverAsync(new Acquisition(destination, cancellationToken));
+    }
+
+    private bool Admit(Attempt current)
+    {
         lock (_gate)
         {
-            if (_closing || _active is not null || cancellationToken.IsCancellationRequested)
+            if (_closing || _active is not null || current.Token.IsCancellationRequested)
             {
-                return Task.FromResult(WindowsFilePasteOffer.Refusal);
+                return false;
             }
-            _active = new Acquisition(destination, cancellationToken);
+            _active = current;
             _ = _wake.Set();
-            return DeliverAsync(_active);
+            return true;
         }
     }
 
     private async Task<IFilePasteOffer> DeliverAsync(Acquisition current)
     {
+        if (!Admit(current))
+        {
+            return WindowsFilePasteOffer.Refusal;
+        }
         FileOperationRequestCreation creation = await current.Ready.Task.ConfigureAwait(false);
         return new WindowsFilePasteOffer(creation, () => ReleaseAsync(current));
     }
@@ -64,7 +95,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             if (!_closing)
             {
                 _closing = true;
-                // Only the reader observes this private token. A delivered offer still belongs to the session.
+                // Only the STA observes this private token. A delivered offer still belongs to the session.
                 _stop.Cancel();
                 _ = _wake.Set();
             }
@@ -107,17 +138,34 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     {
         while (Next() is { } current)
         {
-            FileOperationRequestCreation result = AcquireOnApartment(current);
-            lock (_gate)
+            if (current is Publication publication)
             {
-                _active = null;
-                current.Released.SetResult();
-                _ = current.Ready.TrySetResult(result);
+                FileClipboardPublication result = publication.Submit(_source, _stop.Token);
+                lock (_gate)
+                {
+                    _active = null;
+                    publication.Ready.SetResult(result);
+                }
+            }
+            else
+            {
+                CompleteAcquisition((Acquisition)current);
             }
         }
     }
 
-    private Acquisition? Next()
+    private void CompleteAcquisition(Acquisition current)
+    {
+        FileOperationRequestCreation result = AcquireOnApartment(current);
+        lock (_gate)
+        {
+            _active = null;
+            current.Released.SetResult();
+            _ = current.Ready.TrySetResult(result);
+        }
+    }
+
+    private Attempt? Next()
     {
         while (true)
         {
@@ -210,21 +258,98 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         }
     }
 
-    private sealed class Acquisition
+    private abstract class Attempt
     {
-        internal Acquisition(FileSystemPath destination, CancellationToken token)
+        private protected Attempt(CancellationToken token)
         {
-            Destination = destination;
             Token = token;
         }
 
-        internal FileSystemPath Destination { get; }
         internal CancellationToken Token { get; }
+        internal abstract void Fail(AggregateException fault);
+    }
+
+    private sealed class Publication : Attempt
+    {
+        private readonly FileSystemPath[] _sources;
+        private readonly OperationKind _preference;
+
+        internal Publication(FileSystemPath[] sources, OperationKind preference, CancellationToken token)
+            : base(token)
+        {
+            _sources = sources;
+            _preference = preference;
+        }
+
+        internal TaskCompletionSource<FileClipboardPublication> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal override void Fail(AggregateException fault)
+        {
+            _ = Ready.TrySetException(fault.InnerExceptions);
+        }
+
+        internal FileClipboardPublication Submit(IWindowsClipboardSource source, CancellationToken stop)
+        {
+            if (stop.IsCancellationRequested || Token.IsCancellationRequested)
+            {
+                return FileClipboardPublication.Refused;
+            }
+
+            uint format;
+            try
+            {
+                format = source.RegisterPreference();
+            }
+            catch (COMException)
+            {
+                return FileClipboardPublication.Refused;
+            }
+            FileOperationRequestFailureKind? failure = WindowsClipboardData.Create(
+                _sources, _preference, format, out WindowsClipboardData? data);
+            return failure is null && data is not null && !stop.IsCancellationRequested && !Token.IsCancellationRequested
+                ? SubmitOnce(source, data)
+                : FileClipboardPublication.Refused;
+        }
+
+        // OleSetClipboard owns a reference for delayed rendering. Never infer non-delivery from a
+        // late error, retry the write, or compensate by clearing or restoring a global clipboard.
+        private static FileClipboardPublication SubmitOnce(IWindowsClipboardSource source, WindowsClipboardData data)
+        {
+            try
+            {
+                if (source.Publish(data) != 0)
+                {
+                    return FileClipboardPublication.Uncertain;
+                }
+                int ownership = source.IsCurrent(data);
+                return ownership switch
+                {
+                    0 => FileClipboardPublication.Published,
+                    1 => FileClipboardPublication.Replaced,
+                    _ => FileClipboardPublication.Uncertain,
+                };
+            }
+            catch (COMException)
+            {
+                return FileClipboardPublication.Uncertain;
+            }
+        }
+    }
+
+    private sealed class Acquisition : Attempt
+    {
+        internal Acquisition(FileSystemPath destination, CancellationToken token)
+            : base(token)
+        {
+            Destination = destination;
+        }
+
+        internal FileSystemPath Destination { get; }
         internal TaskCompletionSource<FileOperationRequestCreation> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource Released { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal volatile bool ReleaseRequested;
 
-        internal void Fail(AggregateException fault)
+        internal override void Fail(AggregateException fault)
         {
             if (!Ready.TrySetException(fault.InnerExceptions))
             {

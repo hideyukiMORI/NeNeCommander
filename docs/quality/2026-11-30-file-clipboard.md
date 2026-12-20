@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 immutable outbound IDataObject section
+Status: Draft #633, Issue #561. The December 20 publication section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1514,3 +1514,84 @@ Explorer transfer, external Cut completion, shutdown flush or shortcut was
 exercised or enabled. Next connect the captured offer to publication on the
 same retained STA. Still require isolated replacement and exit proof before
 activation. The private probe makes no claim about the live Shell consumer.
+
+## December 20: publication on the retained STA
+
+Draft #633 on 1c0b7fe plus this change. DualPaneSession.PublishAsync is an
+internal entry. PaneOperationSession captures selected paths or focus once
+with FileClipboardOffer.Capture, installs cancellation and publishes the
+existing pending activity before the first await. The session restores the
+prior activity on return. No request enters FileOperationGateway. The port
+receives the ordered list and Copy or Move, never a pane or a delete command.
+
+WindowsFileClipboardPort takes a bounded snapshot and shares one admission
+slot, wake event and pumping STA with paste. It rejects competitors instead
+of queuing them. Registration, encoding, one publication and a check of the
+same IDataObject run off the UI thread and outside the admission lock.
+Close stops admission, cancels work before submission and drains an in-flight
+call. Escape or close cannot undo a submitted write. A registered object
+owns its captured bytes independently of the initiating pane.
+
+| Publication observation | FileClipboardPublication |
+| --- | --- |
+| No submission, including invalid input or observed early cancellation | Refused |
+| Set succeeded and the ownership check returned S_OK | Published at the check only |
+| Set succeeded and the ownership check returned S_FALSE | Replaced |
+| Failed or indeterminate write, indeterminate check or cancelled port without an outcome | Uncertain |
+
+[OleSetClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-olesetclipboard)
+retains the object's COM reference for delayed rendering.
+[OleIsCurrentClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleiscurrentclipboard)
+observes ownership at one instant. Never retry, clear, restore an older
+clipboard, infer file effects or flush on the strength of that observation.
+No retained Cut indication or advisory is enabled. The dormant adapter has
+no exit persistence policy yet. A live publication may become unavailable
+when OLE shuts down. Do not enable it until ADR-0104's exit conditions pass.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-publish-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -Mode Product
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardOfferTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/win.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/winfinal.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/FileClipboardPublication.cs src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Application.Tests/FileClipboardPublicationTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Corrected the initial missing System import, ownership diagnostic on paste
+handoff and conditional style findings. Build succeeded with zero warnings.
+The public result has four closed alternatives. CS-002 checked 179 abstract
+records and 162 visible closed roots with zero failures. Application passed
+21/21. Windows passed 24/24 then 26/26 with the two pre-worker cancellation
+cases. Final total 47 with no skips. Format passed. CS-013 Inspect reported
+zero findings. Reuse the unchanged 1c0b7fe medium and Shell parser evidence.
+No broad regression or release gate is claimed.
+
+QLT-008 review of app.cobertura.xml and winfinal.cobertura.xml:
+
+- FileClipboardPublicationTests proves selected paths, focus fallback,
+  frozen input, Escape, no file effects and preservation of a late result.
+  All measured lines and branches in PaneOperationSession.PublishAsync ran.
+  The four unused RestrictDerivation methods are compiler barriers under
+  ADR-0073 and have no runtime callers.
+- WindowsClipboardPublicationTests proves the same STA as paste, reentrant
+  rendering of the original names after changing the caller's array, exact
+  object identity, admission in both directions, pre-submission denial,
+  ambiguous errors, fault propagation and replacement while closing. Both
+  first-provider guards ran. The nested Publication class had no measured
+  gaps. The remaining alternative in the acquisition cancellation filter
+  belongs to paste, covered by the earlier review.
+- The two suites use independent controlled ports. The global OLE calls
+  in WindowsClipboardSource are intentionally unexecuted on the shared
+  desktop. This does not prove global registration, interprocess ownership,
+  actual Explorer transfers, post-exit availability or host close ordering.
+  Retain reports and logs under $out for the open draft.
+
+Activation is still blocked. The next proof needs the new registration
+path on an isolated Windows desktop, including immediate replacement,
+close during publication and exact bytes after exit. Keep product shortcuts,
+composition and external completion notifications disabled.
