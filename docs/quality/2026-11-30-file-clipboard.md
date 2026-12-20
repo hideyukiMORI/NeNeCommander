@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 publication section
+Status: Draft #633, Issue #561. The December 20 registration kit 04 section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1595,3 +1595,56 @@ Activation is still blocked. The next proof needs the new registration
 path on an isolated Windows desktop, including immediate replacement,
 close during publication and exact bytes after exit. Keep product shortcuts,
 composition and external completion notifications disabled.
+
+## December 20: registration kit 04
+
+Register561-04 targets the dormant publication path from 812908f. No
+production inputs changed. The standalone x64 diagnostic compiles the
+eleven clipboard sources from Infrastructure.Windows directly and references
+the existing Release Application and Domain binaries. Its controlled
+IWindowsClipboardSource uses CoMarshalInterThreadInterfaceInStream and
+CoGetInterfaceAndReleaseStream between separate pumping port apartments.
+No shared clipboard is accessed by the self-test.
+
+In D:/NeNeCommander/outputs/issue-561-registration-20261220 with the pinned
+SDK and local packs, the initial self-test passed Copy and Cut. The final
+version adds delayed readback from a second publisher after disposing the
+first publisher's apartment. Both names in each batch, order, destination
+and exact operation were checked. No file request was executed.
+
+~~~powershell
+dotnet publish src/Register561.csproj -c Release -r win-x64 --self-contained true -o kit
+& ./kit/Register561.exe --self-test
+dotnet publish src/Register561.csproj -c Release -r win-x64 --self-contained true -o Register561-04
+& ./Register561-04/Register561.exe --self-test
+'' | & ./Register561-04/Register561.exe
+& './extracted check/Register561-04/Register561.exe' --self-test
+'' | & './extracted check/Register561-04/Start-Register561.cmd'
+Get-FileHash -Algorithm SHA256 ./Register561-04.zip
+git diff --cached --check
+~~~
+
+Final self-test passed 3/3 and the admission truth table passed 128/128.
+Only the final package is intended for isolated use. Register561-04.zip
+contains the full runtime, launcher and instructions, excluding PDBs.
+All 199 entries matched by count and individual SHA-256 after extraction.
+The archive is 44385232 bytes, SHA-256
+3385CF4803C151A5CA73B430206D62ACACDB232029C614793244870B439DE5B6.
+The extracted copy repeated the passes. Both redirected normal launch
+checks stopped before global access (exit 2). The launcher kept the
+result visible and no live JSONL was produced. Retain the kit and source
+in the same D output directory for the unfinished work.
+
+The live branch remains unexecuted. It requires an isolated local Windows
+11 x64 test console, ordinary local privileges, no enabled history or sync
+detected and explicit TEST confirmation. It rejects HERO. It can replace
+clipboard contents up to three times without restoration. Only synthetic
+paths are used. The planned observations are Copy, Cut, and a replacement
+Copy before and after stopping the old apartment. Later global reads and
+replacements require the process to own the clipboard. An ownership check
+is not atomic. The safety boundary still requires an isolated machine.
+
+No live OLE success, cross-process Explorer transfer, simultaneous external
+replacement or post-process persistence follows from this diagnostic.
+The latter still requires separate proof under ADR-0104. Do not activate
+shortcuts, advisory delivery or exit flushing based on this test.
