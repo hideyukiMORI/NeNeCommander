@@ -218,10 +218,18 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     private FileOperationRequestCreation ReadAndRetain(
         Acquisition current, ushort format, WindowsClipboardPublisher publisher, CancellationToken cancellationToken)
     {
+        // A retained OLE wrapper may consult a changing clipboard for separate formats.
+        // A stable sample cannot prove identity. Reject a changed or unavailable sample without retry.
+        uint sequence = _source.ReadSequence();
+        if (sequence == 0)
+        {
+            return FilePasteRequest.InvalidOffer;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
         int status = _source.Acquire(out INativeWindowsFileOffer? data);
         try
         {
-            if (status != 0 || data is null)
+            if (status != 0 || data is null || sequence != _source.ReadSequence())
             {
                 return FilePasteRequest.InvalidOffer;
             }
@@ -236,6 +244,10 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
                 return FilePasteRequest.InvalidOffer;
             }
             current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data) : null;
+            if (sequence != _source.ReadSequence())
+            {
+                return FilePasteRequest.InvalidOffer;
+            }
             Retain(current, accepted, new WindowsPasteAdvisory(data, format), cancellationToken);
             return creation;
         }

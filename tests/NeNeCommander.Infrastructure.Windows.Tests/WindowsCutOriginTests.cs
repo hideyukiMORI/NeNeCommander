@@ -20,6 +20,7 @@ public sealed class WindowsCutOriginTests
     [DataRow("original")]
     [DataRow("earlier")]
     [DataRow("replaced")]
+    [DataRow("changed")]
     [DataRow("uncertain")]
     [DataRow("exception")]
     [TestCategory("Adversarial")]
@@ -38,13 +39,25 @@ public sealed class WindowsCutOriginTests
             await port.PublishAsync(items, OperationKind.Move, CancellationToken.None, latest));
         source.Supplied = scenario == "earlier" ? earlier : source.Current;
         source.Scenario = scenario;
+        if (scenario == "changed")
+        {
+            source.DuringCheck = () => source.Sequence++;
+        }
         await using (IFilePasteOffer offer = await port.AcquireAsync(target, CancellationToken.None))
         {
-            FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(offer.Creation);
-            _ = Assert.IsInstanceOfType<MoveRequest>(accepted.Request);
+            if (scenario == "changed")
+            {
+                Assert.AreSame(FilePasteRequest.InvalidOffer, offer.Creation);
+            }
+            else
+            {
+                FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(offer.Creation);
+                _ = Assert.IsInstanceOfType<MoveRequest>(accepted.Request);
+            }
             Assert.AreSame(scenario == "original" ? latest : null, offer.CutOrigin);
         }
         Assert.AreEqual(scenario == "earlier" ? 2 : 3, source.Checks);
+        source.DuringCheck = null;
         source.Scenario = "original";
         source.Supplied = source.Current;
         await using IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None);
@@ -120,6 +133,13 @@ public sealed class WindowsCutOriginTests
         internal INativeWindowsFileOffer? Supplied { get; set; }
         internal Action? DuringCheck { get; set; }
         internal int Checks { get; private set; }
+
+        internal uint Sequence { get; set; } = 1;
+
+        public uint ReadSequence()
+        {
+            return Sequence;
+        }
 
         public uint RegisterPreference()
         {

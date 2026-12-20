@@ -48,6 +48,12 @@ wrapper before the final check on the publishing STA. Retire a previous
 identity on a new submission even when the result is uncertain. Never
 fall back to an older offer. A positive ownership observation
 is not authority to flush.
+WindowsClipboardSequenceTests and WindowsCutOriginTests cover ADV-005
+during acquisition. On the clipboard STA require a nonzero sequence before
+acquisition and the same sample immediately after acquisition and after
+decoding and any local Cut check. Discard the entire request on uncertainty
+or change, release the wrapper and never retry automatically. Equality
+proves neither origin nor ownership and cannot authorize a flush or Move.
 WindowsPasteAdvisoryTests extends ADV-005 to a private COM receiver only.
 Claim the exact lease once, keep each borrowed medium alive until return
 and never retry an uncertain call. Stop before the second Move notification

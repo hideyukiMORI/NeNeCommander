@@ -18,6 +18,13 @@ internal sealed class TestClipboardSource : IWindowsClipboardSource
     internal int Calls { get; private set; }
     internal Thread? Apartment { get; private set; }
 
+    internal Func<uint> Sequence { get; init; } = static () => 1;
+
+    public uint ReadSequence()
+    {
+        return Sequence();
+    }
+
     internal Action? DuringRegistration { get; init; }
     internal Action<INativeWindowsFileOffer>? DuringPublication { get; init; }
     internal Action? DuringCheck { get; set; }

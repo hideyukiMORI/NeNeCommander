@@ -19,6 +19,11 @@ internal sealed class IsolatedPasteSource : IIsolatedPasteSource
     public uint PerformedFormat { get; init; } = Performed;
     public uint SucceededFormat { get; init; } = Succeeded;
 
+    public uint ReadSequence()
+    {
+        return Inner.ReadSequence();
+    }
+
     public uint RegisterPreference()
     {
         return Inner.RegisterPreference();

@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 suspended paste at close section
+Status: Draft #633, Issue #561. The December 20 replacement while reading section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -2098,3 +2098,72 @@ git diff --cached --check
   for both files. Retain the diagnostic, owned files and results in the
   output directory above while #561 remains open. This did not launch a GUI
   or read or write the system clipboard.
+
+## December 20: replacement while reading
+
+A file list and its Preferred DropEffect come from separate calls on the
+same wrapper. They cannot be combined if the backing clipboard has visibly
+changed. WindowsFileClipboardPort now samples the source before acquiring
+the object, before reading it and immediately before handing off an accepted
+request, including after local Cut resolution. Reject zero or a change.
+Release acquired COM references on the owning apartment, issue no advisory
+and do not reacquire. A subsequent user action can acquire a fresh offer.
+After handoff, conflicts and release still use only the retained offer.
+
+The only new system call is
+[GetClipboardSequenceNumber](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber)
+in WindowsClipboardSource. The number is local to the window station and
+delayed rendering can change it. A valid delayed offer may therefore be
+refused on first use. No automatic retry or guess of Copy is allowed.
+Equal samples cannot authenticate an exporter or exclude a wrap, a
+misbehaving source or a later replacement. They grant no authority to
+flush. The observed Surface busy read remains a separate refusal case.
+
+### Evidence and commands
+
+ADR-0061 focused scope covers the internal source contract, acquisition,
+both read formats, local Cut resolution, advisory ownership and STA close.
+Only a read-only DWORD observation was added at the existing inactive
+boundary. No new access to bytes, data format, native memory ownership,
+file operation or external publication was enabled. Reuse the prior session
+and gateway evidence. No full or deep-review result is claimed here.
+Keep the native boundary review and isolated Explorer acceptance pending.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-copy-retention-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardSequenceTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IsolatedPasteSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardSequenceTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Sequence.csproj -c Release
+dotnet run --project ./close/Shutdown.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Release build passed with zero warnings. Focused Windows tests passed
+  80/80. Formatting passed and CS-013 reported zero findings. Windows
+  clipboard port line coverage was complete. Only the existing acquisition
+  cancellation exception filter at line 208 has a branch gap. The real
+  WindowsClipboardSource was deliberately not exercised on a shared machine.
+- WindowsClipboardSequenceTests injects replacement during acquisition,
+  file list delivery, preference query, preference read and enumeration
+  for missing preference. It checks zero at each sample, cancellation,
+  balanced references, no automatic replay and a separate fresh request.
+  WindowsCutOriginTests also replaces during the final owner check.
+- In the D-only diagnostic, removed unused fixture links after CA1812.
+  A real marshaled COM wrapper on a second STA served the original Move
+  list followed by a different offer's Copy effect. The port rejected
+  the mixed pair. A new request returned only the second path as Copy.
+  Both apartments drained. The change number was scripted in this trial.
+- With a stable private sequence, repeated the previous NTFS conflict
+  diagnostic against the changed port. Copy and Cut cancelled cleanly
+  with both file IDs and contents preserved, including a pending apartment
+  stop for Cut. Retain both updated harnesses and owned results under the
+  output root while #561 is open. Older linked harnesses target the earlier
+  internal transport contract.

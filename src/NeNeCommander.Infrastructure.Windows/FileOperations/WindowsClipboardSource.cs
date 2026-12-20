@@ -7,6 +7,11 @@ namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 /// <summary>Publishes and reads OLE data on the clipboard STA. Never clears or flushes another owner's data.</summary>
 internal sealed partial class WindowsClipboardSource : IWindowsClipboardSource
 {
+    public uint ReadSequence()
+    {
+        return GetClipboardSequenceNumber();
+    }
+
     public uint RegisterPreference()
     {
         return RegisterClipboardFormatW("Preferred DropEffect");
@@ -34,6 +39,9 @@ internal sealed partial class WindowsClipboardSource : IWindowsClipboardSource
 
     [LibraryImport("ole32.dll")]
     private static partial int OleIsCurrentClipboard(INativeWindowsFileOffer data);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetClipboardSequenceNumber();
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint RegisterClipboardFormatW(string name);
