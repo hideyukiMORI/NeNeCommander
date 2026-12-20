@@ -127,10 +127,11 @@ internal sealed class PaneOperationSession
             {
                 return FileClipboardPublication.Refused;
             }
-            FileClipboardPublication result = await port.PublishAsync(offer.Sources, offer.Preference, owned.Token);
-            if (!snapshotAtCut.IsEmpty && result == FileClipboardPublication.Published && !owned.IsCancellationRequested)
+            PublishedCut? pending = snapshotAtCut.IsEmpty ? null : new PublishedCut(port, snapshotAtCut);
+            FileClipboardPublication result = await port.PublishAsync(offer.Sources, offer.Preference, owned.Token, pending?.Origin);
+            if (result == FileClipboardPublication.Published && !owned.IsCancellationRequested)
             {
-                _cut = new PublishedCut(port, snapshotAtCut);
+                _cut = pending;
             }
             return result;
         }
@@ -239,11 +240,15 @@ internal sealed class PaneOperationSession
             _snapshot = snapshot;
         }
 
-        internal static FileOperationRequestCreation Bind(PublishedCut? cut, IFileClipboardPort port, FileOperationRequestCreation creation)
+        internal FileCutOrigin Origin { get; } = FileCutOrigin.Create();
+
+        internal static FileOperationRequestCreation Bind(PublishedCut? cut, IFileClipboardPort port, IFilePasteOffer offer)
         {
+            FileOperationRequestCreation creation = offer.Creation;
             return creation switch
             {
-                FileOperationRequestAccepted { Request: MoveRequest move } when cut is not null && ReferenceEquals(port, cut._port) =>
+                FileOperationRequestAccepted { Request: MoveRequest move } when cut is not null &&
+                    ReferenceEquals(port, cut._port) && ReferenceEquals(offer.CutOrigin, cut.Origin) =>
                     move.BindCut(cut._snapshot),
                 FileOperationRequestAccepted { Request: MoveRequest } => FilePasteRequest.InvalidOffer,
                 _ => creation,
@@ -274,7 +279,7 @@ internal sealed class PaneOperationSession
             return RunAsync(async token =>
             {
                 _offer = await port.AcquireAsync(target.Location, token);
-                FileOperationRequestCreation creation = PublishedCut.Bind(cut, port, _offer.Creation);
+                FileOperationRequestCreation creation = PublishedCut.Bind(cut, port, _offer);
                 if (creation is FileOperationRequestAccepted accepted && target.Matches(_owner.Current, accepted.Request, token))
                 {
                     _request = accepted.Request;

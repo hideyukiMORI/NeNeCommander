@@ -61,6 +61,8 @@ public sealed class FileCutIdentityTests
     [TestMethod]
     [DataRow("unbound")]
     [DataRow("other-port")]
+    [DataRow("missing-origin")]
+    [DataRow("another-origin")]
     [DataRow("another-path")]
     [DataRow("extra")]
     [TestCategory("Adversarial")]
@@ -71,7 +73,15 @@ public sealed class FileCutIdentityTests
         ScriptedPasteOffer port = new();
         if (change != "unbound")
         {
-            await FileCutTestContext.PublishAsync(fixture, change == "other-port" ? new ScriptedPasteOffer() : port);
+            ScriptedPasteOffer publisher = change == "other-port" ? new ScriptedPasteOffer() : port;
+            await FileCutTestContext.PublishAsync(fixture, publisher);
+            Assert.IsNotNull(publisher.Origin);
+            port.Origin = change switch
+            {
+                "missing-origin" => null,
+                "another-origin" => FileCutOrigin.Create(),
+                _ => publisher.Origin,
+            };
         }
         DirectoryListing target = await NavigateAsync(fixture);
         FileSystemPath item = GatewayTestContext.ParsePath(@"C:\item");
@@ -87,6 +97,32 @@ public sealed class FileCutIdentityTests
         OperationRequestRejected rejected = Assert.IsInstanceOfType<OperationRequestRejected>((await PasteAsync(fixture, port)).Operation);
         Assert.AreSame(FileOperationRequestFailureKind.InvalidOffer, rejected.Failure);
         Assert.HasCount(change == "unbound" ? 0 : 1, fixture.Port.Calls);
+        Assert.AreEqual(1, port.Disposals);
+        Assert.AreEqual(0, port.Notifications);
+    }
+
+    /// <summary>Re-cutting the same selection must invalidate the previous origin before any new inspection at paste.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task PasteAsyncWhenEarlierCutOfSameSelectionReturnsRejectsReplayAsync()
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer port = new();
+        await FileCutTestContext.PublishAsync(fixture, port);
+        FileCutOrigin? earlier = port.Origin;
+        Assert.IsNotNull(earlier);
+        fixture.Port.EnqueueInspection(FileCutTestContext.Inspect(port.Sources[0]));
+        Assert.AreSame(FileClipboardPublication.Published,
+            await fixture.Panes.PublishAsync(port, OperationKind.Move, CancellationToken.None));
+        Assert.IsNotNull(port.Origin);
+        Assert.AreNotSame(earlier, port.Origin);
+        DirectoryListing target = await NavigateAsync(fixture);
+        port.Origin = earlier;
+        port.Supply(MoveRequest.Create(port.Sources, target.Location));
+        port.Release();
+        _ = Assert.IsInstanceOfType<OperationRequestRejected>((await PasteAsync(fixture, port)).Operation);
+        Assert.HasCount(2, fixture.Port.Calls);
         Assert.AreEqual(1, port.Disposals);
         Assert.AreEqual(0, port.Notifications);
     }

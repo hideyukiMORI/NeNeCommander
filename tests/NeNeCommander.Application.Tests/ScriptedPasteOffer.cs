@@ -19,15 +19,17 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
 
     private readonly TaskCompletionSource<FileClipboardPublication> _publication = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    internal FileCutOrigin? Origin { get; set; }
     internal int Publications { get; private set; }
     internal IReadOnlyList<FileSystemPath> Sources { get; private set; } = [];
     internal OperationKind? Preference { get; private set; }
     internal CancellationToken PublicationToken { get; private set; }
 
     public Task<FileClipboardPublication> PublishAsync(
-        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken)
+        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken, FileCutOrigin? cutOrigin = null)
     {
         Publications++;
+        Origin = cutOrigin;
         Sources = sources;
         Preference = preference;
         PublicationToken = cancellationToken;
@@ -89,8 +91,10 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
         {
             _port = port;
             Creation = creation;
+            CutOrigin = port.Origin;
         }
 
+        public FileCutOrigin? CutOrigin { get; }
         public FileOperationRequestCreation Creation { get; }
 
         public Task<PasteNotification> NotifyAsync(CancellationToken cancellationToken)

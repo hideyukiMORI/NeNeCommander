@@ -67,6 +67,14 @@ that evidence on the first admitted paste. Reject unbound clipboard Move
 and compare every root with the gateway's actual transfer inspection before
 preflight. A matching path, clipboard value or port cannot supply an ID.
 This does not establish the provenance of another application's offer.
+Under ADV-005, FileCutIdentityTests and WindowsCutOriginTests also require
+a fresh process-local origin for each Cut. Never derive it from serialized
+data. On the isolated Windows transport, require the acquired COM wrapper
+to resolve to the very same confirmed managed exporter and recheck that
+it is current. Withhold the origin for another object, an opaque proxy,
+an uncertain owner or a replay. Refuse the pane Move before inspection
+when the session, port or origin does not match. The origin grants no
+rights to the filesystem and never replaces the ordered identity checks.
 Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.

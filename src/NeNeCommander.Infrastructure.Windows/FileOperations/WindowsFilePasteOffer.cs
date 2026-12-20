@@ -13,17 +13,19 @@ internal sealed class WindowsFilePasteOffer : IFilePasteOffer
     private readonly Func<ValueTask> _release;
 
     internal WindowsFilePasteOffer(
-        FileOperationRequestCreation creation, Func<CancellationToken, Task<PasteNotification>> notify, Func<ValueTask> release)
+        FileOperationRequestCreation creation, FileCutOrigin? cutOrigin, Func<CancellationToken, Task<PasteNotification>> notify, Func<ValueTask> release)
     {
         Creation = creation;
+        CutOrigin = creation is FileOperationRequestAccepted ? cutOrigin : null;
         _notify = notify;
         _release = release;
     }
 
+    public FileCutOrigin? CutOrigin { get; }
     public FileOperationRequestCreation Creation { get; }
 
     internal static IFilePasteOffer Refusal { get; } = new WindowsFilePasteOffer(
-        FilePasteRequest.InvalidOffer, static _ => Task.FromResult(PasteNotification.Refused), static () => ValueTask.CompletedTask);
+        FilePasteRequest.InvalidOffer, null, static _ => Task.FromResult(PasteNotification.Refused), static () => ValueTask.CompletedTask);
 
     public Task<PasteNotification> NotifyAsync(CancellationToken cancellationToken)
     {

@@ -11,18 +11,21 @@ namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 internal sealed class WindowsClipboardPublisher
 {
     private readonly IWindowsClipboardSource _source;
+    private readonly CancellationToken _stop;
+    private FileCutOrigin? _origin;
     private FileClipboardPublication _last = FileClipboardPublication.Refused;
     private WindowsClipboardData? _confirmed;
 
-    internal WindowsClipboardPublisher(IWindowsClipboardSource source)
+    internal WindowsClipboardPublisher(IWindowsClipboardSource source, CancellationToken stop)
     {
         _source = source;
+        _stop = stop;
     }
 
     internal FileClipboardPublication Submit(
-        ReadOnlySpan<FileSystemPath> sources, OperationKind preference, CancellationToken token, CancellationToken stop)
+        ReadOnlySpan<FileSystemPath> sources, OperationKind preference, FileCutOrigin? origin, CancellationToken token)
     {
-        if (stop.IsCancellationRequested || token.IsCancellationRequested ||
+        if (_stop.IsCancellationRequested || token.IsCancellationRequested ||
             (preference == OperationKind.Move && !_source.IsIsolatedMoveTrial))
         {
             return FileClipboardPublication.Refused;
@@ -39,16 +42,17 @@ internal sealed class WindowsClipboardPublisher
         }
         FileOperationRequestFailureKind? failure = WindowsClipboardData.Create(
             sources, preference, format, out WindowsClipboardData? data);
-        return failure is null && data is not null && !stop.IsCancellationRequested && !token.IsCancellationRequested
-            ? SubmitOnce(data)
+        return failure is null && data is not null && !_stop.IsCancellationRequested && !token.IsCancellationRequested
+            ? SubmitOnce(data, origin)
             : FileClipboardPublication.Refused;
     }
 
     // OleSetClipboard owns a reference for delayed rendering. Never infer non-delivery from a
     // late error, retry the write, or compensate by clearing or restoring a global clipboard.
-    private FileClipboardPublication SubmitOnce(WindowsClipboardData data)
+    private FileClipboardPublication SubmitOnce(WindowsClipboardData data, FileCutOrigin? origin)
     {
         _confirmed = null;
+        _origin = null;
         _last = FileClipboardPublication.Uncertain;
         try
         {
@@ -58,6 +62,7 @@ internal sealed class WindowsClipboardPublisher
                 if (_last == FileClipboardPublication.Published)
                 {
                     _confirmed = data;
+                    _origin = origin;
                 }
             }
         }
@@ -66,6 +71,27 @@ internal sealed class WindowsClipboardPublisher
             return FileClipboardPublication.Uncertain;
         }
         return _last;
+    }
+
+    // Require the actual managed exporter behind this acquired COM wrapper. An OLE proxy, matching
+    // filenames or a later owner check alone cannot identify a publication. Never export the origin.
+    internal FileCutOrigin? ResolveCut(INativeWindowsFileOffer acquired)
+    {
+        FileCutOrigin? origin = _origin;
+        _origin = null;
+        if (origin is null || _confirmed is null || !ComWrappers.TryGetComInstance(acquired, out IntPtr pointer))
+        {
+            return null;
+        }
+        try
+        {
+            return ComWrappers.TryGetObject(pointer, out object? exporter) && ReferenceEquals(exporter, _confirmed) &&
+                Observe(_confirmed) == FileClipboardPublication.Published ? origin : null;
+        }
+        finally
+        {
+            _ = Marshal.Release(pointer);
+        }
     }
 
     // This observation cannot authorize a later flush. Another writer can win even before IsCurrent returns.

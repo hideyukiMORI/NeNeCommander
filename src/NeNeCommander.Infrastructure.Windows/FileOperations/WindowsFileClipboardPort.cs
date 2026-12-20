@@ -45,12 +45,13 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     } = FileClipboardPublication.Uncertain;
 
     public Task<FileClipboardPublication> PublishAsync(
-        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken)
+        IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken, FileCutOrigin? cutOrigin = null)
     {
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(preference);
         int count = sources.Count;
-        if (count is < 1 or > FilePasteRequest.MaximumItems || cancellationToken.IsCancellationRequested)
+        if (count is < 1 or > FilePasteRequest.MaximumItems || cancellationToken.IsCancellationRequested ||
+            (cutOrigin is not null && preference != OperationKind.Move))
         {
             return Task.FromResult(FileClipboardPublication.Refused);
         }
@@ -61,7 +62,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         {
             snapshot[index] = sources[index];
         }
-        Publication current = new(snapshot, preference, cancellationToken);
+        Publication current = new(snapshot, preference, cutOrigin, cancellationToken);
         return Admit(current) ? current.Ready.Task : Task.FromResult(FileClipboardPublication.Refused);
     }
 
@@ -92,7 +93,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             return WindowsFilePasteOffer.Refusal;
         }
         FileOperationRequestCreation creation = await current.Ready.Task.ConfigureAwait(false);
-        return new WindowsFilePasteOffer(creation, token => NotifyAsync(current, token), () => ReleaseAsync(current));
+        return new WindowsFilePasteOffer(creation, current.CutOrigin, token => NotifyAsync(current, token), () => ReleaseAsync(current));
     }
 
     public async ValueTask DisposeAsync()
@@ -143,12 +144,12 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
 
     private void Run()
     {
-        WindowsClipboardPublisher publisher = new(_source);
+        WindowsClipboardPublisher publisher = new(_source, _stop.Token);
         while (Next() is { } current)
         {
             if (current is Publication publication)
             {
-                FileClipboardPublication result = publication.Submit(publisher, _stop.Token);
+                FileClipboardPublication result = publication.Submit(publisher);
                 lock (_gate)
                 {
                     _active = null;
@@ -157,15 +158,15 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             }
             else
             {
-                CompleteAcquisition((Acquisition)current);
+                CompleteAcquisition((Acquisition)current, publisher);
             }
         }
         ExitPublication = publisher.ObserveAtClose();
     }
 
-    private void CompleteAcquisition(Acquisition current)
+    private void CompleteAcquisition(Acquisition current, WindowsClipboardPublisher publisher)
     {
-        FileOperationRequestCreation result = AcquireOnApartment(current);
+        FileOperationRequestCreation result = AcquireOnApartment(current, publisher);
         lock (_gate)
         {
             _active = null;
@@ -190,7 +191,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         }
     }
 
-    private FileOperationRequestCreation AcquireOnApartment(Acquisition current)
+    private FileOperationRequestCreation AcquireOnApartment(Acquisition current, WindowsClipboardPublisher publisher)
     {
         using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(current.Token, _stop.Token);
         try
@@ -202,7 +203,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
                 return FilePasteRequest.InvalidOffer;
             }
             linked.Token.ThrowIfCancellationRequested();
-            return ReadAndRetain(current, (ushort)format, linked.Token);
+            return ReadAndRetain(current, (ushort)format, publisher, linked.Token);
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested && !current.Ready.Task.IsCompleted)
         {
@@ -214,7 +215,8 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         }
     }
 
-    private FileOperationRequestCreation ReadAndRetain(Acquisition current, ushort format, CancellationToken cancellationToken)
+    private FileOperationRequestCreation ReadAndRetain(
+        Acquisition current, ushort format, WindowsClipboardPublisher publisher, CancellationToken cancellationToken)
     {
         int status = _source.Acquire(out INativeWindowsFileOffer? data);
         try
@@ -233,6 +235,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             {
                 return FilePasteRequest.InvalidOffer;
             }
+            current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data) : null;
             Retain(current, accepted, new WindowsPasteAdvisory(data, format), cancellationToken);
             return creation;
         }
@@ -326,12 +329,14 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     {
         private readonly FileSystemPath[] _sources;
         private readonly OperationKind _preference;
+        private readonly FileCutOrigin? _origin;
 
-        internal Publication(FileSystemPath[] sources, OperationKind preference, CancellationToken token)
+        internal Publication(FileSystemPath[] sources, OperationKind preference, FileCutOrigin? origin, CancellationToken token)
             : base(token)
         {
             _sources = sources;
             _preference = preference;
+            _origin = origin;
         }
 
         internal TaskCompletionSource<FileClipboardPublication> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -341,9 +346,9 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             _ = Ready.TrySetException(fault.InnerExceptions);
         }
 
-        internal FileClipboardPublication Submit(WindowsClipboardPublisher publisher, CancellationToken stop)
+        internal FileClipboardPublication Submit(WindowsClipboardPublisher publisher)
         {
-            return publisher.Submit(_sources, _preference, Token, stop);
+            return publisher.Submit(_sources, _preference, _origin, Token);
         }
     }
 
@@ -356,6 +361,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         }
 
         internal FileSystemPath Destination { get; }
+        internal FileCutOrigin? CutOrigin { get; set; }
         internal TaskCompletionSource<FileOperationRequestCreation> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource Released { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal volatile bool ReleaseRequested;

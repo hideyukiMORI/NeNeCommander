@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 same-session Cut identity section
+Status: Draft #633, Issue #561. The December 20 Cut origin section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1961,3 +1961,73 @@ git diff --cached --check
   steps. All three file IDs and contents matched expectations after shutdown.
   Retain the diagnostic and owned evidence under the D output directory
   while #561 remains open. This does not prove Explorer interoperability.
+
+## December 20: Cut origin
+
+A second Cut can describe the same paths, files and effects. Each pending
+pane Cut now has a distinct FileCutOrigin. Only a confirmed publication
+whose caller has not cancelled can supply the pane's next paste. Compare
+the reference on the acquired lease with the session's own reference and
+require the same port before MoveRequest.BindCut. No clipboard format,
+file identifier or serialized value can provide this reference.
+
+WindowsClipboardPublisher keeps the origin beside the confirmed exporter
+on its STA. The first isolated decoded Move consumes the origin even on
+mismatch. Resolve the wrapper to its managed exporter, compare references
+and check ownership again. Release the temporary COM reference in finally.
+Keep close observation independent. Copy cannot carry an origin. The pane
+consumes its own evidence on the first admitted paste, including refusal.
+Existing conflict resume continues with the bound request and retained
+object. The pane rejects foreign origins before file inspection or advisory
+delivery.
+
+This only recognizes the exact local exporter on a private transport.
+An opaque OLE proxy cannot prove origin. A current-owner check is a
+point-in-time observation and cannot authorize a later write or flush.
+The default Windows source still refuses Cut and Move. No global clipboard,
+Explorer, production shortcut or host shutdown path was exercised or enabled.
+
+### Evidence and commands
+
+ADR-0061 focused scope covers both port implementations, lease identity,
+pane admission, the dedicated STA and adjacent publication, close, race
+and advisory behavior. The file gateway, native formats, protocol and
+filesystem operations did not change. Reuse the previous gateway and
+NTFS results for those unchanged boundaries only.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-cut-origin-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsCutOriginTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEarlierCutOfSameSelectionReturnsRejectsReplayAsync'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FileCutOrigin.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs tests/NeNeCommander.Application.Tests/FileCutIdentityTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+- Initial overlapping builds hit CS2012. Serialized the subsequent builds,
+  fixed CA1068 on internal cancellation parameters and used HRESULT failure
+  conversion in the fixture to resolve CA2201. No suppression was added.
+- Application Release passed 34/34 plus the focused repeat-Cut case 1/1.
+  Reject missing, unrelated, stale and cross-port origins before any new
+  inspection or advisory. Coverage for FileCutOrigin, PublishedCut and
+  pane PublishAsync was complete in the application run.
+- Windows Release first passed 67/67. Then made lease construction discard
+  the origin on refusal, including cancellation inside the ownership check.
+  Final Windows Release passed 69/69. A private generated COM exporter was
+  recognized once. Replaying its earlier twin with identical paths and
+  preference failed even when the current exporter still had ownership.
+  Replacement, uncertain ownership, a COM failure, cancellation and foreign
+  COM data returned no origin. The foreign reference count returned to its
+  baseline. No system clipboard or filesystem data was used in those tests.
+- WindowsClipboardPublisher and WindowsFilePasteOffer have full measured
+  line and branch coverage in the Windows run. The port has full line
+  coverage. Its remaining branch is the existing cancellation exception
+  filter at AcquireOnApartment. No exception was injected after handoff.
+  Formatting passed,
+  CS-013 reported zero findings and the staged diff check passed.
