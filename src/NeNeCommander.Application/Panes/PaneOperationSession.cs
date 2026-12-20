@@ -58,30 +58,21 @@ internal sealed class PaneOperationSession
         IDualPaneProgressObserver observer,
         CancellationToken cancellationToken)
     {
-        return _paste is PasteAttempt paste
-            ? paste.RunAsync(token => ResolveAsync(awaiting, intent, observer, token), cancellationToken)
-            : ResolveAsync(awaiting, intent, observer, cancellationToken);
+        TransferConflictResponse? response = intent == UserIntent.Escape
+            ? CancelConflict()
+            : intent is ConflictDecisionSubmission submission && ReferenceEquals(submission.ExpectedState, awaiting)
+            ? TransferConflictResponse.Create(submission.Decision, submission.Scope)
+            : null;
+        return response is null
+            ? Task.FromResult(Current)
+            : _paste is PasteAttempt paste
+            ? paste.ResumeAsync(awaiting, response, observer, cancellationToken)
+            : ResumeConflictAsync(awaiting, response, observer, cancellationToken);
     }
 
-    private Task<DualPaneSnapshot> ResolveAsync(
-        OperationAwaitingConflict awaiting,
-        UserIntent intent,
-        IDualPaneProgressObserver observer,
-        CancellationToken cancellationToken)
+    private static TransferConflictResponse CancelConflict()
     {
-        return intent == UserIntent.Escape
-            ? ResumeConflictAsync(
-                awaiting,
-                TransferConflictResponse.Create(TransferConflictDecision.Cancel, TransferConflictScope.Current),
-                observer,
-                cancellationToken)
-            : intent is ConflictDecisionSubmission submission && ReferenceEquals(submission.ExpectedState, awaiting)
-            ? ResumeConflictAsync(
-                awaiting,
-                TransferConflictResponse.Create(submission.Decision, submission.Scope),
-                observer,
-                cancellationToken)
-            : Task.FromResult(Current);
+        return TransferConflictResponse.Create(TransferConflictDecision.Cancel, TransferConflictScope.Current);
     }
 
     private async Task<DualPaneSnapshot> ResumeConflictAsync(
@@ -168,8 +159,8 @@ internal sealed class PaneOperationSession
         {
             return Task.FromResult(Current);
         }
-        _paste = new PasteAttempt(this, observer, cancellationToken);
-        return _paste.BeginAsync(port, target);
+        _paste = new PasteAttempt(this, target, observer, cancellationToken);
+        return _paste.BeginAsync(port);
     }
 
     internal async Task<DualPaneSnapshot> StartAsync(
@@ -273,34 +264,62 @@ internal sealed class PaneOperationSession
     {
         private readonly PaneOperationSession _owner;
         private readonly IDualPaneProgressObserver _observer;
+        private readonly FilePasteDestination _target;
         private readonly CancellationToken _original;
-        private bool _closing;
+        private bool _retiring;
         private IFilePasteOffer? _offer;
         private FileOperationRequest? _request;
 
-        internal PasteAttempt(PaneOperationSession owner, IDualPaneProgressObserver observer, CancellationToken original)
+        internal PasteAttempt(
+            PaneOperationSession owner, FilePasteDestination target, IDualPaneProgressObserver observer, CancellationToken original)
         {
             _owner = owner;
+            _target = target;
             _observer = observer;
             _original = original;
         }
 
         internal Task<DualPaneSnapshot> StopAsync(OperationAwaitingConflict pending)
         {
-            _closing = true;
+            _retiring = true;
             return _owner.ResolveConflictAsync(pending, UserIntent.Escape, _observer, CancellationToken.None);
         }
 
-        internal Task<DualPaneSnapshot> BeginAsync(IFileClipboardPort port, FilePasteDestination target)
+        internal Task<DualPaneSnapshot> ResumeAsync(
+            OperationAwaitingConflict pending,
+            TransferConflictResponse response,
+            IDualPaneProgressObserver observer,
+            CancellationToken cancellationToken)
+        {
+            return RunAsync(token => _owner.ResumeConflictAsync(
+                pending, TryKeepConflict(pending, token) ? response : CancelConflict(), observer, token), cancellationToken);
+        }
+
+        // A decision belongs to the original listing even after repeated conflict rounds.
+        // Retire through gateway cancellation without refreshing a replacement pane.
+        private bool TryKeepConflict(OperationAwaitingConflict pending, CancellationToken cancellationToken)
+        {
+            if (!ReferenceEquals(pending.Continuation.Request, _request))
+            {
+                throw new InvalidOperationException("The continuation lost its original paste request.");
+            }
+            if (!_target.Matches(_owner.Current, pending.Continuation.Request, cancellationToken))
+            {
+                _retiring = true;
+            }
+            return !_retiring;
+        }
+
+        internal Task<DualPaneSnapshot> BeginAsync(IFileClipboardPort port)
         {
             PublishedCut? cut = _owner._cut;
             _owner._cut = null;
             _owner._publish(OperationActivity.ClipboardPending);
             return RunAsync(async token =>
             {
-                _offer = await port.AcquireAsync(target.Location, token);
+                _offer = await port.AcquireAsync(_target.Location, token);
                 FileOperationRequestCreation creation = PublishedCut.Bind(cut, port, _offer);
-                if (creation is FileOperationRequestAccepted accepted && target.Matches(_owner.Current, accepted.Request, token))
+                if (creation is FileOperationRequestAccepted accepted && _target.Matches(_owner.Current, accepted.Request, token))
                 {
                     _request = accepted.Request;
                     OperationKind kind = _request is MoveRequest ? OperationKind.Move : OperationKind.Copy;
@@ -312,7 +331,7 @@ internal sealed class PaneOperationSession
             }, _original);
         }
 
-        internal async Task<DualPaneSnapshot> RunAsync(
+        private async Task<DualPaneSnapshot> RunAsync(
             Func<CancellationToken, Task<DualPaneSnapshot>> action, CancellationToken cancellationToken)
         {
             using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(_original, cancellationToken);
@@ -323,17 +342,17 @@ internal sealed class PaneOperationSession
                 DualPaneSnapshot result = await action(owned.Token);
                 if (result.Operation is OperationAwaitingConflict pending)
                 {
-                    if (!ReferenceEquals(pending.Continuation.Request, _request))
+                    if (TryKeepConflict(pending, owned.Token))
                     {
-                        throw new InvalidOperationException("The continuation lost its original paste request.");
+                        terminal = pending;
+                        return result;
                     }
-                    terminal = pending;
-                    return result;
+                    result = await _owner.ResumeConflictAsync(pending, CancelConflict(), _observer, owned.Token);
                 }
                 terminal = result.Operation;
                 _owner._publish(OperationActivity.ClipboardPending);
                 _owner._cancelRunningOperation = owned.Cancel;
-                if (!_closing && terminal is OperationCompleted completed && _request is not null)
+                if (!_retiring && terminal is OperationCompleted completed && _request is not null)
                 {
                     terminal = await FinishAsync(completed, _request, owned.Token);
                 }

@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 21 Explorer first read kit 05 section
+Status: Draft #633, Issue #561. The December 21 paste destination across conflicts section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -2233,3 +2233,65 @@ git diff --cached --check
 - Read561-05.zip SHA-256 B190FA74669090422E6F9B67FAC06435DF6BCD2158C50E8CEE356AEBA72B327B.
 - Live run pending. No post-exit preservation, Explorer interoperability or
   readiness for shortcut activation follows from these offline results.
+
+## December 21: paste destination across conflicts
+
+The initial request already checked the active side and exact listing.
+A same-path reload while a conflict was pending could still leave a
+decision applicable to the old request. PasteAttempt now retains the
+original FilePasteDestination through every round. Match the original
+request and listing after preflight and before resuming a qualified
+decision. Ignore unrelated or obsolete submissions before entering the
+paste attempt.
+
+If the target is stale or the linked token has been cancelled, consume
+the exact continuation through FileOperationGateway.ResumeAsync with
+Cancel. Release the retained object without advisory, clipboard reread
+or refresh of a replacement listing. Ordinary current decisions retain
+the existing gateway and refresh behavior. This is an application-level
+listing check. Filesystem identity checks remain the gateway's responsibility.
+
+### Evidence and commands
+
+ADR-0061 scope covers the changed paste and shared conflict dispatch,
+including ordinary F5/F6 decisions, close, repeated conflicts, cancellation,
+Cut admission and release. Reuse previous Windows transport, decoder and
+provider proof for unchanged inputs. No new OS API, clipboard activation
+or external file access is required. The separate Explorer 05 live test
+remains pending. Its reader inputs were not changed.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-paste-cancel-20261221'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteConflictLifetimeTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~ConflictSubmissionOwnershipTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteConflictLifetimeTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Conflict561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Before the fix four targeted cases failed. Three stale Skip decisions
+  reached a second preflight and returned success. A reload during initial
+  preflight exposed a late conflict. No destructive action was reproduced.
+- Corrected IDE0046 in decision dispatch. Final Release passed 54/54,
+  including all four regressions, replay of an obsolete decision after a
+  second conflict and cancellation through either input token. Formatting
+  passed and CS-013 reported zero findings. The measured RunAsync and
+  decision dispatch branches were covered. The invariant exceptions for
+  an unrelated request or missing continuation require invalid gateway
+  output and were not forced.
+- D-only diagnostic with the test friend assembly name, Release binaries,
+  linked Windows port, private COM and new NTFS fixtures passed Copy and
+  Cut. Both real same-name conflicts allowed KeepBoth. After refreshing
+  the same target folder through the pane owner, submitting the old
+  KeepBoth cancelled the transfer. The new listing remained current, no
+  extra file appeared, source and target contents and file IDs matched,
+  no advisory was sent and the STA exited after one acquisition. Keep the
+  diagnostic and owned files under the output root while #561 is open.
+  No shared clipboard, desktop input or dedicated machine was used.
