@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 Surface shutdown trial below
+Status: Draft #633, Issue #561. The December 20 retained Windows offer reader below
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1274,3 +1274,80 @@ launcher passed length and SHA-256 checks for all 201 entries. Running
 (exit 3). `'' | & './full check/Start-Race561.cmd'` reached the application's
 redirected input refusal (exit 2). Neither launch check used the live HERO
 clipboard.
+
+## December 20: retained Windows offer reader
+
+On a9569ac plus the seven C# inputs in this change, WindowsFileDropReader
+consumes one borrowed IDataObject synchronously on the caller's STA.
+It neither obtains nor releases the outer object. The eventual port must
+own it through conflict, notification and shutdown. No global clipboard
+access, keyboard registration, publication, flush, retry or worker was
+added. The reader returns the existing WindowsFileDrop.Decode / FilePasteRequest
+result. No new execution path or file authority is granted.
+
+- ADV-016. GetData once for CF_HDROP. A registered preference with a
+  successful QueryGetData gets one read. Even DV_E_FORMATETC on that
+  read or the Surface CLIPBRD_E_CANT_OPEN yields InvalidOffer, never Copy.
+  A failed registration, ambiguous query, or failed file read also refuses.
+- Only a query returning DV_E_FORMATETC plus a complete DATADIR_GET list
+  containing CF_HDROP and omitting the preference allows the absent default.
+  Refuse incomplete, contradictory or oversized lists. The conservative
+  local cap is 256 descriptors plus one end check. This may reject a
+  legitimate non-enumerating or unusually large offer. Enumeration is
+  corroboration, not a claim of atomicity or trust in a foreign provider.
+- Check GlobalSize before locking or copying. Limit CF_HDROP to 1 MiB,
+  and the preference allocation to 64 bytes including allocator slack.
+  Only its first DWORD is decoded. Return each successful medium through
+  ReleaseStgMedium, including provider-owned and refused media. Release
+  target-device memory and the unique enumerator on the same thread.
+- ADV-005. Cancellation between provider calls stops acquisition. A call
+  in progress may still block. The application must retain its existing
+  cancellation and stale-result checks. Reuse the unchanged 72243e9
+  FilePasteSessionTests.PasteAsyncWhenOfferIsInvalidRefusesBeforeGatewayAsync
+  result for InvalidOffer (no gateway or notification). No direct port
+  integration is claimed.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-read-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader-final.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader-com.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsFileOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsOfferFormats.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+The first build rejected a direct COM type pattern and an unused import.
+The revised build passed. Test compilation rejected a managed implementation
+of the consumer-only generated interfaces, style violations and then token
+position. The first fixture projected the framework IDataObject and IEnumFORMATETC
+as COM objects, testing the generated consumer against a separate ABI
+declaration. First 19 passed, then 21 on STA including pUnkForRelease
+reference balance on success and refusal. The first coverage report missed
+GlobalLock refusal after valid size. Inject only the failed lock on a real
+owned allocation, verify one attempt and no query. Also cancel inside each
+GetData. These 23/23 passed. The first commit hook then flagged the required
+managed SetData boolean parameter under CS-002. The final test-only COM
+producer declares the consumed IDataObject prefix with native 32-bit BOOL
+and PreserveSig on GetData. Keep the framework FORMATETC, STGMEDIUM and
+IEnumFORMATETC. This also permits a direct S_FALSE read refusal test.
+Final x64 Release 24/24 passed, none skipped. No desktop clipboard or
+filesystem transfer was used.
+
+QLT-008 focused reader-com.cobertura.xml records WindowsFileDropReader
+53/53 lines and 32/32 branches, WindowsFileDropMedium 51/51 and 22/22.
+No gaps reported in those two classes. This does not cover the OS, generated
+marshalling internals, hostile native memory corruption or a whole layer.
+Format passed and CS-013 Inspect reported no findings. Retain the reports
+and logs under $out for the unfinished draft. The normal Commit hook applies.
+No unrelated suite, mutation of native pointer arithmetic or full CI requested.
+
+Acceptance remains blocked under ADR-0104. The next boundary is retaining
+and releasing the exact offer on its apartment in the actual port. Recheck
+interprocess behavior, Explorer interoperability, lifetime through shutdown,
+replacement, notification and physical input before activation. The December
+20 Surface results above used diagnostic binaries, not this reader.

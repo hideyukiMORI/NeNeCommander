@@ -47,8 +47,11 @@ ownership guarantee, not a filesystem identity lock or a new provider admission 
 ADV-016 covers the bounded in-memory DROPFILES import in #561.
 WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
 provider-aware duplicates and the exact size/count/path boundaries. The input
-is untrusted. A future transport must check the size of the whole native
-allocation before copying. A decoded request is never proof of effects,
+is untrusted. WindowsFileDropMedium bounds HGLOBALs before copying and
+returns each successful medium to its owner. WindowsFileDropReaderTests
+checks cancellation, lock refusal, provider-owned releases, inconsistent
+format enumeration and a failed second GetData. Only a corroborated missing
+preference defaults to Copy. A decoded request is never proof of effects,
 permission to overwrite, or authorization for an external delete callback.
 
 ADV-016 also covers the accepted FileOperationRequest source sequence. Its existing
