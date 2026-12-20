@@ -1213,3 +1213,64 @@ The five records matched the expected kit, case order and summary.
 Independent checks of the guards, HRESULTs, replacement ownership, three
 timestamps per case, sequence numbers, format flags and readbacks yielded
 3/3, 3/3 and 2/3 exact reads respectively.
+
+### Surface561-03 live result, 17:53 JST
+
+This diagnostic distinguishes immediate readback, controlled contention
+and a replacement **between** the last ownership check and OleFlushClipboard.
+The Windows 26300 x64 run confirmed isolation, COM 9/9 and normal child
+exits. It used one original publication for Own and Hold, then a fresh
+publisher and a separate controller's replacement for Late.
+
+| Case | Observed | Conclusion |
+| --- | --- | --- |
+| Own | Flush returned S_OK, sequence 12 to 14. The read started 1.5076 ms after observing exit and completed at 7.5806 ms. | Exact original path and Copy. One immediate success. |
+| Hold | After the file list read, a helper held OpenClipboard(NULL) across the Preferred DropEffect request. It signalled HELD and exited with code 0 on release. Sequence stayed 14. | GetData 49315 returned 800401D0 at the intended stage. The controlled failure reproduced the symptom. |
+| Late | The publisher observed ownership twice at sequence 19. A pipe barrier allowed the controller to publish sequence 24 before the admitted flush. The old flush returned 80004005 (E_FAIL). | The exact new path and Copy were readable after publisher exit. Sequence stayed 24 and the controller retained ownership before and after readback. |
+
+The holder only opened and closed the clipboard. It never read or wrote
+data. Both formats were advertised and all three window probes were false
+even with the deliberate hold. A null [open window](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getopenclipboardwindow)
+cannot exclude contention. The format ID is per run. This shows one
+sufficient cause of the earlier symptom, without identifying the opener
+or proving what occurred in Surface561-02. Keep that failed observation.
+
+The late injection was restricted to a known test controller window and
+matching replacement sequence. The old offer served zero file and effect
+callbacks. The controller recorded zero extra renders before inspection.
+The preservation verdict depends on the actual replacement and ownership,
+not the generic failure code. Never classify E_FAIL as evidence of safe
+replacement or automatically retry a failed flush. The controlled case
+does not make the check and call atomic or guarantee arbitrary competing
+publishers. No Cut, transfer, Explorer interaction or production activation
+is established. [ADR-0104](../adr/0104-file-clipboard-lifetime.md) still
+requires safe handling of unreadable preferences and independent shutdown
+and notification proof.
+
+HERO kept the sources, packages and received `Race561-20261220-085320-856.jsonl`
+under `D:/NeNeCommander/outputs/issue-561-surface-race-20261220`.
+The 1,585-byte download and retained copy matched by Get-FileHash, SHA-256
+`A1F89C974AD044E0F51FD776DADC1C7AD11685AAF3536DA85B6168CD202337D3`.
+The same JSONL readback procedure as Surface561-02 checked all five rows,
+including phase timing, live format ID, guards, sequence and owner samples,
+holder release, callbacks, decoded results and summary. No independent
+Surface digest or evidence distinguishing the two package layouts was supplied.
+
+~~~powershell
+dotnet publish src/Race561.csproj -c Release -r win-x64 --self-contained true -o Race561
+& ./combined/Race561.exe --self-test
+'' | ./combined/Race561.exe
+~~~
+
+Build and offline COM, admission, simulated preference failure, handshake
+and negative verdict tests passed. Redirected normal input was rejected
+(exit 2). The four-file supplement matched 192 shared dependencies in
+the previous kit. Running `./Race561.exe --self-test` in the supplement
+alone failed before application startup (missing hostpolicy.dll on HERO).
+The Surface launch failure was reported without an error transcript.
+A complete package with the same tested executable and an error-retaining
+launcher passed length and SHA-256 checks for all 201 entries. Running
+`'' | & ./patch-only-check/Start-Race561.cmd` stopped on missing hostfxr.dll
+(exit 3). `'' | & './full check/Start-Race561.cmd'` reached the application's
+redirected input refusal (exit 2). Neither launch check used the live HERO
+clipboard.
