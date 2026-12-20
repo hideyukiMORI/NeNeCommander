@@ -69,9 +69,13 @@ public sealed class FilePasteSessionTests
     public async Task PasteAsyncWhenNotificationUncertainPreservesTransferAndRejectsReentryAsync(string action)
     {
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
-        DirectoryListing target = await ListActiveAsync(fixture);
         OperationKind kind = action == "copy" ? OperationKind.Copy : OperationKind.Move;
         ScriptedPasteOffer offer = new();
+        if (kind == OperationKind.Move)
+        {
+            await FileCutTestContext.PublishAsync(fixture, offer);
+        }
+        DirectoryListing target = await ListActiveAsync(fixture);
         FileOperationRequestAccepted request = Request(target, kind);
         offer.Supply(request);
         EnqueueSuccess(fixture, request, target);
@@ -90,14 +94,14 @@ public sealed class FilePasteSessionTests
         Assert.AreSame(kind, completed.Kind);
         Assert.AreSame(PasteNotification.Uncertain, completed.Notification);
         Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
-        Assert.AreEqual(@"Preflight:D:\target", fixture.Port.Calls[1]);
+        Assert.AreEqual(@"Preflight:D:\target", fixture.Port.Calls[kind == OperationKind.Copy ? 1 : 2]);
         Assert.HasCount(kind == OperationKind.Copy ? 0 : 1, fixture.Port.DeletionModes);
         Assert.HasCount(1, fixture.Port.CopiedSources);
         Assert.AreEqual(1, offer.Acquisitions);
         Assert.AreEqual(1, offer.Disposals);
         Assert.AreEqual(1, offer.Notifications);
         Assert.AreSame(PaneSide.Left, snapshot.ActiveSide);
-        Assert.HasCount(2, fixture.Left.Requests);
+        Assert.HasCount(kind == OperationKind.Copy ? 2 : 3, fixture.Left.Requests);
     }
 
     /// <summary>Replayed decisions cannot resume a newer conflict or reacquire the clipboard.</summary>
@@ -105,9 +109,10 @@ public sealed class FilePasteSessionTests
     public async Task PasteAsyncWhenSkipConflictsAgainRetainsExactOfferUntilFinalDecisionAsync()
     {
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer offer = new();
+        await FileCutTestContext.PublishAsync(fixture, offer);
         DirectoryListing target = await ListActiveAsync(fixture);
         FileOperationRequestAccepted request = Request(target, OperationKind.Move);
-        ScriptedPasteOffer offer = new();
         offer.Supply(request);
         TransferConflict conflict = EnqueueConflict(fixture, request, target);
         DualPaneSnapshot paused = await PasteAsync(fixture, offer);
@@ -148,9 +153,10 @@ public sealed class FilePasteSessionTests
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create(
             ScriptedCallbackPoint.AfterInspection,
             () => _ = owner?.Panes.HandleAsync(UserIntent.Escape, RecordingDualPaneObserver.Create(), CancellationToken.None));
+        ScriptedPasteOffer offer = new();
+        await FileCutTestContext.PublishAsync(fixture, offer);
         owner = fixture;
         DirectoryListing target = await ListActiveAsync(fixture);
-        ScriptedPasteOffer offer = new();
         FileOperationRequestAccepted request = Request(target, OperationKind.Move);
         offer.Supply(request);
         offer.Release();
@@ -170,9 +176,10 @@ public sealed class FilePasteSessionTests
     public async Task PasteAsyncWhenEscapeAtConflictRetiresOfferAsync()
     {
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer offer = new();
+        await FileCutTestContext.PublishAsync(fixture, offer);
         DirectoryListing target = await ListActiveAsync(fixture);
         FileOperationRequestAccepted request = Request(target, OperationKind.Move);
-        ScriptedPasteOffer offer = new();
         offer.Supply(request);
         _ = EnqueueConflict(fixture, request, target);
         fixture.Left.Enqueue(DirectoryReadOutcome.Succeeded(target, null));
@@ -217,8 +224,9 @@ public sealed class FilePasteSessionTests
     public async Task PasteAsyncWhenCancelledInsideNotificationReturnsVerifiedOutcomeAsync()
     {
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
-        DirectoryListing target = await ListActiveAsync(fixture);
         ScriptedPasteOffer offer = new();
+        await FileCutTestContext.PublishAsync(fixture, offer);
+        DirectoryListing target = await ListActiveAsync(fixture);
         FileOperationRequestAccepted request = Request(target, OperationKind.Move);
         offer.Supply(request);
         offer.Release();
@@ -313,7 +321,9 @@ public sealed class FilePasteSessionTests
         DualPaneSessionTestContext fixture, FileOperationRequestAccepted request, DirectoryListing target)
     {
         TransferConflict conflict = TransferConflictTestContext.Conflict(request.Request.Sources[0], target.Location, "item (2)");
-        fixture.Port.EnqueueInspection(TransferConflictTestContext.Inspection(request.Request.Sources[0]));
+        FileInspectionSucceeded inspection = FileCutTestContext.Inspect(request.Request.Sources[0]);
+        conflict = TransferConflict.Create(inspection.Snapshot, conflict.Target, conflict.KeepBothCandidate);
+        fixture.Port.EnqueueInspection(inspection);
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Conflicted([conflict]));
         return conflict;
     }
@@ -322,7 +332,7 @@ public sealed class FilePasteSessionTests
         DualPaneSessionTestContext fixture, FileOperationRequestAccepted request, DirectoryListing target)
     {
         ProviderStepOutcome success = ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty);
-        fixture.Port.EnqueueInspection(TransferConflictTestContext.Inspection(request.Request.Sources[0]));
+        fixture.Port.EnqueueInspection(FileCutTestContext.Inspect(request.Request.Sources[0]));
         fixture.Port.EnqueuePreflight(success);
         fixture.Port.EnqueueCopy(success);
         fixture.Port.EnqueueVerification(success);

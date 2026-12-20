@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +8,7 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Tests;
 
+// Deliberately deliver late results after cancellation, but never strand a test on a missing signal.
 internal sealed class ScriptedPasteOffer : IFileClipboardPort
 {
     private readonly TaskCompletionSource<FileOperationRequestCreation> _received = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -29,7 +31,7 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
         Sources = sources;
         Preference = preference;
         PublicationToken = cancellationToken;
-        return _publication.Task;
+        return _publication.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None);
     }
 
     internal void CompletePublication(FileClipboardPublication result)
@@ -51,7 +53,7 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
     public async Task<IFilePasteOffer> AcquireAsync(FileSystemPath destination, CancellationToken cancellationToken)
     {
         Acquisitions++;
-        return new Lease(this, await _received.Task);
+        return new Lease(this, await _received.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None));
     }
 
     internal void Supply(FileOperationRequestCreation request)
@@ -95,14 +97,14 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
         {
             _port.Notifications++;
             _ = _port._called.TrySetResult();
-            return _port._reported.Task;
+            return _port._reported.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None);
         }
 
         public ValueTask DisposeAsync()
         {
             _port.Disposals++;
             _ = _port._disposing.TrySetResult();
-            return new ValueTask(_port._released.Task);
+            return new ValueTask(_port._released.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None));
         }
     }
 }

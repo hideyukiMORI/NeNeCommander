@@ -60,6 +60,13 @@ inspecting a recreated path can instead bind the replacement. Under ADR-0104
 deny Move by default on both clipboard publication and acquisition. Only
 isolated test transports opt in. WindowsClipboardMoveAdmissionTests proves
 the default policy, preservation of Copy and refusal without conversion.
+FileCutIdentityTests additionally covers local pane Cut under ADV-004 and
+ADV-005. Bind the ordered source paths, full identities and stable object
+IDs from the gateway to one confirmed publication in the session. Consume
+that evidence on the first admitted paste. Reject unbound clipboard Move
+and compare every root with the gateway's actual transfer inspection before
+preflight. A matching path, clipboard value or port cannot supply an ID.
+This does not establish the provenance of another application's offer.
 Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.

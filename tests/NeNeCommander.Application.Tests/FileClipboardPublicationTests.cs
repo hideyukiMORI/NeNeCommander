@@ -2,12 +2,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 
 namespace NeNeCommander.Application.Tests;
 
-/// <summary>Copy and Cut reserve the existing pane operation without admitting a file operation.</summary>
+/// <summary>Copy and Cut reserve the existing pane operation without admitting a mutation.</summary>
 [TestClass]
 public sealed class FileClipboardPublicationTests
 {
@@ -22,6 +23,7 @@ public sealed class FileClipboardPublicationTests
         await HandleAsync(context, UserIntent.ToggleSelection);
         await HandleAsync(context, UserIntent.MoveNext);
         ScriptedPasteOffer port = new();
+        context.Port.EnqueueInspection(FileCutTestContext.Inspect(left.Entries[0].Path));
         Task<FileClipboardPublication> pending = context.Panes.PublishAsync(port, OperationKind.Move, CancellationToken.None);
         Assert.IsFalse(context.Panes.Current.CanInteractWithPanes);
         Assert.AreSame(OperationKind.Move, port.Preference);
@@ -38,7 +40,8 @@ public sealed class FileClipboardPublicationTests
         port.CompletePublication(FileClipboardPublication.Published);
         Assert.AreSame(FileClipboardPublication.Published, await pending);
         Assert.IsTrue(context.Panes.Current.CanInteractWithPanes);
-        Assert.IsEmpty(context.Port.Calls);
+        Assert.HasCount(1, context.Port.Calls);
+        Assert.AreSame(FileInspectionPurpose.IdentityOnly, context.Port.InspectionPurposes[0]);
     }
 
     /// <summary>Escape targets this call and never compensates for a possibly delivered publication.</summary>
@@ -67,7 +70,8 @@ public sealed class FileClipboardPublicationTests
     public async Task PublishAsyncWhenReplacedKeepsPortResultAfterCancellationAsync()
     {
         using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
-        _ = await ListAsync(context);
+        DirectoryListing left = await ListAsync(context);
+        context.Port.EnqueueInspection(FileCutTestContext.Inspect(left.Entries[0].Path));
         ScriptedPasteOffer port = new();
         using CancellationTokenSource stop = new();
         Task<FileClipboardPublication> pending = context.Panes.PublishAsync(port, OperationKind.Move, stop.Token);
@@ -76,7 +80,8 @@ public sealed class FileClipboardPublicationTests
         Assert.AreSame(FileClipboardPublication.Replaced, await pending);
         Assert.AreEqual(1, port.Publications);
         Assert.AreSame(OperationActivity.Idle, context.Panes.Current.Operation);
-        Assert.IsEmpty(context.Port.Calls);
+        Assert.HasCount(1, context.Port.Calls);
+        Assert.AreSame(FileInspectionPurpose.IdentityOnly, context.Port.InspectionPurposes[0]);
     }
 
     /// <summary>No provider work before admission, outside copy or move, or after cancellation.</summary>

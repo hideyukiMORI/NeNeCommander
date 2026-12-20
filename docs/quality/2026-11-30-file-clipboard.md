@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 competing consumers section
+Status: Draft #633, Issue #561. The December 20 same-session Cut identity section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -1871,3 +1871,93 @@ the authorized transfer, including consumers outside this process. Per-lease
 notification, withdrawal of subsequent reads and extra path-existence checks
 do not supply that evidence. Post-exit persistence, external replacement,
 Explorer and host input acceptance remain open.
+
+## December 20: same-session Cut identity
+
+The pane session records one ordered local batch before Cut publication.
+FileOperationGateway.CaptureCutAsync uses the existing nonblocking execution
+lease and InspectAllAsync with IdentityOnly. No destination, conflict decision
+or deletion capability is requested. Reject unsupported path classes, roots,
+missing stable IDs, cancellation and incomplete or mismatched observations.
+Copy publication still performs no source inspection.
+
+Retain the binding only for a confirmed, uncancelled Cut. An admitted new
+publication retires it. The first admitted paste consumes it even on failure.
+For Move require the same session and port instance and the original ordered
+paths under FileSystemPathIdentityComparer. Bind trusted local observations
+to the validated request without changing its destination. No ID is decoded
+from the clipboard. ExecuteTransferAsync compares both full and stable
+identities against the very snapshots it passes to FrozenTransfer. A mismatch
+fails the whole batch with IdentityChanged before conflict or provider work
+beyond inspection. Preserve a specific inspection failure such as NotFound.
+Conflict resume retains the bound request. Ordinary F6 moves carry no Cut
+evidence and use the existing inspection and transfer rules.
+
+**Scope limit.** The port instance and matching file observations do not
+authenticate an external IDataObject, identify an intervening publication
+with identical paths, protect other processes or freeze directory children
+before transfer preflight. This is an additional local guard. The default
+Windows Move refusal remains in force in both directions. Keep external
+notifications, shortcuts and host composition inactive under ADR-0104.
+
+### Evidence and commands
+
+ADR-0061 scope covers the internal capture and request binding, the common
+Copy/Move inspection branch, session cancellation, conflicts, notification
+and release. No provider contract, file transfer algorithm, delete admission,
+native ABI or UI was changed. Reuse earlier proof of unchanged provider
+containment, overwrite, verification and deletion safeguards. No global
+clipboard or desktop input was involved.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-cut-binding-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Application/NeNeCommander.Application.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --output Detailed --timeout 25s
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --output Detailed
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~FilePasteGatewayTests|FullyQualifiedName~GatewayMoveTests|FullyQualifiedName~GatewayAtomicMoveTests|FullyQualifiedName~GatewayCopyTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/cut.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~FilePasteGatewayTests|FullyQualifiedName~GatewayMoveTests|FullyQualifiedName~GatewayAtomicMoveTests|FullyQualifiedName~GatewayCopyTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/final.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~GatewayTransferAdmissionTests|FullyQualifiedName~DualPaneCopySessionTests' --coverage --coverage-output-format cobertura --coverage-output "$out/admission.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FileCutSnapshot.cs src/NeNeCommander.Application/FileOperations/FileOperationGateway.cs src/NeNeCommander.Application/FileOperations/MoveRequest.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FileCutTestContext.cs tests/NeNeCommander.Application.Tests/FileClipboardPublicationTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FileCutIdentityTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/CutIdentity.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Initial build passed. Two early session runs waited on a scripted response
+  after six completed cases. Stopped those test processes. The new fixture
+  supplied a different stable ID from the existing verification receipt.
+  Aligned the fake IDs and bounded scripted waits, explicitly allowing late
+  results after cancellation (CA2016). Then 15/15 passed. Initial focused
+  suite passed 59/59. Extracted binding to address a CS-013 finding of 11
+  and corrected IDE0046. Final Release passed 62/62 plus 8/8 additional
+  transfer-admission and ordinary Copy cases on the same build. Formatting
+  passed and CS-013 reported zero findings.
+- FileCutIdentityTests checks replacement with unchanged apparent metadata,
+  rewrite, missing ID, provider path mismatch, disappearing source, late
+  batch change, order, unbound or replayed attempts, unrelated ports, capture
+  failures, cancellation, nested admission and unsupported paths. The pane
+  tests cover successful transfer, repeated conflict, Escape and late advisory.
+- Cobertura for the final build covered all lines and branches of the cut
+  snapshot, capture, session binding, publication and paste entry. The
+  remaining cancellation jump at gateway line 158 in final.cobertura.xml
+  was covered by admission.cobertura.xml. The only uncovered MoveRequest
+  line was the unchanged RestrictDerivation compiler marker. No waiver.
+- The D-only CutIdentity diagnostic used the application test assembly name
+  for internal test access, the Release assemblies and private COM transport
+  linked to the Windows adapter. Two reader STAs decoded the same Cut from
+  a third STA. To stress the gateway independently of single use in the
+  session, explicitly bound both requests to the same original evidence.
+  The first atomically moved the NTFS file. Recreated the source with
+  different bytes and object ID but the same name, length, creation time
+  and last-write time. With the first callback held, the second gateway
+  returned IdentityChanged, no continuation, zero effects and zero provider
+  steps. All three file IDs and contents matched expectations after shutdown.
+  Retain the diagnostic and owned evidence under the D output directory
+  while #561 remains open. This does not prove Explorer interoperability.

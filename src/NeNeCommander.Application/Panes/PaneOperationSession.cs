@@ -16,6 +16,7 @@ internal sealed class PaneOperationSession
     private readonly Func<FileOperationRequest, FileOperationOutcome, CancellationToken, Task> _refresh;
     private Action _cancelRunningOperation = CancelNothingAction;
     private PasteAttempt? _paste;
+    private PublishedCut? _cut;
 
     internal PaneOperationSession(
         FileOperationGateway gateway,
@@ -116,9 +117,22 @@ internal sealed class PaneOperationSession
         using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _cancelRunningOperation = owned.Cancel;
         _publish(OperationActivity.ClipboardPending);
+        _cut = null;
         try
         {
-            return await port.PublishAsync(offer.Sources, offer.Preference, owned.Token);
+            FileCutSnapshot snapshotAtCut = offer.Preference == OperationKind.Move
+                ? await _gateway.CaptureCutAsync(offer.Sources, owned.Token)
+                : FileCutSnapshot.Empty;
+            if (offer.Preference == OperationKind.Move && snapshotAtCut.IsEmpty)
+            {
+                return FileClipboardPublication.Refused;
+            }
+            FileClipboardPublication result = await port.PublishAsync(offer.Sources, offer.Preference, owned.Token);
+            if (!snapshotAtCut.IsEmpty && result == FileClipboardPublication.Published && !owned.IsCancellationRequested)
+            {
+                _cut = new PublishedCut(port, snapshotAtCut);
+            }
+            return result;
         }
         catch (OperationCanceledException) when (owned.IsCancellationRequested)
         {
@@ -214,6 +228,29 @@ internal sealed class PaneOperationSession
     {
     }
 
+    private sealed class PublishedCut
+    {
+        private readonly IFileClipboardPort _port;
+        private readonly FileCutSnapshot _snapshot;
+
+        internal PublishedCut(IFileClipboardPort port, FileCutSnapshot snapshot)
+        {
+            _port = port;
+            _snapshot = snapshot;
+        }
+
+        internal static FileOperationRequestCreation Bind(PublishedCut? cut, IFileClipboardPort port, FileOperationRequestCreation creation)
+        {
+            return creation switch
+            {
+                FileOperationRequestAccepted { Request: MoveRequest move } when cut is not null && ReferenceEquals(port, cut._port) =>
+                    move.BindCut(cut._snapshot),
+                FileOperationRequestAccepted { Request: MoveRequest } => FilePasteRequest.InvalidOffer,
+                _ => creation,
+            };
+        }
+    }
+
     // Only the session can dispatch or resume. The acquired object never enters an immutable UI snapshot.
     private sealed class PasteAttempt
     {
@@ -231,11 +268,13 @@ internal sealed class PaneOperationSession
         internal Task<DualPaneSnapshot> BeginAsync(
             IFileClipboardPort port, FilePasteDestination target, IDualPaneProgressObserver observer)
         {
+            PublishedCut? cut = _owner._cut;
+            _owner._cut = null;
             _owner._publish(OperationActivity.ClipboardPending);
             return RunAsync(async token =>
             {
                 _offer = await port.AcquireAsync(target.Location, token);
-                FileOperationRequestCreation creation = _offer.Creation;
+                FileOperationRequestCreation creation = PublishedCut.Bind(cut, port, _offer.Creation);
                 if (creation is FileOperationRequestAccepted accepted && target.Matches(_owner.Current, accepted.Request, token))
                 {
                     _request = accepted.Request;
