@@ -75,6 +75,11 @@ it is current. Withhold the origin for another object, an opaque proxy,
 an uncertain owner or a replay. Refuse the pane Move before inspection
 when the session, port or origin does not match. The origin grants no
 rights to the filesystem and never replaces the ordered identity checks.
+FilePasteShutdownTests covers ADV-005 at normal close. After the host drains
+pane work, cancel a suspended paste through its gateway continuation and
+await release of the original offer. A stale decision cannot resume it.
+No transfer, refresh or advisory starts during this cancellation. Closing
+clipboard admission also retires the session's Cut evidence.
 Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.

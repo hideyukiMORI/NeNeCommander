@@ -292,12 +292,24 @@ public sealed class CommanderSession
         return _scopes.KeyboardHelp.Close(expected);
     }
 
-    /// <summary>Queues a changed final placement and always drains the existing settings queue.</summary>
+    /// <summary>After pane work drains, retire any suspended paste and always drain final settings.</summary>
     /// <param name="placement">Last normal placement, or absence when none could be captured.</param>
     /// <param name="observer">Receives the existing typed persistence outcome.</param>
     public async Task StopAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
+        try
+        {
+            await _panes.StopClipboardAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            await StopSettingsAsync(placement, observer).ConfigureAwait(false);
+        }
+    }
+
+    private async Task StopSettingsAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
+    {
         try
         {
             await _settings.SaveWindowPlacementAsync(placement, observer, CancellationToken.None).ConfigureAwait(false);

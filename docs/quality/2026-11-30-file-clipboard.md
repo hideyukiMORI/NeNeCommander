@@ -1,6 +1,6 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 20 Cut origin section
+Status: Draft #633, Issue #561. The December 20 suspended paste at close section
 owns the current checkpoint. Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
@@ -2031,3 +2031,70 @@ git diff --cached --check
   filter at AcquireOnApartment. No exception was injected after handoff.
   Formatting passed,
   CS-013 reported zero findings and the staged diff check passed.
+
+## December 20: suspended paste at close
+
+An operation awaiting a conflict decision has returned to its caller but
+still owns one retained offer. The host already stops admission and awaits
+pane work before CommanderSession.StopAsync (ADR-0071). At that boundary
+DualPaneSession now retires local clipboard admission and Cut evidence.
+Only a suspended paste resumes with the existing Escape decision against
+the exact gateway continuation. No new transfer path or shutdown owner
+was added. Ordinary Escape still refreshes the panes. Close skips refresh
+and advisory delivery, awaits the same lease disposal and shares the
+drain across repeated requests. The final settings queue drains even if
+release faults. Failure propagates to the existing shutdown owner.
+
+This is the session phase of shutdown. Do not await the apartment's exit
+alone while a conflict owns an offer. Native composition, global clipboard
+use, Explorer compatibility and post-exit preservation of both our own
+and a newer foreign publication remain unproved. No flush or shortcut
+activation was added.
+
+### Evidence and commands
+
+ADR-0061 scope covers admission, conflict ownership, release, adjacent
+ordinary conflicts and final settings persistence. No native ABI, format,
+gateway, provider or window close adapter changed. Reuse prior STA, input
+and window checks only for their unchanged behavior.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-clipboard-close-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Application/NeNeCommander.Application.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~WindowPlacementSettingsTests|FullyQualifiedName~SettingsSessionShutdownTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Shutdown.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~ConflictSubmissionOwnershipTests' --coverage --coverage-output-format cobertura --coverage-output "$out/ordinary.cobertura.xml"
+git diff --cached --check
+~~~
+
+- Initial build flagged CA1859. Returned the concrete snapshot task from
+  the nested stop method. Release then passed 51/51 and the same build
+  passed 9/9 ordinary conflict and decision ownership cases. Formatting
+  passed and CS-013 reported zero findings.
+- The focused coverage report exercised the stop branches, late clipboard
+  refusal, suspended lease release, settings drain and failure propagation.
+  The existing lost-request exception in PasteAttempt.RunAsync was not
+  exercised. The gateway always returns its own frozen request. No invalid
+  continuation was manufactured to force the invariant to fail.
+- FilePasteShutdownTests holds disposal pending through duplicate stop,
+  rejects replay at the gateway, and verifies no extra read, provider call
+  or notification. A separate release failure waits for the final placement
+  write before reaching the caller.
+- A D-only diagnostic used the test friend assembly name, Release assemblies,
+  the linked Windows port and private COM wrappers. The actual gateway
+  encountered a same-name NTFS conflict for both Copy and Cut. For Copy,
+  stopped the commander session before the port. For Cut, requested port
+  disposal first, verified it was pending, then stopped the session before
+  awaiting port exit. Both cancelled with one acquisition, two listing reads,
+  no advisory or effect, successful STA exit and unchanged contents and IDs
+  for both files. Retain the diagnostic, owned files and results in the
+  output directory above while #561 remains open. This did not launch a GUI
+  or read or write the system clipboard.

@@ -17,6 +17,7 @@ internal sealed class PaneOperationSession
     private Action _cancelRunningOperation = CancelNothingAction;
     private PasteAttempt? _paste;
     private PublishedCut? _cut;
+    private Task? _clipboardDrain;
 
     internal PaneOperationSession(
         FileOperationGateway gateway,
@@ -35,6 +36,16 @@ internal sealed class PaneOperationSession
     }
 
     private DualPaneSnapshot Current => _snapshot();
+
+    // The window has drained admitted pane tasks. A conflict can still hold an uncompleted
+    // offer between tasks. Cancel through the original gateway continuation before port teardown.
+    internal Task StopClipboardAsync()
+    {
+        _cut = null;
+        return _clipboardDrain ??= _paste is PasteAttempt paste && Current.Operation is OperationAwaitingConflict pending
+            ? paste.StopAsync(pending)
+            : Task.CompletedTask;
+    }
 
     internal void Cancel()
     {
@@ -108,7 +119,7 @@ internal sealed class PaneOperationSession
     {
         ArgumentNullException.ThrowIfNull(port);
         DualPaneSnapshot snapshot = Current;
-        if (cancellationToken.IsCancellationRequested ||
+        if (_clipboardDrain is not null || cancellationToken.IsCancellationRequested ||
             FileClipboardOffer.Capture(snapshot, preference) is not FileClipboardOffer offer)
         {
             return FileClipboardPublication.Refused;
@@ -152,12 +163,13 @@ internal sealed class PaneOperationSession
     {
         ArgumentNullException.ThrowIfNull(port);
         ArgumentNullException.ThrowIfNull(observer);
-        if (cancellationToken.IsCancellationRequested || FilePasteDestination.Capture(Current) is not FilePasteDestination target)
+        if (_clipboardDrain is not null || cancellationToken.IsCancellationRequested ||
+            FilePasteDestination.Capture(Current) is not FilePasteDestination target)
         {
             return Task.FromResult(Current);
         }
-        _paste = new PasteAttempt(this, cancellationToken);
-        return _paste.BeginAsync(port, target, observer);
+        _paste = new PasteAttempt(this, observer, cancellationToken);
+        return _paste.BeginAsync(port, target);
     }
 
     internal async Task<DualPaneSnapshot> StartAsync(
@@ -260,18 +272,26 @@ internal sealed class PaneOperationSession
     private sealed class PasteAttempt
     {
         private readonly PaneOperationSession _owner;
+        private readonly IDualPaneProgressObserver _observer;
         private readonly CancellationToken _original;
+        private bool _closing;
         private IFilePasteOffer? _offer;
         private FileOperationRequest? _request;
 
-        internal PasteAttempt(PaneOperationSession owner, CancellationToken original)
+        internal PasteAttempt(PaneOperationSession owner, IDualPaneProgressObserver observer, CancellationToken original)
         {
             _owner = owner;
+            _observer = observer;
             _original = original;
         }
 
-        internal Task<DualPaneSnapshot> BeginAsync(
-            IFileClipboardPort port, FilePasteDestination target, IDualPaneProgressObserver observer)
+        internal Task<DualPaneSnapshot> StopAsync(OperationAwaitingConflict pending)
+        {
+            _closing = true;
+            return _owner.ResolveConflictAsync(pending, UserIntent.Escape, _observer, CancellationToken.None);
+        }
+
+        internal Task<DualPaneSnapshot> BeginAsync(IFileClipboardPort port, FilePasteDestination target)
         {
             PublishedCut? cut = _owner._cut;
             _owner._cut = null;
@@ -284,7 +304,7 @@ internal sealed class PaneOperationSession
                 {
                     _request = accepted.Request;
                     OperationKind kind = _request is MoveRequest ? OperationKind.Move : OperationKind.Copy;
-                    return await _owner.StartAsync(kind, creation, observer, token);
+                    return await _owner.StartAsync(kind, creation, _observer, token);
                 }
                 _owner._publish(!token.IsCancellationRequested && creation is FileOperationRequestRejected rejected
                     ? new OperationRequestRejected(OperationKind.Paste, rejected.Kind) : OperationActivity.Idle);
@@ -313,7 +333,7 @@ internal sealed class PaneOperationSession
                 terminal = result.Operation;
                 _owner._publish(OperationActivity.ClipboardPending);
                 _owner._cancelRunningOperation = owned.Cancel;
-                if (terminal is OperationCompleted completed && _request is not null)
+                if (!_closing && terminal is OperationCompleted completed && _request is not null)
                 {
                     terminal = await FinishAsync(completed, _request, owned.Token);
                 }
