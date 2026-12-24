@@ -12,8 +12,11 @@ local I/O boundary and no-follow handle chain. WindowsDescendantWalk enumerates
 direct names and ids on held directories, skips reparse entries and excluded
 hidden/system entries, and checks directory identity before descent. A rejected
 walk returns no prefix. Search and reveal do not launch or read file contents.
-Revalidation before navigation is a point-in-time observation. The normal pane
-listing is a later read and is not guaranteed to be a transactional snapshot.
+Reveal checks the captured root and target both before navigation and after
+a successful containing-folder read. The second check uses the same provider
+and rejects a foreign listing location or changed identity before committing.
+These are point-in-time observations. Changes after the final probe and transient
+changes between probes are possible. The listing is not a transactional snapshot.
 
 ## Canonical path model
 

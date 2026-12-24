@@ -71,13 +71,13 @@ public sealed class PaneSession
         return NavigateFocusingAsync(location, null, cancellationToken);
     }
 
-    internal Task<PaneSnapshot> NavigateFocusingAsync(FileSystemPath location, FileSystemPath? focus, CancellationToken cancellationToken)
+    internal Task<PaneSnapshot> NavigateFocusingAsync(FileSystemPath location, PaneNavigationAction.Reveal? reveal, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(location);
         ThrowOrphanedReadFault();
         return Current.Activity is PaneLaunching
             ? Task.FromResult(Current)
-            : NavigateAsync(location, focus, focus is null ? PaneNavigationAction.Append : PaneNavigationAction.Reveal, cancellationToken);
+            : NavigateAsync(location, reveal?.Target, reveal ?? PaneNavigationAction.Append, cancellationToken);
     }
 
     /// <summary>
@@ -327,8 +327,7 @@ public sealed class PaneSession
             ? previous.State
             : null;
         PaneRead read = PaneRead.Start(
-            _port,
-            new DirectoryReadRequest(location, _entryBoundary),
+            token => action.ReadAsync(_port, new DirectoryReadRequest(location, _entryBoundary), token),
             RecordOrphanedReadFault,
             cancellationToken);
         _latestNavigation = read;
@@ -405,12 +404,12 @@ public sealed class PaneSession
             preferredFocus,
             ResolveHiddenItemVisibility());
         // Ordinary navigation can fall back to a nearby item. Reveal must never select a different row.
-        if (action == PaneNavigationAction.Reveal && preferredFocus is not null &&
+        if (action is PaneNavigationAction.Reveal && preferredFocus is not null &&
             !FileSystemPathIdentityComparer.Instance.Equals(navigated.FocusItem, preferredFocus))
         {
             return Current.WithActivity(new PaneReadFailed(preferredFocus, FileOperationFailureKind.ProviderUnavailable));
         }
-        PaneState filtered = action == PaneNavigationAction.Reveal
+        PaneState filtered = action is PaneNavigationAction.Reveal
             ? navigated : PaneReducer.CarryNameFilter(previousState, navigated);
         PaneState ordered = PaneReducer.ApplySortOrder(
             filtered,
@@ -420,7 +419,7 @@ public sealed class PaneSession
         {
             ordered = PaneReducer.RecoverRefreshFocus(previousState, ordered, preferredFocus);
         }
-        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action == PaneNavigationAction.Reveal ? PaneNavigationAction.Append : action);
+        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action is PaneNavigationAction.Reveal ? PaneNavigationAction.Append : action);
         return PaneSnapshot.IdleWith(new PaneContentListed(committed, succeeded.Listing, succeeded.DriveKind));
     }
 

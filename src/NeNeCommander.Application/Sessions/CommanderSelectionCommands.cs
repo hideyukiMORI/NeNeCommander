@@ -67,23 +67,25 @@ public sealed class CommanderSelectionCommands
             ? SelectionRankingSource.Create(source, static row => ((DescendantSelectionCandidate)row).Entry.Name) : null;
     }
 
-    internal async Task ValidatePendingAsync(PendingSelectionAction expected, CancellationToken token)
+    internal async Task<PaneNavigationAction.Reveal?> ValidatePendingAsync(PendingSelectionAction expected, CancellationToken token)
     {
         if (token.IsCancellationRequested)
         {
             _selection.CancelSelection(expected);
-            return;
+            return null;
         }
         if (expected.Candidate is not DescendantSelectionCandidate selected ||
             !ReferenceEquals(_selection.Current, expected))
         {
-            return;
+            return null;
         }
         if (_selection.Descendants is not IDescendantSearchPort port ||
             !await port.IsCurrentAsync(selected.Entry, token) || token.IsCancellationRequested)
         {
             _selection.CancelSelection(expected);
+            return null;
         }
+        return new PaneNavigationAction.Reveal(selected.Entry, port);
     }
 
     internal bool HandleOwnedIntent(UserIntent intent)

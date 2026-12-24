@@ -1,3 +1,10 @@
+using System.Threading;
+using System.Threading.Tasks;
+using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.FileOperations;
+using NeNeCommander.Application.Sessions;
+using NeNeCommander.Domain.Paths;
+
 namespace NeNeCommander.Application.Panes;
 
 /// <summary>
@@ -18,8 +25,46 @@ internal abstract record PaneNavigationAction
     /// <summary>Gets the action that commits one successful Forward read.</summary>
     internal static PaneNavigationAction Forward { get; } = new ForwardAction();
 
-    internal static PaneNavigationAction Reveal { get; } = new RevealAction();
-    private sealed record RevealAction : PaneNavigationAction;
+    internal virtual Task<DirectoryReadOutcome> ReadAsync(IDirectoryReadPort port, DirectoryReadRequest request,
+        CancellationToken cancellationToken)
+    {
+        return port.ReadAsync(request, cancellationToken);
+    }
+
+    /// <summary>Keeps the selected identity through the parent read, under the same abandonment token.</summary>
+    internal sealed record Reveal : PaneNavigationAction
+    {
+        private readonly DescendantEntry _entry;
+        private readonly IDescendantSearchPort _descendants;
+
+        internal Reveal(DescendantEntry entry, IDescendantSearchPort descendants)
+        {
+            _entry = entry;
+            _descendants = descendants;
+        }
+
+        internal FileSystemPath Target => _entry.Path;
+
+        internal override async Task<DirectoryReadOutcome> ReadAsync(IDirectoryReadPort port, DirectoryReadRequest request,
+            CancellationToken cancellationToken)
+        {
+            // Resume on the pane owner, as for other reads. The provider schedules its own native work.
+            DirectoryReadOutcome outcome = await port.ReadAsync(request, cancellationToken);
+            if (outcome is not DirectoryReadSucceeded success)
+            {
+                return outcome;
+            }
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return DirectoryReadOutcome.Cancelled();
+            }
+
+            bool current = success.Listing.Location == Target.Parent &&
+                await _descendants.IsCurrentAsync(_entry, cancellationToken);
+            return cancellationToken.IsCancellationRequested ? DirectoryReadOutcome.Cancelled()
+                : current ? outcome : DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable);
+        }
+    }
 
     private PaneNavigationAction()
     {

@@ -331,4 +331,8 @@ within that same picker. SelectionRankingDriver coalesces edits during one
 descendant capture. SelectionSession accepts the snapshot only for the current
 source. CommanderSelectionCommands rechecks identity before CommanderSession
 consumes the exact pending candidate. The reveal uses PaneSession navigation
-with preferred focus. It grants no preview, launch or destructive authority.
+with preferred focus. The admitted action binds the same entry and provider for
+a second identity check after the parent read, before the listing can be committed.
+PaneRead owns the read and check together, including cancellation and abandonment.
+A failed check leaves the prior content and history intact. This action grants no
+preview, launch or destructive authority.

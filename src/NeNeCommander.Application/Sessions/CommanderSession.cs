@@ -502,7 +502,7 @@ public sealed class CommanderSession
     {
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(observer);
-        await Selection.ValidatePendingAsync(expected, cancellationToken);
+        PaneNavigationAction.Reveal? reveal = await Selection.ValidatePendingAsync(expected, cancellationToken);
 
         DualPaneSnapshot panes = _panes.Current;
         SelectionCandidate? candidate = _scopes.Selection.Consume(expected, Selection.CaptureContext(panes));
@@ -514,8 +514,8 @@ public sealed class CommanderSession
             case PaneSelectionCandidate item:
                 return await DispatchPaneIntentAsync(new PaneRowInteraction(expected.Open.Source.Side,
                     panes.Of(expected.Open.Source.Side), item.Entry, PaneEntryAction.Open), observer, cancellationToken).ConfigureAwait(false);
-            case DescendantSelectionCandidate descendant:
-                _ = await _panes.RevealAsync(expected.Source.Side, descendant.Entry.Path, cancellationToken).ConfigureAwait(false);
+            case DescendantSelectionCandidate when reveal is not null:
+                _ = await _panes.RevealAsync(expected.Source.Side, reveal, cancellationToken).ConfigureAwait(false);
                 break;
             case HistorySelectionCandidate history:
                 _ = await _panes.NavigateAsync(expected.Open.Source.Side, history.Path, cancellationToken).ConfigureAwait(false);

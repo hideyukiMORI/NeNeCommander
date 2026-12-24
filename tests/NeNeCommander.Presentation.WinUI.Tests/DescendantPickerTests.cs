@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Sessions;
@@ -87,6 +88,42 @@ public sealed class DescendantPickerTests
         Assert.IsEmpty(context.Defects);
     }
 
+    /// <summary>A same-name replacement during the parent read must not inherit the selected identity.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task SubmitWhenTargetReplacedDuringParentReadRetainsOriginalPaneAsync()
+    {
+        ControlledPort port = new() { ObservedIdentity = FileObjectIdentity.Create("last") };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        PaneContent before = context.Commander.Current.Panes.Left.Content;
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        DescendantSelectionCandidate selected = Assert.IsInstanceOfType<DescendantSelectionCandidate>(results.Candidates[1]);
+        TaskCompletionSource<DirectoryReadOutcome> read = context.LeftReads.EnqueuePending();
+
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, selected, context)));
+        await context.Dispatcher.UntilAsync(() => context.LeftReads.Tokens.Count == 2);
+        Assert.AreSame(selected.Entry, port.Checked);
+        Assert.AreEqual(1, port.Checks);
+        port.ObservedIdentity = FileObjectIdentity.Create("replacement");
+        read.SetResult(DirectoryReadOutcome.Succeeded(SelectionHostTestContext.Listing(@"C:\selection-left\two", ["same.txt"]), null));
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        PaneSnapshot after = context.Commander.Current.Panes.Left;
+        Assert.AreSame(before, after.Content);
+        Assert.AreSame(FileOperationFailureKind.ProviderUnavailable, Assert.IsInstanceOfType<PaneReadFailed>(after.Activity).Failure);
+        Assert.AreEqual(2, port.Checks);
+        Assert.AreSame(selected.Entry, port.Checked);
+        Assert.IsEmpty(context.Launcher.Requests);
+        Assert.IsEmpty(context.Port.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.IsEmpty(context.Defects);
+    }
+
     /// <summary>Late completion cannot publish or revive the cancelled source.</summary>
     [TestMethod]
     public async Task EscapeWhenCaptureIsPendingRevokesLateListingAsync()
@@ -138,7 +175,8 @@ public sealed class DescendantPickerTests
         private WindowsLocalPath? _root;
         internal int Count { get; private set; }
         internal CancellationToken Token { get; private set; }
-        internal FileObjectIdentity? ObservedIdentity { get; init; }
+        internal FileObjectIdentity? ObservedIdentity { get; set; }
+        internal int Checks { get; private set; }
         internal DescendantEntry? Checked { get; private set; }
 
         public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken cancellationToken)
@@ -160,6 +198,7 @@ public sealed class DescendantPickerTests
 
         public Task<bool> IsCurrentAsync(DescendantEntry entry, CancellationToken cancellationToken)
         {
+            Checks++;
             Checked = entry;
             return Task.FromResult(entry.Identity == ObservedIdentity);
         }

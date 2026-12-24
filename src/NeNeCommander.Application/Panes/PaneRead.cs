@@ -41,8 +41,7 @@ internal sealed class PaneRead
     /// disposed when the provider task completes, or at once when the provider throws synchronously.
     /// </summary>
     internal static PaneRead Start(
-        IDirectoryReadPort port,
-        DirectoryReadRequest request,
+        Func<CancellationToken, Task<DirectoryReadOutcome>> readAsync,
         Action<ExceptionDispatchInfo> orphanedFault,
         CancellationToken cancellationToken)
     {
@@ -50,7 +49,7 @@ internal sealed class PaneRead
         Task<DirectoryReadOutcome> provider;
         try
         {
-            provider = port.ReadAsync(request, cancellation.Token);
+            provider = readAsync(cancellation.Token);
         }
         catch
         {

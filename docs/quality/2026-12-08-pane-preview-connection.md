@@ -3079,3 +3079,137 @@ image ownership (166), menu traversal (169) nor fixture construction
 seven reviewed nondefects, zero pending reanalysis, zero unresolved, no
 suppression. Repeated only the locked infrastructure test project restore
 above after analysis to restore normal package paths (exit 0).
+
+## December 25 — Recheck a descendant after the parent read
+
+Resumed from clean Draft #613 at 39b6966, main 28bd793, SDK 10.0.405.
+The GitHub milestones list was empty. Open #564 and the current checkpoint
+identify #536 and #561. The #564 text predates ADR-0103. Use the actual
+Draft for the search state. Local Git rejected the sandbox identity and
+gh could not read its configuration. Read-only git -c safe.directory for
+the exact worktree and the normal owner session confirmed both heads,
+including git fetch origin main docs/536-search-design, gh pr view 613,
+gh issue view 536 and gh issue view 564. No global Git settings changed.
+Two literal wildcard searches failed under PowerShell and were replaced
+by rg directory searches with -g. An orchestration lookup for the updated
+format list failed before execution and was corrected with the exact path.
+
+The original reveal checked identity on Enter, then accepted the same name
+in a later parent listing. Hold that read, change the identity and return
+the same name. On 39b6966 the prior pane content was replaced. The assertion
+in SubmitWhenTargetReplacedDuringParentReadRetainsOriginalPaneAsync failed.
+The December 12 disappearance guard alone could not reject this case.
+
+CommanderSelectionCommands now binds the validated entry and its provider
+into PaneNavigationAction.Reveal. Only the consumed pending action can use
+that pair. PaneRead owns the direct read and the second IsCurrentAsync
+under the linked token. The existing PaneSession abandonment, supersession,
+visible focus and commit decisions remain authoritative. Failure retains
+the original pane, filter, selection and history. There is no additional
+walk, launch or preview. Both checks observe points in time. They cannot
+detect a transient swap restored before the second check or a change after
+it. No transactional guarantee, new provider or filesystem write is added.
+
+### Selected commands and results
+
+Run from D:/NeNeCommander/worktrees/issue-536-search-design, except where
+shown. Each unit below has a same-name .log and .json with JST start, end,
+elapsed seconds and exit code under $d. Keep overlapping counts separate.
+The initial format command omitted CommanderSelectionCommands.cs, which
+was unchanged at that point. Both inspections used the same command.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+dotnet restore tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SubmitWhenTargetReplacedDuringParentRead'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests'
+dotnet restore tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionTests|FullyQualifiedName~DualPaneNavigationTests|FullyQualifiedName~PaneNavigationHistoryTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~SelectionCommandTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/reveal.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~SelectionCommandTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~BookmarkSelectionNavigationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/reveal03.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionHostSourceReentryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/picker03.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Panes/PaneRead.cs src/NeNeCommander.Application/Panes/PaneSession.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionHostTestContext.cs src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneNavigationAction.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests' --break-at 95 --output "$d/reveal-mutation" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneNavigationAction.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests' --break-at 95 --output "$d/reveal-mutation02" --skip-version-check
+Set-Location ../..
+git diff --check
+git diff --cached --check
+~~~
+
+- restore-picker and restore-application passed in locked mode.
+  replacement-red hit IDE0032. Use the scripted left reader as an automatic
+  property. replacement-red02 reproduced the failure (0/1). replacement-green
+  caught IDE0046. Simplify the return expression. replacement-green02 passed
+  6/6. reveal-app hit IDE0058 on four unused assertion results. Explicitly
+  discard them and complete the parent before starting the verification-only
+  cancellation case to avoid relying on callback scheduling.
+- reveal-app02 passed 84/84 including ordinary read, history, abandonment,
+  supersession and synchronous faults. format and format02 exited 0 with
+  workspace load warnings. inspect reported 14 findings including a new
+  301-line CommanderSession. Move the creation of the reveal to its initial
+  validator so it retains the exact checked port. inspect02 exited 1 with
+  17,261 unresolved invocations. Compare-Object on the serialized findings
+  matched all 13 original locations, metrics and values in
+  D:/NeNeCommander/outputs/issue-536-ranking-20261212/port-fixed-inspect.json.
+  None concern these changed files. Keep both inspect-result JSON files.
+- mutation failed at 81.82% (9 killed, 2 survived, 4 compile errors in the
+  selected file). Both survivors changed ConfigureAwait(false) to true.
+  Resume on the pane owner as PaneSession and the initial validation do.
+  The infrastructure scheduler already owns native work. This removes the
+  unnecessary context switch before the second provider call. mutation02
+  passed 100% (9 killed, 4 compile errors outside scoring, no survivors or
+  timeouts). See both reports/mutation-report.json under the two output
+  directories. This is PaneNavigationAction only, with the original 95% bar.
+- After the owner and validator changes, reveal-app03 passed 24/24 and
+  picker03 passed 18/18. Reuse reveal-app02 for unchanged ordinary reads
+  and the shared PaneRead lifetime. Only the descendant branch awaits the
+  new check. The existing Windows adapter and its lease checks are unchanged
+  since 99c25e8. Reuse its 12/12 and adapter mutation for those checks only.
+
+### QLT-008 and remaining acceptance
+
+Read reveal.cobertura.xml, reveal03.cobertura.xml and picker03.cobertura.xml
+separately. PaneRead executed every line in the initial application selection.
+The final application run hit every executable line and all reported branches
+in Reveal.ReadAsync. The picker run exercises both actual submission paths,
+the changed command lines and the missing-row refusal. The application cases
+also cover cancellation before validation, ordinary history and bookmark
+dispatch. Other command actions retain their existing dispatch and cannot use
+a reveal. The frozen-operation check is defensive here because Consume validates
+current ownership immediately before dispatch. DescendantEntry.Create requires
+a strict descendant, so no admitted reveal can lack a parent or preferred focus.
+The provider cannot disappear after admission because SelectionSession retains
+a read-only reference. These measurements are focused evidence only.
+
+No shared desktop input or clipboard use. Native keyboard/IME/focus, final
+Canvas design, text03 diagnosis and wider trust-boundary acceptance are open.
+Run13 predates this change. Retain the unfinished worktree and evidence.
+
+### Commit checks and final test inputs
+
+The first normal commit attempt (commit.log) stopped on CS-002 and CS-016.
+Split the boolean rows into named success, rejection and two cancellation
+tests. The controlled TaskCompletionSource was named Result, which matches
+the blocking-access scanner even though it only completed a task. Rename
+it Completion. The first rebuild (reveal-app04) exposed a missed reference
+at line 217 (CS0103). Fix it and keep the production inputs unchanged.
+
+~~~powershell
+git commit -m "fix(search): 親一覧の読込後も検索対象の同一性を確認する (#536)"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneDescendantRevealTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/reveal05.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneNavigationAction.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests' --break-at 95 --output "$d/reveal-mutation03" --skip-version-check
+Set-Location ../..
+~~~
+
+reveal-app04 used reveal04.cobertura.xml and did not reach collection.
+reveal-app05 passed 9/9. All ten reported branch outcomes and every line
+of Reveal.ReadAsync executed. format03 passed with the workspace warning.
+inspect03 again exited 1 with the same 13 unrelated findings compared
+with port-fixed-inspect.json and 17,263 unresolved invocations. mutation03
+passed 100% with 9 killed and 4 compile errors outside scoring on the target
+file. No threshold or exclusion changed. Reuse picker03 and unrelated passing
+application cases because only this test fixture changed after mutation02.

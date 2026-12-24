@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-12, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
+Updated: 2026-12-25, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -14,6 +14,10 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
 ## Current checkpoint
+
+On December 25, Draft #613 added a second identity check after a descendant's
+parent listing, before any pane or history change. The [task record](quality/2026-12-08-pane-preview-connection.md#december-25--recheck-a-descendant-after-the-parent-read)
+retains the failing same-name case and its correction. Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
 Draft #613 now includes a bounded fixed-local-NTFS descendant source in the

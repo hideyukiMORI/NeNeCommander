@@ -19,7 +19,6 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgressObserver
 {
     private readonly FileOperationGateway _gateway;
-    private readonly ScriptedDirectoryReadPort _left = ScriptedDirectoryReadPort.Create();
     private readonly ScriptedDirectoryReadPort _right = ScriptedDirectoryReadPort.Create();
 
     private SelectionHostTestContext(IDescendantSearchPort? descendants)
@@ -28,7 +27,7 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         VisiblePageCapacity capacity = Assert.IsInstanceOfType<VisiblePageCapacityAccepted>(VisiblePageCapacity.Create(4)).Capacity;
         PaneSessionConfiguration configuration = PaneSessionConfiguration.Create(capacity,
             DirectoryListing.EntryBoundaryLimit, HiddenItemVisibility.Hidden, PaneSortOrder.Default);
-        DualPaneSession panes = new(new PaneSession(_left, Launcher, configuration),
+        DualPaneSession panes = new(new PaneSession(LeftReads, Launcher, configuration),
             new PaneSession(_right, Launcher, configuration), _gateway);
         SettingsSession settings = new(new CompletedSettingsStore(), SettingsReadOutcome.Absent(), static _ => { });
         TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(),
@@ -60,16 +59,18 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         SelectionHostTestContext context = new(descendants);
         DirectoryListing left = Listing(@"C:\selection-left", ["alpha.txt", "beta.txt"]);
         DirectoryListing right = Listing(@"C:\selection-right", ["other.txt"]);
-        context._left.Enqueue(DirectoryReadOutcome.Succeeded(left, null));
+        context.LeftReads.Enqueue(DirectoryReadOutcome.Succeeded(left, null));
         context._right.Enqueue(DirectoryReadOutcome.Succeeded(right, null));
         _ = await context.Commander.NavigateAsync(PaneSide.Left, left.Location, CancellationToken.None);
         _ = await context.Commander.NavigateAsync(PaneSide.Right, right.Location, CancellationToken.None);
         return context;
     }
 
+    internal ScriptedDirectoryReadPort LeftReads { get; } = ScriptedDirectoryReadPort.Create();
+
     internal void EnqueueReveal(string parent, string[] names)
     {
-        _left.Enqueue(DirectoryReadOutcome.Succeeded(Listing(parent, names), null));
+        LeftReads.Enqueue(DirectoryReadOutcome.Succeeded(Listing(parent, names), null));
     }
 
     internal SelectionPickerOpen Open()
@@ -120,7 +121,7 @@ internal sealed class SelectionHostTestContext : IDisposable, ICommanderProgress
         return Assert.IsInstanceOfType<ContentPreviewPolicyAccepted>(ContentPreviewPolicy.Create(1024, text, image)).Policy;
     }
 
-    private static DirectoryListing Listing(string location, string[] names)
+    internal static DirectoryListing Listing(string location, string[] names)
     {
         FileSystemPath path = DualPaneTestContext.ParsePath(location);
         DirectoryEntry[] entries = new DirectoryEntry[names.Length];

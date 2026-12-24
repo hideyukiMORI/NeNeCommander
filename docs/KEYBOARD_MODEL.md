@@ -497,7 +497,9 @@ The source caption identifies the root and the fact that the pane filter
 does not apply. Typing changes the pending query without restarting the walk.
 The detail is the relative path. Enter rechecks root and target, then reveals
 the matching row in its containing folder through pane navigation, clearing the
-name filter on successful reveal. No preview or launch is requested. Escape
+name filter on successful reveal. A second identity check after reading the folder
+prevents a detected same-name replacement from taking focus. A refusal retains
+the prior pane, filter and history. No preview or launch is requested. Escape
 retires the source. F3 continues to select the visible list.
 
 ## Explicit ordinary-pane preview (ADR-0097 trial)
