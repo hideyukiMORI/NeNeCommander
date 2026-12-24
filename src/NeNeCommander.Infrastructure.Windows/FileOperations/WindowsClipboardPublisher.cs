@@ -97,7 +97,27 @@ internal sealed class WindowsClipboardPublisher
     // This observation cannot authorize a later flush. Another writer can win even before IsCurrent returns.
     internal FileClipboardPublication ObserveAtClose()
     {
-        return _confirmed is null ? _last : Observe(_confirmed);
+        if (_confirmed is null)
+        {
+            return _last;
+        }
+
+        try
+        {
+            uint before = _source.ReadSequence();
+            if (before == 0)
+            {
+                return FileClipboardPublication.Uncertain;
+            }
+            FileClipboardPublication observed = Observe(_confirmed);
+            // A change vetoes a positive observation. Equality cannot guarantee persistence or authorize a flush.
+            return observed == FileClipboardPublication.Published && _source.ReadSequence() != before
+                ? FileClipboardPublication.Uncertain : observed;
+        }
+        catch (COMException)
+        {
+            return FileClipboardPublication.Uncertain;
+        }
     }
 
     private FileClipboardPublication Observe(WindowsClipboardData data)

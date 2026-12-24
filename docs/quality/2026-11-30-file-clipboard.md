@@ -2295,3 +2295,99 @@ git diff --cached --check
   no advisory was sent and the STA exited after one acquisition. Keep the
   diagnostic and owned files under the output root while #561 is open.
   No shared clipboard, desktop input or dedicated machine was used.
+
+## December 25 — Qualify the last ownership observation (#561, ADV-005)
+
+Resumed the existing Draft #633 from 33d95d0 after comparing main, the
+open Issue, gh pr view 633 and the December 20 handoff. Preserve the two
+untracked December 12 report and handoff files. Read Surface561-02 and
+Surface561-03 above. The former had a failed immediate preference read,
+the latter one controlled replacement with preserved data despite E_FAIL.
+Neither identifies a safe flush interval.
+
+[OleIsCurrentClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleiscurrentclipboard)
+observes a supplied object. [OleFlushClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleflushclipboard)
+has no expected-object argument. The two operations do not provide a
+documented atomic compare and flush. [GetClipboardSequenceNumber](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber)
+can return zero without access and delayed rendering can defer a change.
+Use sequence changes only to veto a positive observation.
+
+After drain, WindowsClipboardPublisher.ObserveAtClose samples on the
+publishing STA before checking the last confirmed object. It resamples
+only after S_OK. Zero, a changed number or a COM failure yields Uncertain.
+Keep an explicit replacement answer. Never resubmit, clear, restore, retry
+or flush. An unchanged number and S_OK are still only observations. A
+replacement after that final sample remains possible. A rendering change
+may also produce Uncertain without a replacement. There is no new native
+API, owner, transport, shortcut or production activation.
+
+### Commands and evidence
+
+Run in D:/NeNeCommander/worktrees/issue-561-clipboard on SDK 10.0.405.
+Log and timing JSON pairs under $d retain JST start, end, elapsed seconds
+and exit status. The private test source and COM wrappers never read or
+write the shared clipboard. No file operation or native input was issued.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet restore tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DisposeAsyncWhenOwnerReturnsSuccess|FullyQualifiedName~DisposeAsyncWhenSequenceFails'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/close.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DisposeAsyncWhenNothingSubmitted|FullyQualifiedName~DisposeAsyncWhenOwnershipChanges'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/publisher-mutation" --skip-version-check
+Set-Location ../..
+git diff --check
+git diff --cached --check
+~~~
+
+Locked restore passed. close-red failed 6/6 before the change. A scripted
+19 to 24 transition during the ownership query, 19 to 0, an initial zero
+and either sample throwing all previously reported Published. Stable 19
+to 19 retained Published but failed the same-apartment sampling assertion.
+These are controlled observations, not a reproduction of a Windows race.
+
+close-green passed 53/53. Review of close.cobertura.xml shows all executable
+lines and all eight branch outcomes of ObserveAtClose exercised. Additional
+assertions in close-samples passed 5/5 overlapping cases for no sample without
+a publication and no second sample on negative or uncertain ownership.
+The other tests and product inputs are unchanged. close-format passed.
+close-inspect found zero violations with 16,133 unresolved invocations.
+
+The first publisher-mutation run passed 93.02% against 90% (40 killed,
+3 survived, 7 compile errors and 7 ignored in the file). All three survivors
+were outside ObserveAtClose. Review of publisher-mutation/reports/mutation-report.json
+found one observable gap. Mutant 807 would check ownership again on a replay
+with an exhausted local Cut origin. Even without a second origin this can
+call foreign code. Assert the observation count after replay in both private
+COM paths. cut-replay passed 7/7 on the unchanged implementation.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~AcquireAsyncWhenIdenticalCuts|FullyQualifiedName~AcquireAsyncWhenCancelledDuringOwnerCheck'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/publisher-mutation02" --skip-version-check
+Set-Location ../..
+~~~
+
+The line 45 mutant (792) changes the conjunction to disjunction. The only
+factory, WindowsClipboardData.Create, sets data if and only if failure is
+absent. Both operands therefore always agree. At line 70 (803), omitting
+the catch return falls through to _last, already set to Uncertain before
+Publish. Observe normalizes its own COM errors. These two mutations have
+no distinct outcome on the admitted inputs. Retain both in the score.
+
+cut-format and cut-inspect passed. The latter found no violations and
+16,136 unresolved invocations. publisher-mutation02 passed 95.35% at the
+same threshold (41/43 killed, only 792 and 803 survived, 7 compile errors
+and 7 ignored outside scoring). No suppression or baseline. This measures
+WindowsClipboardPublisher only.
+
+The next isolated observation still needs a known replacement after the
+last sample and independent exact post-exit reads of both payload formats.
+Check who owns the replacement, not just the API result. Preserve an
+unreadable first attempt independently. No persistence strategy or
+activation is accepted here. Retain the worktree and outputs while open.

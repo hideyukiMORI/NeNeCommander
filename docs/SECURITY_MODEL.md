@@ -46,8 +46,11 @@ or a failed ownership check never permits replay, clearing or restoration.
 WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
 wrapper before the final check on the publishing STA. Retire a previous
 identity on a new submission even when the result is uncertain. Never
-fall back to an older offer. A positive ownership observation
-is not authority to flush.
+fall back to an older offer. Before the final ownership check require a
+nonzero clipboard sequence. Only a positive answer requires a second sample.
+If it differs, is unavailable or throws a COM error, report Uncertain without
+retrying. A positive observation is not authority to flush. A later writer or
+delayed rendering can still change what another application receives.
 WindowsClipboardSequenceTests and WindowsCutOriginTests cover ADV-005
 during acquisition. On the clipboard STA require a nonzero sequence before
 acquisition and the same sample immediately after acquisition and after

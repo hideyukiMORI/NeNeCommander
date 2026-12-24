@@ -18,13 +18,15 @@ public sealed class WindowsClipboardCloseTests
     [TestMethod]
     public async Task DisposeAsyncWhenNothingSubmittedSkipsOwnershipCheckAsync()
     {
-        TestClipboardSource source = new();
+        int samples = 0;
+        TestClipboardSource source = new() { Sequence = () => (uint)++samples };
         await using WindowsFileClipboardPort port = new(source);
         Assert.AreSame(FileClipboardPublication.Refused, await PublishAsync(port, OperationKind.Delete));
         await port.DisposeAsync();
         Assert.AreSame(FileClipboardPublication.Refused, port.ExitPublication);
         Assert.AreEqual(0, source.Checks);
         Assert.AreEqual(0, source.Publications);
+        Assert.AreEqual(0, samples);
     }
 
     /// <summary>Only the newest confirmed identity survives. A later refusal never reached OLE.</summary>
@@ -37,7 +39,15 @@ public sealed class WindowsClipboardCloseTests
     [TestProperty("ThreatId", "ADV-005")]
     public async Task DisposeAsyncWhenOwnershipChangesObservesOnlyLastSubmittedOfferAsync(int status)
     {
-        TestClipboardSource source = new();
+        int samples = 0;
+        TestClipboardSource source = new()
+        {
+            Sequence = () =>
+            {
+                samples++;
+                return 17;
+            },
+        };
         await using WindowsFileClipboardPort port = new(source);
         Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
         INativeWindowsFileOffer? original = source.Published;
@@ -54,6 +64,7 @@ public sealed class WindowsClipboardCloseTests
             _ => FileClipboardPublication.Uncertain,
         };
         Assert.AreSame(expected, port.ExitPublication);
+        Assert.AreEqual(status == 0 ? 2 : 1, samples);
         Assert.AreSame(last, source.Checked);
         Assert.AreSame(source.PublicationApartment, source.CheckApartment);
         Assert.AreEqual(3, source.Checks);
@@ -82,6 +93,78 @@ public sealed class WindowsClipboardCloseTests
         Assert.AreSame(expected, port.ExitPublication);
         Assert.AreEqual(write == 0 ? 2 : 1, source.Checks);
         Assert.AreEqual(2, source.Publications);
+    }
+
+    /// <summary>Even a positive owner answer is inconclusive if the sampled clipboard changes during that call.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow(19, 24)]
+    [DataRow(19, 0)]
+    [DataRow(0, 0)]
+    [DataRow(19, 19)]
+    public async Task DisposeAsyncWhenOwnerReturnsSuccessRequiresStableNonzeroSamplesAsync(int before, int after)
+    {
+        uint sequence = (uint)before;
+        int samples = 0;
+        Thread? apartment = null;
+        TestClipboardSource source = new()
+        {
+            Sequence = () =>
+            {
+                samples++;
+                apartment ??= Thread.CurrentThread;
+                Assert.AreSame(apartment, Thread.CurrentThread);
+                return sequence;
+            },
+        };
+        await using WindowsFileClipboardPort port = new(source);
+        Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
+        Assert.AreEqual(0, samples);
+        source.DuringCheck = () => sequence = (uint)after;
+
+        await port.DisposeAsync();
+
+        Assert.AreSame(before != 0 && before == after ? FileClipboardPublication.Published : FileClipboardPublication.Uncertain,
+            port.ExitPublication);
+        Assert.AreSame(source.PublicationApartment, apartment);
+        Assert.AreEqual(before == 0 ? 1 : 2, samples);
+        Assert.AreEqual(before == 0 ? 1 : 2, source.Checks);
+        Assert.AreEqual(1, source.Publications);
+        Assert.AreEqual(0, source.Calls);
+    }
+
+    /// <summary>Neither sequence failure can authorize a retry, write or later ownership claim.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow(1)]
+    [DataRow(2)]
+    public async Task DisposeAsyncWhenSequenceFailsKeepsUncertainObservationAsync(int failingSample)
+    {
+        int samples = 0;
+        TestClipboardSource source = new()
+        {
+            Sequence = () =>
+            {
+                if (++samples == failingSample)
+                {
+                    Marshal.ThrowExceptionForHR(OwnedFileDropOffer.Busy);
+                }
+                return 19;
+            },
+        };
+        await using WindowsFileClipboardPort port = new(source);
+        Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
+
+        await port.DisposeAsync();
+        await port.DisposeAsync();
+
+        Assert.AreSame(FileClipboardPublication.Uncertain, port.ExitPublication);
+        Assert.AreEqual(failingSample, samples);
+        Assert.AreEqual(failingSample, source.Checks);
+        Assert.AreEqual(1, source.Publications);
+        Assert.AreEqual(0, source.Calls);
     }
 
     /// <summary>Never retry a failed final observation or turn it into a successful close observation.</summary>

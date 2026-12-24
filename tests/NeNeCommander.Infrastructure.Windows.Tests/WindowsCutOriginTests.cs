@@ -63,6 +63,7 @@ public sealed class WindowsCutOriginTests
         await using IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None);
         _ = Assert.IsInstanceOfType<FileOperationRequestAccepted>(replay.Creation);
         Assert.IsNull(replay.CutOrigin);
+        Assert.AreEqual(scenario == "earlier" ? 2 : 3, source.Checks);
     }
 
     /// <summary>Cancellation during the last ownership check must not leak a proven origin through refusal.</summary>
@@ -84,10 +85,12 @@ public sealed class WindowsCutOriginTests
         Assert.AreSame(FilePasteRequest.InvalidOffer, refused.Creation);
         Assert.IsNull(refused.CutOrigin);
         Assert.IsTrue(stop.IsCancellationRequested);
+        Assert.AreEqual(2, source.Checks);
         source.DuringCheck = null;
         await using IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None);
         _ = Assert.IsInstanceOfType<FileOperationRequestAccepted>(replay.Creation);
         Assert.IsNull(replay.CutOrigin);
+        Assert.AreEqual(2, source.Checks);
     }
 
     /// <summary>Foreign COM exporters have no local origin even with a matching effect.</summary>
