@@ -4407,3 +4407,74 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(search): 中断したペイン読み取りの失敗を次の操作で一度だけ全件報告する (#536)"
 ~~~
+
+## December 25 — simplify the selection and preview tests
+
+The previous d05db3bb8db0e6ff657e2a63c2514d99652b1239 passed the 112
+rules, 28 registered cases and message check in 25.656 s. The guarded
+push, remote comparison and PR readback matched. Compare the 13 Inspect
+locations to the branch diff. Ten are in the search and shared preview
+tests. Three are in the app. Keep this step test-only. No policy change,
+no product mutation campaign.
+
+~~~powershell
+git diff --name-only origin/main...HEAD -- '*.cs'
+rg -l 'PreviewContractValues\.Observe\(|PreviewPngSamples\.' tests -g '*.cs'
+$trial="$d/png-fixture-equivalence"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Compare.csproj" -c Release
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPreviewPresenterTests|FullyQualifiedName~SelectionPublicationBoundaryTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsContentPreviewImageTests|FullyQualifiedName~PreviewNativePixelConversionTests|FullyQualifiedName~PreviewPngProfileTests|FullyQualifiedName~PreviewPngCompressionTests|FullyQualifiedName~PreviewPngLimitBoundaryTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PreviewTextContractTests|FullyQualifiedName~PreviewObservationContractTests|FullyQualifiedName~BookmarkSelectionNavigationTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/BookmarkSelectionNavigationTests.cs tests/NeNeCommander.Application.Tests/PreviewObservationContractTests.cs tests/NeNeCommander.Application.Tests/PreviewContractValues.cs tests/NeNeCommander.Application.Tests/PreviewTextContractTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngSamples.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsContentPreviewImageTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPreviewPresenterTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPublicationBoundaryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngSamples.cs
+~~~
+
+Keep the small comparison project at png-fixture-equivalence/src.
+It links PreviewPngSamples and PreviewPngFixture from the worktree.
+For channels 3 and 4, widths 1, 2, 3, 4, 17, 257 and 1367, heights
+1, 2, 3 and 12 and filters 0 through 5, hash Header, Raw, Pixels,
+Compressed and Encoded independently. Include the unsupported filter
+to check fixture behavior. Run before edits, after the first split,
+and after extracting Predict. Use Compare-Object -CaseSensitive for
+all 336 rows against the original and Get-FileHash for the logs.
+The 1,680 fields match on both comparisons. SHA-256 of each receipt
+06B258DB9E5E60D8DB74DBCAA22FCB065A778DED5B8862D1650ECC6961AE363A.
+Times 3.756, 3.057 and 3.863 s. Early tail checks preceded log creation.
+Use the completed JSON measurements.
+
+- Separate label factory failure from candidate label failure. Resolve
+  the expected display key once per display end and keep all encoding,
+  EOF, cap and language assertions. cs013-presenter passed 18/18
+  in 10.898 s.
+- Extract two-pane setup for bookmark navigation. Separate the accepted
+  and rejected read observations. Compare the sorted sets of expected
+  kind and four inputs, all 16 rows match. Group text read facts using
+  the actual ContentPreviewObservation. Reverse the transformation of
+  all 29 calls and 12 impossible-input rows in memory and compare the
+  resulting text to the original file. Exact match. cs013-contracts
+  passed 63/63 in 9.640 s.
+- Separate expected pixel calculation, byte filtering and exact handle
+  and wrapper retirement checks. cs013-png passed 47/47 in 15.056 s.
+  The first format check exited 2 with ENDOFLINE in
+  SelectionPreviewPresenterTests. Normalize CRLF and verify all eight
+  files again. Pass with the known workspace warning in 18.523 s.
+  Inspect exited 1 after 30.476 s. Four findings, 17,487 unresolved
+  invocations. Filter still scored 12 against 10. Separate prediction
+  from neighbor selection. Repeat the PNG comparison and affected
+  tests. cs013-png02 passed 47/47 in 8.329 s. Recheck formatting on
+  the changed fixture, pass in 17.963 s. No assertion or input removed.
+
+The second Inspect exited 1 after 31.410 s with 17,487 unresolved
+invocations. All ten test findings are gone. Three app findings remain
+in CommanderFocusView and CommanderWindow. Retain the Draft.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Application.Tests/BookmarkSelectionNavigationTests.cs tests/NeNeCommander.Application.Tests/PreviewObservationContractTests.cs tests/NeNeCommander.Application.Tests/PreviewContractValues.cs tests/NeNeCommander.Application.Tests/PreviewTextContractTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/PreviewPngSamples.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsContentPreviewImageTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPreviewPresenterTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPublicationBoundaryTests.cs docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "test(search): 検索・プレビュー試験の境界値を維持して複雑度を下げる (#536)"
+~~~

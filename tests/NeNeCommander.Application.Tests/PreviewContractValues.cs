@@ -30,10 +30,14 @@ internal static class PreviewContractValues
             Request(policy), payload, end is ContentPreviewReadByteCap ? payload + 1 : payload, end)).Observation;
     }
 
-    internal static ContentPreviewReadObserved Observe(string text, TextPreviewEncoding encoding,
-        TextPreviewDisplayEnd display, int payload, ContentPreviewReadEnd end, int characters = 8, int lines = 2)
+    internal static ContentPreviewObservation TextRead(int payload, ContentPreviewReadEnd end, int characters = 8, int lines = 2)
     {
-        ContentPreviewObservation observation = Observation(Policy(Math.Max(1, payload), characters, lines), payload, end);
+        return Observation(Policy(Math.Max(1, payload), characters, lines), payload, end);
+    }
+
+    internal static ContentPreviewReadObserved Observe(string text, TextPreviewEncoding encoding,
+        TextPreviewDisplayEnd display, ContentPreviewObservation observation)
+    {
         ContentPreviewContent content = ContentPreviewContent.Text(text, encoding, display);
         return Assert.IsInstanceOfType<ContentPreviewReadObserved>(ContentPreviewReadOutcome.Observed(observation, content));
     }

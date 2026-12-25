@@ -31,11 +31,7 @@ public sealed class BookmarkSelectionNavigationTests
         UserSettings settings = UserSettings.Create(DisplayPreferences.Default, CommanderSessionTestValues.Catalog(entry), PaneSortPreferences.Default, null);
         ScriptedSettingsStore store = new(SettingsReadOutcome.Read(settings));
         CommanderSession session = new CommanderSessionTestComposition(left, right, gateway, store).CreateSession(SettingsReadOutcome.Read(settings));
-        DirectoryListing initial = CommanderSessionTestValues.EmptyListing(@"C:\start");
-        left.Enqueue(DirectoryReadOutcome.Succeeded(initial, null));
-        right.Enqueue(DirectoryReadOutcome.Succeeded(initial, null));
-        _ = await session.NavigateAsync(PaneSide.Left, initial.Location, CancellationToken.None);
-        _ = await session.NavigateAsync(PaneSide.Right, initial.Location, CancellationToken.None);
+        await ListBothAsync(session, left, right);
         if (rightSide)
         {
             _ = await session.HandleAsync(UserIntent.ActivateOtherPane, new RecordingCommanderObserver(), CancellationToken.None);
@@ -65,6 +61,15 @@ public sealed class BookmarkSelectionNavigationTests
         Assert.HasCount(1, (rightSide ? left : right).Requests);
         Assert.IsEmpty(store.Writes);
         _ = Assert.IsInstanceOfType<SelectionClosed>(after.Scopes.Selection);
+    }
+
+    private static async Task ListBothAsync(CommanderSession session, ScriptedDirectoryReadPort left, ScriptedDirectoryReadPort right)
+    {
+        DirectoryListing initial = CommanderSessionTestValues.EmptyListing(@"C:\start");
+        left.Enqueue(DirectoryReadOutcome.Succeeded(initial, null));
+        right.Enqueue(DirectoryReadOutcome.Succeeded(initial, null));
+        _ = await session.NavigateAsync(PaneSide.Left, initial.Location, CancellationToken.None);
+        _ = await session.NavigateAsync(PaneSide.Right, initial.Location, CancellationToken.None);
     }
 
     /// <summary>An equal replacement settings snapshot revokes a pending bookmark while leaving panes unchanged.</summary>

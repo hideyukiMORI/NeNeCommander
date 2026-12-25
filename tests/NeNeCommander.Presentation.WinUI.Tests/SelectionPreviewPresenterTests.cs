@@ -25,6 +25,8 @@ public sealed class SelectionPreviewPresenterTests
         string[] encodingNames = ["UTF-8", "UTF-16 LE", "UTF-16 BE"];
         foreach (TextPreviewDisplayEnd end in ends)
         {
+            string displayKey = end == TextPreviewDisplayEnd.Full ? "PreviewDisplayFull"
+                : end == TextPreviewDisplayEnd.Characters ? "PreviewDisplayCharacters" : "PreviewDisplayLines";
             for (int index = 0; index < encodings.Length; index++)
             {
                 ContentPreviewText text = Assert.IsInstanceOfType<ContentPreviewText>(
@@ -38,8 +40,6 @@ public sealed class SelectionPreviewPresenterTests
                 Assert.AreNotEqual(eof.ReadNotice, capped.ReadNotice);
                 Assert.AreEqual(string.Format(CultureInfo.InvariantCulture, catalog.Get("PreviewReadEofFormat"), 512), eof.ReadNotice);
                 Assert.AreEqual(string.Format(CultureInfo.InvariantCulture, catalog.Get("PreviewReadCapFormat"), 1024), capped.ReadNotice);
-                string displayKey = end == TextPreviewDisplayEnd.Full ? "PreviewDisplayFull"
-                    : end == TextPreviewDisplayEnd.Characters ? "PreviewDisplayCharacters" : "PreviewDisplayLines";
                 Assert.AreEqual(catalog.Get(displayKey), eof.DisplayNotice);
                 Assert.AreEqual("A\r\nB", text.Text);
             }

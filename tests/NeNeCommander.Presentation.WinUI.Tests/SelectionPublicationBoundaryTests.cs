@@ -22,12 +22,19 @@ public sealed class SelectionPublicationBoundaryTests
         InvalidOperationException original = new("Label preparation failed.");
         int labels = 0;
 
+        string FailLabel(SelectionCandidate _)
+        {
+            labels++;
+            throw original;
+        }
+
+        Func<SelectionCandidate, string> PrepareLabels(SelectionSource _)
+        {
+            return stage == "factory" ? throw original : FailLabel;
+        }
+
         InvalidOperationException observed = Assert.ThrowsExactly<InvalidOperationException>(() => context.Dispatcher.Invoke(() =>
-            context.Host.Open(SelectionSourceKind.VisibleItems, _ => stage == "factory" ? throw original : _ =>
-            {
-                labels++;
-                throw original;
-            })));
+            context.Host.Open(SelectionSourceKind.VisibleItems, PrepareLabels)));
         await context.Dispatcher.UntilAsync(() => context.Host.State is SelectionClosed && !context.Pane.HasOwnedWork);
 
         Assert.AreSame(original, observed);

@@ -59,6 +59,11 @@ public sealed class WindowsContentPreviewImageTests
         lease.CopyTo(pixels);
         CollectionAssert.AreEqual(fixture.Pixels, pixels);
         Assert.AreSame(request.Policy, observed.Observation.Policy);
+        AssertRetired(handles, native);
+    }
+
+    private static void AssertRetired(List<SafeFileHandle> handles, WindowsPreviewNativeProbe native)
+    {
         Assert.IsNotEmpty(handles);
         Assert.IsTrue(handles.All(handle => handle.IsClosed));
         Assert.HasCount(3, native.Released);

@@ -85,16 +85,21 @@ internal static class PreviewPngSamples
             for (int x = 0; x < width; x++)
             {
                 int at = ((y * width) + x) * 4;
-                pixels[at] = (byte)(3 + (x * 17) + (channels == 3 ? y * 7 : 0));
-                pixels[at + 1] = (byte)(7 + (y * 23) + (channels == 3 ? x * 3 : 0));
-                pixels[at + 2] = (byte)(11 + x + (y * (channels == 3 ? 31 : 1)));
-                pixels[at + 3] = channels == 3 ? (byte)255 : (byte)((x * 7) + (y * 13) + 91);
+                WriteExpectedPixel(pixels.AsSpan(at, 4), x, y, channels);
                 pixels.AsSpan(at, channels).CopyTo(source.AsSpan(((y * width) + x) * channels));
             }
         }
 
         byte[] raw = Filter(source, width * channels, channels, filter);
         return PreviewPngFixture.Create(header, raw, pixels, Compress(raw));
+    }
+
+    private static void WriteExpectedPixel(Span<byte> pixel, int x, int y, int channels)
+    {
+        pixel[0] = (byte)(3 + (x * 17) + (channels == 3 ? y * 7 : 0));
+        pixel[1] = (byte)(7 + (y * 23) + (channels == 3 ? x * 3 : 0));
+        pixel[2] = (byte)(11 + x + (y * (channels == 3 ? 31 : 1)));
+        pixel[3] = channels == 3 ? (byte)255 : (byte)((x * 7) + (y * 13) + 91);
     }
 
     private static byte[] Filter(byte[] source, int stride, int channels, int filter)
@@ -106,21 +111,34 @@ internal static class PreviewPngSamples
             raw[y * (stride + 1)] = (byte)filter;
             for (int x = 0; x < stride; x++)
             {
-                int at = (y * stride) + x, a = x < channels ? 0 : source[at - channels], b = y == 0 ? 0 : source[at - stride], c = x < channels || y == 0 ? 0 : source[at - stride - channels];
-                int predictor = filter switch
-                {
-                    0 => 0,
-                    1 => a,
-                    2 => b,
-                    3 => (a + b) / 2,
-                    4 => Paeth(a, b, c),
-                    _ => 0
-                };
-                raw[(y * (stride + 1)) + x + 1] = unchecked((byte)(source[at] - predictor));
+                raw[(y * (stride + 1)) + x + 1] = FilterSample(x, y);
             }
         }
 
         return raw;
+
+        byte FilterSample(int x, int y)
+        {
+            int at = (y * stride) + x;
+            int left = x < channels ? 0 : source[at - channels];
+            int above = y == 0 ? 0 : source[at - stride];
+            int upperLeft = x < channels || y == 0 ? 0 : source[at - stride - channels];
+            int predictor = Predict(filter, left, above, upperLeft);
+            return unchecked((byte)(source[at] - predictor));
+        }
+    }
+
+    private static int Predict(int filter, int left, int above, int upperLeft)
+    {
+        return filter switch
+        {
+            0 => 0,
+            1 => left,
+            2 => above,
+            3 => (left + above) / 2,
+            4 => Paeth(left, above, upperLeft),
+            _ => 0
+        };
     }
 
     private static int Paeth(int a, int b, int c)
