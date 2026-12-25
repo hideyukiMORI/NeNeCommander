@@ -3059,3 +3059,95 @@ Run02 remains the pre-fix analysis. Raw open 6, reviewed nondefect 3,
 fixed awaiting reanalysis 3, unresolved beyond those 0. Keep all active
 D checkouts and evidence pending completion. No activation, persistence,
 external application, physical input, shutdown integration or release claim.
+
+## December 25 — reanalysis of the startup fix
+
+Commit e5b08dc5e5b2362ab2882f9a69f3ae56b7666e71 passed the normal
+112-rule, 24-case and message checks in 25.488 s. The ten appended
+PowerShell blocks parsed without errors. Git reported LF normalization
+on the Markdown. Verify HEAD~2 against the remote and Draft head before
+pushing both commits. Read back the exact ref and updated Draft body.
+
+~~~powershell
+git fetch origin feat/561-file-clipboard
+git rev-parse FETCH_HEAD
+git rev-parse HEAD~2
+git push -u origin HEAD:refs/heads/feat/561-file-clipboard
+git ls-remote origin refs/heads/feat/561-file-clipboard
+gh pr edit 633 --repo $repo --body-file -
+gh pr view 633 --repo $repo --json isDraft,state,headRefOid,body
+$rev='e5b08dc5e5b2362ab2882f9a69f3ae56b7666e71'
+Set-Location -LiteralPath $root
+git status --porcelain
+git rev-parse HEAD
+git branch --show-current
+$refs=Get-Content -Raw "$d/codeql-references-02.json" | ConvertFrom-Json
+foreach($f in $refs){
+    if ((Get-FileHash -LiteralPath (Join-Path 'artifacts/codeql-existing-references' (Split-Path $f.file -Leaf))).Hash -ne $f.sha256){throw 'pinned input mismatch'}
+}
+git switch --detach $rev
+git diff --name-only 0e78fce HEAD -- '*.cs'
+$n='03'
+~~~
+
+Use the same dedicated detached checkout after confirming its previous
+clean state at 0e78fce. Fourteen generated C# files were in obj following
+the normal Release builds. Reuse the creation, analysis, locked restore,
+source comparison, hash-checked upload and paginated API commands above,
+using 03 for the result and receipt suffixes. No source exclusion.
+All three commands exited 0 in 297.698, 266.459 and 3.162 s respectively.
+Exactly 1,635 tracked sources in the SARIF, no mismatch, no inline contents.
+SHA-256 10B74F0F95284E2B06DFEA031F0499F0978FAC8BB84FCB1243BD6832010D89BD.
+Six internal restore errors. The extractor now found 337 references,
+zero unresolved references at indexing and 76 resolved conflicts.
+It could not inspect some native coverage DLLs. Retain 195 compilation
+diagnostics, 33 summaries and 366 extraction messages. The location
+comparison first attempted to index summaries with no location. Repeat
+with a locations guard. All 33 are summary records. The 68 C# files in
+the branch diff have the same 129 diagnostics by category as run02.
+The nine C# files changed since run02 have 41 of those, 21 compilation
+and 20 extraction messages. Only WindowsFileClipboardPort.cs line 14
+(IAsyncDisposable ambiguity) and its test file from line 93 onward.
+No locations in the added startup code or the new tests. The definition
+ambiguity remains relevant to disposal analysis. Rely also on the
+actual Release execution and direct resource tests above.
+
+Receipt 8b1d09f4-000b-11f2-8b44-c04b8863a1b0 complete.
+GitHub analysis 2484035930, /language:csharp, 164 rules, no service
+warning or error. All open instances match the candidate and branch.
+GitHub reports #173, #174 and #175 fixed. The two field suggestions
+are reported again under new numbers. Review their actual behavior.
+
+- #176 and #177, cs/missed-using-statement, WindowsFileClipboardPort.cs
+  lines 17 and 18. Revisit the independent review's construction objection.
+  The constructor now releases a partially or fully allocated pair before
+  rethrowing synchronous failure. The permanent test and 64-iteration
+  experiment observe each resource directly. Both disposal deletion
+  mutants fail. After successful launch, Admit, Next and Retain need
+  the event. Publisher and acquisition need the source's token through
+  shutdown. The held-pump proof checks the handle during close, after
+  release of the final wait and after completion. The earlier delivered
+  lease and duplicate shutdown tests still pass. A using ending at
+  construction or before the apartment is joined would break those
+  consumers. Keep explicit cleanup in the startup catch and the existing
+  serialized DisposeAsync finally. Both remaining style suggestions are
+  reviewed nondefects at this revision.
+- The run02 #162 and #163 reentrant replacement guards at lines 95
+  and 135 of AsyncWorkOwner.cs are unchanged. Recheck the ordinary and
+  interrupt disposal callbacks in AsyncWorkOwnerStartingCleanupTests.
+  This change does not affect that synchronous Stop path. The #171
+  fixed path inputs and root.Resolve requirement at line 70 of
+  WindowsTransferPathObservationLongTests.cs also remain unchanged.
+  Retain the three run02 dispositions.
+
+Raw open 5, reviewed nondefect 5, fixed awaiting reanalysis 0, unresolved
+0. No dismissal. No Explorer, persistence, activation or release claim.
+Keep both active D worktrees and their evidence while the Draft is open.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(clipboard): 起動失敗の修正後に解析結果と資源の寿命を再確認する (#561)"
+~~~
