@@ -188,6 +188,16 @@ Disconnected shares, stopped WSL distributions, removed drives, permission chang
 
 A read returns the direct entries of one validated location through `IDirectoryReadPort` and never recurses or follows links. One Infrastructure.Windows provider router delegates validated `WindowsLocalPath`, `WindowsUncPath`, and `WslPath` requests to their adapters; all three use one shared direct-enumeration operation and the existing I/O execution boundary (ADR-0057). UNC reads and bounded file activation (ADR-0065) are supported; UNC mutation, entry identity, recycle, and share enumeration in the Locations picker remain `ProviderUnavailable`. A UNC read authenticates with the current Windows logon session, never retries or falls back to another provider, and reports logon or credential-conflict failures as `AccessDenied` and unreachable, timed-out, or dropped network sessions as `ProviderUnavailable`. The first enumeration call on an unreachable host blocks until the operating system's SMB timeout; cancellation is observed only before enumeration and between entries. The adapter stops at the request's entry boundary and reports a bounded listing, observes cancellation before enumeration and before each entry, and reports denied, missing, or non-directory locations as typed failures instead of an empty listing. Windows hidden/system attributes and WSL dot-prefixed names are reported as provider facts; all entries remain in the listing and visibility is a later pane transition. Every name is derived with `FileSystemPath.Child`; a rejected name is counted as unrepresentable, not shown and not silently dropped. Ordering is decided by `DirectoryListing`, never by provider enumeration order.
 
+For ADR-0103 the direct parent read carries the exact selected descendant.
+WindowsLocalDirectoryReader admits only its fixed-local NTFS root, parent and
+entry through the same no-follow checks used for selection. It obtains a
+directory-list handle relative to the held chain, matches the parent identity
+and feeds records from that handle to WindowsDirectoryReadOperation. Never
+reopen the path with DirectoryInfo for this request. The parent and root
+remain held through final validation. A failed observation discards the
+listing. Ordinary direct reads retain their existing provider contracts.
+A completed observation grants no lifetime guarantee or mutation permission.
+
 UNC file activation uses the existing Windows Shell handoff under ADR-0065. It requires a non-root typed path shorter than 260 canonical UTF-16 code units, preserves the server/share/path and parent exactly, and adds no credential collection, drive mapping, retry or fallback. Windows authenticates with the current logon session; Shell/application UI and network blocking remain OS behavior. Cancellation cannot undo a started handoff. No SMB entry identity or mutation capability is implied.
 
 A drive-rooted read carries its current OS-reported `DriveKind` with the successful read result

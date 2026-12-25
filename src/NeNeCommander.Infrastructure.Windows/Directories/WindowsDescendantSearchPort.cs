@@ -27,7 +27,7 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
         ArgumentNullException.ThrowIfNull(drive);
         _execution = execution;
         // Keep the fixed-only policy on every lease probe, including parent and root revalidation.
-        _drive = new WindowsDriveBoundary(path => drive.ReadType(path) == DriveType.Fixed ? DriveType.Fixed : DriveType.Unknown);
+        _drive = WindowsDescendantAccess.FixedOnly(drive);
     }
 
     /// <inheritdoc/>
@@ -72,19 +72,11 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     {
         try
         {
-            if (token.IsCancellationRequested || _drive.ReadType(entry.Root) != DriveType.Fixed ||
-                entry.Path.Parent is not WindowsLocalPath parent)
-            {
-                return false;
-            }
-            using WindowsTransferPathLease root = WindowsTransferPathLease.Open(entry.Root, WindowsTransferLeaseAccess.Directory, _drive);
-            using WindowsTransferPathLease directory = WindowsTransferPathLease.Open(parent, WindowsTransferLeaseAccess.Directory, _drive);
-            using WindowsTransferHeldEntry target = WindowsTransferHeldEntry.Take(entry.Path,
-                WindowsTransferEntryOpen.OpenEntryAttributes(directory.Handle, parent, entry.Path));
-            directory.Revalidate();
-            root.Revalidate();
-            return !token.IsCancellationRequested && root.Baseline.ObjectIdentity == entry.RootIdentity &&
-                target.Baseline.ObjectIdentity == entry.Identity;
+            return WindowsDescendantAccess.WithParent(entry, _drive, static _ => true, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return false;
         }
         catch (UnauthorizedAccessException)
         {

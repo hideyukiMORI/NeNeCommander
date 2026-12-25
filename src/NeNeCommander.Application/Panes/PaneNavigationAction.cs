@@ -34,16 +34,16 @@ internal abstract record PaneNavigationAction
     /// <summary>Keeps the selected identity through the parent read, under the same abandonment token.</summary>
     internal sealed record Reveal : PaneNavigationAction
     {
-        private readonly DescendantEntry _entry;
         private readonly IDescendantSearchPort _descendants;
 
         internal Reveal(DescendantEntry entry, IDescendantSearchPort descendants)
         {
-            _entry = entry;
+            Entry = entry;
             _descendants = descendants;
         }
 
-        internal FileSystemPath Target => _entry.Path;
+        internal DescendantEntry Entry { get; }
+        internal FileSystemPath Target => Entry.Path;
 
         internal override async Task<DirectoryReadOutcome> ReadAsync(IDirectoryReadPort port, DirectoryReadRequest request,
             CancellationToken cancellationToken)
@@ -60,7 +60,7 @@ internal abstract record PaneNavigationAction
             }
 
             bool current = success.Listing.Location == Target.Parent &&
-                await _descendants.IsCurrentAsync(_entry, cancellationToken);
+                await _descendants.IsCurrentAsync(Entry, cancellationToken);
             return cancellationToken.IsCancellationRequested ? DirectoryReadOutcome.Cancelled()
                 : current ? outcome : DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable);
         }

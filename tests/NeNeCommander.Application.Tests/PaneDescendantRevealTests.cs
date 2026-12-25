@@ -36,6 +36,8 @@ public sealed class PaneDescendantRevealTests
         Assert.AreSame(before.Content, pane.Current.Content);
         _ = Assert.IsInstanceOfType<PaneLoading>(pane.Current.Activity);
         Assert.AreSame(verification.Entry, verification.Checked);
+        Assert.IsNotInstanceOfType<DescendantParentReadRequest>(reads.Requests[0]);
+        Assert.AreSame(verification.Entry, Assert.IsInstanceOfType<DescendantParentReadRequest>(reads.Requests[1]).Entry);
         Assert.AreEqual(reads.Tokens[1], verification.Token);
         verification.Completion.SetResult(true);
         PaneSnapshot after = await pending;
@@ -229,6 +231,27 @@ public sealed class PaneDescendantRevealTests
         Assert.AreSame(await escape, completed);
         Assert.AreSame(PaneContent.Absent, completed.Content);
         _ = Assert.IsInstanceOfType<PaneReadAbandoned>(completed.Activity);
+    }
+
+    /// <summary>Only the actual parent may receive the selected identity and initiate a provider read.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task NavigateFocusingAsyncWhenLocationIsForeignRejectsBeforeReading()
+    {
+        ScriptedDirectoryReadPort reads = ScriptedDirectoryReadPort.Create();
+        PaneSession pane = PaneSessionTestContext.CreateSession(reads);
+        Verification verification = new();
+        PaneNavigationAction.Reveal action = new(verification.Entry, verification);
+
+        PaneSnapshot after = await pane.NavigateFocusingAsync(PathOf(@"C:\foreign"), action, CancellationToken.None);
+
+        _ = Assert.IsInstanceOfType<PaneReadFailed>(after.Activity);
+        Assert.IsEmpty(reads.Requests);
+        Assert.IsNull(verification.Checked);
+        _ = Assert.IsInstanceOfType<DirectoryReadRequestRejected>(DirectoryReadRequest.Create(verification.Entry, 0));
+        _ = Assert.IsInstanceOfType<DirectoryReadRequestRejected>(
+            DirectoryReadRequest.Create(verification.Entry, DirectoryListing.EntryBoundaryLimit + 1));
     }
 
     private static Task<PaneSnapshot> RevealAsync(PaneSession pane, Verification verification, CancellationToken token)

@@ -1,5 +1,7 @@
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.Sessions;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Tests;
@@ -35,6 +37,22 @@ public sealed class DirectoryReadRequestTests
         DirectoryReadRequestCreation outcome = DirectoryReadRequest.Create(ParsePath("C:\\projects"), entryBoundary);
 
         _ = Assert.IsInstanceOfType<DirectoryReadRequestRejected>(outcome);
+    }
+
+    /// <summary>Both cases reject missing evidence before evaluating the requested entry count.</summary>
+    [TestMethod]
+    public void CreateWhenLocationOrDescendantIsMissingRejectsBeforeValidation()
+    {
+        FileSystemPath[] locations = new FileSystemPath[1];
+        DescendantEntry[] entries = new DescendantEntry[1];
+
+        ArgumentNullException missingLocation = Assert.ThrowsExactly<ArgumentNullException>(
+            () => DirectoryReadRequest.Create(locations[0], 0));
+        ArgumentNullException missingEntry = Assert.ThrowsExactly<ArgumentNullException>(
+            () => DirectoryReadRequest.Create(entries[0], 0));
+
+        Assert.AreEqual("location", missingLocation.ParamName);
+        Assert.AreEqual("entry", missingEntry.ParamName);
     }
 
     private static FileSystemPath ParsePath(string input)

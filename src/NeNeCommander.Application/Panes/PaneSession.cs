@@ -359,7 +359,7 @@ public sealed class PaneSession
         Current = before.WithActivity(new PaneLoading(location));
         try
         {
-            return read.StartAsync(token => action.ReadAsync(_port, new DirectoryReadRequest(location, _entryBoundary), token));
+            return read.StartAsync(token => ReadAsync(action, location, token));
         }
         catch
         {
@@ -370,6 +370,16 @@ public sealed class PaneSession
             }
             throw;
         }
+    }
+
+    private Task<DirectoryReadOutcome> ReadAsync(PaneNavigationAction action, FileSystemPath location, CancellationToken token)
+    {
+        DirectoryReadRequestCreation creation = action is PaneNavigationAction.Reveal reveal
+            ? DirectoryReadRequest.Create(reveal.Entry, _entryBoundary)
+            : DirectoryReadRequest.Create(location, _entryBoundary);
+        return creation is DirectoryReadRequestAccepted accepted && accepted.Request.Location == location
+            ? action.ReadAsync(_port, accepted.Request, token)
+            : Task.FromResult(DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable));
     }
 
     /// <summary>

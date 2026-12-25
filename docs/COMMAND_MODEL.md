@@ -331,7 +331,11 @@ within that same picker. SelectionRankingDriver coalesces edits during one
 descendant capture. SelectionSession accepts the snapshot only for the current
 source. CommanderSelectionCommands rechecks identity before CommanderSession
 consumes the exact pending candidate. The reveal uses PaneSession navigation
-with preferred focus. The admitted action binds the same entry and provider for
+with preferred focus. DirectoryReadRequest carries a DescendantParentReadRequest
+only for this action. Its location comes from the selected entry, and a
+different navigation target fails before any I/O. The Windows adapter
+must keep the parent open while listing it. The admitted action binds
+the same entry and provider for
 a second identity check after the parent read, before the listing can be committed.
 PaneRead owns the read and check together, including cancellation and abandonment.
 PaneSession installs that owner and loading target before invoking the provider.

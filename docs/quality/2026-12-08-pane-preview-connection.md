@@ -3402,3 +3402,174 @@ test for missing targets. Pointer, refresh and activation branches outside the
 change do not establish additional read ownership. This is focused
 evidence. The shared desktop, native input, design and broader gates
 remain outside this result. Retain the unfinished worktree and evidence.
+
+## December 25 — bind the parent listing to the selected descendant
+
+The normal reentry-commit hook passed 112 rules, commit security with
+28 registered cases and the subject convention. Fetch the issue branch,
+compare its prior revision and the draft, then push 80b98a540511b2775ddeb25b4bed545d1e187574.
+The remote ref and draft head matched. Update the existing body with the
+reentry, run14 and pending containment results. Read back and compare the
+entire trimmed body. No change to main, readiness or release status.
+
+### Boundary and evidence
+
+The initial and final selection checks alone cannot protect the intervening
+directory I/O. In an owned NTFS directory the original file remained in
+the renamed parent. A junction at the former parent name pointed to it.
+After successful initial verification the old direct reader returned a
+DirectoryReadSucceeded through the junction (parent-red02). This demonstrates
+a read before final validation, even though a persistent substitution would
+prevent pane publication.
+
+Keep IDirectoryReadPort, the local scheduler and WindowsDirectoryReadOperation
+as the sole direct listing mechanism. DirectoryReadRequest is a closed choice.
+Ordinary location requests retain the existing path behavior. The descendant
+case derives its location from the exact entry, rejects an inconsistent
+navigation target before I/O, and carries the same evidence as the final check.
+Use WindowsDescendantAccess with fixed-only probes for both checks and listing.
+Hold the no-follow root, parent and target and verify the root and target IDs
+before reading. Open directory-list access relative to the held chain, match
+the expected parent object, and revalidate before reporting results. No
+path-only fallback or file-content read. The final application check is still
+required because handles are released before the pane consumes the result.
+
+The walk and direct listing decode the same WindowsDirectoryPage. Keep the
+existing 64 KiB native buffer and bounds. The held direct listing preserves
+ordinary metadata, hidden entries, and junction entries without descending.
+Check the field order and byte units against Microsoft's
+[FILE_ID_EXTD_DIR_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_extd_dir_info)
+and [GetFileInformationByHandleEx](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getfileinformationbyhandleex).
+Read last-write and end-of-file at offsets 24 and 40. Missing or invalid
+times and invalid sizes become unknown. No new native import or dependency.
+No atomic snapshot or protection after the last verification is claimed.
+
+### Commands and observations
+
+Use the existing worktree and $d above. TEMP and TMP below are process-local
+to Windows fixture runs. Use the unmodified repository thresholds. Commands
+below omit timing and Tee-Object wrappers. The named logs and JSON times
+remain under $d, together with Cobertura XML and individual mutation reports.
+
+~~~powershell
+git fetch origin docs/536-search-design
+git rev-parse FETCH_HEAD
+gh pr view 613 --repo $repo --json isDraft,state,headRefOid,body
+git push -u origin HEAD:refs/heads/docs/536-search-design
+git ls-remote origin refs/heads/docs/536-search-design
+$body | gh pr edit 613 --repo $repo --body-file -
+gh pr view 613 --repo $repo --json isDraft,state,headRefOid,body
+$tempRoot=Join-Path $d 'fixtures'
+[void](New-Item -ItemType Directory -Force -Path $tempRoot)
+$env:TEMP=$tempRoot
+$env:TMP=$tempRoot;
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantParentReadTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DirectoryReadRequestTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneReadReentryTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/parent-app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantParentReadTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsLocalDirectoryReaderTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/parent-green02.cobertura.xml"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Directories/DirectoryReadRequest.cs' --mutate '**/Directories/DescendantParentReadRequest.cs' --mutate '**/Panes/PaneNavigationAction.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~DirectoryReadRequestTests' --break-at 95 --output "$d/parent-app-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantParentReadTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsLocalDirectoryReaderTests|FullyQualifiedName~WindowsDirectoryPageTests|FullyQualifiedName~WindowsDirectoryReadOperationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/parent-more02.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantParentReadTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsLocalDirectoryReaderTests|FullyQualifiedName~WindowsDirectoryPageTests|FullyQualifiedName~WindowsDirectoryReadOperationTests|FullyQualifiedName~ProviderDirectoryReadPortTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/parent-more03.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DirectoryReadRequestTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~PaneCountsLineTests'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Directories/DirectoryReadRequest.cs' --mutate '**/Directories/DescendantParentReadRequest.cs' --mutate '**/Panes/PaneNavigationAction.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~DirectoryReadRequestTests' --break-at 95 --output "$d/parent-app-mutation02" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Directories/DirectoryReadRequest.cs src/NeNeCommander.Application/Directories/DescendantParentReadRequest.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Panes/PaneSession.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDirectoryPage.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantAccess.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantParentListing.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsLocalDirectoryReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantParentReadTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDirectoryPageTests.cs tests/NeNeCommander.Application.Tests/DirectoryReadRequestTests.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -Mode Product
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDirectoryPage.cs' --mutate '**/Directories/WindowsDescendantAccess.cs' --mutate '**/Directories/WindowsDescendantParentListing.cs' --mutate '**/Directories/WindowsDescendantWalk.cs' --mutate '**/Directories/WindowsDescendantSearchPort.cs' --test-case-filter 'FullyQualifiedName~WindowsDirectoryPageTests|FullyQualifiedName~WindowsDescendantParentReadTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests' --break-at 90 --output "$d/parent-infra-mutation" --skip-version-check
+Pop-Location
+~~~
+
+- parent-red stopped on IDE0032. Use an automatic property on the
+  reveal action. parent-red02 failed 0/1 as expected. During diff review
+  two single-read tests had received assertions intended for the two-read
+  case. Correct their placement before execution. parent-app passed 77/77.
+- parent-green stopped on IDE0046 in WindowsLocalDirectoryReader. Use an
+  exhaustive switch with the qualified request before the ordinary location.
+  parent-green02 passed 64/64. The actual listing matched all three direct
+  entries and metadata, including the hidden directory and link. A file move
+  and directory move after reading prove release on normal and bounded paths.
+- parent-app-mutation scored 90.48% (19 killed, two surviving guard deletions
+  in DirectoryReadRequest). No threshold change. Add the two null-input
+  assertions before boundary rejection. parent-request passed 6/6 and
+  parent-picker 28/28. parent-app-mutation02 passed 100% with 21 killed,
+  seven compile errors and two ignored. The unchanged reveal still kills
+  nine mutants. No timeout, uncovered or surviving mutant in this selection.
+- Move direct record projection onto the shared page for targeted malformed
+  record, cancellation and timestamp tests. parent-more and parent-more02
+  stopped at IDE0046 on consecutive conditions in the injected drive probe.
+  Use a switch in the fixture. parent-green and parent-more used their own
+  corresponding XML names and stopped before collection. parent-more03
+  passed 89/89, including the provider router and the additional probe and
+  record cases. Refuse an unqualified path lookup in the held listing tests.
+- parent-format returned 2 on 151 line endings in three new files. The
+  existing workspace-load warning also appeared. parent-closure passed
+  for 208 abstract records and 176 visible closed roots, zero failures.
+
+### Follow-up on coverage and mutation
+
+The first Windows adapter measurement (parent-infra-mutation) was 91.72%
+against the existing 90% bar. In the five selected files 155 were killed,
+12 survived, 2 had no coverage, 31 failed compilation and 33 were ignored.
+No timeouts. The initial table alone did not prove the ordering of two
+cancellation observations or the exact next-record bound.
+
+Normalize only the three reported source files to CRLF. Add checks for
+cancellation after the root and parent probes, with a missing target so an
+unwanted open changes the outcome. Add a cursor test that rejects an offset
+exactly equal to the page length before admitting that row. Exercise 641
+real direct entries, enough for more than one page. At the exact request
+limit the listing must be complete with all expected names, without duplicates.
+An independent read-only review of the changed source and fixtures found
+the two original concerns addressed and no new major finding in ADR-0103
+or FS-011. That review performed no execution.
+
+~~~powershell
+foreach ($p in @('src/NeNeCommander.Application/Directories/DescendantParentReadRequest.cs','src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantAccess.cs','tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDirectoryPageTests.cs')) { $file=(Resolve-Path -LiteralPath $p).Path; $text=[IO.File]::ReadAllText($file); [IO.File]::WriteAllText($file,$text.ReplaceLineEndings("`r`n")) };
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantParentReadTests|FullyQualifiedName~WindowsDirectoryPageTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/parent-boundaries02.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Directories/DirectoryReadRequest.cs src/NeNeCommander.Application/Directories/DescendantParentReadRequest.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Panes/PaneSession.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDirectoryPage.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantAccess.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantParentListing.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsLocalDirectoryReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantParentReadTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDirectoryPageTests.cs tests/NeNeCommander.Application.Tests/DirectoryReadRequestTests.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantAccess.cs{1289..1326}' --mutate '**/Directories/WindowsDescendantAccess.cs{1472..1509}' --mutate '**/Directories/WindowsDirectoryPage.cs{2901..2919}' --test-case-filter 'FullyQualifiedName~ReadAsyncWhenCancelledDuringAdmissionStopsBeforeNextOpen|FullyQualifiedName~TryReadWhenNextRecordStartsAtEndOfPageRejectsFirstRecord' --break-at 90 --output "$d/parent-infra-mutation02" --skip-version-check
+Pop-Location
+~~~
+
+parent-boundaries hit IDE0305 on the generated array, before coverage
+collection. Change to a collection expression. parent-boundaries02 passed
+21/21 (overlaps the previous selection). Entries matched across pages.
+
+parent-app.cobertura.xml records all lines and branches in the request
+factory and reveal. The empty structural override on the new case follows
+ADR-0073. Use the closure proof, never a synthetic call. parent-more03
+records all lines and branches in the access helper, page, search adapter
+and local reader. WindowsDescendantParentListing misses only the explicit
+object mismatch between two held opens of the same directory. Changing
+an ordinary parent name during this interval is prevented by the lease.
+Keep the defense. The walk's existing duplicate-directory, identity mismatch
+and unrepresentable path defenses at lines 54, 61 and 113 were not reached.
+Neither these measurements nor the owned NTFS fixtures replace native
+input, IME, design, final CodeQL and wider integration evidence.
+
+parent-format02 passed with the existing workspace warning. parent-inspect
+returned 1 with 17,347 unresolved invocations. Compare-Object matched the
+13 serialized findings in parent-inspect-result.json to inspect-result03.json
+without any difference. parent-infra-mutation02 selected the three source
+spans and killed all four measured mutations, including both removed checks
+and the earlier surviving bound change. Keep the full first score and the
+narrow rerun separate. Unchanged gaps include four diagnostic strings,
+a cancellation check immediately after the target open, redundant before
+and after directory checks, and the walk's prior visited-set seed and
+pre-read assertion. Retain all defenses. The two uncovered mutations in
+the held parent mismatch branch need a different opened object despite
+the existing lease. No artificial bypass or exception-message coupling.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Directories/DirectoryReadRequest.cs src/NeNeCommander.Application/Directories/DescendantParentReadRequest.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Panes/PaneSession.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDirectoryPage.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantAccess.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantParentListing.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsLocalDirectoryReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantParentReadTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDirectoryPageTests.cs tests/NeNeCommander.Application.Tests/DirectoryReadRequestTests.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs docs/COMMAND_MODEL.md docs/FILESYSTEM_BOUNDARIES.md docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 検索結果の親一覧を確認済みのフォルダーから読み取る (#536)"
+~~~

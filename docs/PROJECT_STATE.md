@@ -19,8 +19,8 @@ On December 25, Draft #613 added a second identity check after a descendant's
 parent listing, before any pane or history change. The [task record](quality/2026-12-08-pane-preview-connection.md#december-25--recheck-a-descendant-after-the-parent-read)
 retains the failing same-name case and its correction. Pane loading now owns
 the read before a synchronous provider callback can start a newer navigation
-or deliver Escape. Parent containment during enumeration remains under review.
-Main and beta.6 are unchanged.
+or deliver Escape. The Windows adapter now lists a search result's parent
+through its held no-follow directory handle. Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
 Draft #613 now includes a bounded fixed-local-NTFS descendant source in the

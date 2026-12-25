@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32.SafeHandles;
 using NeNeCommander.Application.FileOperations;
@@ -61,7 +60,7 @@ internal sealed class WindowsDescendantWalk
         {
             return SelectionResultStatus.TraversalFailed;
         }
-        byte[] buffer = new byte[65536];
+        byte[] buffer = new byte[WindowsDirectoryPage.Capacity];
         while (_readPage(held.Handle, buffer, _token))
         {
             SelectionResultStatus status = ReadPage(held, buffer, depth);
@@ -74,41 +73,26 @@ internal sealed class WindowsDescendantWalk
         return SelectionResultStatus.Complete;
     }
 
-    // FILE_ID_EXTD_DIR_INFO: byte counts and offsets precede a 128-bit id and UTF-16 name.
     private SelectionResultStatus ReadPage(WindowsTransferHeldEntry held, byte[] buffer, int depth)
     {
-        int offset = 0;
-        while (true)
+        WindowsDirectoryPage page = new(buffer);
+        do
         {
             _token.ThrowIfCancellationRequested();
-            ReadOnlySpan<byte> row = buffer.AsSpan(offset);
-            if (row.Length < 90)
+            if (!page.TryRead())
             {
                 return SelectionResultStatus.TraversalFailed;
             }
-            int next = BitConverter.ToInt32(row);
-            int length = BitConverter.ToInt32(row[60..]);
-            if (!IsRecordBounded(row.Length, length, next))
-            {
-                return SelectionResultStatus.TraversalFailed;
-            }
-            string name = new(MemoryMarshal.Cast<byte, char>(row.Slice(88, length)));
-            SelectionResultStatus status = Observe(held, row, name, depth);
-            if (next == 0 || status != SelectionResultStatus.Complete)
+            SelectionResultStatus status = Observe(held, page, page.Name, depth);
+            if (status != SelectionResultStatus.Complete)
             {
                 return status;
             }
-            offset += next;
-        }
+        } while (page.HasMore);
+        return SelectionResultStatus.Complete;
     }
 
-    private static bool IsRecordBounded(int available, int length, int next)
-    {
-        return length > 0 && length % 2 == 0 && length <= available - 88 &&
-            (next == 0 || (next >= 88 + length && next < available && next % 8 == 0));
-    }
-
-    private SelectionResultStatus Observe(WindowsTransferHeldEntry held, ReadOnlySpan<byte> row, string name, int depth)
+    private SelectionResultStatus Observe(WindowsTransferHeldEntry held, WindowsDirectoryPage page, string name, int depth)
     {
         if (name is "." or "..")
         {
@@ -118,7 +102,7 @@ internal sealed class WindowsDescendantWalk
         {
             return SelectionResultStatus.TraversalLimit;
         }
-        FileAttributes attributes = (FileAttributes)BitConverter.ToUInt32(row[56..]);
+        FileAttributes attributes = page.Attributes;
         if (Excluded(attributes))
         {
             return SelectionResultStatus.Complete;
@@ -134,7 +118,7 @@ internal sealed class WindowsDescendantWalk
             return SelectionResultStatus.TraversalLimit;
         }
         _remaining -= units;
-        return Retain(held, child, row, depth);
+        return Retain(held, child, page, depth);
     }
 
     private bool Excluded(FileAttributes attributes)
@@ -143,11 +127,11 @@ internal sealed class WindowsDescendantWalk
             (_visibility == HiddenItemVisibility.Hidden && (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0);
     }
 
-    private SelectionResultStatus Retain(WindowsTransferHeldEntry held, WindowsLocalPath child, ReadOnlySpan<byte> row, int depth)
+    private SelectionResultStatus Retain(WindowsTransferHeldEntry held, WindowsLocalPath child, WindowsDirectoryPage page, int depth)
     {
-        FileAttributes attributes = (FileAttributes)BitConverter.ToUInt32(row[56..]);
+        FileAttributes attributes = page.Attributes;
         FileObjectIdentity origin = _root.Baseline.ObjectIdentity;
-        string id = Convert.ToHexString(row.Slice(72, 16));
+        string id = page.Identifier;
         if (id == "00000000000000000000000000000000")
         {
             return SelectionResultStatus.TraversalFailed;
