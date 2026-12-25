@@ -25,11 +25,20 @@ public sealed class SelectionResults
 
     internal static SelectionResults Create(SelectionQuery query, IReadOnlyList<SelectionCandidate> candidates, SelectionResultStatus status)
     {
+        return TryCapture(query, candidates, status)
+            ?? throw new ArgumentException("A ranking cannot contain more rows than its source.", nameof(candidates));
+    }
+
+    internal static SelectionResults? TryCapture(SelectionQuery query, IReadOnlyList<SelectionCandidate> candidates, SelectionResultStatus status)
+    {
         ArgumentNullException.ThrowIfNull(status);
-        SelectionCandidates captured = SelectionCandidates.Capture(candidates);
-        return status != SelectionResultStatus.Complete && captured.Count != 0
-            ? throw new ArgumentException("A refused whole query cannot contain candidates.", nameof(candidates))
-            : new SelectionResults(query, captured, status);
+        int maximum = status == SelectionResultStatus.Complete ? query.Source.Candidates.Count : 0;
+        SelectionCandidates? captured = SelectionCandidates.CaptureWithin(candidates, maximum);
+        return captured is not null
+            ? new SelectionResults(query, captured, status)
+            : status == SelectionResultStatus.Complete
+                ? null
+                : throw new ArgumentException("A refused whole query cannot contain candidates.", nameof(candidates));
     }
 
     internal bool Contains(SelectionCandidate candidate)

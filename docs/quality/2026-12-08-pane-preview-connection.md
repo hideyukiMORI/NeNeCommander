@@ -5143,3 +5143,115 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(search): 結果反映と一覧取り込みの再解析結果を記録する (#536)"
 ~~~
+
+## December 25 — stop a caller batch at the first impossible row
+
+The public PublishSelection boundary previously materialized the entire
+caller collection before checking source membership. Even a three-item
+source read all six repeated rows. A refused query read all three.
+An application client can supply its own IReadOnlyList. The normal ranker
+already uses owned rows. This is a resource and correctness check at
+the same publication boundary, not a new ranking limit or input route.
+
+Use query source cardinality for a complete result and zero for refusals.
+Check fixed array lengths and sealed snapshots directly. For other
+collections, ignore reported lengths and copy methods. Observe no more
+than the first excess row and dispose before sampling pane context.
+An overfull complete batch leaves the previous authority intact.
+An invalid refusal still raises ArgumentException. Owned rows retain
+their shared snapshot, fresh results and the final session check.
+This bounds observed rows, not time spent inside a caller callback.
+
+### Checks and failures
+
+Local b3cc4c1 plus these edits. D output root is
+`D:/NeNeCommander/outputs/issue-536-20261225`. The two
+`publication-boundary/reproduction-1.txt` and `reproduction-2.txt`
+parts preserve the commands, intermediate edits, failed setups, exact
+fixtures, coverage and mutation queries. Read in order as separate
+trial blocks. No remote update, native input, service or release claim.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionResultContractTests|FullyQualifiedName~SelectionBoundaryContractTests|FullyQualifiedName~SelectionRankingSessionTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~DescendantSelection' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pub-bound.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionAdmissionAuthorityTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~SelectionRankingSchedulingTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~DescendantPickerTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/SelectionCandidates.cs src/NeNeCommander.Application/Sessions/SelectionResults.cs src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs tests/NeNeCommander.Application.Tests/SelectionPublicationBoundaryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/SelectionCandidates.cs{473..1601}' --mutate '**/Sessions/SelectionResults.cs{916..1961}' --mutate '**/Sessions/CommanderSelectionCommands.cs{7365..7532}' --test-case-filter 'FullyQualifiedName~SelectionResultContractTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionBoundaryContractTests' --break-at 95 --output "$d/pub-bound-mut" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionPublicationBoundaryTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/SelectionCandidates.cs{473..1601}' --mutate '**/Sessions/SelectionResults.cs{916..1961}' --mutate '**/Sessions/CommanderSelectionCommands.cs{7365..7532}' --test-case-filter 'FullyQualifiedName~SelectionResultContractTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionBoundaryContractTests' --break-at 95 --output "$d/pub-bound-mut02" --skip-version-check
+Pop-Location
+~~~
+
+Of the first four tests, two failed on unbounded reads. Accurate
+enumeration and reentrant disposal passed. Two candidate
+edits failed IDE0046 at SelectionResults line 37 before execution.
+The final expression passed 39 Application tests, including fixed and
+owned overflow, plus 30 other affected source and scheduling cases
+and 63 Presentation tests. The initial filter token DescendantSelection
+had no matching class. DescendantCaptureTests ran in the 30.
+Cobertura reports all lines and branches of PublishSelection, the
+changed candidate constructor and capture methods, and both result
+factories exercised. No aggregate coverage claim. Whitespace returned
+zero with a workspace load warning. CS-013 Inspect found zero findings
+over 2,644 types and 17,314 members with 17,554 unresolved invocations.
+The last two test assertions were strengthened after inspection.
+
+First mutation score 24/26 (92.31%), below the required 95%. Empty
+diagnostic text survived on the two distinct programmer errors. Verify
+each reason and parameter separately. All five focused cases and the
+test file's formatting then passed.
+The unchanged mutation scope then killed 26/26 (2 CommanderSelectionCommands,
+12 SelectionCandidates and 12 SelectionResults). No survivor or timeout.
+No threshold or suppression change.
+
+### Bounded publication measurements
+
+The new D-only harness reuses the 10,000-entry fixture. Enumerate a
+custom list advertising one row. Feed 10,000 real rows or a million
+cyclic references. Count reads and require disposal, correct exception
+kind, same last valid result on refusal and exact valid row references.
+Compare the preserved publication-consistency/capacity DLLs (a936b5d
+plus the prior listing edits) with b3cc4c1 plus this fix. Measurement
+starts after list construction. The first shared probe build selected
+the current DLL for both sides. The hash guard stopped before sampling.
+Compile each in an isolated source folder and match both application
+and domain SHA256 values before running prior/current/current/prior.
+Tiered compilation off. Two processes per side, three discarded rounds
+then nine measured per process. Medians of 18 individual calls below.
+Timing overlaps other checks and has no latency guarantee.
+
+| Input | Rows before / after | Allocated bytes before / after | Microseconds before / after |
+| --- | --- | --- | --- |
+| Same owned snapshot | 0 / 0 caller reads | 224 / 224 | 63.8 / 72.1 |
+| Valid caller batch | 10,000 / 10,000 | 342,768 / 342,768 | 411.3 / 389.8 |
+| Overfull complete | 1,000,000 / 10,001 | 24,777,984 / 262,496 | 34,795.85 / 295.85 |
+| Invalid refusal | 1,000,000 / 1 | 24,778,064 / 376 | 37,883.15 / 6.3 |
+
+The owned timing initially rose, so follow up without CodeQL or mutation
+work. See steady.txt for the prior harness with verified DLLs in four
+processes per side, nine rounds of 32 after three warmups. Process
+medians ranged 40.65–68.10 us before and 48.27–66.33 us after.
+One current process moved from about 41 to 70 us between rounds.
+worker.txt first failed CA1416 on process affinity. worker-windows.txt
+guards Windows, pins only its own process to logical CPU 2, checks the
+mask and runs only the 10,000 owned path. Same order (current, prior,
+prior, current, prior, current, current, prior), 31 rounds of 128 per
+process after five warmups. Prior medians 66.60, 41.15, 67.67, 61.59 us.
+Current 55.49, 41.60, 56.96, 40.90 us. Both remain 224 B/call.
+The direction did not reproduce. Do not infer a normal latency
+improvement or regression. The measured benefit is bounded work on
+invalid inputs. This excludes ranking, rendering and user interaction.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Sessions/SelectionCandidates.cs src/NeNeCommander.Application/Sessions/SelectionResults.cs src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs tests/NeNeCommander.Application.Tests/SelectionPublicationBoundaryTests.cs docs/SECURITY_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 元の候補数を超えた結果の読み取りを打ち切る (#536)"
+~~~

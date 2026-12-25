@@ -37,6 +37,9 @@ Local work after 5b3e6ba retains owned ranked rows under fresh result
 authority and reuses session scratch space for exact membership checks.
 DirectoryListing now bounds the observed entries and orders the exact
 validated rows even if an adapter would change a second enumeration.
+Caller-supplied search results stop at the first excess row. The
+[publication checks](quality/2026-12-08-pane-preview-connection.md#bounded-publication-measurements)
+include a one-million-row stream and the ordinary owned path.
 The [measurement record](quality/2026-12-08-pane-preview-connection.md#paired-publication-measurements)
 includes the small-result slowdown and full-size gains. Remote update and
 service analysis remain pending authorization. Latest local CodeQL covers

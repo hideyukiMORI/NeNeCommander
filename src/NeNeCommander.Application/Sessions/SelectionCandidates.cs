@@ -6,15 +6,34 @@ namespace NeNeCommander.Application.Sessions;
 public sealed class SelectionCandidates : IReadOnlyList<SelectionCandidate>
 {
     private readonly SelectionCandidate[] _rows;
-    private SelectionCandidates(IEnumerable<SelectionCandidate> candidates)
+    private SelectionCandidates(List<SelectionCandidate> captured)
     {
-        List<SelectionCandidate> captured = [.. candidates];
         _rows = [.. captured];
     }
     internal static SelectionCandidates Capture(IEnumerable<SelectionCandidate> candidates)
     {
         // Only this sealed snapshot owns its backing array. Recapture every other enumerable.
-        return candidates as SelectionCandidates ?? new SelectionCandidates(candidates);
+        return candidates as SelectionCandidates ?? new SelectionCandidates([.. candidates]);
+    }
+
+    internal static SelectionCandidates? CaptureWithin(IReadOnlyList<SelectionCandidate> candidates, int maximum)
+    {
+        if (candidates is SelectionCandidates or SelectionCandidate[])
+        {
+            return candidates.Count <= maximum ? Capture(candidates) : null;
+        }
+
+        // Caller counts and collection copy methods cannot establish a bound on actual rows.
+        List<SelectionCandidate> captured = [];
+        foreach (SelectionCandidate row in candidates)
+        {
+            if (captured.Count == maximum)
+            {
+                return null;
+            }
+            captured.Add(row);
+        }
+        return new SelectionCandidates(captured);
     }
 
     /// <summary>Gets the number of captured references.</summary>

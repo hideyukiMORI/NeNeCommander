@@ -165,7 +165,11 @@ public sealed class CommanderSelectionCommands
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(rows);
-        SelectionResults captured = SelectionResults.Create(query, rows, status);
+        SelectionResults? captured = SelectionResults.TryCapture(query, rows, status);
+        if (captured is null)
+        {
+            return null;
+        }
         DualPaneSnapshot panes = _panes.Current;
         return _selection.Publish(expected, captured, CaptureContext(panes));
     }

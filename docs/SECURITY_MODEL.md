@@ -58,7 +58,10 @@ SelectionResultContractTests cover immutable ranked rows under fresh result
 authority, including duplicate, null and foreign references, invalid ordinals,
 an accepted retry after rejection and reverse ranking at the full boundary.
 Only the exact source reference can claim its ordinal in the session scratch
-space. Caller-owned lists are still captured before the fresh context check.
+space. Application SelectionPublicationBoundaryTests also prove that
+caller-owned result rows stop at the first excess entry. A refused
+query permits none. Disposing the enumerator precedes the fresh context
+check even when disposal changes the query.
 ADV-013 maps the picker editor/preview/composition input guards; direct mapper tests
 are not proof of physical keyboard, focus or IME behavior.
 
