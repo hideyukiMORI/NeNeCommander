@@ -4478,3 +4478,65 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "test(search): 検索・プレビュー試験の境界値を維持して複雑度を下げる (#536)"
 ~~~
+
+## December 25 — keep the menu override and window construction order
+
+The previous test-only commit 0183ec4 passed the normal hooks in 24.450 s.
+The remaining three CS-013 findings in this change were the nested focus
+decision (12 cognitive, depth 4) and the 42-line window constructor.
+Read native focus once as before. Give an open menu priority before
+classifying its control. The filters still win over ordinary text entry,
+including a TextBox. Construct the adjustment view right after the placement
+adapter with the same stored session, resources, callback and observer.
+No new command path, keyboard binding, visual token or public API.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+git diff --check
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Architecture.Tests/NeNeCommander.Architecture.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommanderWindowCompositionTests|FullyQualifiedName~ViewCompositionOwnershipTests'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~ContextMenuKeyboardTests|FullyQualifiedName~PaneFilterKeyboardTests|FullyQualifiedName~CommandEntryKeyboardTests|FullyQualifiedName~SelectionKeyboardTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.App/Views/CommanderFocusView.cs src/NeNeCommander.App/Views/CommanderWindow.xaml.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet restore "$d/focus-source/App/NeNeCommander.App.csproj" --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$d/focus-build" -nr:false
+dotnet build "$d/focus-source/App/NeNeCommander.App.csproj" -c Release --no-restore "-p:EvidenceOutput=$d/focus-build" -nr:false
+~~~
+
+- focus-app and focus-app2 failed IDE0046 after 37.263 and 21.407 s.
+  Early returns for text and then filter handling each allowed a simpler
+  expression. Kept the original control expression in a separate method.
+  focus-app3 passed in 26.787 s without warnings. No rule was disabled.
+- Composition ownership 36/36 in 52.31 s, mapping 22/22 in 7.62 s.
+  Whitespace exit 0 in 18.824 s with the existing workspace load warning.
+- Inspect passed in 30.231 s, 2,641 types and 17,274 members, findings
+  13 → 3 → 0. The diagnostic reports 17,487 unresolved invocations.
+  This is the CS-013 check only.
+
+The D-only preparation and launch commands are in focus-preparation.txt
+and focus-launch.txt under $d. After checking for reparse points and
+existing destinations, copy pending-source into focus-source, refresh both
+views and all eight DLL/PDB inputs from the successful Release build.
+Compared hashes for all eight (focus-deps.csv) and all 205 tracked app
+files. The only two exceptions are the existing probe entry in
+CommanderApplication.OnLaunched and the probe project file. Locked restore
+and isolated build passed in 2.012 and 35.223 s.
+
+Used Start-Process -WindowStyle Hidden with the resulting app, JSON path
+and locale, 45 s timeout per process. Each window used Show(false) at
+(-32000,-32000), 800 by 600. focus-{ja-JP,en-US,zh-Hans}-01.json and
+.run each record 26/26, no observed errors, exit 0 in 5.637, 1.837 and
+1.840 s. The D-only partial class calls the private classifier by reflection
+for null, grid, list, both filter fields, four text controls, command bar,
+transfer details, button and search. The other 13 observations drive the
+real source handler, query and mapped Enter/Escape during held validation,
+including the visible status and absence of side effects. The live popup
+and OS focus transfer were not driven. Keep physical keys, IME, focus and
+interactive design acceptance open. No shared desktop input was sent.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.App/Views/CommanderFocusView.cs src/NeNeCommander.App/Views/CommanderWindow.xaml.cs docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(search): メニューと入力先の判定を分けてウィンドウ構成を整理する (#536)"
+~~~

@@ -79,11 +79,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _bookmarkView = new BookmarkManagerView(BookmarkOverlay, _resources, ForwardIntent,
             () => FocusFileList(_session.Current.Panes.ActiveSide));
         _placementAdapter = new AppWindowPlacementAdapter(AppWindow, InputSurface);
-        _windowAdjustmentView = new WindowAdjustmentView(
-            WindowAdjustmentOverlay,
-            _resources,
-            new WindowAdjustmentRoute(dependencies.Services.Session, _placementAdapter, dependencies.DefectObserver),
-            FocusFileList);
+        _windowAdjustmentView = CreateWindowAdjustmentView(dependencies.DefectObserver);
         _locationsView = new LocationsView(LocationsOverlay, _resources, ForwardIntent, FocusFileList);
         _keyboardHelpView = new KeyboardHelpView(KeyboardHelpOverlay, _resources, dependencies.Services.Session, FocusFileList);
         _settingsView = new SettingsEditorView(InputSurface, _resources, ForwardIntent,
@@ -112,6 +108,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         resources.ApplyLanguage(_session.Current.Settings.Settings.Display.InterfaceLanguage);
         WindowFrame.Language = resources.LanguageTag;
         return resources;
+    }
+
+    private WindowAdjustmentView CreateWindowAdjustmentView(Action<Exception> defectObserver)
+    {
+        return new WindowAdjustmentView(WindowAdjustmentOverlay, _resources,
+            new WindowAdjustmentRoute(_session, _placementAdapter, defectObserver), FocusFileList);
     }
 
     private CaptionBarView CreateCaptionBar(Action<Exception> defectObserver)

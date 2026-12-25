@@ -28,7 +28,9 @@ length limits and unsupported filesystems from read failures. A source admits
 one walk even across reentry and query edits. Descendant capture and reveal
 preserve independent provider failures even when cancellation arrives first.
 A pane also retains failures from multiple abandoned reads until the next
-entry and reports them once.
+entry and reports them once. The December 25 CS-013 inspection now has
+zero findings after simplifying the tests and separating menu precedence
+from control classification. The offscreen check passed 26 facts per locale.
 Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
