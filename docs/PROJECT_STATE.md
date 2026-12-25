@@ -28,6 +28,9 @@ when refresh fails and reports independent retirement defects together.
 Each operation state now declares whether Escape requests cancellation.
 Paste keeps ordinary input frozen across posted continuations until release.
 The owner hands Escape to a visible conflict without an intervening turn.
+An earlier Escape no longer pre-cancels the post-paste reads. A private
+NTFS trial verified both listings after a completed copy. This change
+is local pending authorization for remote updates.
 Ordinary Copy, Move and Delete also honor Escape before a queued decision
 and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before

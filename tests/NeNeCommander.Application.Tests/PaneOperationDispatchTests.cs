@@ -157,6 +157,8 @@ public sealed class PaneOperationDispatchTests
         Assert.AreEqual(0, offer.Notifications);
         Assert.IsNull(completed.Notification);
         Assert.AreEqual(1, offer.Disposals);
+        Assert.HasCount(2, fixture.Left.Tokens);
+        Assert.IsFalse(fixture.Left.Tokens[1].IsCancellationRequested);
     }
 
     /// <summary>Escape cannot disappear while a captured conflict awaits publication.</summary>

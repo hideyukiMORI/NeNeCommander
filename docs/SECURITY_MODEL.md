@@ -101,6 +101,11 @@ pane work, cancel a suspended paste through its gateway continuation and
 await release of the original offer. A stale decision cannot resume it.
 No transfer, refresh or advisory starts during this cancellation. Closing
 clipboard admission also retires the session's Cut evidence.
+FilePasteSessionTests, PaneOperationDispatchTests and FilePasteRetirementTests
+check ADV-005 across inspection, verification, advisory and refresh. Escape
+in an earlier phase cannot pre-cancel the reads needed to reconcile transfer
+effects. Caller cancellation and a new Escape during refresh still reach
+the actual read. Neither event restarts the transfer or advisory.
 FilePasteConflictLifetimeTests covers ADV-005 when the original paste
 destination changes during or between conflict rounds. Check the exact
 captured pane and request before exposing or resuming a conflict. If

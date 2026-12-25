@@ -3390,3 +3390,91 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(clipboard): 操作の引き渡しを修正した後のローカル解析を記録する (#561)"
 ~~~
+
+## December 25 — reconcile actual paste effects after Escape
+
+The local run04 evidence commit a44857c passed normal conformance, security
+and message checks in 24.364 s. Its feature ref and open draft 633 body
+matched on readback. Keep subsequent work local following the automatic
+approval refusal on the search branch. No service submission.
+
+ADR-0018 separates a transfer's Escape cancellation from caller lifetime
+during pane reconciliation. ADR-0104 uses the existing refresh path.
+The paste attempt was passing the cancelled transfer token into that path.
+A scripted listing that returns success regardless of cancellation hid
+the effect. Check the tokens actually received by the directory port.
+Keep original and decision callers linked for the lifetime of each turn.
+Cancel the child during acquisition, transfer or advisory. On entry to
+refresh, hand the current Escape action to the caller-linked refresh
+source. A new Escape can therefore still stop a pending refresh.
+The current attempt still owns the offer and the freeze through release.
+Stale conflicting targets and shutdown retirement still skip this step.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeBetweenTransferAndAdvisory|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgress'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeDuringInspection|FullyQualifiedName~PasteAsyncWhenCancelledInsideNotification|FullyQualifiedName~PasteAsyncWhenEscapeDuringRefresh'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteDestinationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/refresh.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{15351..15584}' --mutate '**/Panes/PaneOperationSession.cs{16976..17115}' --test-case-filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteConflictLifetimeTests' --break-at 95 --output "$d/refresh-mut" --skip-version-check
+Pop-Location
+~~~
+
+- refresh-red failed 1/2 in 16.968 s. Escape between verified Copy
+  and the queued advisory also cancelled the read. Actual caller
+  cancellation at the last progress notification propagated correctly.
+- refresh-red02 failed 2/3 in 8.810 s. Escape during inspection and
+  inside notification had the same leak into the read. The separate
+  Escape during a held read worked. Preserve that behavior.
+- refresh-green passed 49/49 in 16.077 s including conflicts, admission,
+  dispatch, retirement and shutdown. Formatting passed in 10.862 s.
+  Inspect passed in 50.887 s, 2,307 types, 15,457 members, zero findings
+  and 16,265 unresolved invocations.
+
+### Real NTFS contents and both visible listings
+
+The D-only refresh-preparation.txt contains the exact setup, source
+edits, binary verification and launch commands. Reuse the private
+dispatch-ntfs COM fixture above with the real WindowsLocalDirectoryReader
+on both panes. No Explorer, native keyboard, real clipboard or system
+format registration. Use a fresh empty directory on NTFS for each run.
+Load the source in the right pane and the empty target on the left.
+Add fresh.txt on the right after listing to detect stale content there.
+Check the source identity and text, the copy's distinct ID and exact text,
+one Copied and one Verified effect and one acquisition. On the first
+completed progress turn send Escape before any advisory. Hold normal
+input through the posted callbacks. Require zero advisory attempts,
+normal stop and both updated visible-entry collections.
+
+Build the clean 1ed024c Application in the existing detached checkout
+after confirming no src difference from a44857c. Before build 5.332 s,
+probe build 3.343 s. Same harness SHA256
+5EFFB0BA89DB2F91D09EE39EB2FB4D477D09BF76D05A8BBF125B81310D940C94.
+Each trial took 31 callbacks, six final progress observations, one
+Escape, three left reads and two right reads including setup.
+
+| Binary | Trial result | Visible destination/source | Both final read tokens |
+| --- | --- | --- | --- |
+| E2DC863E before | 3/3 stale, exit 3 in 0.645 s | 0/1, neither new file | Cancelled |
+| C3EF3D71 after | 3/3 current, exit 0 in 0.507 s | 1/2, both new files | Live |
+
+Both variants copied successfully on disk. Keep all six fixture IDs
+in refresh-ntfs-before.log and refresh-ntfs-after.log. The observation
+covers the pane model and actual local filesystem. Visual composition,
+live clipboard, input and isolated Explorer evidence remain open.
+
+The changed cancellation links and refresh callback ran in the coverage
+slice. refresh-mut killed its only scored change (#3549 at line 381)
+in 47.829 s, 69 compiler rejections and 116 ignored in that file.
+The selected mutations do not model passing the wrong token. The
+explicit red tests and controlled file reproduction address that gap.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 貼り付け中の取消を完了後の一覧更新に持ち越さない (#561)"
+~~~

@@ -347,7 +347,10 @@ internal sealed class PaneOperationSession
         private async Task<DualPaneSnapshot> RunAsync(
             Func<CancellationToken, Task<OperationActivity>> action, CancellationToken cancellationToken)
         {
-            using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(_original, cancellationToken);
+            // Both callers own the lifetime. Escape during transfer or notification must not
+            // pre-cancel the refresh that reconciles any effects already on disk (ADR-0018).
+            using CancellationTokenSource refresh = CancellationTokenSource.CreateLinkedTokenSource(_original, cancellationToken);
+            using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(refresh.Token);
             _owner._cancelRunningOperation = owned.Cancel;
             OperationActivity terminal = OperationActivity.Idle;
             await CompletePhaseAsync(DispatchAsync(), RetireAsync);
@@ -372,8 +375,11 @@ internal sealed class PaneOperationSession
                 _owner._publish(OperationActivity.ClipboardPending);
                 if (!_retiring && terminal is OperationCompleted completed && _request is FileOperationRequest request)
                 {
-                    await CompletePhaseAsync(RecordAsync(completed, request),
-                        async () => await _owner._refresh(request, completed.Outcome, owned.Token));
+                    await CompletePhaseAsync(RecordAsync(completed, request), async () =>
+                    {
+                        _owner._cancelRunningOperation = refresh.Cancel;
+                        await _owner._refresh(request, completed.Outcome, refresh.Token);
+                    });
                 }
             }
 

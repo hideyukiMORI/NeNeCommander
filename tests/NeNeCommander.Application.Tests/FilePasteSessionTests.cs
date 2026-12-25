@@ -173,6 +173,7 @@ public sealed class FilePasteSessionTests
         Assert.IsEmpty(fixture.Port.DeletionModes);
         Assert.AreEqual(0, offer.Notifications);
         Assert.AreEqual(1, offer.Disposals);
+        Assert.IsFalse(fixture.Left.Tokens[^1].IsCancellationRequested);
     }
 
     /// <summary>Escape abandons the exact awaiting transfer and releases its retained object.</summary>
@@ -251,6 +252,7 @@ public sealed class FilePasteSessionTests
         Assert.HasCount(1, fixture.Port.DeletionModes);
         Assert.AreEqual(1, offer.Notifications);
         Assert.AreEqual(1, offer.Disposals);
+        Assert.IsFalse(fixture.Left.Tokens[^1].IsCancellationRequested);
     }
 
     /// <summary>A cancelled attempt or missing listing cannot acquire a data object.</summary>

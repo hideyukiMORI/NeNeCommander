@@ -145,10 +145,45 @@ public sealed class FilePasteRetirementTests
         DualPaneSnapshot result = await fixture.Panes.PasteAsync(offer, new CancelOnProgress(stop), stop.Token);
 
         Assert.IsTrue(stop.IsCancellationRequested);
+        Assert.HasCount(2, fixture.Left.Tokens);
+        Assert.IsTrue(fixture.Left.Tokens[1].IsCancellationRequested);
         OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(result.Operation);
         Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
         Assert.IsNull(completed.Notification);
         Assert.AreEqual(0, offer.Notifications);
+        Assert.AreEqual(1, offer.Disposals);
+        Assert.HasCount(1, fixture.Port.CopiedSources);
+    }
+
+    /// <summary>A new Escape during refresh still reaches the current provider and cannot undo the copy.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task PasteAsyncWhenEscapeDuringRefreshCancelsOnlyThatReadAsync()
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer offer = await PrepareCopyAsync(fixture);
+        offer.Report(PasteNotification.Delivered);
+        offer.Release();
+        TaskCompletionSource<DirectoryReadOutcome> pending = fixture.Left.EnqueuePending();
+
+        Task<DualPaneSnapshot> running = PasteAsync(fixture, offer);
+        try
+        {
+            Assert.HasCount(2, fixture.Left.Tokens);
+            Assert.IsFalse(fixture.Left.Tokens[1].IsCancellationRequested);
+            Assert.IsFalse(fixture.Panes.Current.CanInteractWithPanes);
+            _ = await fixture.Panes.HandleAsync(UserIntent.Escape, RecordingDualPaneObserver.Create(), CancellationToken.None);
+            Assert.IsTrue(fixture.Left.Tokens[1].IsCancellationRequested);
+            Assert.AreEqual(0, offer.Disposals);
+        }
+        finally
+        {
+            pending.SetResult(DirectoryReadOutcome.Cancelled());
+        }
+        OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>((await running).Operation);
+        Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
+        Assert.AreSame(PasteNotification.Delivered, completed.Notification);
         Assert.AreEqual(1, offer.Disposals);
         Assert.HasCount(1, fixture.Port.CopiedSources);
     }
