@@ -4540,3 +4540,59 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "refactor(search): メニューと入力先の判定を分けてウィンドウ構成を整理する (#536)"
 ~~~
+
+## December 25 — distinguish completion from the typed result, run20
+
+The 6bad3aa commit passed 112 rules, 28 registered adversarial cases
+and the commit message check in 22.899 s. Guarded push of 0183ec4
+and 6bad3aa, remote ref check and Draft #613 body readback matched.
+Use the run17 commands through local comparison with run19. No upload
+of this intermediate result. Inputs and follow-up below.
+
+~~~powershell
+$rev='6bad3aa75bdf3cffcae4ac8185c4786058213a4e'
+git diff --name-only 66eaaae HEAD -- '*.cs'
+Get-FileHash "$d/codeql-results-20.sarif"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneReadReentryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/completion.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/DescendantReadCompletion.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantReadCompletion.cs' --test-case-filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~PaneDescendantRevealTests' --break-at 95 --output "$d/completion-mut" --skip-version-check
+Pop-Location
+~~~
+
+Creation 377.340 s, analysis 221.713 s, locked restore 2.997 s, exit 0.
+Six internal restore errors as before, 343 resolved references and zero
+unresolved references in extraction, all ten standard roots restored.
+SHA-256 4C59A47238D4ED45CC6C1540F2D318ECB753B5774288BF5CE3B23F50039DBAD5.
+All 1,908 C# sources present with no inline contents. The single extra
+artifact is a reference assembly under the database's working packages,
+Microsoft.NETCore.App.Ref/10.0.16/ref/net10.0/System.Runtime.dll.
+Among 19 changed files only CommanderWindow.xaml.cs has diagnostics
+(166). Comparing descriptor, path and message gives zero difference,
+including repeated entries. The 228 differences including line numbers
+reflect shifted source locations. Keep all 121 compilation diagnostics,
+20 affected-file summaries and 317 extraction messages as limitations.
+
+Eight results include the existing seven and cs/useless-upcast at
+DescendantReadCompletion.cs:11. A direct removal of the cast would
+select the generic overload. [CA2261](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca2261)
+requires a non-generic task to suppress throwing while waiting for
+completion. Use an explicitly typed Task local for that wait and
+retain the original typed task for the result, cancellation or fault.
+No suppression, second operation or extra wait. The first documentation
+lookup returned plain text instead of the expected object. Verified
+the rule and the ConfigureAwaitOptions reference on the second read.
+
+completion-tests passed 39/39 in 17.570 s, all executable lines and
+branches for the helper covered. Whitespace exit 0 in 24.645 s.
+The existing format workspace warning remains. completion-mut killed
+both scored changes in 53.137 s, seven compile errors outside scoring.
+Reanalyze the new source before drawing a conclusion on the alert.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Sessions/DescendantReadCompletion.cs docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(search): 検索の完了待ちと型付き結果の取得を区別する (#536)"
+~~~
