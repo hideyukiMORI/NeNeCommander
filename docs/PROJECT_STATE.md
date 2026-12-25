@@ -35,6 +35,8 @@ Descendant walks reuse directory pages by depth. The owned NTFS trial
 verified 10,000 entries, cancellation, recovery and refusal at 10,001.
 Local work after 5b3e6ba retains owned ranked rows under fresh result
 authority and reuses session scratch space for exact membership checks.
+DirectoryListing now bounds the observed entries and orders the exact
+validated rows even if an adapter would change a second enumeration.
 The [measurement record](quality/2026-12-08-pane-preview-connection.md#paired-publication-measurements)
 includes the small-result slowdown and full-size gains. Remote update and
 service analysis remain pending authorization. Latest local CodeQL covers

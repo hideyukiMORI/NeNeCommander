@@ -4965,3 +4965,102 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "refactor(search): 検索結果の候補を保持し重複検査の作業領域を再利用する (#536)"
 ~~~
+
+## December 25 — retain exactly the validated listing rows
+
+Local publication commit a936b5d passed standard conformance (112 rules),
+security (28 registered cases) and message checks in 24.326 s. No push.
+The adversarial listing fixture above reached the searchable source.
+PaneState.FromListing relies on DirectoryListing's existing invariant.
+Keep that owner and enforce the existing 10,000 bound on actual entries,
+even when Count is wrong. Preserve early declared-excess rejection, null
+and duplicate outcomes, filesystem identity comparison, stable ordering
+and the private DirectoryEntrySnapshot. No provider, on-disk semantics,
+API, deployment or action changes.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CreateWhenEntryChangesOnSecondRead|FullyQualifiedName~CreateWhenReportedCountIsInconsistent'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DirectoryListingTests|FullyQualifiedName~DirectoryEntryOwnershipTests|FullyQualifiedName~EntryOrderingTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PublishSelectionWhenFullListingIsReversedChecksEveryPositionAsync' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/listing-cap.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDirectoryReadOperationTests|FullyQualifiedName~WindowsLocalDirectoryReaderTests|FullyQualifiedName~WindowsUncDirectoryReaderTests|FullyQualifiedName~WslDirectoryReaderTests|FullyQualifiedName~ProviderDirectoryReadPortTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Directories/DirectoryListing.cs tests/NeNeCommander.Application.Tests/DirectoryListingTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Directories/DirectoryListing.cs' --test-case-filter 'FullyQualifiedName~DirectoryListingTests|FullyQualifiedName~DirectoryEntryOwnershipTests' --break-at 95 --output "$d/listing-mut" --skip-version-check
+Pop-Location
+~~~
+
+- listing-red stopped at IDE0022 in the explicit collection enumerator
+  (5.460 s). Use a block body. listing-red02 failed 2/3 in 8.910 s.
+  A later reference replaced the validated one. An advertised count
+  of one admitted 10,002 actual entries. The over-reported case already
+  stopped before enumeration.
+- Keep one dictionary with the existing path identity comparer. Add only
+  validated references, end on the first excess before examining its
+  properties, and order captured values. listing-green passed 63/63
+  in 9.790 s with listing.cobertura.xml, listing-win 67/67 in 11.263 s.
+  The isolated consistency probe took 0.359 s. The changing and
+  under-reported lists were each opened once. Only the first reference
+  remained and the excessive sequence returned TooManyEntries.
+  Format passed in 16.759 s. Inspect rejected the test helper primary
+  constructor in 4.424 s. Use an explicit constructor.
+- Reserve capacity from the bounded count. The actual stream remains
+  authoritative for excess checks, even when the hint is zero or small.
+  listing-cap-green passed 63/63 in 11.886 s, listing-cap-win 67/67
+  in 4.818 s. Focused coverage reached every line and branch of
+  DirectoryListing. The same independent fixture passed again in
+  0.376 s. These tests exercise listing creation, ownership, pane
+  consumption, search, local and scripted provider boundaries. They
+  do not establish live network or WSL connectivity. Format passed
+  with the known workspace warning in 17.875 s. Inspect passed in
+  28.362 s with 2,642 types, 17,289 members, zero findings and 17,518
+  unresolved invocations.
+
+Exact D-only copies, hash checks, build and run commands in
+listing-reproduction.txt. Probe source in listing-cost. Build 2.262 s,
+before 0.901 s, single 0.879 s, capacity 0.953 s. Construct a listing
+from descending synthetic names and check all reference positions after
+each batch. Exclude three warmups, report medians of nine batch averages
+(eight repeats at 10,000, 500 otherwise). Allocated bytes per call on the
+measured thread and microseconds. The initial single pass used a growing
+dictionary. The final pass sizes it after the advertised limit check.
+
+| Entries | Before B | Growing B | Final B | Before µs | Growing µs | Final µs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 456 | 496 | 496 | 0.436 | 0.190 | 0.332 |
+| 1 | 664 | 728 | 728 | 0.429 | 0.285 | 0.694 |
+| 100 | 12,176 | 15,016 | 7,952 | 27.122 | 27.717 | 33.470 |
+| 10,000 | 1,073,848 | 1,342,832 | 683,840 | 5,931.888 | 5,597.238 | 5,447.050 |
+
+At 10,000 the final change saves about 36% in allocated bytes. Empty
+and singleton inputs cost an extra 40 and 64 bytes. A hundred rows
+were slower in this sample. Timings are indicative only. The purpose
+of this change is to preserve the preexisting validation boundary.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CreateWhenRequiredInputIsNullIdentifiesParameter|FullyQualifiedName~CreateWhenReportedCountIsInconsistent'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Directories/DirectoryListing.cs' --test-case-filter 'FullyQualifiedName~DirectoryListingTests|FullyQualifiedName~DirectoryEntryOwnershipTests' --break-at 95 --output "$d/listing-mut02" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DirectoryListingTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+First mutation run 19/23 (82.61%, exit 2, 51.531 s). Mutants 674–676
+removed required null checks, 683 changed the capacity clamp from Max
+to Min. Assert the failing parameter name and no enumeration on bad
+inputs. A negative count must not reach the dictionary as a capacity
+or bypass the actual stream boundary. Four targeted cases passed in
+8.409 s. The identical mutation scope then killed all 23 in 51.273 s,
+three compile errors and three ignored in DirectoryListing. No thresholds
+or exclusions changed. Targeted format passed in 17.629 s.
+Inspect took 30.626 s, 2,642 types, 17,293 members, zero findings,
+17,525 unresolved invocations.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Directories/DirectoryListing.cs tests/NeNeCommander.Application.Tests/DirectoryListingTests.cs docs/SECURITY_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 一覧の検査を通った行だけを保持し実件数の上限を守る (#536)"
+~~~
