@@ -5255,3 +5255,49 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(search): 元の候補数を超えた結果の読み取りを打ち切る (#536)"
 ~~~
+
+### Local analysis and shared inputs at 64e6d46
+
+The change passed the normal commit hook (112 rules, 28 registered
+cases and the message check) in 25.617 s. Repeat local run 24 with
+suffix 25 and analysis25. See codeql-25-commands.txt under the D
+output directory for the exact invocation and comparison.
+
+~~~powershell
+git diff --name-only a975908 64e6d46 -- '*.cs'
+git diff --name-only origin/main...64e6d46 -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-25.sarif"
+~~~
+
+Create 328.981 s, analyze 258.913 s, locked restore 3.110 s, all
+exits zero. SHA256 AAF8BA5ED7058F7890B1B6F50F6E1C23D26AE0027AA1DA626994DE9BFF3907E4.
+All 1,909 tracked C# paths and no embedded source. Same seven reviewed
+findings as 24 by rule, path, line and full message. No new finding.
+Same 121 compilation, 20 summary and 317 extraction messages by type,
+path and text. Six extractor-side restore failures. Of 406 changed
+C# paths on this branch, 177 located diagnostics in total and none
+on the four changed since 24. The service was not updated.
+
+A D-only joint probe with #561 at 840c482 confirmed the three overlapping
+C# files against separate git merge-file outputs. All 29 targeted
+Application cases and 113 Presentation cases passed. The #561 task
+record on its branch owns the detailed commands, pending reconciliation
+of PROJECT_STATE and SECURITY_MODEL and the shortcut limitation.
+
+The last run here finished at 13:51:36 JST. The companion mutation
+run on #561 finished at 13:52:18. Results were collected after the
+session resumed around 23:21 JST. There is no evidence of continued
+execution through this gap. The first chat timestamp after resumption
+mislabelled UTC as JST. The log times above are from the Windows clock.
+Local main remained clean at 28bd793 (per-command workspace path
+specified for the sandbox account after the ordinary status check
+reported the different owner). No global Git configuration change.
+
+~~~powershell
+git diff --check
+git add -- docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 候補上限の解析結果と組み合わせ試験を記録する (#536)"
+~~~
