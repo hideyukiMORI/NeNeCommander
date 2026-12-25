@@ -26,12 +26,31 @@ public sealed class SelectionSession
 
     internal IDescendantSearchPort? Descendants { get; }
 
+    // Claim before invoking the provider. Query edits reuse the source and cannot start another walk.
+    internal PaneState? BeginDescendantCapture(SelectionSource source, SelectionContext context)
+    {
+        lock (_sync)
+        {
+            if (_descendantCaptureStarted || source.Kind != SelectionSourceKind.Descendants || !RetainsSource(source, context))
+            {
+                return null;
+            }
+            _descendantCaptureStarted = true;
+            return ((PaneContentListed)context.Panes.Of(source.Side).Content).State;
+        }
+    }
+
+    private bool RetainsSource(SelectionSource source, SelectionContext context)
+    {
+        return _state is SelectionPickerOpen open && ReferenceEquals(open.Source, source) &&
+            source.Retains(context.Panes, context.Settings, context.Ownership);
+    }
+
     internal bool AcceptListing(SelectionSource source, DescendantListing listing, SelectionContext context)
     {
         lock (_sync)
         {
-            if (_state is not SelectionPickerOpen open || !ReferenceEquals(open.Source, source) ||
-                source.TraversalStatus is not null || !source.Retains(context.Panes, context.Settings, context.Ownership))
+            if (!_descendantCaptureStarted || source.TraversalStatus is not null || !RetainsSource(source, context))
             {
                 return false;
             }
@@ -42,6 +61,7 @@ public sealed class SelectionSession
 
     private readonly Lock _sync = new();
     private SelectionState _state = SelectionState.Closed;
+    private bool _descendantCaptureStarted;
 
     /// <summary>Gets the current immutable shared selection state.</summary>
     public SelectionState Current
@@ -196,6 +216,7 @@ public sealed class SelectionSession
                 context.Panes.CanInteractWithPanes && context.Panes.Of(context.Panes.ActiveSide).Content is PaneContentListed)
             {
                 _results = null;
+                _descendantCaptureStarted = false;
                 _state = SelectionPickerOpen.Create(SelectionSource.Capture(context.Panes, context.Settings, kind), string.Empty);
             }
             return _state;

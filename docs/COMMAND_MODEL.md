@@ -328,8 +328,11 @@ The App composition supplies the existing WindowsContentPreviewPort and the expl
 bounded text/PNG policy in ADR-0097. No second reader, decoder, executor or independent
 pane state is introduced. [ADR-0103](adr/0103-descendant-name-source.md) adds a separate explicit source
 within that same picker. SelectionRankingDriver coalesces edits during one
-descendant capture. SelectionSession accepts the snapshot only for the current
-source. CommanderSelectionCommands rechecks identity before CommanderSession
+descendant capture. SelectionSession admits the walk once for that source
+under its existing lock, before invoking the provider outside the lock.
+An edit cannot grant another start. A fresh picker gets a fresh source.
+SelectionSession accepts the snapshot only while that source retains input.
+CommanderSelectionCommands rechecks identity before CommanderSession
 consumes the exact pending candidate. The reveal uses PaneSession navigation
 with preferred focus. DirectoryReadRequest carries a DescendantParentReadRequest
 only for this action. Its location comes from the selected entry, and a

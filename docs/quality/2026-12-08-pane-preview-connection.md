@@ -4074,3 +4074,122 @@ git commit -m "fix(search): パス長の上限と非対応の検索元を読取�
 
 Keep Draft #613 pending candidate review, dedicated input, IME, design
 and the wider acceptance evidence. No desktop or clipboard interaction.
+
+## December 25 — recheck abf2f47 and claim each walk before calling its provider
+
+The path commit abf2f47 passed 112 rules, registration of 28 adversarial
+cases and message checks in 30.006 s. The same guarded fast-forward push
+and Draft #613 remote ref and body comparison matched. No generated C#
+under artifacts. Reuse the run17 creation, evaluation, locked restore,
+comparison, upload and paginated readback commands above for run18,
+substituting the following inputs and comparing against run17.
+
+~~~powershell
+$rev='abf2f479c15cc9bfc941b2141a4b528331565774'
+git diff --name-only ea69009 HEAD -- '*.cs'
+Get-FileHash "$d/codeql-results-18.sarif"
+~~~
+
+Run18 creation 390.506 s, analysis 283.829 s, locked restore 3.278 s,
+exit 0. Ten regular package roots restored. Six internal no-dependencies
+restores failed as before. All 1,906 C# paths match, no inline contents.
+The 121 compilation diagnostics, 20 affected-file summaries and 317
+extraction messages match run17 by type, location and message. No such
+diagnostic on the five changed files. SARIF SHA-256
+BE354C9BC910CF639115CE827BD75273EAA13F4B59AEC6F14BA15D7CA283F855.
+Receipt 77fae8b4-0006-11f2-8e21-3e8a078bb7c9 complete. Analysis
+2483923635, /language:csharp, 164 rules, no service error or warning.
+All seven open instances match this commit and ref. No changed rule,
+location, message or alert number.
+
+Recheck the ADR-0102 run10 locations and run17 reasoning. The new
+refusal cases leave the reentrant run and interrupt guards (#162, #163)
+and exception identity checks (#170) unchanged. They create neither
+preview leases (#166) nor new source menu tags (#169). They do not
+alter the bounded compression and path fixtures (#168, #171). Raw
+open 7, reviewed nondefect 7, fixed awaiting reanalysis 0, unresolved
+0. No dismissal, suppression or broader proof. This analysis precedes
+the admission change below.
+
+### One provider call per source
+
+The presentation lane already coalesced edits during capture. A direct
+second call to CommanderSelectionCommands could still pass its pre-await
+checks while TraversalStatus was null. Use the public command twice on
+the same source. Hold the original provider call, change the query and
+allow the second invocation to return a refusal immediately. Complete
+the first with a valid row. Use a standalone probe in the D output,
+linking the private scripted collaborators from pending-source/App/Probe
+and referencing the same application and domain Release binaries as
+the presentation fixture. No physical input or filesystem walk.
+
+~~~powershell
+Push-Location "$d/capture-admission"
+dotnet run --project ./Admission.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~DescendantListingTests|FullyQualifiedName~SelectionSessionTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~SelectionBoundaryContractTests|FullyQualifiedName~SelectionAdmissionAuthorityTests|FullyQualifiedName~SelectionResultContractTests|FullyQualifiedName~SelectionCommandTests|FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~HistorySelectionNavigationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/admission.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPublicationBoundaryTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/SelectionSession.cs src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs tests/NeNeCommander.Application.Tests/CommanderContextTestContext.cs tests/NeNeCommander.Application.Tests/DescendantCaptureTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Get-FileHash tests/NeNeCommander.Presentation.WinUI.Tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Application.dll
+Get-FileHash src/NeNeCommander.Application/bin/Release/net10.0/NeNeCommander.Application.dll
+Push-Location "$d/capture-admission"
+dotnet run --project ./Admission.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/admission-extra.cobertura.xml"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/SelectionSession.cs{1182..2354}' --mutate '**/Sessions/SelectionSession.cs{8839..8891}' --mutate '**/Sessions/CommanderSelectionCommands.cs{1933..2150}' --test-case-filter 'FullyQualifiedName~DescendantCaptureTests' --break-at 95 --output "$d/admission-mutation" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DescendantCaptureTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+- capture-admission-red exited 3. Two walks, later refusal accepted,
+  original rejected, zero candidates. admission-red failed 3/7. Both
+  synchronous reentry and a duplicate after a query edit called the port
+  twice. A pre-cancelled call invoked it once.
+- Keep admission and publication under the existing SelectionSession
+  lock, with the port call outside the lock. Return the state of the
+  same admitted pane. Pre-cancellation consumes no start. Opening a new
+  picker resets the claim. Query edits do not. Retain the post-await
+  ownership check. Do not create another queue or source.
+- admission-green passed 62/62 in 17.319 s and admission-host passed
+  33/33 in 13.790 s. The two application binaries matched by SHA-256.
+  capture-admission-green exited 0 with one walk, the first result
+  accepted, the duplicate rejected, one candidate and no defect.
+- admission-format passed with the known workspace warning. The first
+  Inspect exited 1 with 17,433 unresolved invocations. All 13 serialized
+  findings matched inspect-result03.json. Inspecting the first coverage
+  identified unexercised wrong-root and pending-cancellation paths.
+- admission-extra passed 12/12 including the original seven cases.
+  Exercise unsolicited and duplicate completion, a different root,
+  cancellation in the provider, late success after cancellation and
+  unexpected cancellation. The admission and acceptance guards and
+  claim reset have all reported lines and branches covered. The unchanged
+  provider choice at line 52 has 3/6 branches in this collection. Its
+  other inputs concern unavailable providers or unsupported roots.
+- admission-mutation passed the 95% Application threshold on the
+  selected spans. All 18 scored SelectionSession variants were killed,
+  including removing the claim and failing to reset it. No timeout.
+  The four mutations at the CommanderSelectionCommands entry guard
+  failed compilation. Its direct proof is the failing pre-cancellation
+  test and the observed before/after call counts. Across both files
+  60 compile errors and 213 ignored are outside scoring. No score for
+  the unscored guard or the whole classes.
+- The final test-only format check passed with the same warning.
+  admission-inspect02 exited 1 with 17,449 unresolved invocations.
+  Compare the 13 findings to inspect-result03.json again after the
+  fixture expansion. All match. No new exception or threshold change.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Sessions/SelectionSession.cs src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs tests/NeNeCommander.Application.Tests/CommanderContextTestContext.cs tests/NeNeCommander.Application.Tests/DescendantCaptureTests.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 同じ検索元の二重探索と取消済みの開始を防ぐ (#536)"
+~~~
+
+Run18 covers abf2f47 before this change. Keep the draft and retain
+its active worktree and D-only probe. No release, design approval,
+physical input or IME result.

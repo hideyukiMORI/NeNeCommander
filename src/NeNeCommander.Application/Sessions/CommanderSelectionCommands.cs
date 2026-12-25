@@ -41,13 +41,11 @@ public sealed class CommanderSelectionCommands
     public async Task<SelectionRankingSource?> CaptureDescendantsAsync(SelectionSource source, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (_selection.Current is not SelectionPickerOpen open || !ReferenceEquals(open.Source, source) ||
-            source.Kind != SelectionSourceKind.Descendants || source.TraversalStatus is not null ||
-            !source.Retains(_panes.Current, _settings.Current.Settings, SelectionOwnership(_panes.Current)))
+        if (cancellationToken.IsCancellationRequested ||
+            _selection.BeginDescendantCapture(source, CaptureContext(_panes.Current)) is not PaneState state)
         {
             return null;
         }
-        PaneState state = ((PaneContentListed)_panes.Current.Of(source.Side).Content).State;
         DescendantListing listing;
         try
         {
