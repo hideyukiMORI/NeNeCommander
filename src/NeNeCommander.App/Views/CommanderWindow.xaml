@@ -2333,8 +2333,7 @@
                                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerTitle" />
                                     <TextBlock x:Name="SelectionPickerSource" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                         ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerSource}" Foreground="{StaticResource TextSecondaryBrush}" />
-                                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
-                                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerScope" />
+                                    <TextBlock x:Name="SelectionPickerScope" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
                                 </StackPanel>
                                 <TextBox Grid.Row="1" x:Name="SelectionPickerQuery" AutomationProperties.AutomationId="SelectionPickerQuery"
                                     views:LocalizedText.Resources="{StaticResource ViewTextResources}"

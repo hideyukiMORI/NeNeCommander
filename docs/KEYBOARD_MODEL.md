@@ -481,7 +481,7 @@ drains preview work and revalidates the exact current candidate before the exist
 open route. It adds no recursive traversal or content search.
 
 The command-entry Search button opens a native source menu for visible items,
-bookmarks, recent locations and commands. F10 reaches that existing button group;
+descendant names, bookmarks, recent locations and commands. F10 reaches that existing button group;
 Tab and native activation reach Search. While its flyout is open, the existing
 ContextMenu input context retains native arrows/activation/Escape instead of pane
 commands. A source is chosen before opening the picker. Close it before choosing
@@ -493,8 +493,11 @@ existing post-drain source validation and navigation/command dispatch.
 ## Explicit descendant source (ADR-0103)
 
 Search menu → Search names in subfolders captures the active folder once.
-The source caption identifies the root and the fact that the pane filter
-does not apply. Typing changes the pending query without restarting the walk.
+The source caption identifies the root and the fixed local NTFS requirement.
+A separate wrapping instruction explains name-only search, the ignored
+pane filter, unavailable preview and Enter's focus action. The query's
+automation help uses that same instruction for the lifetime of this picker.
+Typing changes the pending query without restarting the walk.
 The detail is the relative path. Enter rechecks root and target, then reveals
 the matching row in its containing folder through pane navigation, clearing the
 name filter on successful reveal. A second identity check after reading the folder

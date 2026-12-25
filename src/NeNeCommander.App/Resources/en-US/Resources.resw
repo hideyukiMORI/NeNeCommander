@@ -1093,7 +1093,8 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>Visible items</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>Bookmarks</value></data>
   <data name="SelectionMenuDescendants" xml:space="preserve"><value>Search names in subfolders</value></data>
-  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>Under {0} (local NTFS) · Ignores pane filter · Enter reveals in parent</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>Search under (fixed local NTFS only): {0}</value></data>
+  <data name="SelectionPickerDescendantScope" xml:space="preserve"><value>Names only. The pane filter does not apply. No preview. Press Enter to focus the item in its parent folder.</value></data>
   <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>Choose a folder below a fixed local NTFS drive root.</value></data>
   <data name="SelectionTraversalDenied" xml:space="preserve"><value>Access denied. Search stopped without partial results.</value></data>
   <data name="SelectionTraversalFailed" xml:space="preserve"><value>Folder changed or read failed. Search stopped.</value></data>

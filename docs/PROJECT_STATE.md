@@ -20,7 +20,9 @@ parent listing, before any pane or history change. The [task record](quality/202
 retains the failing same-name case and its correction. Pane loading now owns
 the read before a synchronous provider callback can start a newer navigation
 or deliver Escape. The Windows adapter now lists a search result's parent
-through its held no-follow directory handle. Main and beta.6 are unchanged.
+through its held no-follow directory handle. The descendant picker now
+describes its own scope and Enter action in all three languages, including
+the query's automation help. Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
 Draft #613 now includes a bounded fixed-local-NTFS descendant source in the

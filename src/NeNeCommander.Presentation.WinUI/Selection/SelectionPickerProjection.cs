@@ -22,6 +22,9 @@ internal sealed class SelectionPickerProjection
 
     internal SelectionSource Source { get; }
 
+    internal string Scope => _localize(Source.Kind == SelectionSourceKind.Descendants
+        ? "SelectionPickerDescendantScope" : "SelectionPickerScope");
+
     internal string SearchText(SelectionCandidate candidate)
     {
         return _commands is not null ? _commands.SearchText(candidate) : Name(candidate);

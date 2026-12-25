@@ -3676,3 +3676,127 @@ git commit -m "docs(search): 親一覧の再解析と生成物を除いた検証
 
 Review this documentation change by diff. Reuse the C# proof. No product
 test, full CI, merge or worktree cleanup for this record.
+
+## December 25 — distinguish the descendant picker instructions
+
+The run16 documentation commit 5e287c7 passed commit checks (112 rules,
+28 security registrations, message check). Push and compare the existing
+branch and Draft #613, update its verification and outstanding analysis
+paragraphs and read back the body. No readiness change.
+
+The picker always rendered SelectionPickerScope. Its English text invited
+the user to open a result and all three versions denied recursive search.
+The descendant source walks below the captured folder and reveals an item
+without launching it. Its only Enter and filter instructions followed an
+unbounded path in a single ellipsized line. Preserve the canonical source,
+commands, visibility, ranking, preview, reveal, cancellation and tokens.
+Use the existing immutable SelectionPickerProjection to choose one scope
+per surface. The wrapping text and the query's automation HelpText use the
+same localized sentence. Keep the path and tooltip separate. No extra row
+announcements or live region. The fixed local NTFS caption expresses a
+requirement even when the provider refuses. Other sources keep the prior
+scope. See [keyboard behavior](../KEYBOARD_MODEL.md#explicit-descendant-source-adr-0103).
+
+### Design consultation
+
+Check the December 8 handoff and published Canvas receipt. The saved index
+is under canvas/project, not directly under canvas. Inspect the local
+synthetic boards as text only. The initial case-insensitive Enter search
+also matched CSS center. No rendered observation follows from this.
+The installed plugin is synchronized. The normal cache lookup did not
+find its directory. Verify its qualified skills and CLI options.
+
+~~~powershell
+claude plugin list
+claude --help
+$plugin = Get-ChildItem -Path "$HOME/.claude/plugins/synced/*/design~*" -Directory
+claude --permission-mode auto --tools default --no-chrome --plugin-dir $plugin.FullName $brief
+claude --permission-mode default --tools 'Skill,ToolSearch' --disallowedTools 'Bash,PowerShell,Read,Write,Edit,NotebookEdit,WebFetch,WebSearch,Agent,mcp__claude-artifacts__publish_files,mcp__claude-artifacts__create_from_type' --no-chrome --plugin-dir $plugin.FullName $brief
+~~~
+
+In $d/design-review the initial interactive invocation stopped at folder
+trust. Automatic approval rejected granting execution without further
+confirmation. Escape exited. No trust setting changed. In the previous
+dedicated design directory use a terminal with shell and file access
+disabled and the read-only brief. Both design:design-handoff and
+design:design-critique loaded. Authorize a single read of the intended
+[private Canvas](https://claude.ai/artifact/7NBsXh8uRr84eb7HJqPwcQ).
+The consultation reported access denied. No version check, new Canvas,
+render, edit, publication or consent change. Use only the synthetic
+scenario and prior six-board summary for advice. The follow-up clarified
+focus versus changing selection marks. Adopt the separate instruction
+and matching query help. Defer new status events, path rendering and
+layout ideas. The CLI exited normally. See design-review/request.txt,
+readonly-brief.txt and advice-receipt.json. No repository material sent.
+
+### Focused verification
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~ScopeWhenSearchingDescendantsDescribesRevealOnlyAsync'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionSourcePresenterTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionPickerProjectionTests|FullyQualifiedName~SelectionPickerViewStateTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/scope.cobertura.xml"
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Presentation.WinUI/Selection/SelectionPickerProjection.cs src/NeNeCommander.App/Views/SelectionPickerView.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionSourcePresenterTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet restore "$d/scope-source/App/NeNeCommander.App.csproj" --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$d/scope-build" -nr:false
+dotnet build "$d/scope-source/App/NeNeCommander.App.csproj" -c Release --no-restore "-p:EvidenceOutput=$d/scope-build" -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~ScopeWhenSearchingDescendantsDescribesRevealOnlyAsync|FullyQualifiedName~OpenWhenProviderUnavailablePublishesLocalizedRefusalAsync'
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet build "$d/scope-source/App/NeNeCommander.App.csproj" -c Release --no-restore "-p:EvidenceOutput=$d/scope-build" -nr:false
+~~~
+
+scope-red reproduced the missing Enter explanation in all three languages
+with the old shared key behind the new property. scope-green passed 34/34,
+including 180-character folder names, reversion to visible items, menus,
+descendant handling and view state. The filter also named a nonexistent
+standalone SelectionPickerProjectionTests class. The new tests exercise
+the projection through SelectionSourcePresenterTests. All lines and
+branches reported for Scope in scope.cobertura.xml ran. scope-format
+passed with the prior workspace warning. scope-inspect returned 1. Its
+13 serialized findings match inspect-result03.json without differences,
+17,359 unresolved invocations. No suppression. scope-build passed cleanly.
+
+Use the December 12 issue-536-tree-20261212/source offscreen probe as
+a harness only. Retain the probe project and lock file. Copy current App
+inputs, substitute the startup call and bind the current Release libraries.
+Confirm 202 App files match and all four dependency DLLs match the product
+output. Use a fresh D fixture with a long path, alpha.txt and folder/alpha.txt,
+a real descendant reader and scripted operations, settings, panes and launcher.
+The process moves its own window offscreen before Show(false), dispatches
+the source directly, changes the query on that control and uses mapped
+Escape. No input injection, clipboard, Explorer, user settings or file launch.
+
+scope-probe-restore passed. scope-probe-build first failed CS8618 on the
+probe's language field, then WMC1509 and cascading XAML errors. Initialize
+the fixture language to System before applying the explicit argument.
+scope-probe-build02 passed. The first three runs passed 19 checks per
+locale. Review of the unsupported-provider route then showed the heading
+must not imply that the displayed location was already qualified. Make
+the requirement explicit. scope-limits passed 4/4. scope-build02 and
+scope-probe-build03 succeeded with zero warnings and zero errors.
+
+| Final receipt | Checks | Instruction height (DIP) | List height (DIP) |
+| --- | ---: | ---: | ---: |
+| scope-ja-JP-02.json | 19/19 | 37.24 | 104.00 |
+| scope-en-US-02.json | 19/19 | 37.24 | 104.00 |
+| scope-zh-Hans-02.json | 19/19 | 18.62 | 113.60 |
+
+At 800 by 600 and 125% scaling the path trims with the complete tooltip.
+Instructions fit above the query and list. The query peer's help matches
+the full text in both the descendant and subsequent bookmark picker.
+No preview calls or reported defects. The first combined receipt write
+failed before creating files due to nested quoting. Save the design
+receipt separately and quote the probe command text literally. See
+scope-preparation.txt for preparation, repair, launches and waits,
+scope-*.json.run for timing and scope-*.json.trace for observations.
+Retain the original 01 receipts. The measurement is not actual screen
+reader, physical input, IME, design or broader layout acceptance. Run16
+predates these presentation inputs. No change to trust boundaries, full
+CI, readiness or release.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Presentation.WinUI/Selection/SelectionPickerProjection.cs src/NeNeCommander.App/Views/SelectionPickerView.cs src/NeNeCommander.App/Views/CommanderWindow.xaml tests/NeNeCommander.Presentation.WinUI.Tests/SelectionSourcePresenterTests.cs src/NeNeCommander.App/Resources/en-US/Resources.resw src/NeNeCommander.App/Resources/ja-JP/Resources.resw src/NeNeCommander.App/Resources/zh-Hans/Resources.resw docs/KEYBOARD_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 配下検索の操作説明を検索元に合わせて表示と読み上げに使う (#536)"
+~~~

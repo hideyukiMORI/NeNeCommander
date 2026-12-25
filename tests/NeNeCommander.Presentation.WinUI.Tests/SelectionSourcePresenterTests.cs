@@ -79,6 +79,37 @@ public sealed class SelectionSourcePresenterTests
         Assert.HasCount(1, fixture.Left.Tokens);
     }
 
+    /// <summary>Enter reveals a descendant without opening it. The scope stays independent of a long folder caption.</summary>
+    [TestMethod]
+    [DataRow("en-US", "parent folder", "preview", "pane filter")]
+    [DataRow("ja-JP", "親フォルダー", "プレビュー", "一覧フィルター")]
+    [DataRow("zh-Hans", "父文件夹", "预览", "面板筛选")]
+    public async Task ScopeWhenSearchingDescendantsDescribesRevealOnlyAsync(string locale, string parent, string preview, string filter)
+    {
+        PresentationResourceCatalog catalog = new(locale);
+        using PanePointerTestContext fixture = new();
+        string path = @"C:\" + new string('a', 180);
+        await LoadAsync(fixture, PaneListingTestContext.CreateListing(path, ["sample"], DirectoryListingCompleteness.Complete, 0));
+        SelectionPickerOpen open = Open(fixture, SelectionSourceKind.Descendants);
+        SelectionPickerProjection projection = new(open.Source, catalog.Get);
+        string scope = projection.Scope;
+        Assert.Contains("Enter", scope);
+        Assert.Contains(parent, scope);
+        Assert.Contains(preview, scope);
+        Assert.Contains(filter, scope);
+        Assert.DoesNotContain(path, scope);
+        PanePresentation pane = PaneListingTestContext.Present(open.Source.Left);
+        string caption = SelectionSourcePresenter.Present(open.Source, pane, catalog.Get);
+        Assert.Contains(path, caption);
+        Assert.Contains("NTFS", caption);
+        Assert.DoesNotContain("Enter", caption);
+        Close(fixture, open);
+
+        SelectionPickerOpen visible = Open(fixture, SelectionSourceKind.VisibleItems);
+        Assert.AreEqual(catalog.Get("SelectionPickerScope"), new SelectionPickerProjection(visible.Source, catalog.Get).Scope);
+        Assert.HasCount(1, fixture.Left.Tokens);
+    }
+
     /// <summary>Failed, cancelled and abandoned refreshes continue to name the retained listing.</summary>
     [TestMethod]
     [DataRow("failed")]

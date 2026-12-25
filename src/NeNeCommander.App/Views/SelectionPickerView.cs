@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NeNeCommander.Application.Input;
@@ -44,6 +45,9 @@ internal sealed class SelectionPickerView
         _rows = (ListView)root.FindName("SelectionPickerRows");
         _cancel = (Button)root.FindName("SelectionPickerCancel");
         _source = (TextBlock)root.FindName("SelectionPickerSource");
+        TextBlock scope = (TextBlock)root.FindName("SelectionPickerScope");
+        scope.Text = binding.Projection.Scope;
+        AutomationProperties.SetHelpText(_query, scope.Text);
         _status = (TextBlock)root.FindName("SelectionPickerStatus");
         _path = (TextBlock)root.FindName("SelectionPickerPath");
         _preview = content.CreatePreview((ContentControl)root.FindName("SelectionPreviewContent"));
