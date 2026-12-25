@@ -243,7 +243,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
             {
                 return FilePasteRequest.InvalidOffer;
             }
-            current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data) : null;
+            current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data, sequence) : null;
             if (sequence != _source.ReadSequence())
             {
                 return FilePasteRequest.InvalidOffer;

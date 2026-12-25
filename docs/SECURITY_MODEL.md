@@ -89,7 +89,10 @@ Under ADV-005, FileCutIdentityTests and WindowsCutOriginTests also require
 a fresh process-local origin for each Cut. Never derive it from serialized
 data. On the isolated Windows transport, require the acquired COM wrapper
 to resolve to the very same confirmed managed exporter and recheck that
-it is current. Withhold the origin for another object, an opaque proxy,
+it is current. A different sequence between confirmed Cut and acquisition
+vetoes that origin even when the same exporter has become current again.
+Consume it before inspecting the wrapper. A later sequence match cannot
+revive it. Withhold the origin for another object, an opaque proxy,
 an uncertain owner or a replay. Refuse the pane Move before inspection
 when the session, port or origin does not match. The origin grants no
 rights to the filesystem and never replaces the ordered identity checks.

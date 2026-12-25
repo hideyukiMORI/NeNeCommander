@@ -13,6 +13,7 @@ internal sealed class WindowsClipboardPublisher
     private readonly IWindowsClipboardSource _source;
     private readonly CancellationToken _stop;
     private FileCutOrigin? _origin;
+    private uint _cutSequence;
     private FileClipboardPublication _last = FileClipboardPublication.Refused;
     private WindowsClipboardData? _confirmed;
 
@@ -58,11 +59,12 @@ internal sealed class WindowsClipboardPublisher
         {
             if (_source.Publish(data) == 0)
             {
-                _last = ObserveStableOwner(data);
+                _last = ObserveStableOwner(data, out uint sequence);
                 if (_last == FileClipboardPublication.Published)
                 {
                     _confirmed = data;
                     _origin = origin;
+                    _cutSequence = sequence;
                 }
             }
         }
@@ -75,11 +77,13 @@ internal sealed class WindowsClipboardPublisher
 
     // Require the actual managed exporter behind this acquired COM wrapper. An OLE proxy, matching
     // filenames or a later owner check alone cannot identify a publication. Never export the origin.
-    internal FileCutOrigin? ResolveCut(INativeWindowsFileOffer acquired)
+    // Even the same exporter can be republished. Consume the origin before checking for a changed sequence.
+    internal FileCutOrigin? ResolveCut(INativeWindowsFileOffer acquired, uint sequence)
     {
         FileCutOrigin? origin = _origin;
         _origin = null;
-        if (origin is null || _confirmed is null || !ComWrappers.TryGetComInstance(acquired, out IntPtr pointer))
+        if (origin is null || sequence != _cutSequence || _confirmed is null ||
+            !ComWrappers.TryGetComInstance(acquired, out IntPtr pointer))
         {
             return null;
         }
@@ -97,14 +101,15 @@ internal sealed class WindowsClipboardPublisher
     // This observation cannot authorize a later flush. Another writer can win even before IsCurrent returns.
     internal FileClipboardPublication ObserveAtClose()
     {
-        return _confirmed is null ? _last : ObserveStableOwner(_confirmed);
+        return _confirmed is null ? _last : ObserveStableOwner(_confirmed, out _);
     }
 
-    private FileClipboardPublication ObserveStableOwner(WindowsClipboardData data)
+    private FileClipboardPublication ObserveStableOwner(WindowsClipboardData data, out uint before)
     {
+        before = 0;
         try
         {
-            uint before = _source.ReadSequence();
+            before = _source.ReadSequence();
             if (before == 0)
             {
                 return FileClipboardPublication.Uncertain;

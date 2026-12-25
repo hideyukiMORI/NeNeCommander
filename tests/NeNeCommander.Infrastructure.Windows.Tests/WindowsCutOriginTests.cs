@@ -19,6 +19,7 @@ public sealed class WindowsCutOriginTests
     [TestMethod]
     [DataRow("original")]
     [DataRow("earlier")]
+    [DataRow("republished")]
     [DataRow("replaced")]
     [DataRow("changed")]
     [DataRow("uncertain")]
@@ -35,14 +36,11 @@ public sealed class WindowsCutOriginTests
         Assert.AreSame(FileClipboardPublication.Published,
             await port.PublishAsync(items, OperationKind.Move, CancellationToken.None, FileCutOrigin.Create()));
         INativeWindowsFileOffer? earlier = source.Current;
+        source.Sequence++;
         Assert.AreSame(FileClipboardPublication.Published,
             await port.PublishAsync(items, OperationKind.Move, CancellationToken.None, latest));
-        source.Supplied = scenario == "earlier" ? earlier : source.Current;
-        source.Scenario = scenario;
-        if (scenario == "changed")
-        {
-            source.DuringCheck = () => source.Sequence++;
-        }
+        uint publishedSequence = source.Sequence;
+        source.PrepareAcquisition(scenario, earlier);
         await using (IFilePasteOffer offer = await port.AcquireAsync(target, CancellationToken.None))
         {
             if (scenario == "changed")
@@ -56,14 +54,16 @@ public sealed class WindowsCutOriginTests
             }
             Assert.AreSame(scenario == "original" ? latest : null, offer.CutOrigin);
         }
-        Assert.AreEqual(scenario == "earlier" ? 2 : 3, source.Checks);
+        Assert.AreEqual(scenario is "earlier" or "republished" ? 2 : 3, source.Checks);
+        // Returning to the earlier sequence cannot revive an origin lost on first acquisition.
+        source.Sequence = publishedSequence;
         source.DuringCheck = null;
         source.Scenario = "original";
         source.Supplied = source.Current;
         await using IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None);
         _ = Assert.IsInstanceOfType<FileOperationRequestAccepted>(replay.Creation);
         Assert.IsNull(replay.CutOrigin);
-        Assert.AreEqual(scenario == "earlier" ? 2 : 3, source.Checks);
+        Assert.AreEqual(scenario is "earlier" or "republished" ? 2 : 3, source.Checks);
     }
 
     /// <summary>Cancellation during the last ownership check must not leak a proven origin through refusal.</summary>
@@ -165,6 +165,21 @@ public sealed class WindowsCutOriginTests
         internal int Checks { get; private set; }
 
         internal uint Sequence { get; set; } = 1;
+
+        internal void PrepareAcquisition(string scenario, INativeWindowsFileOffer? earlier)
+        {
+            Supplied = scenario == "earlier" ? earlier : Current;
+            Scenario = scenario;
+            if (scenario == "republished")
+            {
+                // The same exporter can be current again under a different clipboard publication.
+                Sequence++;
+            }
+            if (scenario == "changed")
+            {
+                DuringCheck = () => Sequence++;
+            }
+        }
 
         public uint ReadSequence()
         {

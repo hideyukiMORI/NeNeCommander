@@ -2514,3 +2514,63 @@ git commit -m "fix(clipboard): 解放中に再入した終了要求でも同じ�
 The public shortcut and native composition remain disabled. The paired
 post-exit and newer-offer proofs are still required. No activation, CI,
 merge, release or completed worktree cleanup.
+
+## December 25 — retire the Cut origin across separate publications
+
+The drain commit 88066452d47266fd6136addbf736e955f381d3ea passed
+112 conformance rules, the 24-case security registration check and the
+message check in 26.532 s. Repeat the guarded fetch, push, remote check
+and PR body update above. Both heads and the draft body matched.
+
+A stable positive submission and a stable later acquisition left a gap
+between the two samples. Republish the same managed exporter with the
+same paths and effect on a private transport. It is current again, but
+its sequence has changed before the first acquisition sample. origin-red
+failed precisely that row of seven. A superseded Cut origin was returned.
+
+Retain the sample from the positive publication check on the publishing
+STA. Compare it to the existing acquisition sample when consuming the
+origin. A change vetoes the origin before another COM query. The test
+transport can still decode the Move. PublishedCut.Bind rejects an unbound
+Move before gateway inspection. Equality cannot authorize a Move, identify
+a writer or guarantee continuity. Delayed rendering can conservatively
+cost a local Cut. Do not infer hostile replacement or relax any other
+check. Keep Copy, the production Move refusal and close observation intact.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~AcquireAsyncWhenIdenticalCutsRequireExactCurrentObjectAsync'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsPasteAdvisoryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/origin.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/origin-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsCutOriginTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 再公開された同じオブジェクトに切り取り元を引き継がない (#561)"
+~~~
+
+- origin-green passed 94/94. In origin.cobertura.xml every reported
+  line and branch of SubmitOnce, ResolveCut, ObserveAtClose,
+  ObserveStableOwner and ReadAndRetain ran. The unchanged cancellation
+  exception filter at port line 208 has one of two outcomes. The new
+  comparison runs before the retained offer exists.
+- origin-format passed. origin-inspect flagged 43 logical lines in the
+  expanded test. Preserve origin-inspect-result.json. Move scenario setup
+  into LocalSource.PrepareAcquisition and strengthen replay by returning
+  the sequence to its earlier value. origin-replay passed all 11 origin
+  cases. origin-format02 and origin-inspect02 passed with zero findings
+  and 16,163 unresolved invocations in the latter.
+- origin-mutation before the fixture split scored 44/46 killed (95.65%),
+  above the 90% Windows threshold. The same two equivalent variants
+  survive at 792 and 803 as in submit-mutation. In the publisher, seven
+  compile errors and eight ignored are outside the denominator. No score
+  is claimed for the added replay assertion or the entire adapter.
+
+Keep the private COM and owned race fixtures distinct from Explorer
+acceptance. No shared clipboard, persistence experiment or activation.
