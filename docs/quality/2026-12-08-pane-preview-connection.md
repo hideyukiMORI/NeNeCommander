@@ -3573,3 +3573,106 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(search): 検索結果の親一覧を確認済みのフォルダーから読み取る (#536)"
 ~~~
+
+## December 25 — reconcile #564 and review the held-parent candidate
+
+parent-commit passed conformance (112 rules), the 28-case commit security
+registration check and message check in 22.782 s. Fetch and compare the
+existing branch, push 253bcf13a6eb44024786234b054940460aa73eea and
+check the remote and Draft #613. Update the verification paragraph and
+compare the returned body. No change to readiness, main or release.
+
+Review the open issues and #564 against the two drafts, the current
+checkpoint and main history. The roadmap still described search and the
+clipboard as unimplemented. Correct the two pending descriptions and link
+the evidence at 09:30 JST. Check the prior timestamp and pending text before
+writing and read back the title, body and open state. The checklist stays
+at six integrated scopes and two pending. NAS remains conditional. See
+roadmap-before.json and roadmap-after.json. The unattended continuation
+trial on the inherited runner could not see the working tree or Git.
+The first run paused the schedule. Verify the paused state and continue
+locally. No remote runner evidence is used for this review.
+
+~~~powershell
+$repo='hideyukiMORI/NeNeCommander'
+git fetch origin docs/536-search-design
+git push -u origin HEAD:refs/heads/docs/536-search-design
+git ls-remote origin refs/heads/docs/536-search-design
+gh pr view 613 --repo $repo --json state,isDraft,headRefOid,body
+$body | gh pr edit 613 --repo $repo --body-file -
+gh issue view 564 --repo $repo --json body,state,updatedAt,title
+$body | gh issue edit 564 --repo $repo --body-file -
+gh issue view 564 --repo $repo --json body,state,updatedAt,title
+~~~
+
+Use the run14 tool, source, configuration and command lines above with
+output suffixes 15 and 16 in D:/NeNeCommander/outputs/issue-536-20261225.
+Both runs use the same clean 253bcf1. Check the tracked C# paths against
+decoded SARIF artifact URIs, embedded contents, rule/path/line/message
+sets and diagnostic descriptors, locations and text. Handle summary
+messages without locations. Compare against run14, the last accepted run.
+
+- Run15 creation 536.578 s, analysis 256.120 s, locked restore 4.099 s,
+  all exit 0. Reject this result. 3,029 artifacts include 1,123 generated
+  record-closure specimens alongside 1,906 tracked files. The diagnostic
+  comparison returned 3,906 differences despite identical findings.
+  SHA-256 4D5EFAC363ED3E15BA46C717FF4F1313777184D10679AA9A82E4A82C5C97055A.
+  No upload. A clean Git status alone did not establish the input set.
+- Confirm the absolute source and destination, no tracked entries, links,
+  nested directories or conflicting destination. All 2,842 files were
+  from this Product proof at 09:14:19–39 (1,123 cs, 1,123 txt, 595 dll,
+  one json). Preserve the directory outside the source root and verify
+  the count before creating run16. No query change or path exclusion.
+
+~~~powershell
+git ls-files -- artifacts/record-closure/Product
+Get-ChildItem -LiteralPath artifacts/record-closure/Product -Force
+Move-Item -LiteralPath 'D:\NeNeCommander\worktrees\issue-536-search-design\artifacts\record-closure\Product' -Destination 'D:/NeNeCommander/outputs/issue-536-20261225/record-closure-Product'
+git ls-files -- '*.cs'
+git diff --name-only d29239f HEAD -- '*.cs'
+git diff --name-only d29239f HEAD -- .github/codeql
+Get-FileHash "$d/codeql-results-16.sarif"
+~~~
+
+Run16 creation 241.980 s, analysis 268.069 s, locked restore 3.187 s,
+all exit 0. The restore logger initially reused the run15 timing name.
+Preserve the run15 timing before the run16 restore, keep the raw run16
+timing, correct the unit field in a separate copy and restore run15's
+original file. Both restore logs have separate names. Six internal
+--no-dependencies restores failed in each CodeQL creation as in run14.
+All ten project assets point back to the regular package folder after
+locked restore. The 121 compilation errors, 20 affected-file summaries
+and 317 extraction messages are unchanged from run14. No such diagnostic
+is located in the 16 changed C# files. This remains limited buildless
+analysis. All 1,906 paths match, with no inline source. Run16 SHA-256
+9DE9C82FE7BCD06D4E2D8B80509AF1612CCDC9D5AF1E78EE2DED198395798C53.
+
+Use the run14 upload and paginated readback commands above for run16,
+substituting this digest and the full parent-commit revision after
+checking clean status, branch, repository URL and draft head.
+Receipt 4fd08024-fffc-11f1-89be-1809231e9da3 complete. Analysis
+2483694308, /language:csharp, 164 rules, no service errors or warnings.
+All seven findings and all seven open alert numbers, locations and
+messages match run14. Every open instance names the intended candidate.
+
+Review under ADR-0102 against the per-query dispositions from run10.
+No change in the six finding files or query configuration. PaneRead
+claims or forwards a provider fault once. It cannot prevent synchronous
+Stop through AsyncWorkOwner.CompleteRun during retirement (#162, #163),
+and it preserves the original exception for reference-based deduplication
+(#170). Directory handles and the decoded page introduce no pixel lease
+transfer (#166), fixture generation (#168, #171) or menu tag conversion
+(#169). Raw open 7, reviewed nondefect 7, fixed awaiting reanalysis 0,
+unresolved 0. No suppression, dismissal or new exception. Candidate only.
+Physical input, IME, focus, design and broader acceptance remain open.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 親一覧の再解析と生成物を除いた検証結果を記録する (#536)"
+~~~
+
+Review this documentation change by diff. Reuse the C# proof. No product
+test, full CI, merge or worktree cleanup for this record.
