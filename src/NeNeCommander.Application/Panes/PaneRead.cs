@@ -91,7 +91,8 @@ internal sealed class PaneRead
         if (_orphanedFault is { } report && _provider?.Exception is AggregateException fault)
         {
             _orphanedFault = null;
-            report(ExceptionDispatchInfo.Capture(fault.InnerExceptions[0]));
+            Exception cause = fault.InnerExceptions.Count == 1 ? fault.InnerExceptions[0] : fault;
+            report(ExceptionDispatchInfo.Capture(cause));
         }
     }
 }

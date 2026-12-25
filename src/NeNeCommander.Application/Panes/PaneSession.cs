@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +30,7 @@ public sealed class PaneSession
     private readonly IDirectoryReadPort _port;
     private readonly VisiblePageCapacity _visiblePageCapacity;
     private PaneRead? _latestNavigation;
-    private ExceptionDispatchInfo? _orphanedReadFault;
+    private List<ExceptionDispatchInfo>? _orphanedReadFaults;
 
     /// <summary>Initializes an empty session over one read port.</summary>
     /// <param name="port">Provider-neutral directory read port.</param>
@@ -397,19 +398,26 @@ public sealed class PaneSession
     }
 
     /// <summary>
-    /// Keeps the fault of an abandoned read whose caller no longer waits, so the next entry
-    /// point rethrows it on the owner's existing defect path instead of losing it.
+    /// Several abandoned providers may fail before the next entry. Keep them in completion order
+    /// and hand them to the existing defect path once, preserving a single original exception.
     /// </summary>
     private void RecordOrphanedReadFault(ExceptionDispatchInfo fault)
     {
-        _orphanedReadFault = fault;
+        (_orphanedReadFaults ??= []).Add(fault);
     }
 
     private void ThrowOrphanedReadFault()
     {
-        ExceptionDispatchInfo? fault = _orphanedReadFault;
-        _orphanedReadFault = null;
-        fault?.Throw();
+        if (_orphanedReadFaults is not { } faults)
+        {
+            return;
+        }
+        _orphanedReadFaults = null;
+        if (faults.Count == 1)
+        {
+            faults[0].Throw();
+        }
+        throw new AggregateException(faults.ConvertAll(static fault => fault.SourceException));
     }
 
     private PaneSnapshot CompleteNavigation(

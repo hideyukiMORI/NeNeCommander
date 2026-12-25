@@ -4347,3 +4347,63 @@ git commit -m "fix(search): 検索と移動で取消に重なった読み取り�
 
 Run19 predates this change. Keep Draft #613. No ordinary navigation
 change, shared-desktop activity or native acceptance.
+
+## December 25 — concurrent completions after abandoned reads
+
+The preceding descendant-failure commit 387d6169e6bdf74ebbb74c64882788d492b3cbc8
+passed 112 rules, 28 registered cases and message checks in 35.493 s.
+The same guarded fast-forward push matched the remote ref. The first PR
+update guard stopped before editing the body. A fresh read of state,
+revision and the expected text matched. Repeat only the guarded body edit
+and comparison. Draft #613 remained open.
+
+Follow the earlier ADR-0058 proof through the next pane entry. Escaping
+the parent read can leave a provider in flight. A subsequent read may
+also be abandoned. Recheck ADR-0058, PaneRead, PaneSession,
+PaneReadReentryTests, PaneSessionAbandonmentTests and existing held
+provider controls. Verify only this shared ownership boundary, including
+the opposite pane route and search reveal. No filesystem access or
+physical input. Verify remaining D space through DriveInfo after
+Get-Volume returned no useful data. Read Issues #536, #561 and #564
+again with gh issue view and the number, title, state and body fields.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenAbandonedReadsFaultBeforeNextEntryPreservesEveryCauseAsync'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneReadReentryTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~OtherPaneNavigationLifetimeTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/orphan.cobertura.xml"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneRead.cs{3496..3653}' --mutate '**/Panes/PaneSession.cs{18612..19045}' --test-case-filter 'FullyQualifiedName~PaneReadReentryTests|FullyQualifiedName~PaneSessionAbandonmentTests' --break-at 95 --output "$d/orphan-mutation" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneRead.cs src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Application.Tests/PaneReadReentryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+orphan-red failed 3/3. One abandoned provider with two causes discarded
+all but its first cause. Two separately abandoned providers arriving in
+either order overwrote one another. Use the existing one-time report
+and transfer the full task aggregate when it contains multiple causes.
+Retain the reports in arrival order on the pane owner. Allocate only
+on fault. Detach them before throwing on the next entry. A lone original
+preserves its ExceptionDispatchInfo. No replay, extra observer or
+additional work owner. The ongoing provider still cannot republish data.
+
+orphan-green passed 57/57 in 14.173 s. Every changed decision is
+covered. The unchanged PaneRead line 91 reports 5/6 branches. As in
+the earlier QLT-008 review, the nullable provider fallback is defensive
+because the callback requires a registered task or completed match.
+Unrelated refresh branches are outside this proof. orphan-mutation
+passed in 56.902 s. All three PaneRead and five PaneSession variants
+were killed directly, no timeout. Respectively six and 48 compile
+errors, 27 and 111 ignored outside scoring. No wider score.
+
+Formatting passed with the workspace warning in 22.311 s. Inspect
+exited 1 after 34.015 s with 17,485 unresolved invocations. All 13
+serialized findings match inspect-result03.json. None in this change.
+An early log probe preceded file creation. Keep the Draft and D evidence.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneRead.cs src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Application.Tests/PaneReadReentryTests.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 中断したペイン読み取りの失敗を次の操作で一度だけ全件報告する (#536)"
+~~~

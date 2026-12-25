@@ -106,6 +106,49 @@ public sealed class PaneReadReentryTests
         Assert.AreSame(defect, await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => provider));
     }
 
+    /// <summary>Several abandoned providers can complete before the next pane entry. That entry owns every failure.</summary>
+    [TestMethod]
+    [DataRow("single-task")]
+    [DataRow("in-order")]
+    [DataRow("reversed")]
+    public async Task HandleAsyncWhenAbandonedReadsFaultBeforeNextEntryPreservesEveryCauseAsync(string order)
+    {
+        ScriptedDirectoryReadPort reads = ScriptedDirectoryReadPort.Create();
+        PaneSession pane = PaneSessionTestContext.CreateSession(reads);
+        TaskCompletionSource<DirectoryReadOutcome> first = await AbandonAsync(reads, pane);
+        InvalidOperationException earlier = new("Earlier failure");
+        InvalidOperationException later = new("Later failure");
+        if (order == "single-task")
+        {
+            first.SetException([earlier, later]);
+        }
+        else
+        {
+            TaskCompletionSource<DirectoryReadOutcome> second = await AbandonAsync(reads, pane);
+            TaskCompletionSource<DirectoryReadOutcome> initial = order == "in-order" ? first : second;
+            TaskCompletionSource<DirectoryReadOutcome> final = order == "in-order" ? second : first;
+            initial.SetException(earlier);
+            final.SetException(later);
+        }
+
+        PaneSnapshot abandoned = pane.Current;
+        AggregateException observed = Assert.ThrowsExactly<AggregateException>(
+            () => _ = pane.HandleAsync(UserIntent.MoveNext, CancellationToken.None));
+
+        CollectionAssert.AreEqual(new[] { earlier, later }, observed.Flatten().InnerExceptions);
+        Assert.AreSame(abandoned, await pane.HandleAsync(UserIntent.MoveNext, CancellationToken.None));
+        _ = Assert.IsInstanceOfType<PaneReadAbandoned>(pane.Current.Activity);
+    }
+
+    private static async Task<TaskCompletionSource<DirectoryReadOutcome>> AbandonAsync(ScriptedDirectoryReadPort reads, PaneSession pane)
+    {
+        TaskCompletionSource<DirectoryReadOutcome> provider = reads.EnqueuePendingInline();
+        Task<PaneSnapshot> waiting = pane.NavigateAsync(PaneSessionTestContext.ParsePath(@"C:\root"), CancellationToken.None);
+        PaneSnapshot abandoned = await pane.HandleAsync(UserIntent.Escape, CancellationToken.None);
+        Assert.AreSame(abandoned, await waiting);
+        return provider;
+    }
+
     /// <summary>Escape publishes the exact snapshot before cancellation can run any provider callback.</summary>
     [TestMethod]
     public async Task AbandonWhenProviderIsPendingReleasesCallerBeforeCancellation()

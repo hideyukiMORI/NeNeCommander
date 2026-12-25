@@ -347,6 +347,9 @@ PaneRead owns the read and check together, including cancellation and abandonmen
 PaneSession installs that owner and loading target before invoking the provider.
 A synchronous start failure restores the previous owner only if no later move or
 Escape displaced the failing read. The caller claims the outcome on resumption.
-After abandonment only an unclaimed fault reaches the next session entry.
+After abandonment only unclaimed failures reach the next session entry.
+Keep all causes of each failed provider and all reports arriving before
+that entry. Clear the reports before raising them once. A single failure
+retains its original exception.
 A failed check leaves the prior content and history intact. This action grants no
 preview, launch or destructive authority.
