@@ -1,15 +1,18 @@
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Infrastructure.Windows.Directories;
 using NeNeCommander.Infrastructure.Windows.Drives;
 using NeNeCommander.Infrastructure.Windows.Execution;
+using NeNeCommander.Infrastructure.Windows.FileOperations;
 
 namespace NeNeCommander.Infrastructure.Windows.Tests;
 
@@ -188,6 +191,46 @@ public sealed class WindowsDescendantSearchTests
         Assert.AreEqual(SelectionResultStatus.TraversalDenied, result.Status);
         Assert.HasCount(0, result.Candidates);
         Assert.IsFalse(await denied.IsCurrentAsync(entry, CancellationToken.None));
+    }
+
+    /// <summary>Translate the HRESULT and wrapped native forms without accepting a changed directory.</summary>
+    [TestMethod]
+    [DataRow("path")]
+    [DataRow("length-hresult")]
+    [DataRow("length-native")]
+    [DataRow("denied-hresult")]
+    [DataRow("denied-native")]
+    [DataRow("unsupported")]
+    [DataRow("special")]
+    [DataRow("other")]
+    public async Task CaptureAsyncWhenNativeFailureHasKnownCausePublishesOnlyThatRefusalAsync(string scenario)
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        IOException error = scenario switch
+        {
+            "path" => new PathTooLongException(),
+            "length-hresult" => new IOException("Query", unchecked((int)0x800700CE)),
+            "length-native" => new IOException("Open", new Win32Exception(206)),
+            "denied-hresult" => new IOException("Query", unchecked((int)0x80070005)),
+            "denied-native" => new IOException("Open", new Win32Exception(5)),
+            "unsupported" => new WindowsOverwriteRefusalException(TransferOverwriteUnavailableReason.UnsupportedLocation, null),
+            "special" => new WindowsOverwriteRefusalException(TransferOverwriteUnavailableReason.SpecialAttributes, null),
+            _ => new IOException("Open", new Win32Exception(3))
+        };
+        WindowsDriveBoundary drive = new(_ => throw error);
+        WindowsDescendantSearchPort port = new(new WindowsLocalIoExecutionBoundary(), drive);
+
+        DescendantListing result = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
+
+        SelectionResultStatus expected = scenario switch
+        {
+            "path" or "length-hresult" or "length-native" => SelectionResultStatus.TraversalLimit,
+            "denied-hresult" or "denied-native" => SelectionResultStatus.TraversalDenied,
+            "unsupported" => SelectionResultStatus.TraversalUnsupported,
+            _ => SelectionResultStatus.TraversalFailed
+        };
+        Assert.AreEqual(expected, result.Status);
+        Assert.HasCount(0, result.Candidates);
     }
 
     /// <summary>Missing dependencies and query inputs must fail synchronously before I/O scheduling.</summary>

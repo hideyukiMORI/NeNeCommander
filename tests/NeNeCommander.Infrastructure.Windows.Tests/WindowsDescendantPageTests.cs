@@ -112,6 +112,44 @@ public sealed class WindowsDescendantPageTests
         Assert.AreEqual(1, calls);
     }
 
+    /// <summary>Charge the full path independently of the relative text budget, including its separator.</summary>
+    [TestMethod]
+    [DataRow("exact")]
+    [DataRow("over")]
+    [DataRow("invalid")]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public void CaptureWhenFullPathReachesLimitDistinguishesMalformedName(string scenario)
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        using WindowsTransferPathLease lease = Open(root);
+        // A synthetic page exercises the path parser without creating a long native component.
+        int room = 32767 - root.Path.CanonicalText.Length - 1;
+        string name = scenario == "invalid" ? "bad:name" : new string('あ', scenario == "over" ? room + 1 : room);
+        int reads = 0;
+        WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (_, page, _) =>
+        {
+            if (++reads > 2)
+            {
+                return false;
+            }
+            WriteRow(page, 0, reads == 1 ? "first" : name, reads);
+            return true;
+        }, CancellationToken.None);
+
+        DescendantListing result = walk.Capture();
+
+        SelectionResultStatus expected = scenario switch
+        {
+            "exact" => SelectionResultStatus.Complete,
+            "over" => SelectionResultStatus.TraversalLimit,
+            _ => SelectionResultStatus.TraversalFailed
+        };
+        Assert.AreEqual(expected, result.Status);
+        Assert.AreEqual(scenario == "exact" ? 3 : 2, reads);
+        Assert.HasCount(scenario == "exact" ? 2 : 0, result.Candidates);
+    }
+
     /// <summary>Charge exactly the relative names and stop before reading beyond the retained unit budget.</summary>
     [TestMethod]
     [DataRow(0)]

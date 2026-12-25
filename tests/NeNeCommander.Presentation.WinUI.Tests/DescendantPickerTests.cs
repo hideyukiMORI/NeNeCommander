@@ -217,6 +217,46 @@ public sealed class DescendantPickerTests
         await context.Dispatcher.CompleteAsync(context.Stop());
     }
 
+    /// <summary>Keep the provider reason through query edits and distinguish incomplete capture from zero matches.</summary>
+    [TestMethod]
+    [DataRow("limit", "SelectionTraversalLimit")]
+    [DataRow("denied", "SelectionTraversalDenied")]
+    [DataRow("failed", "SelectionTraversalFailed")]
+    public async Task OpenWhenCaptureRefusesDistinguishesLimitFromReadErrorsAsync(string scenario, string key)
+    {
+        ControlledPort port = new();
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        SelectionPickerOpen initial = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        SelectionPickerOpen changed = Assert.IsInstanceOfType<SelectionPickerOpen>(
+            context.Dispatcher.Invoke(() => context.Host.Query(initial, "edited")));
+        SelectionResultStatus reason = scenario switch
+        {
+            "limit" => SelectionResultStatus.TraversalLimit,
+            "denied" => SelectionResultStatus.TraversalDenied,
+            _ => SelectionResultStatus.TraversalFailed
+        };
+        port.Refuse(reason);
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.AreSame(changed.Query, results.Query);
+        Assert.AreSame(reason, results.Status);
+        Assert.HasCount(0, results.Candidates);
+        foreach (string locale in new[] { "ja-JP", "en-US", "zh-Hans" })
+        {
+            PresentationResourceCatalog catalog = new(locale);
+            string notice = SelectionQueryPresenter.Status(context.Dispatcher.Invoke(context.Host.Observe), catalog.Get);
+            Assert.AreEqual(catalog.Get(key), notice);
+            Assert.AreNotEqual(catalog.Get("SelectionQueryEmpty"), notice);
+            Assert.AreNotEqual(catalog.Get("SelectionQueryWorkerFailed"), notice);
+        }
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.AreEqual(1, port.Count);
+        Assert.AreEqual(0, port.Checks);
+        Assert.HasCount(0, context.Defects);
+    }
+
     private static SelectionPickerOpen Open(SelectionHostTestContext context)
     {
         return Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Open(
@@ -240,6 +280,11 @@ public sealed class DescendantPickerTests
             Token = cancellationToken;
             _root = root;
             return _pending.Task;
+        }
+
+        internal void Refuse(SelectionResultStatus reason)
+        {
+            _pending.SetResult(DescendantListing.Refused(reason));
         }
 
         internal void Complete()

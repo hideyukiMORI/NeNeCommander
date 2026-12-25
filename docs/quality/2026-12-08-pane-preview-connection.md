@@ -3970,3 +3970,107 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(search): 取消表示までの解析結果と残る検証範囲を記録する (#536)"
 ~~~
+
+## December 25 — report the actual cause of incomplete descendant capture
+
+Documentation commit 2f644d4 passed normal checks (112 rules, 28
+registered cases and message convention, 57.827 s). The guarded fetch,
+fast-forward push, ls-remote and Draft #613 readback above confirmed
+the revision and body. Run17 still applies to that documentation commit.
+The code below needs a fresh candidate analysis before acceptance.
+
+ADR-0103 requires one closed reason without partial names. Reuse
+FileSystemPath.Child exactly once. It already distinguishes TooLong.
+Preserve that reason as TraversalLimit before retention. Keep exclusion
+and observation counting ahead of parsing. Leave malformed names as
+TraversalFailed. The full-path parser handles at most 32,767 UTF-16
+units independently of the accumulated relative path budget.
+
+Use the Windows directory page test seam and an owned NTFS root. Supply
+one valid row first and the boundary case on a separate synthetic page.
+The long name is parser input only. It establishes no native component
+length claim. At one unit over, no candidate including the earlier row
+may escape and no next page may be read. Verify the pending query can
+change before refusal, the latest query retains the actual reason,
+the three catalogs resolve the respective keys and no validation starts.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+$tempRoot=Join-Path $d 'fixtures'
+[void](New-Item -ItemType Directory -Force -Path $tempRoot)
+$env:TEMP=$tempRoot
+$env:TMP=$tempRoot;
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CaptureWhenFullPathReachesLimitDistinguishesMalformedName'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/path-boundary.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~OpenWhenCaptureRefusesDistinguishesLimitFromReadErrorsAsync|FullyQualifiedName~OpenWhenProviderUnavailablePublishesLocalizedRefusalAsync' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/path-notice.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+path-boundary-red failed exactly the over-limit row (1/3). Exact length
+and malformed name already passed. path-boundary-green passed 43/43.
+path-notice passed 4/4, including unavailable provider. Coverage reaches
+all 18 selected line records and branches of Observe in this intermediate
+version. In the presenter lines 52–54 have both outcomes. Line 55 takes
+the traversal limit arm. Its other edge continues into the unrelated
+ranking limits. Keep those existing tests. path-format exited 0 with
+the known workspace warning. path-inspect exited 1 (17,398 unresolved
+invocations). Compare path-inspect-result.json to inspect-result03.json.
+One new finding, Observe cognitive complexity 11 against 10. Separate
+visibility and counting from child validation and budget charging.
+
+A second loss occurs at the Windows port. WindowsFileIdentifier attaches
+an HRESULT. WindowsTransferEntryOpen wraps the native error. Check
+[Win32 error 206](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-)
+and the [managed length exception](https://learn.microsoft.com/en-us/dotnet/api/system.io.pathtoolongexception).
+Use the existing capture catch and status vocabulary for both forms.
+Preserve access denied in both forms. WindowsTransferHeldEntry.ReadAdmitted
+reports UnsupportedLocation when the observed file system is not NTFS.
+Only that specific refusal maps to TraversalUnsupported. Preserve failure
+for special attributes, a changed drive and unclassified I/O errors.
+No new path admission, transfer rule, retry or native call.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CaptureAsyncWhenNativeFailureHasKnownCausePublishesOnlyThatRefusalAsync'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/path-native.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs{3705..5255}' --mutate '**/Directories/WindowsDescendantSearchPort.cs{2623..3583}' --test-case-filter 'FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsDescendantSearchTests|FullyQualifiedName~WindowsDescendantWalkTests' --break-at 90 --output "$d/path-mutation" --skip-version-check
+Pop-Location
+~~~
+
+Inject exceptions through the drive probe to test translation independently
+of hardware. path-native-red failed 4/8 (PathTooLongException, HRESULT,
+wrapped native length and unsupported location). The first edit helper
+lacked the port path while the prior command ran. No source edit from
+that invocation. An initial lookup for the drive rejection class in
+Drives found nothing. Locate it under FileOperations. Intermediate log
+lookups that preceded file creation use the completed files below.
+
+path-native-green and green02 both stopped before tests on IDE0046,
+first at the exclusion check and then at the preceding count check.
+Keep the named attribute read after the budget guard and use the
+conditional expression for exclusion. path-native-green03 passed 51/51
+in 16.317 s. All 30 line records and reported branches of the selected
+Observe, ObserveChild and IOException handling spans in path-native.cobertura.xml
+ran. path-format02 passed with the same workspace warning. path-inspect02
+exited 1 (17,400 unresolved invocations). Compare serialized findings
+in path-inspect02-result.json against inspect-result03.json. Exactly the
+same 13 pre-existing findings remain. No new finding or waiver.
+Observe now measures 5 and ObserveChild 7. path-mutation scored 100% on
+the selected spans against the Windows 90% bar. All 27 were killed
+directly (4 port, 23 walk). No timeout or survivor. In the two files
+22 compile errors and 70 ignored remain outside scoring. This is a
+scoped measurement, with no change to the protected thresholds.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantSearchPort.cs src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantPageTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantSearchTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): パス長の上限と非対応の検索元を読取失敗から区別する (#536)"
+~~~
+
+Keep Draft #613 pending candidate review, dedicated input, IME, design
+and the wider acceptance evidence. No desktop or clipboard interaction.

@@ -103,11 +103,18 @@ internal sealed class WindowsDescendantWalk
             return SelectionResultStatus.TraversalLimit;
         }
         FileAttributes attributes = page.Attributes;
-        if (Excluded(attributes))
+        return Excluded(attributes)
+            ? SelectionResultStatus.Complete : ObserveChild(held, page, name, depth);
+    }
+
+    private SelectionResultStatus ObserveChild(WindowsTransferHeldEntry held, WindowsDirectoryPage page, string name, int depth)
+    {
+        PathParseOutcome parsed = held.Path.Child(name);
+        if (parsed is PathParseFailure failure && failure.Kind == PathParseFailureKind.TooLong)
         {
-            return SelectionResultStatus.Complete;
+            return SelectionResultStatus.TraversalLimit;
         }
-        if (held.Path.Child(name) is not PathParseSuccess { Path: WindowsLocalPath child } ||
+        if (parsed is not PathParseSuccess { Path: WindowsLocalPath child } ||
             !string.Equals(child.CanonicalText, held.Path.CanonicalText + "\\" + name, StringComparison.Ordinal))
         {
             return SelectionResultStatus.TraversalFailed;

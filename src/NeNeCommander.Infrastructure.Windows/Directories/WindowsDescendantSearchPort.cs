@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Domain.Paths;
@@ -56,9 +57,23 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
         }
         catch (IOException error)
         {
-            return DescendantListing.Refused(error.HResult == unchecked((int)0x80070005) || error.InnerException is Win32Exception { NativeErrorCode: 5 }
-                ? SelectionResultStatus.TraversalDenied : SelectionResultStatus.TraversalFailed);
+            return DescendantListing.Refused(Refusal(error));
         }
+    }
+
+    // Attribute queries carry HRESULTs. Relative opens preserve a native error as the cause.
+    private static SelectionResultStatus Refusal(IOException error)
+    {
+        return error switch
+        {
+            WindowsOverwriteRefusalException refused when refused.Reason == TransferOverwriteUnavailableReason.UnsupportedLocation =>
+                SelectionResultStatus.TraversalUnsupported,
+            { HResult: unchecked((int)0x80070005) } or { InnerException: Win32Exception { NativeErrorCode: 5 } } =>
+                SelectionResultStatus.TraversalDenied,
+            { HResult: unchecked((int)0x800700CE) } or { InnerException: Win32Exception { NativeErrorCode: 206 } } =>
+                SelectionResultStatus.TraversalLimit,
+            _ => SelectionResultStatus.TraversalFailed
+        };
     }
 
     /// <inheritdoc/>
