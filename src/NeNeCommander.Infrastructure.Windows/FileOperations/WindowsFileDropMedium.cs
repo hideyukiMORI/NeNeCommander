@@ -79,13 +79,15 @@ internal sealed partial class WindowsFileDropMedium
         try
         {
             Clear(medium);
-            if (source.GetData(descriptor, medium) != 0)
+            int status = source.GetData(descriptor, medium);
+            if (status < 0)
             {
                 return FileOperationRequestFailureKind.InvalidOffer;
             }
             try
             {
-                return CopyBytes(medium, format, out bytes);
+                // A successful call can return a release obligation even when its status cannot authorize a read.
+                return status == 0 ? CopyBytes(medium, format, out bytes) : FileOperationRequestFailureKind.InvalidOffer;
             }
             finally
             {

@@ -3705,3 +3705,143 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(clipboard): 応答待ちの入力権限を設定とコマンド表示にも適用する (#561)"
 ~~~
+
+### December 25 — local CodeQL for input ownership at 840c482
+
+The pending-owner commit passed 112 conformance rules, 24 registered
+threat cases and the message check in 32.765 s. Reuse the original
+pinned references. Require clean detached a8cdf91 and matching
+clipboard branch at 840c482. Advance only the detached tree.
+Run the same local create, analyze and locked restore commands with
+suffix 06 and analysis06. Exits zero in 283.172, 229.402 and 2.765 s.
+Exact invocations and comparison are in `codeql-06-commands.txt`
+under the existing issue-561-close-20261225 output directory.
+
+~~~powershell
+git diff --name-only a8cdf91 840c482 -- '*.cs'
+git diff --name-only origin/main...840c482 -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-06.sarif"
+~~~
+
+SHA256 04873D529876D90FFBD11781A66B5373546CF5C2C5F4085087DBEB41E197606F.
+All 1,636 tracked paths match with no inline sources. Same five
+reviewed findings as 05 by rule, location, line and full message.
+No new local finding. The extractor has the same 195 compilation,
+33 summary and 366 extraction messages by type, path and text.
+Six extractor restore failures. 129 located diagnostics on the
+73 branch C# paths, zero on the four paths changed since 05.
+The separate interface binding check above still applies.
+No upload or service receipt.
+
+### December 25 — compare the two local tips without integrating
+
+Compare 64e6d46 (#536) and 840c482 (#561) against 28bd793.
+`D:/NeNeCommander/outputs/issue-536-561-joint-20261225` retains
+overlap-cmd.txt, the seven sets of files under overlap, boundary.patch
+and boundary-cmd.txt plus logs. A pre-commit read at b3cc4c1 and
+a8cdf91 had only two shared code files. After the 840c482 change
+PaneInputOwnership also overlaps. Recheck all seven with git merge-file
+in stdout mode using the exact blobs. No Git ref, index or checkout
+change. All three C# outputs agree with the D trial ignoring line
+endings. COMMAND_MODEL and the ADR index also reconcile as text.
+The PROJECT_STATE header and active work block must describe both
+drafts against the then-current baseline. In SECURITY_MODEL retain
+the ADV-011 snapshot paragraph with its continuation and the full
+clipboard section separately. Recheck the live diff when integrating.
+These are three text conflicts, no resolution in either draft.
+
+~~~powershell
+git merge-tree --trivial-merge 28bd793 docs/536-search-design feat/561-file-clipboard
+git diff --name-only a975908 64e6d46 -- src tests
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~JointAdmissionTests|FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscape'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommandEntryPresentationTests|FullyQualifiedName~PanePointerMappingTests|FullyQualifiedName~PanePointerReceiptTests|FullyQualifiedName~PanePointerFocusTests|FullyQualifiedName~PaneFilterPresenterTests|FullyQualifiedName~PaneFilterProjectionTests|FullyQualifiedName~PaneFilterFocusTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests'
+~~~
+
+Apply the four-file search delta only in the D overlay, verifying the
+patch before application and in reverse afterward. Under the same
+inert transport, Application 29/29 (11.228 s), Presentation 113/113
+(27.188 s). This exercises combined suppression and result publication,
+not a real shortcut or isolated desktop. Direct pane bypass remains
+outside the supported input boundary as recorded above.
+
+## December 25 — distinguish refusal from release on private COM imports
+
+Recheck ADV-016 after the combined probe. SelectSources uses the
+existing pane snapshot or focused item. The path parser checks the
+canonical form as well as input length. The advisory already passes
+FALSE to SetData and keeps ownership. Acquire already has its own
+finally block. Leave those paths unchanged. The two import calls
+below treated every nonzero status as if nothing had been returned.
+
+Microsoft documents the general HRESULT distinction in
+[COM error handling](https://learn.microsoft.com/en-us/windows/win32/learnwin32/error-handling-in-com).
+The [GetData](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-getdata) and
+[EnumFormatEtc](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-enumformatetc) contracts describe S_OK and the caller's
+release obligations. The [medium release rules](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-releasestgmedium) include a
+provider-supplied release owner. The positive noncanonical responses
+below are controlled robustness cases. They do not establish that
+Explorer normally produces them.
+
+Separate ownership from admission. Only S_OK can admit data or
+start enumeration as before. A nonnegative result with an output
+must still pass through ReleaseStgMedium or release its returned
+enumerator reference. A failure transfers no ownership even if an
+output slot was written. No data retry, fallback copy or notification
+change. No change to the shared clipboard, activation or persistence.
+
+### Private COM evidence
+
+Use only test-owned media and references on an STA. Commands and
+intermediate edits including failed setups are in codeql-06-commands.txt
+and loan-failure-commands.txt in the existing D folder. Four Microsoft
+references were inspected directly. The first display helper expected
+a structured result, then read the returned text instead.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~ReadWhenProviderOwnsMediumReturnsReferenceToProvider|FullyQualifiedName~ReadWhenEnumerationReportsOtherSuccessReleasesWithoutReading'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsCutOriginTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/loan.cobertura.xml"
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDropMedium.cs{2936..3546}' --mutate '**/FileOperations/WindowsFileDropReader.cs{2964..3449}' --test-case-filter 'FullyQualifiedName~WindowsFileDropReaderTests' --break-at 90 --output "$d/loan-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FailedFileDropOwnershipTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FailedFileDropOwnershipTests|FullyQualifiedName~WindowsFileDropReaderTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IFailedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/FailedFileDropOwnershipTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDropMedium.cs{2936..3546}' --mutate '**/FileOperations/WindowsFileDropReader.cs{2964..3449}' --test-case-filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~FailedFileDropOwnershipTests' --break-at 90 --output "$d/loan-mutation02" --skip-version-check
+Pop-Location
+~~~
+
+- loan-red 3/5 failed in 20.123 s. The provider reference count
+  observation rose from 2 to 3 for one preference medium (status 1)
+  and two returned enumeration pointers (1 and 262144). Both S_OK
+  controls passed. The three failures had one unreturned reference
+  each in the test process.
+- loan-green passed 138/138 in 12.127 s. ReadMedium and
+  ConfirmsAbsence reached all lines and branches. Both containing
+  types reached all lines and 33/34 branches. No whole-layer claim.
+- loan-mut detected 15/17 in 69.316 s, below 90%. Removing the
+  negative-status exit and changing the enumeration guard from OR
+  to AND survived. Empty failure outputs masked an incorrect release.
+  loan-borrow failed at build in 5.698 s on SYSLIB1097 and six IDE0022
+  diagnostics. Keep the test project settings unchanged. Use a classic
+  test-only COM prefix with raw output slots plus the existing generated
+  consumer and one ReadNative helper. Hold a second test reference
+  while observing failed calls so one incorrect Release can be counted.
+  loan-borrow02 passed 29/29 including both failed-output cases in
+  10.856 s. No new production dependency or unsafe test build.
+- Whitespace passed in 11.518 s. CS-013 Inspect returned zero findings
+  over 2,310 types and 15,484 members with 16,313 unresolved calls.
+  loan-mut02 killed 8 medium and 9 reader variants in 57.143 s.
+  Same 17 variants, 100% with no timeout. No suppression or threshold
+  change. The last test finished at 13:52:18 JST. Results collected at
+  resumption around 23:21 JST. No intervening work is claimed.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IFailedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/FailedFileDropOwnershipTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 読み取りを拒否した成功応答の参照を解放する (#561)"
+~~~

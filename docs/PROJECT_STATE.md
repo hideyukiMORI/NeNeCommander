@@ -40,6 +40,9 @@ Ordinary Copy, Move and Delete also honor Escape before a queued decision
 and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before
 returning the original fault. Successful startup retains them through drain.
+On December 25 the private import trial also corrected one retained COM
+reference per rejected noncanonical success. The same reader refuses
+failed outputs without acquiring their borrowed references.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 

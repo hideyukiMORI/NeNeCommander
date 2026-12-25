@@ -57,7 +57,7 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
 
         Assert.AreEqual(Preference, id);
         PreferenceReads++;
-        if (PreferenceStatus != 0)
+        if (PreferenceStatus < 0 || (PreferenceStatus != 0 && Loan is null))
         {
             return PreferenceStatus;
         }
@@ -67,7 +67,7 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
             Marshal.WriteInt32(medium.unionmember, Effect);
         }
         AfterPreference?.Invoke();
-        return 0;
+        return PreferenceStatus;
     }
 
     public int QueryGetData(ref FORMATETC format)
@@ -78,12 +78,12 @@ internal sealed class OwnedFileDropOffer : IOwnedFileDropOffer, IEnumFORMATETC
         return QueryStatus;
     }
 
-    public IEnumFORMATETC EnumFormatEtc(DATADIR direction)
+    public int EnumFormatEtc(DATADIR direction, out IEnumFORMATETC? formats)
     {
         Assert.AreEqual(DATADIR.DATADIR_GET, direction);
         Enumerations++;
-        Marshal.ThrowExceptionForHR(EnumerationStatus);
-        return this;
+        formats = EnumerationStatus < 0 ? null : this;
+        return EnumerationStatus;
     }
 
     public int Next(int count, FORMATETC[] formats, int[]? fetched)

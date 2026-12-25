@@ -69,13 +69,14 @@ internal sealed class WindowsFileDropReader
     private static bool ConfirmsAbsence(INativeWindowsFileOffer source, ushort preferenceFormat, CancellationToken cancellationToken)
     {
         int status = source.EnumFormatEtc(1, out IntPtr pointer);
-        if (status != 0 || pointer == IntPtr.Zero)
+        if (status < 0 || pointer == IntPtr.Zero)
         {
             return false;
         }
         try
         {
-            return InspectFormats(pointer, preferenceFormat, cancellationToken);
+            // A returned interface still needs Release when the status cannot establish absence.
+            return status == 0 && InspectFormats(pointer, preferenceFormat, cancellationToken);
         }
         finally
         {

@@ -10,7 +10,7 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [Guid("0000010e-0000-0000-C000-000000000046")]
 public interface IOwnedFileDropOffer
 {
-    /// <summary>Returns one owned medium only on S_OK.</summary>
+    /// <summary>Can transfer one owned medium with a noncanonical success code.</summary>
     [PreserveSig]
     public int GetData(ref FORMATETC format, out STGMEDIUM medium);
 
@@ -30,5 +30,6 @@ public interface IOwnedFileDropOffer
     public int SetData(System.IntPtr format, System.IntPtr medium, int release);
 
     /// <summary>Supplies a controlled enumeration of readable formats.</summary>
-    public IEnumFORMATETC EnumFormatEtc(DATADIR direction);
+    [PreserveSig]
+    public int EnumFormatEtc(DATADIR direction, out IEnumFORMATETC? formats);
 }

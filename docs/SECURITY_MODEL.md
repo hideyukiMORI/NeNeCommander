@@ -137,7 +137,10 @@ provider-aware duplicates and the exact size/count/path boundaries. The input
 is untrusted. WindowsFileDropMedium bounds HGLOBALs before copying and
 returns each successful medium to its owner. WindowsFileDropReaderTests
 checks cancellation, lock refusal, provider-owned releases, inconsistent
-format enumeration and a failed second GetData. Only a corroborated missing
+format enumeration and a failed second GetData. The reader accepts only
+S_OK but releases media and enumerators returned on other successful
+statuses. FailedFileDropOwnershipTests keeps borrowed failure outputs
+with the provider under ADV-016. Only a corroborated missing
 preference defaults to Copy. A decoded request is never proof of effects,
 permission to overwrite, or authorization for an external delete callback.
 

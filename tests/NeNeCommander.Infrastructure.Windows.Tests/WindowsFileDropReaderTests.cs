@@ -34,9 +34,12 @@ public sealed class WindowsFileDropReaderTests
 
     /// <summary>Release the provider's IUnknown once whether its loan is consumed or rejected.</summary>
     [TestMethod]
-    [DataRow(16)]
-    [DataRow(128)]
-    public void ReadWhenProviderOwnsMediumReturnsReferenceToProvider(int size)
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-016")]
+    [DataRow(16, 0)]
+    [DataRow(128, 0)]
+    [DataRow(16, 1)]
+    public void ReadWhenProviderOwnsMediumReturnsReferenceToProvider(int size, int status)
     {
         object owner = new();
         IntPtr identity = Marshal.GetIUnknownForObject(owner);
@@ -44,7 +47,7 @@ public sealed class WindowsFileDropReaderTests
         try
         {
             STGMEDIUM loan = new() { tymed = TYMED.TYMED_HGLOBAL, unionmember = memory, pUnkForRelease = owner };
-            OwnedFileDropOffer source = new() { Loan = loan };
+            OwnedFileDropOffer source = new() { Loan = loan, PreferenceStatus = status };
             int baseline = Marshal.AddRef(identity);
             _ = Marshal.Release(identity);
             FileOperationRequestCreation result = Read(source);
@@ -52,12 +55,41 @@ public sealed class WindowsFileDropReaderTests
             _ = Marshal.Release(identity);
             Assert.AreEqual(baseline, after);
             Assert.AreEqual(1, source.PreferenceReads);
-            Assert.AreEqual(size == 16, result is FileOperationRequestAccepted);
+            Assert.AreEqual(size == 16 && status == 0, result is FileOperationRequestAccepted);
             Assert.AreEqual(2, Marshal.ReadInt32(memory));
         }
         finally
         {
             Marshal.FreeHGlobal(memory);
+            _ = Marshal.Release(identity);
+        }
+    }
+
+    /// <summary>An unexpected success code cannot authorize enumeration or retain a returned interface.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-016")]
+    [DataRow(1)]
+    [DataRow(0x00040000)]
+    public void ReadWhenEnumerationReportsOtherSuccessReleasesWithoutReading(int status)
+    {
+        OwnedFileDropOffer source = new() { QueryStatus = OwnedFileDropOffer.Unavailable, EnumerationStatus = status };
+        IntPtr identity = Marshal.GetIUnknownForObject(source);
+        try
+        {
+            int baseline = Marshal.AddRef(identity);
+            _ = Marshal.Release(identity);
+
+            Assert.AreSame(FilePasteRequest.InvalidOffer, Read(source));
+
+            int after = Marshal.AddRef(identity);
+            _ = Marshal.Release(identity);
+            Assert.AreEqual(baseline, after);
+            Assert.AreEqual(1, source.Enumerations);
+            Assert.AreEqual(0, source.Steps);
+        }
+        finally
+        {
             _ = Marshal.Release(identity);
         }
     }
@@ -204,6 +236,12 @@ public sealed class WindowsFileDropReaderTests
     {
         // Exercise the generated consumer against a COM producer using the framework's typed structures.
         IntPtr pointer = Marshal.GetComInterfaceForObject<OwnedFileDropOffer, IOwnedFileDropOffer>(source);
+        return ReadNative(pointer, preferenceFormat, medium, cancellationToken);
+    }
+
+    internal static FileOperationRequestCreation ReadNative(IntPtr pointer, ushort preferenceFormat,
+        WindowsFileDropMedium? medium, CancellationToken cancellationToken)
+    {
         try
         {
             StrategyBasedComWrappers wrappers = new();
