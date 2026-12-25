@@ -3213,3 +3213,192 @@ with port-fixed-inspect.json and 17,263 unresolved invocations. mutation03
 passed 100% with 9 killed and 4 compile errors outside scoring on the target
 file. No threshold or exclusion changed. Reuse picker03 and unrelated passing
 application cases because only this test fixture changed after mutation02.
+
+## December 25 — review of d29239f and retained evidence
+
+The second normal commit (commit02) passed 112 conformance rules, the 28
+registered adversarial cases in the commit security check and the message
+check. Push to the existing draft succeeded. Immediate PR readback still
+showed the earlier revision. Confirm the remote ref and read the PR again
+before updating the existing body. No second push, readiness or merge.
+
+~~~powershell
+git push -u origin HEAD:refs/heads/docs/536-search-design
+git ls-remote origin refs/heads/docs/536-search-design
+$repo='hideyukiMORI/NeNeCommander'
+gh pr view 613 --repo $repo --json state,isDraft,headRefOid,body
+$body | gh pr edit 613 --repo $repo --body-file -
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+$tool='D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-tool-2.27.6/codeql/codeql.exe'
+& $tool database create "$d/codeql-database-14" --language=csharp --build-mode=none "--source-root=D:/NeNeCommander/worktrees/issue-536-search-design" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$d/codeql-database-14" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$d/codeql-results-14.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+dotnet restore NeNeCommander.slnx -p:Configuration=Release --locked-mode -nr:false
+git ls-files -- '*.cs'
+git diff --name-only 99c25e8 HEAD -- '*.cs'
+Get-FileHash "$d/codeql-results-14.sarif"
+$rev='d29239f208cf059a789f26b6f168e75e45aa65f8'
+$ref='refs/heads/docs/536-search-design'
+$pr=gh pr view 613 --repo $repo --json isDraft,headRefOid | ConvertFrom-Json
+if (!$pr.isDraft -or $pr.headRefOid -ne $rev -or (Get-FileHash "$d/codeql-results-14.sarif").Hash -ne 'C70AF57CD0F90E2E5D4EEA38C01984419A634D79A35A18B4732C4BF6A2F5C063'){throw 'unexpected analysis inputs'}
+$bytes=[IO.File]::ReadAllBytes("$d/codeql-results-14.sarif")
+$mem=[IO.MemoryStream]::new()
+$gzip=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionLevel]::Optimal,$true)
+$gzip.Write($bytes,0,$bytes.Length)
+$gzip.Dispose()
+$payload=@{commit_sha=$rev;ref=$ref;sarif=[Convert]::ToBase64String($mem.ToArray())} | ConvertTo-Json -Compress
+$mem.Dispose()
+$payload | gh api --method POST "repos/$repo/code-scanning/sarifs" --input - | Tee-Object -FilePath "$d/codeql-upload-14.json"
+if ($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+$id=(Get-Content "$d/codeql-upload-14.json" -Raw | ConvertFrom-Json).id; $status=gh api "repos/$repo/code-scanning/sarifs/$id" | Tee-Object -FilePath "$d/codeql-upload-status-14.json" | ConvertFrom-Json; $status.processing_status; if ($status.processing_status -ne 'complete'){throw 'processing incomplete'}
+foreach ($kind in 'analyses','alerts') {
+    gh api --paginate --slurp "repos/$repo/code-scanning/${kind}?ref=refs%2Fheads%2Fdocs%2F536-search-design&per_page=100" | Set-Content -Encoding utf8NoBOM "$d/$kind-14.json"
+}
+~~~
+
+Run14 covers d29239f208cf059a789f26b6f168e75e45aa65f8 only. Creation
+took 434.617 s and analysis 279.254 s, both exit 0. Six internal
+--no-dependencies restores returned 1 (solution and five test projects).
+The locked restore returned 0 and all ten assets files again reference the
+normal package locations. Extraction is useful but retains the same limitations
+as run13. The 1,899 C# artifact paths match the tracked set, without embedded
+source. SHA-256 C70AF57CD0F90E2E5D4EEA38C01984419A634D79A35A18B4732C4BF6A2F5C063.
+Compared descriptor, location and message for the 121 compilation errors,
+20 affected-file notifications and 317 extraction messages with run13.
+The initial name search included 43 text matches involving an ambiguous
+PaneNavigationAction name. The first location comparison assumed a location
+for the 20 summary notices. Redo the comparison with absent locations allowed.
+No diagnostic location in the nine changed C# files and no diagnostic delta.
+
+Verify clean branch, matching origin, remote head, draft and hash before
+posting the gzip/base64 payload to the same repository. SARIF receipt
+c2f8bf60-fff4-11f1-9989-b73587eea48f completed. Analysis 2483504668,
+category /language:csharp, 164 rules, no service error or warning. Compare
+the seven results by rule/path/line/message and all open alerts by number
+and those same fields against run13. All seven remain on this commit with
+no change. Reuse the run10 dispositions above. The extra verification
+await leaves the AsyncWorkOwner stop and reentry guards (#162, #163)
+intact. Pixel ownership (#166), fixtures (#168, #171), menu tags (#169)
+and reference fault iteration (#170) are unchanged. No suppression or
+dismissal. Retain codeql-{create,analyze,upload,upload-status}-14,
+analyses-14.json, alerts-14.json and restore-after-analysis under $d.
+The following manual review concerns are independent of those results.
+
+## December 25 — establish pane ownership before provider reentry
+
+An independent read-only review of d29239f found two gaps. A provider can
+start another navigation or deliver Escape synchronously before returning
+its task. Separately, the initial containment check releases its handles
+before the direct listing. A substituted junction could cause enumeration
+outside the intended parent even when the second check rejects publication.
+Keep that second question open for the Windows adapter unit. No integration.
+
+PaneSession now records the exact PaneRead and loading target before starting
+any provider work. Escape can reach the linked source before the provider
+returns. A synchronous exception restores the original snapshot and read
+only while the failing read still owns the pane. An intervening navigation
+or abandonment survives. This uses the existing owner and Task.WhenAny
+mechanism from ADR-0058. No scheduling or public port changes.
+
+While reviewing release order, two additional cases failed. A fault seen
+by the caller before a delayed release could reach the next intent again.
+Conversely, release before Escape could lose a fault if the caller had
+not resumed. The waiting caller now claims the outcome unless already
+abandoned. Escape and release can both check for an unclaimed fault.
+Only the first observer can retain the report callback. Existing clearing
+and rethrow at the next session entry point remain in force. These cases
+exercise one read at a time on the serialized owner, without delays.
+
+### Reproduction and results
+
+From the same worktree and output directory as run14. Use the same locked
+restore. For the two mutation runs before the short follow-up, run each
+command at the corresponding implementation checkpoint.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WhenVerificationReenters'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WhenVerificationReenters|FullyQualifiedName~NavigateAsyncWhenProviderThrowsSynchronously'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneReadReentryTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionTests|FullyQualifiedName~DualPaneNavigationTests|FullyQualifiedName~OtherPaneNavigationLifetimeTests|FullyQualifiedName~PaneNameFilterSessionTests|FullyQualifiedName~PanePointerParentTests|FullyQualifiedName~PaneSortPersistenceTests|FullyQualifiedName~CommanderSessionBookmarkSlotTests|FullyQualifiedName~CommanderSessionPaletteOwnershipTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/reentry.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~PaneCountsLineTests'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneRead.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneReadReentryTests' --break-at 95 --output "$d/reentry-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneReadReentryTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneReadReentryTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionTests|FullyQualifiedName~DualPaneNavigationTests|FullyQualifiedName~OtherPaneNavigationLifetimeTests|FullyQualifiedName~PaneNameFilterSessionTests|FullyQualifiedName~PanePointerParentTests|FullyQualifiedName~PaneSortPersistenceTests|FullyQualifiedName~CommanderSessionBookmarkSlotTests|FullyQualifiedName~CommanderSessionPaletteOwnershipTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/fault-green.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~PaneCountsLineTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneRead.cs src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs tests/NeNeCommander.Application.Tests/PaneReadReentryTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneRead.cs' --test-case-filter 'FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneSessionNavigationStateTests|FullyQualifiedName~PaneSessionAbandonmentTests|FullyQualifiedName~PaneReadReentryTests' --break-at 95 --output "$d/reentry-mutation02" --skip-version-check
+Pop-Location
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneReadReentryTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PaneReadReentryTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate "['**/Panes/PaneRead.cs{1603..1734}','**/Panes/PaneRead.cs{2735..2771}']" --test-case-filter 'FullyQualifiedName~AbandonWhenProviderIsPendingReleasesCallerBeforeCancellation|FullyQualifiedName~TryClaimOutcomeWhenReadCompletedGivesTaskToCaller|FullyQualifiedName~AbandonWhenFaultIsUnclaimedReportsItOnce|FullyQualifiedName~HandleAsyncWhenFaultReachedCallerBeforeReleaseDoesNotReportItTwice' --break-at 95 --output "$d/reentry-mutation03" --skip-version-check
+Pop-Location
+git diff --check
+git diff --cached --check
+~~~
+
+- reentry-red failed both cases. reentry-green passed 3/3. With both
+  rollback cases added, reentry-app passed 139/139 and reentry-picker
+  passed 28/28. reentry-mutation1 on PaneRead scored 100% with 10 killed,
+  1 timeout (removal of abandonment completion), 3 compile errors and
+  6 ignored. No assertion yet proved completion before token callbacks.
+- fault-red failed the two new cases out of four. Split the unclaimed
+  case into both release orders. fault-green passed 142/142, fault-picker
+  28/28. reentry-format exited 0 with the prior workspace load warning.
+  reentry-mutation2 scored 100% with 14 killed, four timeouts (lines
+  35, 37, 40 and 69), 5 compile errors and 9 ignored. Inspect exited 1,
+  17,294 unresolved invocations. Compare-Object on serialized findings
+  in reentry-inspect-result.json and inspect-result03.json found the same
+  13 previous findings. No changed file in that list.
+- The first PowerShell rg glob for Pane*Tests.cs failed as a literal path.
+  Use rg -g 'Pane*Tests.cs' to inspect existing completion assertions.
+  Add direct claim and cancellation-order assertions, checking the
+  abandonment task inside the provider token callback. Only the test
+  fixture changed. No exclusion or threshold changed.
+- reentry-direct passed 7/7 and reentry-format2 exited 0 with the same
+  warning. reentry-mutation3 used the previous record's array syntax
+  with two character spans. No mutants selected, exit 0, no usable
+  score. The first web lookup read the wrong response field. Recheck
+  the [Stryker CLI configuration](https://stryker-mutator.io/docs/stryker-net/configuration/)
+  and supply each span separately. reentry-mutation4 exercised all four,
+  killing two with two timeouts (35 and 40). The included session-level
+  fault case can wait indefinitely when the claim is denied. Keep its
+  passing normal proof and isolate the two synchronous checks for those
+  four mutants. Inspect after the test additions again returned 1 with
+  the same 13 serialized findings and 17,301 unresolved invocations.
+
+- reentry-mutation5 used only the direct claim and cancellation-order
+  tests. All four selected mutants were killed, none timed out. Together
+  with the unchanged 14 kills in reentry-mutation2 all 18 scored mutations
+  have direct failure evidence. Preserve both reports independently.
+  The probe for the report just before process exit found no file yet.
+  Read the completed reports/mutation-report.json after exit.
+
+~~~powershell
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneRead.cs{1603..1734}' --mutate '**/Panes/PaneRead.cs{2735..2771}' --test-case-filter 'FullyQualifiedName~AbandonWhenProviderIsPendingReleasesCallerBeforeCancellation|FullyQualifiedName~TryClaimOutcomeWhenReadCompletedGivesTaskToCaller|FullyQualifiedName~AbandonWhenFaultIsUnclaimedReportsItOnce|FullyQualifiedName~HandleAsyncWhenFaultReachedCallerBeforeReleaseDoesNotReportItTwice' --break-at 95 --output "$d/reentry-mutation04" --skip-version-check
+Pop-Location
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneRead.cs{1603..1734}' --mutate '**/Panes/PaneRead.cs{2735..2771}' --test-case-filter 'FullyQualifiedName~AbandonWhenProviderIsPendingReleasesCallerBeforeCancellation|FullyQualifiedName~TryClaimOutcomeWhenReadCompletedGivesTaskToCaller' --break-at 95 --output "$d/reentry-mutation05" --skip-version-check
+Pop-Location
+git add -- src/NeNeCommander.Application/Panes/PaneRead.cs src/NeNeCommander.Application/Panes/PaneSession.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs tests/NeNeCommander.Application.Tests/PaneReadReentryTests.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git commit -m "fix(search): 読み取り開始時の再入と中断後のエラー通知を正す (#536)"
+~~~
+
+### QLT-008 review for the owned read
+
+fault-green.cobertura.xml shows 100% line and 13/14 branch outcomes on
+PaneRead. The defensive nullable provider access in ReportUnclaimedFault
+can only be reached after task registration or a completed task match.
+PaneSession covers 96.91% of lines and 88.68% of branches in this selection.
+The missing owner throw is defensive because loading and reader are
+published together. The new rollback paths execute with and without
+a superseding read. The unhit focus refusal retains the unchanged picker
+test for missing targets. Pointer, refresh and activation branches outside the
+change do not establish additional read ownership. This is focused
+evidence. The shared desktop, native input, design and broader gates
+remain outside this result. Retain the unfinished worktree and evidence.

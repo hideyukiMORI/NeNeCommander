@@ -22,16 +22,13 @@ namespace NeNeCommander.Application.Panes;
 /// </summary>
 public sealed class PaneSession
 {
-    private static readonly Action<PaneSnapshot> AbandonNothingAction = AbandonNothing;
-
     private readonly int _entryBoundary;
     private readonly HiddenItemVisibility _initialHiddenItemVisibility;
     private readonly PaneSortOrder _initialSortOrder;
     private readonly IFileLauncher _fileLauncher;
     private readonly IDirectoryReadPort _port;
     private readonly VisiblePageCapacity _visiblePageCapacity;
-    private object? _latestNavigation;
-    private Action<PaneSnapshot> _abandonLatestRead = AbandonNothingAction;
+    private PaneRead? _latestNavigation;
     private ExceptionDispatchInfo? _orphanedReadFault;
 
     /// <summary>Initializes an empty session over one read port.</summary>
@@ -326,19 +323,14 @@ public sealed class PaneSession
         PaneState? previousState = Current.Content is PaneContentListed previous
             ? previous.State
             : null;
-        PaneRead read = PaneRead.Start(
-            token => action.ReadAsync(_port, new DirectoryReadRequest(location, _entryBoundary), token),
-            RecordOrphanedReadFault,
-            cancellationToken);
-        _latestNavigation = read;
-        _abandonLatestRead = read.Abandon;
-        Current = Current.WithActivity(new PaneLoading(location));
-        _ = await Task.WhenAny(read.Provider, read.Abandonment);
-        if (read.IsAbandoned)
+        PaneRead read = new(RecordOrphanedReadFault, cancellationToken);
+        Task<DirectoryReadOutcome> provider = StartReadAsync(read, location, action);
+        _ = await Task.WhenAny(provider, read.Abandonment);
+        if (!read.TryClaimOutcome())
         {
             return await read.Abandonment;
         }
-        DirectoryReadOutcome outcome = await read.Provider;
+        DirectoryReadOutcome outcome = await provider;
         if (!ReferenceEquals(read, _latestNavigation))
         {
             return Current;
@@ -358,16 +350,39 @@ public sealed class PaneSession
         return Current;
     }
 
+    // Establish both loading and cancellation ownership before either provider can reenter.
+    private Task<DirectoryReadOutcome> StartReadAsync(PaneRead read, FileSystemPath location, PaneNavigationAction action)
+    {
+        PaneRead? previous = _latestNavigation;
+        PaneSnapshot before = Current;
+        _latestNavigation = read;
+        Current = before.WithActivity(new PaneLoading(location));
+        try
+        {
+            return read.StartAsync(token => action.ReadAsync(_port, new DirectoryReadRequest(location, _entryBoundary), token));
+        }
+        catch
+        {
+            if (ReferenceEquals(_latestNavigation, read))
+            {
+                _latestNavigation = previous;
+                Current = before;
+            }
+            throw;
+        }
+    }
+
     /// <summary>
-    /// Abandons the read in flight: a fresh navigation identity supersedes it, the abandoned state
+    /// Abandons the read in flight: the current read is retired, the abandoned state
     /// is published over the unchanged content, and only then is the read completed for its
     /// waiting caller and its own token cancelled.
     /// </summary>
     private PaneSnapshot AbandonRead(PaneLoading loading)
     {
-        _latestNavigation = new object();
+        PaneRead read = _latestNavigation ?? throw new InvalidOperationException("A loading pane must own a read.");
+        _latestNavigation = null;
         Current = Current.WithActivity(new PaneReadAbandoned(loading.Target));
-        _abandonLatestRead(Current);
+        read.Abandon(Current);
         return Current;
     }
 
@@ -385,11 +400,6 @@ public sealed class PaneSession
         ExceptionDispatchInfo? fault = _orphanedReadFault;
         _orphanedReadFault = null;
         fault?.Throw();
-    }
-
-    private static void AbandonNothing(PaneSnapshot abandoned)
-    {
-        _ = abandoned;
     }
 
     private PaneSnapshot CompleteNavigation(

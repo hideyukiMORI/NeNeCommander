@@ -334,5 +334,9 @@ consumes the exact pending candidate. The reveal uses PaneSession navigation
 with preferred focus. The admitted action binds the same entry and provider for
 a second identity check after the parent read, before the listing can be committed.
 PaneRead owns the read and check together, including cancellation and abandonment.
+PaneSession installs that owner and loading target before invoking the provider.
+A synchronous start failure restores the previous owner only if no later move or
+Escape displaced the failing read. The caller claims the outcome on resumption.
+After abandonment only an unclaimed fault reaches the next session entry.
 A failed check leaves the prior content and history intact. This action grants no
 preview, launch or destructive authority.

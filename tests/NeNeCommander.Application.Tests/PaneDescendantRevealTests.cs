@@ -186,6 +186,51 @@ public sealed class PaneDescendantRevealTests
         Assert.AreEqual(PathOf(@"C:\next"), Assert.IsInstanceOfType<PaneContentListed>(newer.Content).State.Location);
     }
 
+    /// <summary>A provider can complete a newer navigation before returning its verification task.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task NavigateAsyncWhenVerificationReentersPreservesNewerNavigation()
+    {
+        ScriptedDirectoryReadPort reads = ScriptedDirectoryReadPort.Create();
+        reads.Enqueue(Success(Parent));
+        reads.Enqueue(Success(@"C:\newer"));
+        PaneSession pane = PaneSessionTestContext.CreateSession(reads);
+        Task<PaneSnapshot>? newer = null;
+        Verification verification = new() { DuringCheck = () => newer = pane.NavigateAsync(PathOf(@"C:\newer"), CancellationToken.None) };
+        verification.Completion.SetResult(true);
+
+        PaneSnapshot completed = await RevealAsync(pane, verification, CancellationToken.None);
+
+        Assert.IsNotNull(newer);
+        PaneSnapshot nested = await newer;
+        Assert.AreEqual(PathOf(@"C:\newer"), Assert.IsInstanceOfType<PaneContentListed>(nested.Content).State.Location);
+        Assert.AreSame(nested, completed);
+        Assert.AreSame(nested, pane.Current);
+    }
+
+    /// <summary>Escape delivered inside verification must reach the linked read before the provider returns.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task HandleAsyncWhenVerificationReentersEscapeAbandonsExactRead()
+    {
+        ScriptedDirectoryReadPort reads = ScriptedDirectoryReadPort.Create();
+        reads.Enqueue(Success(Parent));
+        PaneSession pane = PaneSessionTestContext.CreateSession(reads);
+        Task<PaneSnapshot>? escape = null;
+        Verification verification = new() { DuringCheck = () => escape = pane.HandleAsync(UserIntent.Escape, CancellationToken.None) };
+        verification.Completion.SetResult(true);
+
+        PaneSnapshot completed = await RevealAsync(pane, verification, CancellationToken.None);
+
+        Assert.IsNotNull(escape);
+        Assert.IsTrue(verification.Token.IsCancellationRequested);
+        Assert.AreSame(await escape, completed);
+        Assert.AreSame(PaneContent.Absent, completed.Content);
+        _ = Assert.IsInstanceOfType<PaneReadAbandoned>(completed.Activity);
+    }
+
     private static Task<PaneSnapshot> RevealAsync(PaneSession pane, Verification verification, CancellationToken token)
     {
         return pane.NavigateFocusingAsync(PathOf(Parent), new PaneNavigationAction.Reveal(verification.Entry, verification), token);
@@ -204,6 +249,7 @@ public sealed class PaneDescendantRevealTests
 
     private sealed class Verification : IDescendantSearchPort
     {
+        internal Action? DuringCheck { get; init; }
         internal DescendantEntry Entry { get; } = DescendantEntry.Create(PathOf(@"C:\root"), PathOf(Parent + @"\target"),
             FileObjectIdentity.Create("root"), FileObjectIdentity.Create("target"));
         internal TaskCompletionSource<bool> Completion { get; } = new();
@@ -214,6 +260,7 @@ public sealed class PaneDescendantRevealTests
         {
             Checked = entry;
             Token = cancellationToken;
+            DuringCheck?.Invoke();
             return Completion.Task;
         }
 
