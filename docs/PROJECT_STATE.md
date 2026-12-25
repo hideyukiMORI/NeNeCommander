@@ -30,7 +30,9 @@ Paste keeps ordinary input frozen across posted continuations until release.
 The owner hands Escape to a visible conflict without an intervening turn.
 An earlier Escape no longer pre-cancels the post-paste reads. A private
 NTFS trial verified both listings after a completed copy. This change
-is local pending authorization for remote updates.
+is local pending authorization for remote updates. Failure of one
+post-operation read no longer skips the other pane. The original
+exception still reaches the caller.
 Ordinary Copy, Move and Delete also honor Escape before a queued decision
 and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before

@@ -3478,3 +3478,90 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(clipboard): 貼り付け中の取消を完了後の一覧更新に持ち越さない (#561)"
 ~~~
+
+## December 25 — attempt both pane refreshes after a transfer
+
+Local 1a62fd5 passed conformance (112 rules), security (24 registered
+cases) and message checks in 44.018 s. Preserve the two pre-existing
+untracked December 12 records. No remote updates.
+
+The first provider task could throw before the second refresh in
+DualPaneSession.RefreshBothAsync. Typed failed reads already continued.
+Cover the defect path as well. Maintain sequential calls on the pane
+owner and retain the exact terminal transfer result. Reuse the existing
+CompletePhaseAsync in PaneOperationSession for both ordered reads.
+Capture which pane goes first before awaiting it. On successful creation
+or rename, refresh the original active pane with the preferred path.
+Otherwise keep the left-then-right order and preserve the earlier focus.
+Synchronous provider errors enter the same two-task observation path.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenFirstRefreshFaults|FullyQualifiedName~PasteAsyncWhenBothRefreshesFault'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDelete' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pair.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenSideChangesDuringRefreshStillReadsBothPanesOnce|FullyQualifiedName~DualPaneDeletionSessionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/DualPaneSession.cs{16460..17409}' --mutate '**/Panes/PaneOperationSession.cs{10527..11369}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests' --break-at 95 --output "$d/pair-mut" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenRightCreateConflicts'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/DualPaneSession.cs{16460..17409}' --mutate '**/Panes/PaneOperationSession.cs{10527..11369}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests' --break-at 95 --output "$d/pair-mut02" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+- pair-red failed all three cases in 10.468 s. Only one right read
+  (setup) after a first refresh defect. Ensure original notification
+  facts and the successful operation survive, the healthy pane gains
+  its updated listing and shared faults are reported only once.
+  Independent advisory, left, right and release exceptions retain order.
+- pair-green passed 81/81 in 11.928 s. Coverage hit both primary
+  RefreshBothAsync conditions. Format 8.185 s, Inspect 26.477 s with
+  zero findings. The original deletion substring did not select
+  DualPaneDeletionSessionTests. Use the exact class with a right-side
+  successful creation whose active side changes during a pending
+  read. pair-focus passed 6/6 in 7.109 s, format 7.727 s.
+- pair-mut scored 15/17 (88.24%, exit 2, 49.565 s). #3231 allowed
+  success focus on failure. #3235 always read the active pane first.
+  Add a conflict on the right where the rejected name does appear in
+  the fresh listing but the original selected file also remains. Hold
+  the left read to assert order. Verify the right retains the original
+  identity from the new listing. pair-conflict passed in 8.790 s.
+  pair-mut02 killed all 17 in 51.484 s, 122 compiler rejections and
+  196 ignored in the two files. Same ranges, filters and threshold.
+  Format 7.630 s. Final Inspect 25.838 s, 2,307 types, 15,466 members,
+  no findings, 16,299 unresolved invocations.
+
+### Independent second-pane observation on real NTFS
+
+Reuse the previous private COM copy with real Windows enumeration.
+Inject a known exception only after the left reader obtains its third
+result and before returning it to the pane. No OS or user clipboard.
+Check the same exact error reaches the caller, the copy and verification
+effects, identities, data, shutdown and suppression of advisory remain
+correct, and Escape recovers the failed left read. Keep the old left
+view on failure. Right should still list the new marker. Exact commands
+in pair-preparation.txt and six private IDs in pair-ntfs-{before,after}.log.
+Probe build 2.926 s. The earlier assembly C3EF3D71 failed 3/3
+(exit 3 in 0.461 s, 27 turns each), one right read and stale marker
+in every case. Current 53095275 passed 3/3 (exit 0 in 0.454 s,
+33 turns each), two right reads and the new marker visible each time.
+The injected left failure remains visible and is not a successful read.
+
+The common base of the two local features is 28bd793. Comparing
+git diff --name-only from that base found four shared documents and
+two shared source files (DualPaneSession.cs and CommanderSession.cs).
+A combined source check is a separate integration probe. No branch
+combination, service acceptance or merge is implied by this commit.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 片側の更新で例外が出ても反対側の一覧を更新する (#561)"
+~~~

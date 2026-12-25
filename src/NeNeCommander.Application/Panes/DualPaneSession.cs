@@ -349,20 +349,24 @@ public sealed class DualPaneSession
             : _operations.StartAsync(OperationKind.Delete, DeleteRequest.Create(sources, null), observer, cancellationToken);
     }
 
-    private async Task RefreshBothAsync(
+    private Task RefreshBothAsync(
         FileOperationRequest request,
         FileOperationOutcome outcome,
         CancellationToken cancellationToken)
     {
-        if (outcome.Completion == FileOperationCompletionKind.Succeeded &&
-            SucceededFocus(request) is FileSystemPath focus)
+        FileSystemPath? focus = outcome.Completion == FileOperationCompletionKind.Succeeded
+            ? SucceededFocus(request) : null;
+        PaneSide first = focus is null ? PaneSide.Left : _activeSide;
+        return PaneOperationSession.CompletePhaseAsync(RefreshAsync(first, focus), () => RefreshAsync(first.Other, null));
+
+        // Capture synchronous provider defects too. Never skip the other pane or replace an earlier failure.
+        async Task RefreshAsync(PaneSide side, FileSystemPath? preferred)
         {
-            _ = await SessionOf(_activeSide).RefreshFocusingAsync(focus, cancellationToken);
-            _ = await SessionOf(_activeSide.Other).RefreshAsync(cancellationToken);
-            return;
+            PaneSession pane = SessionOf(side);
+            _ = preferred is null
+                ? await pane.RefreshAsync(cancellationToken)
+                : await pane.RefreshFocusingAsync(preferred, cancellationToken);
         }
-        _ = await _left.RefreshAsync(cancellationToken);
-        _ = await _right.RefreshAsync(cancellationToken);
     }
 
     /// <summary>

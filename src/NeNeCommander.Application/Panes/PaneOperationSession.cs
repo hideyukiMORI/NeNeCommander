@@ -241,6 +241,26 @@ internal sealed class PaneOperationSession
         return Current;
     }
 
+    // Wait for each task in order on the pane owner, even after a defect. Only then propagate
+    // the result. A single apartment failure can reach both notification and release.
+    internal static async Task CompletePhaseAsync(Task phase, Func<Task> retire)
+    {
+        const ConfigureAwaitOptions observe = ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing;
+        await phase.ConfigureAwait(observe);
+        Task cleanup = retire();
+        await cleanup.ConfigureAwait(observe);
+        if (phase.Exception is AggregateException first && cleanup.Exception is AggregateException last)
+        {
+            Exception[] faults = [.. first.Flatten().InnerExceptions.Concat(last.Flatten().InnerExceptions)
+                .Distinct<Exception>(ReferenceEqualityComparer.Instance)];
+            if (faults.Length > 1)
+            {
+                throw new AggregateException(faults);
+            }
+        }
+        await Task.WhenAll(phase, cleanup);
+    }
+
     private static void CancelNothing()
     {
     }
@@ -397,26 +417,6 @@ internal sealed class PaneOperationSession
                     await ReleaseAsync(terminal);
                 }
             }
-        }
-
-        // Wait for each task in order on the pane owner, even after a defect. Only then propagate
-        // the result. A single apartment failure can reach both notification and release.
-        private static async Task CompletePhaseAsync(Task phase, Func<Task> retire)
-        {
-            const ConfigureAwaitOptions observe = ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing;
-            await phase.ConfigureAwait(observe);
-            Task cleanup = retire();
-            await cleanup.ConfigureAwait(observe);
-            if (phase.Exception is AggregateException first && cleanup.Exception is AggregateException last)
-            {
-                Exception[] faults = [.. first.Flatten().InnerExceptions.Concat(last.Flatten().InnerExceptions)
-                    .Distinct<Exception>(ReferenceEqualityComparer.Instance)];
-                if (faults.Length > 1)
-                {
-                    throw new AggregateException(faults);
-                }
-            }
-            await Task.WhenAll(phase, cleanup);
         }
 
         private async Task<PasteNotification?> NotifyAsync(

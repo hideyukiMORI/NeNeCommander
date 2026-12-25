@@ -106,6 +106,9 @@ check ADV-005 across inspection, verification, advisory and refresh. Escape
 in an earlier phase cannot pre-cancel the reads needed to reconcile transfer
 effects. Caller cancellation and a new Escape during refresh still reach
 the actual read. Neither event restarts the transfer or advisory.
+FilePasteRetirementTests also exercises a failed first read. Attempt
+the second in sequence, keep independent failures in phase order and
+retain the transfer facts through the single offer release.
 FilePasteConflictLifetimeTests covers ADV-005 when the original paste
 destination changes during or between conflict rounds. Check the exact
 captured pane and request before exposing or resuming a conflict. If

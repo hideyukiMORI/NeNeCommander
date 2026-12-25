@@ -188,6 +188,78 @@ public sealed class FilePasteRetirementTests
         Assert.HasCount(1, fixture.Port.CopiedSources);
     }
 
+    /// <summary>The second pane still reconciles committed effects after a provider defect on the first.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task PasteAsyncWhenFirstRefreshFaultsStillReadsSecondPaneAsync()
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer offer = await PrepareBothAsync(fixture);
+        offer.Report(PasteNotification.Delivered);
+        offer.Release();
+        InvalidOperationException failure = new("Left failed.");
+        TaskCompletionSource<DirectoryReadOutcome> left = fixture.Left.EnqueuePending();
+        DirectoryListing fresh = DualPaneSessionTestContext.Listing(@"D:\other", ("fresh.txt", DirectoryEntryKind.File));
+        fixture.Right.Enqueue(DirectoryReadOutcome.Succeeded(fresh, null));
+
+        Task<DualPaneSnapshot> paste = PasteAsync(fixture, offer);
+        Assert.HasCount(1, fixture.Right.Requests);
+        left.SetException(failure);
+
+        Assert.AreSame(failure, await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => paste));
+        Assert.HasCount(2, fixture.Right.Requests);
+        Assert.AreSame(fresh, Assert.IsInstanceOfType<PaneContentListed>(fixture.Panes.Current.Right.Content).Listing);
+        OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(fixture.Panes.Current.Operation);
+        Assert.AreSame(PasteNotification.Delivered, completed.Notification);
+        Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
+        Assert.AreEqual(1, offer.Disposals);
+        Assert.HasCount(1, fixture.Port.CopiedSources);
+        await RecoverAsync(fixture);
+    }
+
+    /// <summary>Independent failures retain phase order, with a repeated provider failure reported only once.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow("independent")]
+    [DataRow("shared")]
+    public async Task PasteAsyncWhenBothRefreshesFaultRetainsEveryDefectAsync(string faults)
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        ScriptedPasteOffer offer = await PrepareBothAsync(fixture);
+        InvalidOperationException notification = new("Advisory failed.");
+        InvalidOperationException left = new("Left failed.");
+        InvalidOperationException right = faults == "shared" ? left : new InvalidOperationException("Right failed.");
+        InvalidOperationException release = new("Release failed.");
+        offer.FaultNotification(notification);
+        offer.FaultRelease(release);
+        fixture.Left.EnqueuePending().SetException(left);
+        TaskCompletionSource<DirectoryReadOutcome> second = fixture.Right.EnqueuePending();
+        second.SetException(right);
+        _ = second.Task.Exception;
+
+        AggregateException combined = await Assert.ThrowsExactlyAsync<AggregateException>(() => PasteAsync(fixture, offer));
+
+        Assert.HasCount(2, fixture.Right.Requests);
+        Exception[] expected = faults == "shared" ? [notification, left, release] : [notification, left, right, release];
+        CollectionAssert.AreEqual(expected, combined.Flatten().InnerExceptions);
+        OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(fixture.Panes.Current.Operation);
+        Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
+        Assert.AreEqual(1, offer.Notifications);
+        Assert.AreEqual(1, offer.Disposals);
+        Assert.HasCount(1, fixture.Port.CopiedSources);
+    }
+
+    private static async Task<ScriptedPasteOffer> PrepareBothAsync(DualPaneSessionTestContext fixture)
+    {
+        ScriptedPasteOffer offer = await PrepareCopyAsync(fixture);
+        DirectoryListing other = DualPaneSessionTestContext.Listing(@"D:\other");
+        fixture.Right.Enqueue(DirectoryReadOutcome.Succeeded(other, null));
+        _ = await fixture.Panes.NavigateAsync(PaneSide.Right, other.Location, CancellationToken.None);
+        return offer;
+    }
+
     private static async Task<ScriptedPasteOffer> PrepareCopyAsync(DualPaneSessionTestContext fixture)
     {
         DirectoryListing target = DualPaneSessionTestContext.Listing(@"D:\target");
