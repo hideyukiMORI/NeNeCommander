@@ -4725,3 +4725,112 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "refactor(search): 配下検索の列挙領域を同じ深さで再利用する (#536)"
 ~~~
+
+### Local analysis of 5b3e6ba
+
+The walk commit passed normal hooks (112 rules, 28 registered security
+cases and message check) in 23.913 s. Fetch the feature ref, compare the
+open draft and parent, push the same ref and verify ls-remote and the
+reread PR 613 body. Repeat the run 17 local create, analysis and locked
+restore commands with suffix 22 and analysis22 for 5b3e6ba.
+
+~~~powershell
+git diff --name-only 7a57c33 HEAD -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-22.sarif"
+~~~
+
+Create 273.967 s, analyze 199.468 s, restore 3.029 s, exits zero.
+SHA256 D9431C483C3BDF58772868A1EABA147A896B196144DC9401F48F13B42816FC8E.
+All 1,908 tracked C# paths matched decoded artifacts exactly, no inline
+contents. Compare rule, path, line and message against run 21. Same seven
+findings with the dispositions above. The same comparison on compilation,
+extraction error and extraction message notifications gave no difference
+(121, 20 and 317 respectively), none on the two changed C# paths. Six
+extractor dependency restore errors remain. All ten project asset files
+returned to the user cache. Buildless limitations remain. Local only,
+no service submission or new service decision.
+
+## December 25 — time the original long-text transition
+
+Investigate the unresolved December 8 text03 timeout on the current
+candidate after the view split. Keep the earlier result. Its saved stack
+points to text-probe-03.cs line 136. This waits for the image to attach
+and the picker text to collapse following the beta.png selection. The
+trace goes from 08:31:00.1135301 to 08:31:56.2870124 JST without another
+observation. The poll tests elapsed time only while the UI callback is
+running. The 12-second condition and the earlier 49.82-second external
+watchdog cannot localize the pause within the setter, native work,
+dispatcher or probe I/O. The original idle flag observes the pane owner
+only. No preview status, task timing or selected index was logged then.
+
+Copy the previous D-only focus-source, verify no change to the App or
+Presentation files since 6bad3aa, and refresh the six Application, Domain
+and Windows DLL/PDB inputs from the candidate walk probe. Reuse the two
+original text fixtures after checking the fixture tree for links. Keep hashes
+in transition-inputs.csv. Use the saved text03 fixture and probe, trim
+unused methods, preserve F4, native selection and two-axis scroll,
+unchanged render, close, F3, repeated selection and scrolling, then
+the PNG and text transitions. Timestamp each read completion, observe
+selection, outstanding read, preview, attachment, text visibility and
+time between samples while switching. No native input or system changes.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+dotnet restore "$d/transition-source/App/NeNeCommander.App.csproj" --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$d/transition-build" -nr:false
+dotnet build "$d/transition-source/App/NeNeCommander.App.csproj" -c Release --no-restore "-p:EvidenceOutput=$d/transition-build" -nr:false
+~~~
+
+Exact copy, instrumentation and launch commands in transition-preparation.txt
+and transition-launch.txt. Locked restore and isolated build succeeded in
+1.646 and 29.161 s. Show(false) at (-32000,-32000), 1200 by 800, with
+a 65 s outer watchdog and the original 12 s condition guard. Three new
+processes, four reads each, each passed all 35 conditions, no worker
+faults, no launch. Raw transitions in transition-{1,2,3}.json and
+corresponding .trace and .run receipts. Milliseconds except process time.
+
+| Run | Process s | PNG read | PNG attached and text hidden | Text restored | Largest gap across either switch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 4.995 | 26.29 | 97.50 | 75.45 | 67.87 |
+| 2 | 1.894 | 27.55 | 89.58 | 75.52 | 68.00 |
+| 3 | 1.876 | 23.73 | 77.58 | 73.30 | 68.27 |
+
+These are observations on the D fixture and current build. A sample gap
+includes time spent in the instrumentation. The image condition observes
+Source attachment, not a composited frame. The historical timeout remains
+unexplained. Do not assign it to a formatting process or treat a repeat
+as evidence that the original run passed.
+
+### Hold the real PNG result across a new intent
+
+~~~powershell
+dotnet restore "$d/late-source/App/NeNeCommander.App.csproj" --locked-mode -p:Configuration=Release "-p:EvidenceOutput=$d/late-build" -nr:false
+dotnet build "$d/late-source/App/NeNeCommander.App.csproj" -c Release --no-restore "-p:EvidenceOutput=$d/late-build" -nr:false
+~~~
+
+The D-only variant in late-preparation.txt and late-launch.txt adds a
+barrier between the real PNG read and its return. Check that pixels
+can be copied while held and observe Image.Source changes on the shared
+image. Release the barrier in finally even on a failed condition.
+Wait for cancellation on the exact third request before letting the
+completed PNG return. Confirm the old lease throws ObjectDisposedException
+when copied after detachment. No stale image was attached during any
+of these trials. No worker defects or file launch. No product change.
+
+| Fresh process | Conditions | Reads | Seconds | Result |
+| --- | ---: | ---: | ---: | --- |
+| late-escape | 37/37 | 3 | 8.559 | Cancel and detach without a fourth read |
+| late-edit | 38/38 | 4 | 2.794 | Query change to alpha restores the full admitted text |
+| late-back | 38/38 | 4 | 2.291 | Select the text row again and restore the same text |
+
+Restore 1.994 s, build 32.805 s, all exits zero. Retain each JSON,
+trace and launch receipt, separately from the unblocked timings. The
+barrier exercises ownership, not a reproduction of the old delay.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 長文切替と遅延画像の解放および解析結果を記録する (#536)"
+~~~
