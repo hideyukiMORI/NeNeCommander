@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Directories;
@@ -171,9 +172,8 @@ public sealed class SelectionResultContractTests
         SelectionResults accepted = Publish(context.Session, open, [last, first]);
         SelectionCandidate[][] invalid = [[last, null!], [first with { }], [last, first, last], [last, last],
             [PaneSelectionCandidate.Create(-1, first.Entry)], [PaneSelectionCandidate.Create(open.Source.Candidates.Count, first.Entry)]];
-        foreach (SelectionCandidate[] rows in invalid)
+        foreach (SelectionCandidates captured in invalid.Select(SelectionCandidates.Capture))
         {
-            SelectionCandidates captured = SelectionCandidates.Capture(rows);
             Assert.IsNull(context.Session.Selection.PublishSelection(open, open.Query, captured, SelectionResultStatus.Complete));
             Assert.AreSame(accepted, context.Session.Selection.CurrentSelectionResults);
         }

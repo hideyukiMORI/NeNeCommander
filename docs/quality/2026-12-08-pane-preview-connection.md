@@ -5064,3 +5064,45 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(search): 一覧の検査を通った行だけを保持し実件数の上限を守る (#536)"
 ~~~
+
+## December 25 — review local analysis of 1112a1f
+
+The listing change passed normal checks (112 rules, 28 registered cases,
+message convention) in 22.094 s. Repeat the run 17 local commands with
+suffix 23 and analysis23 for clean local 1112a1f. No external submission.
+
+~~~powershell
+git diff --name-only 5b3e6ba HEAD -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-23.sarif"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishSelectionWhenOwnedRowsAreInvalidPreservesCurrentAuthority'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/SelectionResultContractTests.cs
+~~~
+
+Create 361.548 s, analyze 215.835 s and locked restore 3.019 s, all
+exit zero. 1,908 tracked sources and artifacts match, no inline content.
+SHA256 162DC09E601C342C96B3F13FD0D706970B40C4E0E44A5FF665F697D4531A5210.
+No diagnostic changes from run 22 (121 compilation, 20 extraction
+summaries, 317 extraction messages). None on the five changed C# paths.
+Six extractor-internal restore errors. Ten project asset files back on
+the user cache. Keep the recorded buildless limitations.
+
+Eight local results. Seven unchanged in rule, location and message
+retain their individual previous dispositions. One new cs/linq/missed-select
+at SelectionResultContractTests.cs line 174. The test immediately maps
+each invalid array to a sealed candidate snapshot for PublishSelection.
+This is six fixed inputs with no external count. Use the Capture method
+group directly in a lazy Select to separate preparation from assertions.
+The existing PNG suffix fixture has independent reasons to keep its
+explicit construction and remains unchanged. The exact affected test
+passed in 9.350 s. Targeted format passed with the existing workspace
+warning in 18.262 s. No production change. Keep one local change pending
+reanalysis and the service decision outstanding.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Application.Tests/SelectionResultContractTests.cs docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "test(search): 不正な候補の検証で所有済み行への変換を明示する (#536)"
+~~~
