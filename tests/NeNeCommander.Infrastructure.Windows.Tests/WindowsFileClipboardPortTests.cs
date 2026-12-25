@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +15,73 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class WindowsFileClipboardPortTests
 {
+    /// <summary>An invalid collaborator prevents apartment startup.</summary>
+    [TestMethod]
+    public void ConstructorWhenCollaboratorIsMissingRejectsBeforeStartup()
+    {
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => new WindowsFileClipboardPort(null!));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => new WindowsFileClipboardPort(new TestClipboardSource(), null!));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(
+            () => new WindowsFileClipboardPort(new TestClipboardSource(), WindowsClipboardApartment.PumpOnce, null!));
+    }
+
+    /// <summary>A synchronous failure leaves no port to dispose. Both signals must close before the exception escapes.</summary>
+    [TestMethod]
+    public void ConstructorWhenApartmentCannotStartReleasesSignalsAndPreservesFault()
+    {
+        InvalidOperationException fault = new("Controlled start failure");
+        AutoResetEvent? wake = null;
+        CancellationTokenSource? stop = null;
+        TestClipboardSource source = new();
+        Task FailBeforeStart(Action loop)
+        {
+            // Observe the unpublished owner without exposing either signal to the production starter.
+            const BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            WindowsFileClipboardPort owner = Assert.IsInstanceOfType<WindowsFileClipboardPort>(loop.Target);
+            wake = Assert.IsInstanceOfType<AutoResetEvent>(typeof(WindowsFileClipboardPort).GetField("_wake", Flags)?.GetValue(owner));
+            stop = Assert.IsInstanceOfType<CancellationTokenSource>(typeof(WindowsFileClipboardPort).GetField("_stop", Flags)?.GetValue(owner));
+            Assert.IsFalse(wake.WaitOne(0));
+            Assert.IsFalse(stop.Token.IsCancellationRequested);
+            throw fault;
+        }
+
+        InvalidOperationException observed = Assert.ThrowsExactly<InvalidOperationException>(
+            () => new WindowsFileClipboardPort(source, WindowsClipboardApartment.PumpOnce, FailBeforeStart));
+        Assert.AreSame(fault, observed);
+        Assert.IsNotNull(wake);
+        Assert.IsTrue(wake.SafeWaitHandle.IsClosed);
+        Assert.IsNotNull(stop);
+        _ = Assert.ThrowsExactly<ObjectDisposedException>(() => _ = stop.Token);
+        Assert.AreEqual(0, source.Calls);
+    }
+
+    /// <summary>The wake handle belongs to the running apartment until its last pumping wait has returned.</summary>
+    [TestMethod]
+    public async Task DisposeAsyncWhenPumpingKeepsWakeOpenUntilDrainAsync()
+    {
+        TaskCompletionSource<AutoResetEvent> entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ManualResetEvent resume = new(false);
+        await using WindowsFileClipboardPort port = new(new TestClipboardSource(), wake =>
+        {
+            _ = entered.TrySetResult(wake);
+            Assert.IsTrue(resume.WaitOne(TimeSpan.FromSeconds(15)));
+            Assert.IsFalse(wake.SafeWaitHandle.IsClosed);
+        });
+        AutoResetEvent pending = await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        Task close = port.DisposeAsync().AsTask();
+        try
+        {
+            Assert.IsFalse(close.IsCompleted);
+            Assert.IsFalse(pending.SafeWaitHandle.IsClosed);
+        }
+        finally
+        {
+            _ = resume.Set();
+        }
+        await close;
+        Assert.IsTrue(pending.SafeWaitHandle.IsClosed);
+    }
+
     /// <summary>Conflicts may hold the original while the current clipboard changes. Nothing is written back.</summary>
     [TestMethod]
     public async Task AcquireAsyncWhenHeldRetainsOnlyOriginalUntilReleaseAsync()

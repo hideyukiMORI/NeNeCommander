@@ -2673,3 +2673,389 @@ git commit -m "fix(clipboard): 貼り付け後の通知結果と複数の終了�
 
 These tests use owned scripted ports and no shared clipboard. Public
 activation, external interoperability and isolated input proof remain open.
+
+## December 25 — private COM, real NTFS and late presentation failure
+
+The retirement commit 0e78fce3d33620eb088355e9e0979d3fc6c42806 passed
+the normal checks in 55.700 s (112 rules, 24 registered cases and
+commit-message check). Guarded fetch and fast-forward push to
+feat/561-file-clipboard succeeded. Confirmed the remote ref and Draft
+#633 body readback. Keep the earlier untracked December 12 handoff
+and daily report unchanged.
+
+Use a D-only diagnostic based on the December 21 Conflict561 project.
+Inspect the existing fixture and link its current port sources and Release
+dependencies. Use WindowsClipboardApartment and WindowsFileClipboardPort
+with a process-private IIsolatedPasteSource, a real COM wrapper and a
+scripted sequence. The transport never opens the system clipboard. The
+existing WindowsLocalFileOperationAdapter handles the actual transfer.
+The pane refresh has a scripted failure. Check RefreshBothAsync on
+DualPaneSession, which owns this operation. An initial lookup for a
+standalone PaneOperationRefresh.cs found no such file.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+$previous='D:/NeNeCommander/outputs/issue-561-paste-cancel-20261221/src'
+$trial="$d/retirement-ntfs"
+New-Item -ItemType Directory -Path "$trial/src","$trial/temp"
+Copy-Item -LiteralPath "$previous/Conflict561.csproj" -Destination "$trial/src/Retirement.csproj"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Retirement.csproj" -c Release
+~~~
+
+The exact harness remains at retirement-ntfs/src/Program.cs. Reject linked
+ancestors and a non-NTFS drive. Make a separate unique directory per run
+with fresh source/item.txt and an empty target. Write only with CreateNew.
+Retain the input and output files under the four owned directories named
+by retire-ntfs.log. retire-ntfs passed all four cases in 22.196 s including
+compilation. There were no Explorer calls or actual clipboard format
+registrations. Count the advisory format request independently of SetData.
+
+| Case | Observed result |
+| --- | --- |
+| Copy with a valid advisory format and exporter refusal of SetData | One format request. Preserve Uncertain plus the exact refresh error. |
+| Copy with an invalid advisory format | One format request. Preserve Refused plus the exact refresh error. |
+| Copy with a fault in the STA format getter | The paste reports the STA fault and the refresh failure in that order. Release adds no duplicate. The port stop still reports the same STA fault, with uncertain close ownership. |
+| Same Cut exporter with changed sequence | The session rejects the request. No destination file, advisory format request or refresh. Source ID and content unchanged. |
+
+Each Copy acquired once and recorded exactly one Copied and one Verified
+effect. Verify the source ID, both contents, distinct destination ID and
+one file per directory. Escape recovers the faulted listing after release.
+No compensating deletion or retry. This is neither live clipboard proof
+nor an isolated Explorer result. Keep activation disabled.
+
+## December 25 — CodeQL and resource review on 0e78fce
+
+Check the verified Draft #633 ref before preparing an isolated detached
+checkout. The working copy already has 1,004 generated C# probe files
+under artifacts/record-closure/Product. Leave those and the two December
+12 documents intact. Compare the detached C# inputs to git ls-files
+case-sensitively. Read AGENTS.md, PROJECT_STATE and DEVELOPMENT_WORKFLOW
+at the candidate and compare with the earlier required reading. Review
+SEC-008, ADR-0031, ADR-0102, ADR-0104 and the relevant source and tests.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+$repo='hideyukiMORI/NeNeCommander'
+$rev='0e78fce3d33620eb088355e9e0979d3fc6c42806'
+$root='D:/NeNeCommander/worktrees/issue-561-codeql-0e78fce'
+git rev-parse HEAD
+git status --short
+gh pr view 633 --repo $repo --json isDraft,headRefOid
+git worktree add --detach $root $rev
+Set-Location -LiteralPath $root
+git status -sb
+git ls-files -- '*.cs'
+Get-ChildItem -Path . -Recurse -File -Filter '*.cs'
+git diff --name-only origin/main...HEAD -- '*.cs'
+$tool='D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-tool-2.27.6/codeql/codeql.exe'
+$n='01'
+& $tool database create "$d/codeql-database-$n" --language=csharp --build-mode=none "--source-root=$root" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$d/codeql-database-$n" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$d/codeql-results-$n.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+dotnet restore NeNeCommander.slnx -p:Configuration=Release --locked-mode -nr:false
+Get-FileHash "$d/codeql-results-$n.sarif"
+$s=(Get-Content -Raw "$d/codeql-results-$n.sarif" | ConvertFrom-Json -AsHashtable -Depth 100).runs[0]
+Compare-Object -CaseSensitive @(git ls-files -- '*.cs') @($s.artifacts | ForEach-Object { [uri]::UnescapeDataString($_.location.uri) })
+$s.artifacts | Where-Object {$_.ContainsKey('contents')}
+$s.results | ForEach-Object { $_.ruleId; $_.locations[0].physicalLocation; $_.message.text }
+$s.invocations[0].toolExecutionNotifications | Group-Object {$_.descriptor.id}
+Select-String -SimpleMatch "Error: Command 'dotnet restore --no-dependencies" "$d/codeql-create-$n.log"
+~~~
+
+Both runs match all 1,635 tracked source paths with no inline artifacts.
+Use the 63 changed C# paths from the merge base with origin/main for the
+diagnostic breakdown. Inspect all findings independent of path. Six
+internal restore errors in each run. Database, analysis and regular
+locked restore commands each exited 0.
+
+| Run | Creation s | Analysis s | Restore s | Compilation / summaries / extraction messages | Changed-path diagnostics |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 01 | 328.664 | 188.691 | 3.471 | 2994 / 756 / 10001 | 217 |
+| 02 | 263.952 | 241.384 | 3.706 | 229 / 40 / 486 | 129 |
+
+Run01 SHA-256 7232FD175830FC0A3343430EAA41AA5DB3463BBF57B0838EECB07E3AD31A64EB.
+Seven results. Missing SDK symbols made separate members on line 64 of
+RecursionGraph.cs appear identical (PartialDefinitionPart and ReducedFrom).
+Inspect the ten missing namespace groups. Retain this incomplete experiment
+locally. No upload. For run02 make the five existing compiler and restored
+reference assemblies discoverable inside the dedicated checkout only.
+Validate the SDK and project.assets.json first. Compare source and copy hashes
+and record assembly versions. No changes to solution, dependencies, source
+selection, suite, extractor mode or query configuration.
+
+~~~powershell
+$path='artifacts/codeql-existing-references'
+if (Test-Path $path){throw 'existing reference folder'}
+if ((dotnet --version) -ne '10.0.405'){throw 'SDK drift'}
+$j=Get-Content tests/NeNeCommander.Infrastructure.Windows.Tests/obj/project.assets.json -Raw |ConvertFrom-Json -AsHashtable
+$tf='net10.0-windows10.0.26100.0'
+if (!$j.targets[$tf]['MSTest.TestFramework/4.5.3'].compile.ContainsKey('lib/net9.0/MSTest.TestFramework.dll') -or ($j.project.frameworks[$tf].downloadDependencies | Where-Object name -eq 'Microsoft.Windows.SDK.NET.Ref').version -ne '[10.0.26100.57, 10.0.26100.57]'){throw 'version mismatch'}
+$pkg=@($j.packageFolders.Keys)[0]
+$sdk='C:/Program Files/dotnet/sdk/10.0.405/Roslyn/bincore'
+$win=Join-Path $pkg 'microsoft.windows.sdk.net.ref/10.0.26100.57/lib/net8.0'
+$refs=@("$sdk/Microsoft.CodeAnalysis.dll","$sdk/Microsoft.CodeAnalysis.CSharp.dll","$win/Microsoft.Windows.SDK.NET.dll","$win/WinRT.Runtime.dll",(Join-Path $pkg 'mstest.testframework/4.5.3/lib/net9.0/MSTest.TestFramework.dll'))
+$files=@($refs | ForEach-Object {Get-Item -LiteralPath $_})
+[void](New-Item -ItemType Directory -Path $path)
+$receipt=@(foreach($f in $files){ $dest=Join-Path $path $f.Name
+Copy-Item -LiteralPath $f.FullName -Destination $dest
+$hash=(Get-FileHash -LiteralPath $f.FullName).Hash
+if((Get-FileHash $dest).Hash -ne $hash){throw 'hash mismatch'}
+[pscustomobject]@{file=$f.FullName;version=[Reflection.AssemblyName]::GetAssemblyName($f.FullName).Version.ToString();sha256=$hash} })
+$receipt | ConvertTo-Json|Set-Content -Encoding utf8NoBOM "$d/codeql-references-02.json"
+$receipt|Select-Object version,@{n='File';e={Split-Path $_.file -Leaf}}
+if ((git status --porcelain) -or (git rev-parse HEAD) -ne $rev){throw 'unexpected tracked changes'}
+
+$n='02'
+~~~
+
+Repeat the database through diagnostic commands above using 02.
+The extra RecursionGraph result disappears. Run02 SHA-256
+C21462222C33642012BA3FA058A2C7526FAC87FDC27E7A2B3248B98EE94B6764.
+For changed files, 78 compilation diagnostics comprise CS0177 (1),
+CS0762 (2), CS8795 (18), CS0433 (2), CS1061 (13) and CS8410 (42).
+The extractor lacks generated interop bodies and sees ambiguous
+IAsyncDisposable definitions. Also retain 34 type and 17 target
+resolution messages. Check the real Release builds in this checkout.
+
+~~~powershell
+dotnet build tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -nr:false
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+~~~
+
+Both passed with zero errors and warnings in 20.157 and 10.579 s.
+This checks compilation only. The extraction gaps remain. Verify
+the clean detached revision and remote Draft head against the SHA
+above. Hash-check the SARIF with Get-FileHash before upload.
+
+~~~powershell
+$ref='refs/heads/feat/561-file-clipboard'
+$pr=gh pr view 633 --repo $repo --json isDraft,headRefOid | ConvertFrom-Json
+if (!$pr.isDraft -or $pr.headRefOid -ne $rev -or (Get-FileHash "$d/codeql-results-02.sarif").Hash -ne 'C21462222C33642012BA3FA058A2C7526FAC87FDC27E7A2B3248B98EE94B6764'){throw 'unexpected analysis inputs'}
+$bytes=[IO.File]::ReadAllBytes("$d/codeql-results-02.sarif")
+$mem=[IO.MemoryStream]::new()
+$gzip=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionLevel]::Optimal,$true)
+$gzip.Write($bytes,0,$bytes.Length)
+$gzip.Dispose()
+$payload=@{commit_sha=$rev;ref=$ref;sarif=[Convert]::ToBase64String($mem.ToArray())} | ConvertTo-Json -Compress
+$mem.Dispose()
+$payload | gh api --method POST "repos/$repo/code-scanning/sarifs" --input - | Tee-Object -FilePath "$d/codeql-upload-02.json"
+if ($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+$id=(Get-Content "$d/codeql-upload-02.json" -Raw | ConvertFrom-Json).id
+gh api "repos/$repo/code-scanning/sarifs/$id"
+foreach($kind in 'analyses','alerts'){
+    gh api --paginate --slurp "repos/$repo/code-scanning/${kind}?ref=refs%2Fheads%2Ffeat%2F561-file-clipboard&per_page=100" | Set-Content -Encoding utf8NoBOM "$d/$kind-02.json"
+}
+~~~
+
+Receipt bb9f82a4-0007-11f2-822d-00fd3c558945 complete. GitHub analysis
+2483950311, /language:csharp, 164 rules, no service warning or error.
+Six open alerts. Compare every most_recent_instance to the revision
+and branch. No dismissal or waiver.
+
+- #162 and #163, cs/constant-condition in AsyncWorkOwner.cs lines 95 and
+  135. Ordinary replacement and interrupt can both synchronously stop
+  the owner while disposing the prior run. Review both cases of
+  StartWhenPriorDisposalStopsOwnerRejectsReplacement in
+  AsyncWorkOwnerStartingCleanupTests. One and two disposals respectively,
+  pending inside disposal and no replacement. Removing either guard
+  would accept work after Stop. Retain both as reviewed nondefects.
+- #171, cs/string-concatenation-in-loop in
+  WindowsTransferPathObservationLongTests.cs line 70. Each iteration
+  adds 151 characters and must supply the complete immutable prefix to
+  root.Resolve before deciding whether another segment fits. Fixed test
+  lengths of 256, 469 and 1,996 limit the loop to at most 13 additions.
+  A builder still needs a new string per observation and adds another
+  mutable object. Retain the direct bounded expression as a nondefect.
+- #173, cs/type-test-of-this in OperationActivity.cs line 19. The
+  current cases classify correctly but a new case would silently fall
+  through to idle behavior for cancellation. Replace the structural
+  placeholder with the actual classification under ADR-0073 below.
+- #174 and #175, cs/missed-using-statement in WindowsFileClipboardPort.cs
+  lines 17 and 18. Both fields must survive construction. A lexical
+  using would invalidate the first wait, publication or cancellation.
+  A real defect exists before successful startup. The constructor could
+  throw without transferring ownership to a disposable port. The OS
+  event would await finalization. The private token source at that
+  point has no timer or registrations. It too should be disposed.
+  Read-only independent review at the same HEAD agreed after inspecting
+  construction, shutdown, publisher, lease and advisory paths and the
+  port, close, race and advisory tests with git rev-parse HEAD, rg and
+  Get-Content. The reviewer ran no tests and made no edits.
+
+At run02 review time raw open 6, reviewed nondefect 3, fixed awaiting
+reanalysis 0, unresolved 3. Keep the Draft. Address all three below.
+
+## December 25 — cancellation belongs to each activity
+
+Read the six sealed public cases, the two nested cases, DualPaneSession
+and DualPaneSnapshot. Inspect the property support in RecordClosureProbe
+and ADR-0073. A Windows rg call with a literal Operation* path failed.
+Use a directory plus -g 'Operation*.cs'. There is no separate Stryker
+configuration in the test directory. Use the root file as before.
+
+Replace the empty derivation guard and the subtype test with one
+inaccessible abstract getter. Only PendingClipboard and OperationRunning
+accept Escape as cancellation. Idle, rejected, completed, confirmation,
+conflict and name entry retain their existing behavior. No dispatch
+or public API change. A new case has to specify its classification.
+
+~~~powershell
+Set-Location -LiteralPath 'D:/NeNeCommander/worktrees/issue-561-clipboard'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/activity.cobertura.xml"
+$proof="$d/activity-proof"
+if (Test-Path -LiteralPath $proof) {throw 'existing proof'}
+$files=@('global.json','eng/architecture.json')
+foreach ($project in (Get-Content -Raw eng/architecture.json|ConvertFrom-Json).projects){
+    if ($project.path -notlike 'src/*' -or $project.name -eq 'NeNeCommander.App'){continue}
+    $target=([xml](Get-Content -Raw $project.path)).Project.PropertyGroup.TargetFramework
+    $files+=$project.path
+    $files+=((Split-Path -Parent $project.path)+"/bin/Release/$target/"+$project.name+'.dll')
+}
+if ($files.Count -ne 10){throw 'unexpected inputs'}
+foreach ($file in $files){
+    New-Item -ItemType Directory -Path (Split-Path -Parent "$proof/$file") -Force | Out-Null
+    Copy-Item -LiteralPath $file -Destination "$proof/$file"
+    if ((Get-FileHash $file).Hash -cne (Get-FileHash "$proof/$file").Hash){throw 'copy mismatch'}
+}
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -RepositoryRoot "$proof"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/OperationActivity.cs{859..900}' --mutate '**/Panes/OperationActivity.cs{987..1029}' --mutate '**/Panes/OperationRunning.cs{308..349}' --mutate '**/Panes/OperationCompleted.cs{272..314}' --mutate '**/Panes/OperationRequestRejected.cs{298..340}' --mutate '**/Panes/OperationAwaitingConflict.cs{288..330}' --mutate '**/Panes/OperationAwaitingConfirmation.cs{429..471}' --mutate '**/Panes/OperationAwaitingName.cs{696..738}' --test-case-filter 'FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests' --break-at 95 --output "$d/activity-mutation" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationRunning.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/OperationRequestRejected.cs src/NeNeCommander.Application/Panes/OperationAwaitingConflict.cs src/NeNeCommander.Application/Panes/OperationAwaitingConfirmation.cs src/NeNeCommander.Application/Panes/OperationAwaitingName.cs
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationRunning.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/OperationRequestRejected.cs src/NeNeCommander.Application/Panes/OperationAwaitingConflict.cs src/NeNeCommander.Application/Panes/OperationAwaitingConfirmation.cs src/NeNeCommander.Application/Panes/OperationAwaitingName.cs
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(clipboard): 操作状態ごとに中断要求を受けるか明示する (#561)"
+~~~
+
+activity-tests passed 74/74 in 29.425 s. Inspect the Cobertura method
+lines for get_IsRunning. All eight executed. The isolated compiler proof
+uses exact copies of the four Release assemblies and manifests to
+preserve the earlier artifacts. In 28.918 s, 179 abstract records,
+162 visible roots closed including OperationActivity, zero failures.
+activity-mutation killed all eight selected Boolean reversals directly
+in 69.281 s. No timeout. Inspect the JSON per file. No score for other
+methods. Formatting passed in 11.761 s. Commit
+2ba113b7e920d82b25eef852840358e37b23c671 passed 112 rules,
+24 registered cases and the message check in 46.859 s.
+
+## December 25 — synchronous apartment failure
+
+Inspect WindowsFileClipboardPort, WindowsClipboardApartment, comparable
+lease cleanup and fault tests. Check named-field observation only in
+the test. Use an isolated diagnostic linking the actual port and replacing
+only the apartment implementation. Have StartAsync capture the two
+initially live signals from the unpublished target and throw the exact
+same fault before starting any thread. Observe disposal before the
+diagnostic releases its references in finally. No global clipboard access.
+
+~~~powershell
+$trial="$d/startup"
+if (Test-Path $trial) {throw 'already exists'}
+New-Item -ItemType Directory -Path "$trial/src","$trial/temp" | Out-Null
+Get-Content "$d/retirement-ntfs/src/Retirement.csproj" | Where-Object {$_ -notmatch 'WindowsClipboardApartment.cs'} | Set-Content -LiteralPath "$trial/src/Startup.csproj" -Encoding utf8NoBOM
+# Program.cs retained under startup/src, including UnusedSource and the failing apartment.
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+$project="$d/startup/src/Startup.csproj"
+(Get-Content $project | Where-Object {$_ -notmatch '/tests/'}) | Set-Content -LiteralPath $project -Encoding utf8NoBOM
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+~~~
+
+startup-red failed to build in 4.981 s. The earlier NTFS trial linked
+three unused helpers reported by CA1812. Remove the trial test links
+from this diagnostic. Keep warnings as errors. startup-red02 exited 1
+in 4.957 s. All 64 failures propagated, 0 events closed and 0 token
+sources disposed at the observation point. No reliance on GC or global
+process handle counts.
+
+Validate the source and pump before allocation. If the event constructor
+fails, the token source has not been allocated. If the token source or
+thread startup throws, close the event and any token source already
+allocated and rethrow. After successful launch observe the lifetime
+outside the catch. The worker still owns the signals during all pumps,
+including a borrowed offer. DisposeAsync awaits the lifetime after
+OleUninitialize. No lexical using can end at the constructor boundary.
+
+~~~powershell
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/startup.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileClipboardPort.cs{1290..1864}' --test-case-filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --break-at 90 --output "$d/startup-mutation" --skip-version-check
+Pop-Location
+~~~
+
+startup-green 64/64 in 4.480 s for both resources and fault identity.
+startup-windows passed 96/96 in 27.010 s, including null guards and the
+real STA held in its last pumping wait. Check both sides of disposal.
+Formatting passed. Inspect returned zero findings and 16,208 unresolved
+invocations. Coverage missed lines 44 and 47–49. startup-mutation
+failed the 90% threshold in 65.625 s at 40%. Two guards killed.
+The initially signaled event survived and both disposal deletions
+had no coverage. Keep the failure.
+
+Give the same constructor a controlled startup delegate. The normal
+overloads always use WindowsClipboardApartment.StartAsync. The
+permanent failure test observes exactly the two named private fields
+on the unpublished loop target. It checks the initially unsignaled
+event before any worker or caller can race the observation. Require
+the exact fault, closed handle, disposed source and zero clipboard
+acquisitions. No new public access, mutable global or alternate
+production starter.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/startup02.cobertura.xml"
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileClipboardPort.cs{1595..2190}' --test-case-filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --break-at 90 --output "$d/startup-mutation02" --skip-version-check
+Pop-Location
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+startup-windows02 passed 97/97 in 17.606 s. All constructor lines
+executed. The null side at line 55 is unobserved. It requires allocation
+of CancellationTokenSource itself to fail. Do not force process memory
+exhaustion. Source order and the null conditional preserve that failure
+after releasing the event. startup-mutation02 passed in 62.868 s.
+All six scored mutants killed directly, including both disposals,
+initial state and three argument guards. In both runs the selected
+file had 25 compile errors and 153 ignored outside scoring. No
+threshold change or whole-class claim.
+
+startup-green02 overlapped the Stryker rebuild and failed to compile
+in 3.235 s. CS0006 named the missing Release Domain and Application
+assemblies, followed by unresolved types. Check the rebuilt files and
+timestamps, then run the diagnostic after Stryker. startup-green03
+passed 64/64 in 4.934 s. Formatting passed in 9.444 s. Inspect
+passed in 33.980 s with zero findings and 16,221 unresolved invocations.
+Retain both inspection results. Early tail probes for startup and
+test logs sometimes preceded creation. Use completed JSON receipts.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): STA起動失敗時に待機ハンドルを直ちに解放する (#561)"
+~~~
+
+Run02 remains the pre-fix analysis. Raw open 6, reviewed nondefect 3,
+fixed awaiting reanalysis 3, unresolved beyond those 0. Keep all active
+D checkouts and evidence pending completion. No activation, persistence,
+external application, physical input, shutdown integration or release claim.

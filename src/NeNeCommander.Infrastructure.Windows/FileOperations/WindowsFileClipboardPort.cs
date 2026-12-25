@@ -14,8 +14,8 @@ namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposable
 {
     private readonly Lock _gate = new();
-    private readonly AutoResetEvent _wake = new(false);
-    private readonly CancellationTokenSource _stop = new();
+    private readonly AutoResetEvent _wake;
+    private readonly CancellationTokenSource _stop;
     private readonly IWindowsClipboardSource _source;
     private readonly WindowsFileDropReader _reader = new(new WindowsFileDropMedium());
     private readonly Action<AutoResetEvent> _pump;
@@ -29,12 +29,33 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     }
 
     internal WindowsFileClipboardPort(IWindowsClipboardSource source, Action<AutoResetEvent> pump)
+        : this(source, pump, WindowsClipboardApartment.StartAsync)
     {
+    }
+
+    // A synchronous throw means no worker started. After launch the task owns every failure.
+    internal WindowsFileClipboardPort(IWindowsClipboardSource source, Action<AutoResetEvent> pump, Func<Action, Task> start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(pump);
-        _pump = pump;
         ArgumentNullException.ThrowIfNull(source);
+        _pump = pump;
         _source = source;
-        _lifetime = ObserveAsync(WindowsClipboardApartment.StartAsync(Run));
+        Task worker;
+        _wake = new(false);
+        try
+        {
+            _stop = new();
+            worker = start(Run);
+        }
+        catch
+        {
+            // No worker owns these signals until the starter returns its lifetime.
+            _wake.Dispose();
+            _stop?.Dispose();
+            throw;
+        }
+        _lifetime = ObserveAsync(worker);
     }
 
     // The last submitted offer, observed after drain. Never report ownership from a faulted or still-running STA.

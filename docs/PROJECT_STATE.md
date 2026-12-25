@@ -25,6 +25,9 @@ at acquisition also retires the origin, even for the same exporter.
 Neither check authorizes persistence. Repeated close requests now share the same release
 even during a synchronous paste callback. Paste retains the observed advisory
 when refresh fails and reports independent retirement defects together.
+Each operation state now declares whether Escape requests cancellation.
+Synchronous STA startup failure releases the allocated signals before
+returning the original fault. Successful startup retains them through drain.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 
