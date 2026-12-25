@@ -74,14 +74,14 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
         _reported.SetCanceled();
     }
 
-    internal void FaultNotification()
+    internal void FaultNotification(Exception? fault = null)
     {
-        _reported.SetException(new System.InvalidOperationException("Advisory transport fault."));
+        _reported.SetException(fault ?? new InvalidOperationException("Advisory transport fault."));
     }
 
-    internal void FaultRelease()
+    internal void FaultRelease(Exception? fault = null)
     {
-        _released.SetException(new InvalidOperationException("Release failed."));
+        _released.SetException(fault ?? new InvalidOperationException("Release failed."));
     }
 
     internal void Release()

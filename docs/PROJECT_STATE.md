@@ -23,8 +23,10 @@ reject unstable or unavailable sequence samples around a positive ownership
 answer. An uncertain submission retains no Cut origin. A changed sequence
 at acquisition also retires the origin, even for the same exporter.
 Neither check authorizes persistence. Repeated close requests now share the same release
-even during a synchronous paste callback. File-list shortcuts and native integration
-remain inactive pending isolated Explorer, replacement, shutdown and input proof.
+even during a synchronous paste callback. Paste retains the observed advisory
+when refresh fails and reports independent retirement defects together.
+File-list shortcuts and native integration remain inactive pending isolated
+Explorer, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

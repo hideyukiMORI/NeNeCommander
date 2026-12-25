@@ -2574,3 +2574,102 @@ git commit -m "fix(clipboard): 再公開された同じオブジェクトに切�
 
 Keep the private COM and owned race fixtures distinct from Explorer
 acceptance. No shared clipboard, persistence experiment or activation.
+
+## December 25 — preserve advisory facts and independent faults during paste retirement
+
+The ca3a865 commit passed the normal checks in 24.55 s (112 conformance
+rules, 24 registered adversarial cases, message convention). The guarded
+branch fetch, fast-forward push, remote head comparison and draft body
+readback matched. Inspect CaptureCutAsync cancellation before publication
+and WindowsFileDropMedium allocation and four-byte preference bounds.
+Leave those contracts unchanged.
+
+The existing PasteAttempt owns transfer, advisory, refresh and release.
+Nested finally blocks allowed a later failure to replace an earlier
+one. Keep the same order, pane context, lease and conflict continuation.
+Wait for both tasks before inspecting individual defects. Use async
+callbacks to include synchronous startup failures. Propagate the ordinary
+single exception or cancellation through WhenAll. When both phases fault,
+combine distinct causes by reference, including a shared STA defect only
+once. Keep a completed advisory alongside its transfer before attempting
+refresh. Do not retry a call or compensate by deleting a file.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenRetirementAlsoFailsPreservesEachDefectAsync'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/retire.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenRetirementAlsoFailsPreservesEachDefectAsync|FullyQualifiedName~HandleAsyncWhenReadFaultedEscapeAbandonsWithoutTouchingTheDisposedToken'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{14765..19037}' --test-case-filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --break-at 95 --output "$d/retire-mutation" --skip-version-check
+Pop-Location
+~~~
+
+- retire-red failed three of four new rows. Refresh, release or both
+  overwrote an earlier failure. The same-reference row already passed.
+- retire-green stopped at IDE0305. Replace ToArray with a collection
+  expression and repeat as retire-green02. 53/55 passed. Two assertions
+  incorrectly assumed immediate pane interaction after refresh failed.
+  Check ADR-0058 and the existing abandonment test. Assert PaneLoading
+  until Escape and PaneReadAbandoned after it. retire-recover passed
+  5/5. The first collection has 45 covered line records and all reported
+  branches in the target, but accompanies the two assertion failures.
+- retire-format passed. retire-inspect found zero issues with 16,174
+  unresolved invocations. retire-mutation scored 91.67%, below the
+  Application 95% bar (exit 2). Fourteen killed, eight timeouts, two
+  survivors (3559 omitted waiting before inspecting cleanup, 3579 let
+  a present offer bypass cancellation). In this file 68 compile errors
+  and 104 ignored were unscored. Keep the failed run.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRetirementTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~FilePasteRetirementTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/retire2.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{14765..18951}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --break-at 95 --output "$d/retire-mutation02" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenSkipConflictsAgainRetainsExactOfferUntilFinalDecisionAsync|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgressSkipsNotificationAsync|FullyQualifiedName~PasteAsyncWhenRefreshFailsKeepsNotificationAsync'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{15545..15582}' --mutate '**/Panes/PaneOperationSession.cs{18352..18499}' --test-case-filter 'FullyQualifiedName~PasteAsyncWhenSkipConflictsAgainRetainsExactOfferUntilFinalDecisionAsync|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgressSkipsNotificationAsync|FullyQualifiedName~PasteAsyncWhenRefreshFailsKeepsNotificationAsync' --break-at 95 --output "$d/retire-mutation03" --skip-version-check
+Pop-Location
+~~~
+
+Move the new cases to FilePasteRetirementTests. Delay a failing release
+until its start is observed. Cancel from the last progress callback,
+after successful verification. A cancellation inside verification itself
+would change the gateway result. Test a refresh defect following each
+possible advisory result. retire-notice-red failed exactly these three of
+nine cases. Each result was null. Move the terminal assignment ahead of
+refresh. retire-notice-green passed 60/60 in 13.500 s including build
+and collection. The 44 reported line records and branches within
+PasteAttempt lines 349–435 in retire2.cobertura.xml are covered.
+
+retire-format02 passed. retire-inspect02 passed with zero findings and
+16,200 unresolved invocations. retire-mutation02 scored 100% with
+20 killed and three timeouts. Both earlier survivors now die directly.
+In this file 69 compile errors and 104 ignored remain outside scoring.
+The remaining timeouts inverted retention of a conflict (3542) or
+changed advisory eligibility (3577, 3578). Pre-answer release, refresh
+and notification in the repeated-skip case. Check zero release after
+each pending conflict, one release at completion and zero notifications.
+retire-direct passed 5/5. retire-mutation03 killed all six variants on
+the two affected conditions, including 3542, 3577 and 3578, without
+timeouts (69 compile errors, 121 ignored in this file). The two passes
+overlap. No new whole-class score, change to mutation policy or broader
+lifetime claim. The additional test change only pre-completes three
+responses and checks the first pause. Reuse the unaffected results.
+Log probes during setup preceded creation of the second inspect and
+mutation logs. Read the completed files once available.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 貼り付け後の通知結果と複数の終了エラーを保持する (#561)"
+~~~
+
+These tests use owned scripted ports and no shared clipboard. Public
+activation, external interoperability and isolated input proof remain open.

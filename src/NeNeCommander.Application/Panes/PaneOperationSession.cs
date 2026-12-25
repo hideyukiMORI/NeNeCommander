@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.FileOperations;
@@ -351,7 +353,10 @@ internal sealed class PaneOperationSession
             using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(_original, cancellationToken);
             _owner._cancelRunningOperation = owned.Cancel;
             OperationActivity terminal = OperationActivity.Idle;
-            try
+            await CompletePhaseAsync(DispatchAsync(), RetireAsync);
+            return _owner.Current;
+
+            async Task DispatchAsync()
             {
                 DualPaneSnapshot result = await action(owned.Token);
                 if (result.Operation is OperationAwaitingConflict pending)
@@ -359,19 +364,27 @@ internal sealed class PaneOperationSession
                     if (TryKeepConflict(pending, owned.Token))
                     {
                         terminal = pending;
-                        return result;
+                        return;
                     }
                     result = await _owner.ResumeConflictAsync(pending, CancelConflict(), _observer, owned.Token);
                 }
                 terminal = result.Operation;
                 _owner._publish(OperationActivity.ClipboardPending);
                 _owner._cancelRunningOperation = owned.Cancel;
-                if (!_retiring && terminal is OperationCompleted completed && _request is not null)
+                if (!_retiring && terminal is OperationCompleted completed && _request is FileOperationRequest request)
                 {
-                    terminal = await FinishAsync(completed, _request, owned.Token);
+                    await CompletePhaseAsync(RecordAsync(completed, request),
+                        async () => await _owner._refresh(request, completed.Outcome, owned.Token));
                 }
             }
-            finally
+
+            async Task RecordAsync(OperationCompleted completed, FileOperationRequest request)
+            {
+                PasteNotification? notification = await NotifyAsync(completed, request, owned.Token);
+                terminal = new OperationCompleted(completed.Kind, completed.Outcome, notification);
+            }
+
+            async Task RetireAsync()
             {
                 _owner._cancelRunningOperation = CancelNothingAction;
                 if (terminal is not OperationAwaitingConflict)
@@ -379,31 +392,45 @@ internal sealed class PaneOperationSession
                     await ReleaseAsync(terminal);
                 }
             }
-            return _owner.Current;
         }
 
-        private async Task<OperationCompleted> FinishAsync(
+        // Wait for each task in order on the pane owner, even after a defect. Only then propagate
+        // the result. A single apartment failure can reach both notification and release.
+        private static async Task CompletePhaseAsync(Task phase, Func<Task> retire)
+        {
+            const ConfigureAwaitOptions observe = ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing;
+            await phase.ConfigureAwait(observe);
+            Task cleanup = retire();
+            await cleanup.ConfigureAwait(observe);
+            if (phase.Exception is AggregateException first && cleanup.Exception is AggregateException last)
+            {
+                Exception[] faults = [.. first.Flatten().InnerExceptions.Concat(last.Flatten().InnerExceptions)
+                    .Distinct<Exception>(ReferenceEqualityComparer.Instance)];
+                if (faults.Length > 1)
+                {
+                    throw new AggregateException(faults);
+                }
+            }
+            await Task.WhenAll(phase, cleanup);
+        }
+
+        private async Task<PasteNotification?> NotifyAsync(
             OperationCompleted completed, FileOperationRequest request, CancellationToken cancellationToken)
         {
-            PasteNotification? notification = null;
             try
             {
                 if (_offer is not null && !cancellationToken.IsCancellationRequested &&
                     FilePasteCompletion.IsComplete(request, completed.Outcome))
                 {
-                    notification = await _offer.NotifyAsync(cancellationToken);
+                    return await _offer.NotifyAsync(cancellationToken);
                 }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 // The recipient may already have acted. Cancellation cannot undo a verified transfer.
-                notification = PasteNotification.Uncertain;
+                return PasteNotification.Uncertain;
             }
-            finally
-            {
-                await _owner._refresh(request, completed.Outcome, cancellationToken);
-            }
-            return new OperationCompleted(completed.Kind, completed.Outcome, notification);
+            return null;
         }
 
         private async Task ReleaseAsync(OperationActivity terminal)

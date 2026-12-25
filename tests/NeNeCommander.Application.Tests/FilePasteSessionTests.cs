@@ -115,7 +115,12 @@ public sealed class FilePasteSessionTests
         FileOperationRequestAccepted request = Request(target, OperationKind.Move);
         offer.Supply(request);
         TransferConflict conflict = EnqueueConflict(fixture, request, target);
+        // A premature release or notification must fail an assertion even if the port answers immediately.
+        offer.Report(PasteNotification.Delivered);
+        offer.Release();
+        fixture.Left.Enqueue(DirectoryReadOutcome.Succeeded(target, null));
         DualPaneSnapshot paused = await PasteAsync(fixture, offer);
+        Assert.AreEqual(0, offer.Disposals);
         OperationAwaitingConflict first = Assert.IsInstanceOfType<OperationAwaitingConflict>(paused.Operation);
         TransferConflict next = TransferConflict.Create(
             TransferConflictTestContext.ResolvedSource(conflict, TransferConflictDecision.Skip),
@@ -130,8 +135,6 @@ public sealed class FilePasteSessionTests
         Assert.AreEqual(0, offer.Disposals);
         fixture.Port.EnqueuePreflight(TransferPreflightOutcome.Succeeded([TransferPlanEntry.Skip(
             TransferConflictTestContext.ResolvedSource(next, TransferConflictDecision.Skip), next.ExistingTarget)]));
-        fixture.Left.Enqueue(DirectoryReadOutcome.Succeeded(target, null));
-        offer.Release();
         DualPaneSnapshot result = await HandleAsync(fixture,
             UserIntent.ResolveConflict(pending, TransferConflictDecision.Skip, TransferConflictScope.Current));
 
