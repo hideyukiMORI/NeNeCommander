@@ -3898,3 +3898,75 @@ git commit -m "fix(search): 照合待ちとEscによる取消中の状態を正�
 Keep this candidate in draft. Run16 predates both instruction and
 cancellation changes. No native input, design acceptance, merge, release
 or completed-work cleanup.
+
+## December 25 — search text and cancellation candidate analysis
+
+The ea69009 commit passed the normal checks (112 conformance rules,
+28 registered adversarial cases, message check, 28.238 s). Fast-forward
+push, remote ref comparison and Draft #613 body readback succeeded.
+A separate attempt to check browser availability for design review at
+10:15 JST failed at both browser selection and inventory with “The browser
+access host is unavailable”. No browser tab, shared desktop input or
+Canvas change. The design limitation above remains.
+
+~~~powershell
+git fetch origin docs/536-search-design
+git push -u origin HEAD:refs/heads/docs/536-search-design
+git ls-remote origin refs/heads/docs/536-search-design
+gh pr view 613 --repo $repo --json isDraft,state,headRefOid,body
+$body | gh pr edit 613 --repo $repo --body-file -
+$rev='ea69009ee82ebc2742cdb52f42afd88e06e7ad19'
+& $tool database create "$d/codeql-database-17" --language=csharp --build-mode=none "--source-root=D:/NeNeCommander/worktrees/issue-536-search-design" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$d/codeql-database-17" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$d/codeql-results-17.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+dotnet restore NeNeCommander.slnx -p:Configuration=Release --locked-mode -nr:false
+git ls-files -- '*.cs'
+git diff --name-only 253bcf1 HEAD -- '*.cs'
+git diff --name-only 253bcf1 HEAD -- .github/codeql
+Get-FileHash "$d/codeql-results-17.sarif"
+~~~
+
+Reuse the tool and evidence directory defined for run14. Run17 took
+351.198 s for creation, 297.794 s for analysis and 3.948 s for locked
+restore. All exited 0. All ten assets files returned to the regular package
+folder. Six internal no-dependencies restore errors remain. The buildless
+diagnostics match run16 by kind, location and message (121 compilation,
+20 affected-file summaries, 317 extraction messages). None names one of
+the eight changed C# files. All 1,906 tracked paths match the SARIF
+artifacts, with no inline source. This remains limited buildless proof.
+
+Use the run14 upload and paginated analyses/alerts readback commands for
+run17 on this revision with SHA-256
+245E0EC8563B555D855960F46FBFF5234B56380EDCF80974646BD067F7C23482.
+Check the clean branch, origin, exact draft head and digest before upload.
+Receipt 35c09984-0002-11f2-9093-b8d188e815e0 complete. Analysis
+2483833881, /language:csharp, 164 rules, no service warning or error.
+All seven open instances point at ea69009 on the expected branch. Alert
+numbers, rule IDs, paths, lines and messages match run16.
+
+Recheck the run10 locations and dispositions under ADR-0102. No source
+change in the six finding files or query configuration.
+
+- #162 and #163. Escape can now publish a render callback while validation
+  drains. Ordinary or interrupt retirement can still synchronously stop
+  admission during CompleteRun. The second checks remain necessary.
+- #170. The new render callback can fault. The held-callback test above
+  exercises the fault path. Reference comparisons still need the list as
+  it grows to preserve independent defects in order.
+- #166. Query text, automation help and status changes transfer no pixel
+  ownership. The success lease still belongs to the constructed image.
+- #169. Changing picker instructions leaves the five typed menu entries
+  and the single capture of each accepted tag intact.
+- #168 and #171. Neither bounded compression nor fixed-length path test
+  data or construction changed.
+
+Raw open 7, reviewed nondefect 7, fixed awaiting reanalysis 0, unresolved
+0. No dismissal or suppression. No release, full gate, native acceptance
+or integration claim. Select only text and diff review for this record.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 取消表示までの解析結果と残る検証範囲を記録する (#536)"
+~~~
