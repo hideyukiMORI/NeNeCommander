@@ -17,6 +17,8 @@ internal sealed class WindowsDescendantWalk
     private readonly HiddenItemVisibility _visibility;
     private readonly CancellationToken _token;
     private readonly Func<SafeFileHandle, byte[], CancellationToken, bool> _readPage;
+    // A suspended ancestor still owns its page. Only siblings at the same depth can reuse it.
+    private readonly byte[]?[] _pages = new byte[DescendantListing.MaximumDepth + 1][];
     private readonly List<DescendantEntry> _entries = [];
     private readonly HashSet<FileObjectIdentity> _directories = [];
     private int _remaining = DescendantListing.MaximumUnits;
@@ -60,7 +62,7 @@ internal sealed class WindowsDescendantWalk
         {
             return SelectionResultStatus.TraversalFailed;
         }
-        byte[] buffer = new byte[WindowsDirectoryPage.Capacity];
+        byte[] buffer = _pages[depth] ??= new byte[WindowsDirectoryPage.Capacity];
         while (_readPage(held.Handle, buffer, _token))
         {
             SelectionResultStatus status = ReadPage(held, buffer, depth);

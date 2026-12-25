@@ -17,6 +17,45 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class WindowsDescendantWalkTests
 {
+    /// <summary>Only finished siblings may share a page. Every live ancestor retains its unread rows.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public void CaptureWhenSwitchingBranchesReusesOnlyRetiredPages()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        foreach (string name in new[] { "alpha", "beta" })
+        {
+            _ = root.CreateDirectory(name + @"\nested");
+            _ = root.CreateFile(name + @"\nested\item");
+            _ = root.CreateFile(name + @"\sibling");
+        }
+        using WindowsTransferPathLease lease = WindowsTransferPathLease.Open(root.Path, WindowsTransferLeaseAccess.Directory, new WindowsDriveBoundary());
+        List<SafeFileHandle> handles = [];
+        List<byte[]> pages = [];
+        WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (handle, page, token) =>
+        {
+            if (!handles.Contains(handle))
+            {
+                handles.Add(handle);
+                pages.Add(page);
+            }
+            return WindowsFileIdentifier.ReadDirectoryPage(handle, page, token);
+        }, CancellationToken.None);
+
+        DescendantListing result = walk.Capture();
+
+        Assert.AreEqual(SelectionResultStatus.Complete, result.Status);
+        Assert.HasCount(8, result.Candidates);
+        Assert.HasCount(5, pages);
+        Assert.AreNotSame(pages[0], pages[1]);
+        Assert.AreNotSame(pages[1], pages[2]);
+        Assert.AreNotSame(pages[0], pages[2]);
+        Assert.AreSame(pages[1], pages[3]);
+        Assert.AreSame(pages[2], pages[4]);
+        Assert.IsTrue(handles.TrueForAll(handle => handle.IsClosed));
+    }
+
     /// <summary>Every excluded child consumes the observation budget before filtering.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

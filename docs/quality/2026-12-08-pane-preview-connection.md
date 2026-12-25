@@ -4596,3 +4596,132 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "refactor(search): 検索の完了待ちと型付き結果の取得を区別する (#536)"
 ~~~
+
+## December 25 — local completion analysis, run21
+
+7a57c331a5752949abccbe6c1bb1ed083392bcd0 passed 112 rules, 28 registered
+adversarial cases and message validation in 40.256 s. Guarded fast-forward
+push and Draft #613 ref/body readback matched. Read Issues #536 and #561
+directly after the heading-only query returned no criteria. The two open
+items in #564 are unchanged.
+
+Repeat run17's database, local analysis, locked restore and comparison
+commands with run21 output names. Compare to run19 as the last service
+result and check the single C# change since run20 separately.
+
+~~~powershell
+git diff --name-only 6bad3aa HEAD -- '*.cs'
+Get-FileHash "$d/codeql-results-21.sarif"
+Test-Path "$d/codeql-upload-21.json"
+~~~
+
+Database 230.342 s, analysis 209.043 s, restore 3.237 s. The first
+comparison substituted the run number in the date portion of the
+directory name. Discard that missing-file output. The corrected read
+used the original $d and stopped on errors. SHA-256
+4399D215675139580A4A12C02D6024FAE337EF01DCE7859330F3EF10D9E4B445.
+All 1,908 C# source paths match case-sensitively without extra or
+inline artifacts. The additional cast suggestion from run20 is gone.
+121 compilation diagnostics, 20 extraction summaries and 317 messages,
+including the same line shifts in the window as run20. Zero difference
+by rule, path and message with multiplicity. No diagnostic in the
+completion helper. Six internal restore errors. All ten normal package
+roots restored.
+
+The seven local results match run19 exactly. Retain its seven individual
+ADR-0102 assessments. The revised result wait can still surface two
+independent failures. QueryWhenCaptureHasIndependentFaultsReportsEachOnceAsync
+exercises distinct instances and a repeated reference, supporting the
+ordered reference checks in #170. The control split moves no menu
+callbacks (#169) or disposal boundaries (#162/163 and #166), and the
+two bounded fixture cases (#168 and #171) remain unchanged.
+
+Automatic approval review rejected the attempt to submit the run21
+SARIF to the same repository's code-scanning endpoint because accepted
+authorization for external review-service submission was not established.
+There is no upload receipt. No retry or alternate transport. Retain local
+evidence only. The earlier service analysis is historical. SEC-013 and
+ADR-0102 require applicable service readback before acceptance. Keep
+the Draft open. No remote analysis claim for run20 or run21.
+
+## December 25 — bound page allocation by concurrent depth
+
+Each visit previously allocated a new 65,536-byte directory page even
+after its sibling had closed. The ancestor cursor still needs its own
+buffer across recursion. Retain one lazily allocated page per depth,
+private to this walk, with the root at zero. At most 33 buffers or
+2,162,688 bytes of page payload. WindowsFileIdentifier.ReadDirectoryPage
+clears the buffer before each native call as before. No change to the
+32-component limit, the observation budget, the order of identity checks
+or cancellation, and no pool shared between operations.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+$lab="$d/walk-cost"; $env:TEMP="$lab/temp"; $env:TMP=$env:TEMP;
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore -nr:false
+dotnet run --project "$lab/src/Walk.csproj" -c Release -- before
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CaptureWhenSwitchingBranches'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsDescendantSearchTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/walk.cobertura.xml"
+dotnet run --project "$lab/src/Walk.csproj" -c Release -- after
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/Directories/WindowsDescendantWalk.cs{808..904}' --mutate '**/Directories/WindowsDescendantWalk.cs{2797..2887}' --test-case-filter 'FullyQualifiedName~WindowsDescendantWalkTests|FullyQualifiedName~WindowsDescendantPageTests|FullyQualifiedName~WindowsDescendantSearchTests' --break-at 90 --output "$d/walk-mut" --skip-version-check
+Pop-Location
+dotnet run --project "$lab/limit/Boundary.csproj" -c Release
+~~~
+
+New D-only programs and data are under walk-cost. The first trial used
+the 7a57c33 Release infrastructure build, 6.712 s. The probe calls the
+real WindowsDescendantSearchPort and the local I/O boundary. Refuse
+linked ancestors and non-NTFS drives. Create fresh names exclusively,
+then reuse the same unchanged inputs for the candidate. Validate every
+ordinal and relative path on every successful capture. Each new process
+ran two warm-ups and nine measured captures per shape, in the same order.
+Use Stopwatch and process-wide GC.GetTotalAllocatedBytes(true) deltas
+around CaptureAsync. Compare the median of sorted elapsed times and
+separately the median of sorted allocation counts. Retain walk-before.log
+and walk-after.log, 15.325 s and 12.429 s including build and setup.
+
+| Rows and layout | Before bytes | After bytes | Before ms (range) | After ms (range) |
+| --- | ---: | ---: | --- | --- |
+| 1,024 files | 3,242,040 | 3,242,336 | 11.22 (8.90–20.51) | 10.43 (9.87–21.28) |
+| 1,024 sibling directories | 84,180,312 | 17,078,616 | 535.90 (504.12–612.53) | 552.31 (511.69–637.78) |
+| 16 parents, each with 16 children containing one file, 528 rows | 23,496,448 | 5,778,424 | 160.06 (135.58–178.19) | 147.37 (140.02–159.77) |
+
+Cumulative managed allocation falls by 79.7% and 75.4% in the directory
+cases. Flat files add 296 bytes. Timing varies, including a 16.41 ms
+increase for siblings. Other background work, including local analysis,
+was active. No throughput, peak memory or latency guarantee follows.
+
+- walk-red failed the first sibling reference check in 10.640 s. The
+  real tree has five directory handles and eight rows. Check distinct
+  live ancestor pages, both sibling reuses and closure of all handles.
+  walk-green passed 52/52 in 13.779 s, including maximum depth and
+  cancellation. All changed lines and branches ran. Existing identity
+  and invalid-parent guards at 54–56 and 61–63 are partial in this scope.
+- Formatting passed in 22.556 s with the known workspace warning.
+  Inspect passed in 33.254 s, 2,641 types, 17,277 members, no findings,
+  17,496 unresolved invocations. walk-mut killed both scored variants
+  in 61.889 s (depth minus one and unconditional page replacement),
+  22 compiler rejections and 66 ignored in the file.
+- The separate limit project uses the copied after-build assemblies.
+  walk-boundary01 passed in 11.289 s with 1,000 sibling directories
+  and nine files with the same leaf names in each. Compare all
+  10,000 paths including repeated non-ASCII leaf names. The first
+  capture and the post-cancellation capture both completed (779.97 and
+  742.23 ms including validation). Pre-cancel and scheduled cancellation
+  at 5, 35 and 75 ms each cancelled without a listing. Timers cannot
+  establish the exact native call interrupted. Adding one hidden file
+  caused TraversalLimit with zero candidates, including no partial rows.
+  Handle count stayed at 260 across the three timed cancellations,
+  repeat and over-limit captures. Earlier startup counts varied. This
+  complements the deterministic handle checks above.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/Directories/WindowsDescendantWalk.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsDescendantWalkTests.cs docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(search): 配下検索の列挙領域を同じ深さで再利用する (#536)"
+~~~

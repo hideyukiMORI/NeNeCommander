@@ -31,6 +31,9 @@ A pane also retains failures from multiple abandoned reads until the next
 entry and reports them once. The December 25 CS-013 inspection now has
 zero findings after simplifying the tests and separating menu precedence
 from control classification. The offscreen check passed 26 facts per locale.
+Descendant walks reuse directory pages by depth. The owned NTFS trial
+verified 10,000 entries, cancellation, recovery and refusal at 10,001.
+Latest CodeQL evidence is local pending authorized service readback.
 Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
