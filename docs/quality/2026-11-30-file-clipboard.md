@@ -2391,3 +2391,63 @@ last sample and independent exact post-exit reads of both payload formats.
 Check who owns the replacement, not just the API result. Preserve an
 unreadable first attempt independently. No persistence strategy or
 activation is accepted here. Retain the worktree and outputs while open.
+
+## December 25 — confirm the submitted object before retaining a Cut
+
+The earlier close observation passed the normal commit checks and was
+published to Draft #633 as 97865e0456a2fb07377a8fc580380d15efa83029.
+Readback confirmed the draft revision and updated evidence. Keep the two
+pre-existing untracked December 12 documents untouched.
+
+The close review raised the same question at submission. A transport can
+report success for the initial owner query while the sequence changes.
+A Published result would retain a Cut origin. The new tests exercise the
+production STA with private offers only. They perform no real clipboard
+access or file transfer. Sequence equality is still only supporting evidence.
+See the Microsoft API references in the preceding section.
+
+Use ObserveStableOwner after a successful submission and at close. Only
+a stable, nonzero pair around a positive answer can retain a confirmed
+object. A failed native write needs no sample. A missing or changed sample
+or a COM failure leaves the outcome uncertain. A definite negative answer
+is still Replaced. Acquisition already has its own sequence checks around
+the entire read, including any local origin lookup. Leave those intact.
+Do not retry, clear or restore. No shortcut or production activation.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishAsyncWhenOwnerReportsSuccess|FullyQualifiedName~PublishAsyncWhenSampleFailsAfterWrite'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/submit.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishAsyncWhenOwnerChangesDuringConfirmationRetiresCut'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/submit-mutation" --skip-version-check
+Pop-Location
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git commit -m "fix(clipboard): 公開直後の所有確認が不確かな切り取りを引き継がない (#561)"
+~~~
+
+submit-red failed 6/6. Initial zero, 9 to 0, 9 to 10 and failures on
+either sample returned Published. The stable 9 to 9 case also failed
+because no sample ran on the publishing apartment. submit-green passed
+59/59. Count the initial samples separately from those at close. In
+submit.cobertura.xml all executable lines and reported branches of
+WindowsClipboardPublisher ran. submit-cut then passed the added private
+COM replay case. Reacquiring the exact same managed exporter could still
+decode the isolated test request but carried no Cut origin and triggered
+no new ownership check. Neither a genuine foreign Move nor a gateway
+dispatch is authorized by that test. submit-format passed.
+
+submit-mutation passed at 95.45% (42/44 killed, seven compile errors,
+eight ignored outside scoring). The two survivors are still 792 and
+803 as analyzed above. ObserveStableOwner contains no surviving change.
+The 90% bar was unchanged. This scope does not establish post-exit
+availability, clipboard isolation or native Explorer behavior. Retain the
+worktree and the local output directory pending isolated acceptance.
+
+submit-inspect exited 0, zero findings and 16,153 unresolved invocations.
+git diff --check passed with a working-copy line ending notice for this
+Markdown file. The private tests add no executable entry point or packaging.

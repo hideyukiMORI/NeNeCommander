@@ -128,6 +128,33 @@ public sealed class WindowsCutOriginTests
         Assert.AreEqual(0, source.Publications);
     }
 
+    /// <summary>The same exporter cannot revive a Cut whose initial ownership observation was unstable.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task PublishAsyncWhenOwnerChangesDuringConfirmationRetiresCutAsync()
+    {
+        LocalSource source = new();
+        source.DuringCheck = () => source.Sequence++;
+        await using WindowsFileClipboardPort port = new(source);
+        FileSystemPath[] items = [WindowsLocalOperationTestContext.ParsePath(@"C:\item.txt")];
+        FileSystemPath target = WindowsLocalOperationTestContext.ParsePath(@"D:\target");
+
+        Assert.AreSame(FileClipboardPublication.Uncertain,
+            await port.PublishAsync(items, OperationKind.Move, CancellationToken.None, FileCutOrigin.Create()));
+        source.DuringCheck = null;
+        source.Supplied = source.Current;
+        await using (IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None))
+        {
+            _ = Assert.IsInstanceOfType<FileOperationRequestAccepted>(replay.Creation);
+            Assert.IsNull(replay.CutOrigin);
+        }
+        await port.DisposeAsync();
+
+        Assert.AreSame(FileClipboardPublication.Uncertain, port.ExitPublication);
+        Assert.AreEqual(1, source.Checks);
+    }
+
     private sealed class LocalSource : IWindowsClipboardSource
     {
         public bool IsIsolatedMoveTrial => true;

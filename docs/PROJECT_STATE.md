@@ -18,9 +18,10 @@ Do not append an entire session log here or treat an old pending entry as curren
 hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
 December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
 owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md).
-On December 25 the private close observation was tightened to reject
-unstable or unavailable sequence samples around a positive ownership check.
-It cannot authorize persistence. File-list shortcuts and native integration
+On December 25 the private submission and close checks were tightened to
+reject unstable or unavailable sequence samples around a positive ownership
+answer. An uncertain submission retains no Cut origin. Neither check
+authorizes persistence. File-list shortcuts and native integration
 remain inactive pending isolated Explorer, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.

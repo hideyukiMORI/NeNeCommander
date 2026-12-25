@@ -51,6 +51,73 @@ public sealed class WindowsClipboardPublicationTests
         Assert.AreEqual(1, source.Publications);
     }
 
+    /// <summary>A successful write followed by an unstable positive answer cannot confirm a publication.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow(0, 9)]
+    [DataRow(9, 0)]
+    [DataRow(9, 10)]
+    [DataRow(9, 9)]
+    public async Task PublishAsyncWhenOwnerReportsSuccessRequiresStableSamplesAsync(int before, int after)
+    {
+        int samples = 0;
+        uint sequence = 0;
+        Thread? apartment = null;
+        TestClipboardSource source = new()
+        {
+            DuringPublication = _ => sequence = (uint)before,
+            DuringCheck = () => sequence = (uint)after,
+            Sequence = () =>
+            {
+                samples++;
+                apartment ??= Thread.CurrentThread;
+                Assert.AreSame(apartment, Thread.CurrentThread);
+                return sequence;
+            },
+        };
+        await using WindowsFileClipboardPort port = new(source);
+
+        FileClipboardPublication result = await PublishAsync(port);
+
+        Assert.AreSame(before != 0 && before == after ? FileClipboardPublication.Published : FileClipboardPublication.Uncertain, result);
+        Assert.AreSame(source.PublicationApartment, apartment);
+        Assert.AreEqual(before == 0 ? 1 : 2, samples);
+        Assert.AreEqual(before == 0 ? 0 : 1, source.Checks);
+        Assert.AreEqual(1, source.Publications);
+    }
+
+    /// <summary>Failure at either post-write sample leaves no confirmed object to check at exit.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow(1)]
+    [DataRow(2)]
+    public async Task PublishAsyncWhenSampleFailsAfterWriteNeverRetriesAsync(int failure)
+    {
+        int samples = 0;
+        TestClipboardSource source = new()
+        {
+            Sequence = () =>
+            {
+                if (++samples == failure)
+                {
+                    FailCom();
+                }
+                return 7;
+            },
+        };
+        await using WindowsFileClipboardPort port = new(source);
+
+        Assert.AreSame(FileClipboardPublication.Uncertain, await PublishAsync(port));
+        await port.DisposeAsync();
+
+        Assert.AreSame(FileClipboardPublication.Uncertain, port.ExitPublication);
+        Assert.AreEqual(failure, samples);
+        Assert.AreEqual(failure - 1, source.Checks);
+        Assert.AreEqual(1, source.Publications);
+    }
+
     /// <summary>Neither an unsuccessful write nor an uncertain ownership check authorizes retry.</summary>
     [TestMethod]
     [DataRow(OwnedFileDropOffer.Busy, 0)]

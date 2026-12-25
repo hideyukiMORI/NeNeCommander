@@ -43,6 +43,11 @@ FileClipboardPublicationTests and WindowsClipboardPublicationTests extend
 ADV-005 and ADV-016 to the same admission slot for Copy and Cut. Freeze the
 complete list before calling OLE. After submission, cancellation, replacement
 or a failed ownership check never permits replay, clearing or restoration.
+Only after a successful write, require the same stable nonzero sequence
+around positive ownership confirmation as at close. An uncertain write or
+observation cannot retain a local Cut origin, even if a later acquisition
+returns the same exporter. WindowsClipboardPublicationTests exercises both
+samples and COM failures. WindowsCutOriginTests covers the exact exporter.
 WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
 wrapper before the final check on the publishing STA. Retire a previous
 identity on a new submission even when the result is uncertain. Never

@@ -58,7 +58,7 @@ internal sealed class WindowsClipboardPublisher
         {
             if (_source.Publish(data) == 0)
             {
-                _last = Observe(data);
+                _last = ObserveStableOwner(data);
                 if (_last == FileClipboardPublication.Published)
                 {
                     _confirmed = data;
@@ -97,11 +97,11 @@ internal sealed class WindowsClipboardPublisher
     // This observation cannot authorize a later flush. Another writer can win even before IsCurrent returns.
     internal FileClipboardPublication ObserveAtClose()
     {
-        if (_confirmed is null)
-        {
-            return _last;
-        }
+        return _confirmed is null ? _last : ObserveStableOwner(_confirmed);
+    }
 
+    private FileClipboardPublication ObserveStableOwner(WindowsClipboardData data)
+    {
         try
         {
             uint before = _source.ReadSequence();
@@ -109,7 +109,7 @@ internal sealed class WindowsClipboardPublisher
             {
                 return FileClipboardPublication.Uncertain;
             }
-            FileClipboardPublication observed = Observe(_confirmed);
+            FileClipboardPublication observed = Observe(data);
             // A change vetoes a positive observation. Equality cannot guarantee persistence or authorize a flush.
             return observed == FileClipboardPublication.Published && _source.ReadSequence() != before
                 ? FileClipboardPublication.Uncertain : observed;

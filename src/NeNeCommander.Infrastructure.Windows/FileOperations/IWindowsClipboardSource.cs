@@ -6,7 +6,7 @@ internal interface IWindowsClipboardSource
     // A path list cannot bind a later consumer to the original file. Only isolated transports may exercise Move.
     public bool IsIsolatedMoveTrial => false;
 
-    // Sample on the owning STA. Zero or a change can veto acquisition or a positive close observation, never authorize an operation.
+    // Sample on the owning STA. Zero or a change can veto acquisition or a positive publication or close observation, never authorize an operation.
     public uint ReadSequence();
     public uint RegisterPreference();
     public int Publish(INativeWindowsFileOffer data);

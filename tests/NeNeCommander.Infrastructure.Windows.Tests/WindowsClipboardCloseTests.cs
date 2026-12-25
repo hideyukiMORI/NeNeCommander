@@ -55,6 +55,8 @@ public sealed class WindowsClipboardCloseTests
         INativeWindowsFileOffer? last = source.Published;
         Assert.AreNotSame(original, last);
         Assert.AreSame(FileClipboardPublication.Refused, await PublishAsync(port, OperationKind.Delete));
+        Assert.AreEqual(4, samples);
+        samples = 0;
         source.OwnerStatus = status;
         await port.DisposeAsync();
         FileClipboardPublication expected = status switch
@@ -105,7 +107,7 @@ public sealed class WindowsClipboardCloseTests
     [DataRow(19, 19)]
     public async Task DisposeAsyncWhenOwnerReturnsSuccessRequiresStableNonzeroSamplesAsync(int before, int after)
     {
-        uint sequence = (uint)before;
+        uint sequence = 19;
         int samples = 0;
         Thread? apartment = null;
         TestClipboardSource source = new()
@@ -120,7 +122,9 @@ public sealed class WindowsClipboardCloseTests
         };
         await using WindowsFileClipboardPort port = new(source);
         Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
-        Assert.AreEqual(0, samples);
+        Assert.AreEqual(2, samples);
+        samples = 0;
+        sequence = (uint)before;
         source.DuringCheck = () => sequence = (uint)after;
 
         await port.DisposeAsync();
@@ -143,11 +147,12 @@ public sealed class WindowsClipboardCloseTests
     public async Task DisposeAsyncWhenSequenceFailsKeepsUncertainObservationAsync(int failingSample)
     {
         int samples = 0;
+        bool closing = false;
         TestClipboardSource source = new()
         {
             Sequence = () =>
             {
-                if (++samples == failingSample)
+                if (closing && ++samples == failingSample)
                 {
                     Marshal.ThrowExceptionForHR(OwnedFileDropOffer.Busy);
                 }
@@ -157,6 +162,7 @@ public sealed class WindowsClipboardCloseTests
         await using WindowsFileClipboardPort port = new(source);
         Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
 
+        closing = true;
         await port.DisposeAsync();
         await port.DisposeAsync();
 
