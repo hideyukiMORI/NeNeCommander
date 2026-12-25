@@ -1087,6 +1087,7 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionPickerResults" xml:space="preserve"><value>Search results</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>Read-only file preview</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SelectionActionPreparingReveal" xml:space="preserve"><value>Preparing to show the item in its parent folder…</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>Waiting for preview to close…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>Cancelling…</value></data>
   <data name="SelectionPickerScope" xml:space="preserve"><value>Choose a result to open it. Names only; no recursive or file-content search.</value></data>

@@ -3800,3 +3800,101 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(search): 配下検索の操作説明を検索元に合わせて表示と読み上げに使う (#536)"
 ~~~
+
+## December 25 — pending reveal and Escape feedback
+
+c3e31d7 passed the 112-rule, 28-registration and message checks. Fetch and
+compare before pushing, then verify the remote ref, draft head and body as
+above. Keep #613 blocked. The offscreen test for the previous unit cancelled
+an open picker. It did not cover the later pending phase after Enter.
+
+Reuse the offscreen source under a separate pending-source directory.
+Keep the real descendant capture of the two alpha.txt paths. Hold only
+IsCurrentAsync with a test completion source. Select the nested row and
+use the existing Enter and Escape mapper directly. Do not force rendering
+from the probe. Inspect text in the native status control while validation
+is still held, then release it. See pending-preparation.txt for the
+complete setup, timings wrapper, changes, builds and run commands.
+
+- pending-restore and pending-build passed. pending-ja-JP-red failed
+  exactly the not-preview check. SelectionPreviewAbsent, no preview read
+  and a visible message claiming to wait for a preview to close.
+- SelectionQueryPresenter.Status now presents the exact observation and
+  uses a localized preparation message for PendingSelectionAction from
+  Descendants. Retain preview drain text for other sources, the existing
+  cancellation resource and the canonical ordinary query presenter.
+  pending-tests passed 25/25. The first status measurement missed the
+  ordinary query fallback. Exercise the unavailable-provider case through
+  Status in the next selection.
+- pending-app and pending-build02 passed. pending-ja-JP-02 then confirmed
+  the new message but failed cancel-visible. A dispatcher yield after
+  Escape still showed preparation despite SelectionCancelling. The late
+  true answer caused no read or launch. The session transition was correct.
+  pending-render-red failed the callback assertion before releasing that
+  answer. No cancelling snapshot had reached the view.
+- Return the existing render task from CancelPendingAsync after cancellation
+  instead of immediately completing the interrupt. The same AsyncWorkOwner
+  retains any pending paint. No extra input route, refresh loop, wait for
+  the provider or change to file admission. Confirm that a second Escape
+  cannot displace a held interrupt. Check a late paint failure after the
+  main submission closes, including exactly one observation retaining the
+  original exception and no launch.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionPickerViewStateTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionDrainStateTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pending.cobertura.xml"
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SubmitWhenValidationIsHeldShowsRevealUntilCancelledAsync'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionPickerViewStateTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionOrdinaryDispatchTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPublicationBoundaryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pending-render.cobertura.xml"
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~EscapeWhenPendingPaintOutlivesSubmissionRetainsItsDefectAsync'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.App/Views/SelectionPickerView.cs src/NeNeCommander.Presentation.WinUI/Selection/SelectionQueryPresenter.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPickerViewStateTests.cs src/NeNeCommander.Presentation.WinUI/Selection/SelectionActionCoordinator.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionCancellationPublicationTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Presentation.WinUI.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Presentation.WinUI.csproj --mutate '**/Selection/SelectionQueryPresenter.cs{287..951}' --mutate '**/Selection/SelectionActionCoordinator.cs{3804..4092}' --test-case-filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPickerViewStateTests' --break-at 90 --output "$d/pending-mutation" --skip-version-check
+Pop-Location
+~~~
+
+pending-render-green passed 58/58. The changed Status and
+CancelPendingAsync methods reached all reported lines and branches in
+pending-render.cobertura.xml. pending-held passed 1/1. Both final Release
+builds passed (pending-app02, pending-build03). Compare the same 202 App
+inputs and four inward DLLs as the earlier scope test. All match.
+The three pending-*-03.json receipts pass 13/13 each (ja-JP, en-US,
+zh-Hans). Each shows preparation first and cancellation before the held
+positive result. No launcher call, preview, new pane read or defect.
+The direct mapper and trial window are not physical keyboard or IME proof.
+
+pending-format returned 0 with the existing workspace-load warning.
+pending-inspect returned 1 with 17,382 unresolved invocations. Compare the
+serialized findings in pending-inspect-result.json with inspect-result03.json.
+All 13 match. The later test-only guard additions add two statements to a
+short helper. No complexity exemption. pending-mutation scored 71.43%
+against 90% (five killed, two survived). In the two files, 14 compile
+errors and 139 ignored outside scoring. The surviving edits removed
+Status's argument guards at lines 12 and 13. Test the actual pending
+observation and the null observation separately for ArgumentNullException.
+pending-guards initially failed CS0246 for a missing System import, before
+Stryker could start. Correct the import. pending-guards02 passed 1/1.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SubmitWhenValidationIsHeldShowsRevealUntilCancelledAsync'
+Push-Location tests/NeNeCommander.Presentation.WinUI.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Presentation.WinUI.csproj --mutate '**/Selection/SelectionQueryPresenter.cs{287..951}' --mutate '**/Selection/SelectionActionCoordinator.cs{3804..4092}' --test-case-filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~SelectionPickerViewStateTests' --break-at 90 --output "$d/pending-mutation02" --skip-version-check
+Pop-Location
+~~~
+
+pending-mutation02 scored 100% (7/7 killed) on those same spans with
+the same tests selected, 90% bar and compile/ignore counts. No timeout
+or uncovered mutation in that selection. No class-wide claim.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.App/Views/SelectionPickerView.cs src/NeNeCommander.Presentation.WinUI/Selection/SelectionQueryPresenter.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionPickerViewStateTests.cs src/NeNeCommander.App/Resources/en-US/Resources.resw src/NeNeCommander.App/Resources/ja-JP/Resources.resw src/NeNeCommander.App/Resources/zh-Hans/Resources.resw src/NeNeCommander.Presentation.WinUI/Selection/SelectionActionCoordinator.cs tests/NeNeCommander.Presentation.WinUI.Tests/SelectionCancellationPublicationTests.cs docs/PROJECT_STATE.md docs/KEYBOARD_MODEL.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 照合待ちとEscによる取消中の状態を正しく表示する (#536)"
+~~~
+
+Keep this candidate in draft. Run16 predates both instruction and
+cancellation changes. No native input, design acceptance, merge, release
+or completed-work cleanup.

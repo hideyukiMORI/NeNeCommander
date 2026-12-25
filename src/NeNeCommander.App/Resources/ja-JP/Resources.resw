@@ -1087,6 +1087,7 @@
   <data name="SelectionPickerResults" xml:space="preserve"><value>検索結果</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>ファイル内容の読み取り専用プレビュー</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SelectionActionPreparingReveal" xml:space="preserve"><value>親フォルダーでの表示を準備しています…</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>プレビューの終了を待っています…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>取り消しています…</value></data>
   <data name="SelectionPickerScope" xml:space="preserve"><value>候補を選んで確定します。名前が対象で、再帰検索・ファイル内容検索は行いません。</value></data>

@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -144,6 +145,59 @@ public sealed class DescendantPickerTests
         Assert.HasCount(0, context.Defects);
     }
 
+    /// <summary>The pending reveal never claims a preview. Escape still wins over a late positive check.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public async Task SubmitWhenValidationIsHeldShowsRevealUntilCancelledAsync()
+    {
+        TaskCompletionSource<bool> check = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        ControlledPort port = new() { Validation = check.Task };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        PaneContent original = context.Commander.Current.Panes.Left.Content;
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
+        await context.Dispatcher.UntilAsync(() => port.Checks == 1);
+        SelectionObservation pending = context.Dispatcher.Invoke(context.Host.Observe);
+        SelectionState? rendered = null;
+        context.Publish = () =>
+        {
+            rendered = context.Host.State;
+            return Task.CompletedTask;
+        };
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Escape));
+        SelectionObservation cancelled = context.Dispatcher.Invoke(context.Host.Observe);
+        SelectionState? beforeRelease = rendered;
+        check.SetResult(true);
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
+        Assert.AreSame(cancelled.Scope, beforeRelease);
+        AssertActionMessages(pending, cancelled);
+        Assert.AreSame(original, context.Commander.Current.Panes.Left.Content);
+        Assert.HasCount(0, context.Launcher.Requests);
+        Assert.HasCount(0, context.Port.Requests);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.HasCount(0, context.Defects);
+    }
+
+    private static void AssertActionMessages(SelectionObservation pending, SelectionObservation cancelled)
+    {
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SelectionQueryPresenter.Status(null!, PresentationResourceCatalog.English.Get));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SelectionQueryPresenter.Status(pending, null!));
+        foreach (string locale in new[] { "ja-JP", "en-US", "zh-Hans" })
+        {
+            PresentationResourceCatalog catalog = new(locale);
+            string notice = SelectionQueryPresenter.Status(pending, catalog.Get);
+            Assert.AreEqual(catalog.Get("SelectionActionPreparingReveal"), notice);
+            Assert.AreNotEqual(catalog.Get("SelectionActionWaiting"), notice);
+            Assert.AreEqual(catalog.Get("SelectionActionCancelling"), SelectionQueryPresenter.Status(cancelled, catalog.Get));
+        }
+    }
+
     /// <summary>An unavailable provider reports refusal instead of zero matches in each locale.</summary>
     [TestMethod]
     public async Task OpenWhenProviderUnavailablePublishesLocalizedRefusalAsync()
@@ -156,7 +210,7 @@ public sealed class DescendantPickerTests
         foreach (string locale in new[] { "ja-JP", "en-US", "zh-Hans" })
         {
             PresentationResourceCatalog catalog = new(locale);
-            string notice = SelectionQueryPresenter.Present(context.Dispatcher.Invoke(context.Host.Observe).Query, catalog.Get);
+            string notice = SelectionQueryPresenter.Status(context.Dispatcher.Invoke(context.Host.Observe), catalog.Get);
             Assert.AreEqual(catalog.Get("SelectionTraversalUnsupported"), notice);
             Assert.AreNotEqual(catalog.Get("SelectionQueryEmpty"), notice);
         }
@@ -176,6 +230,7 @@ public sealed class DescendantPickerTests
         internal int Count { get; private set; }
         internal CancellationToken Token { get; private set; }
         internal FileObjectIdentity? ObservedIdentity { get; set; }
+        internal Task<bool>? Validation { get; init; }
         internal int Checks { get; private set; }
         internal DescendantEntry? Checked { get; private set; }
 
@@ -200,7 +255,7 @@ public sealed class DescendantPickerTests
         {
             Checks++;
             Checked = entry;
-            return Task.FromResult(entry.Identity == ObservedIdentity);
+            return Validation ?? Task.FromResult(entry.Identity == ObservedIdentity);
         }
     }
 }

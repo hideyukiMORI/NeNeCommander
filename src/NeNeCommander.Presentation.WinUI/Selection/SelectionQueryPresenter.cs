@@ -7,6 +7,20 @@ namespace NeNeCommander.Presentation.WinUI.Selection;
 // Only a complete query can describe its candidate count; refusal is never zero matches.
 internal static class SelectionQueryPresenter
 {
+    internal static string Status(SelectionObservation observation, Func<string, string> localize)
+    {
+        ArgumentNullException.ThrowIfNull(observation);
+        ArgumentNullException.ThrowIfNull(localize);
+        return observation.Scope switch
+        {
+            PendingSelectionAction pending when pending.Source.Kind == SelectionSourceKind.Descendants =>
+                localize("SelectionActionPreparingReveal"),
+            PendingSelectionAction => localize("SelectionActionWaiting"),
+            SelectionCancelling => localize("SelectionActionCancelling"),
+            _ => Present(observation.Query, localize)
+        };
+    }
+
     internal static string Present(SelectionQueryObservation observation, Func<string, string> localize)
     {
         ArgumentNullException.ThrowIfNull(observation);

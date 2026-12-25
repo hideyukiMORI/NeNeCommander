@@ -503,7 +503,10 @@ the matching row in its containing folder through pane navigation, clearing the
 name filter on successful reveal. A second identity check after reading the folder
 prevents a detected same-name replacement from taking focus. A refusal retains
 the prior pane, filter and history. No preview or launch is requested. Escape
-retires the source. F3 continues to select the visible list.
+retires the source. While Enter is pending, the picker reports preparation
+to reveal the item. Escape publishes cancellation through the existing
+interrupt before the delayed validation returns. A late positive answer
+cannot revive the action. F3 continues to select the visible list.
 
 ## Explicit ordinary-pane preview (ADR-0097 trial)
 

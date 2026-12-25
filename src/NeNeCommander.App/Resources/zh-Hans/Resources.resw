@@ -1087,6 +1087,7 @@
   <data name="SelectionPickerResults" xml:space="preserve"><value>搜索结果</value></data>
   <data name="SelectionPickerPreview" xml:space="preserve"><value>文件内容只读预览</value></data>
   <data name="SelectionPickerCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SelectionActionPreparingReveal" xml:space="preserve"><value>正在准备在父文件夹中显示该项…</value></data>
   <data name="SelectionActionWaiting" xml:space="preserve"><value>正在等待预览关闭…</value></data>
   <data name="SelectionActionCancelling" xml:space="preserve"><value>正在取消…</value></data>
   <data name="SelectionPickerScope" xml:space="preserve"><value>选择结果并确认。仅搜索名称，不递归搜索或搜索文件内容。</value></data>

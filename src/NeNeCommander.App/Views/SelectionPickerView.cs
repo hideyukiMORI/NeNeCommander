@@ -120,9 +120,7 @@ internal sealed class SelectionPickerView
         }
         _query.IsEnabled = observation.Scope is SelectionPickerOpen;
         _rows.IsEnabled = observation.Scope is SelectionPickerOpen;
-        _status.Text = observation.Scope is PendingSelectionAction ? _resources.GetString("SelectionActionWaiting")
-            : observation.Scope is SelectionCancelling ? _resources.GetString("SelectionActionCancelling")
-            : SelectionQueryPresenter.Present(observation.Query, _resources.GetString);
+        _status.Text = SelectionQueryPresenter.Status(observation, _resources.GetString);
         RenderRows();
         _preview.Render(observation.Preview);
         if (opening && _query.IsLoaded)

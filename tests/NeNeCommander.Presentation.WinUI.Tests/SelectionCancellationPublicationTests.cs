@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.Preview;
 using NeNeCommander.Application.Sessions;
 
 namespace NeNeCommander.Presentation.WinUI.Tests;
@@ -73,6 +74,37 @@ public sealed class SelectionCancellationPublicationTests
         cancel(context, open);
         await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
         _ = Assert.IsInstanceOfType<SelectionClosed>(context.Host.State);
+        Assert.HasCount(1, context.Defects);
+        CollectionAssert.Contains(Assert.IsInstanceOfType<AggregateException>(context.Defects[0]).Flatten().InnerExceptions, original);
+        await context.Dispatcher.CompleteAsync(context.Stop());
+        Assert.HasCount(0, context.Launcher.Requests);
+    }
+
+    /// <summary>The interrupt retains an unfinished cancellation paint and reports a late failure exactly once.</summary>
+    [TestMethod]
+    public async Task EscapeWhenPendingPaintOutlivesSubmissionRetainsItsDefectAsync()
+    {
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync();
+        TaskCompletionSource<ContentPreviewReadOutcome> read = new();
+        context.Port.Read = (_, _) => read.Task;
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Host.RequestPanePreview));
+        await context.Dispatcher.UntilAsync(() => context.Port.Requests.Count == 1);
+        SelectionPickerOpen open = context.Open();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
+        TaskCompletionSource painting = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        context.Publish = () => context.Host.State is SelectionCancelling ? painting.Task : Task.CompletedTask;
+
+        Assert.IsTrue(context.Dispatcher.Invoke(context.Escape));
+        Assert.IsFalse(context.Dispatcher.Invoke(context.Escape));
+        read.SetResult(ContentPreviewReadOutcome.Cancelled());
+        await context.Dispatcher.UntilAsync(() => context.Host.State is SelectionClosed);
+        Assert.IsTrue(context.Pane.HasOwnedWork);
+        InvalidOperationException original = new("Pending cancellation paint failed.");
+        painting.SetException(original);
+        await context.Dispatcher.UntilAsync(() => !context.Pane.HasOwnedWork);
+
         Assert.HasCount(1, context.Defects);
         CollectionAssert.Contains(Assert.IsInstanceOfType<AggregateException>(context.Defects[0]).Flatten().InnerExceptions, original);
         await context.Dispatcher.CompleteAsync(context.Stop());

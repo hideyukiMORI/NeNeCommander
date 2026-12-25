@@ -78,6 +78,9 @@ public sealed class SelectionPickerViewStateTests
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(row.Open, row.Results, row.Candidate, context)));
         PendingSelectionAction pending = Assert.IsInstanceOfType<PendingSelectionAction>(context.Host.State);
         Assert.AreSame(open.Source, pending.Source);
+        PresentationResourceCatalog catalog = PresentationResourceCatalog.English;
+        Assert.AreEqual(catalog.Get("SelectionActionWaiting"),
+            SelectionQueryPresenter.Status(context.Dispatcher.Invoke(context.Host.Observe), catalog.Get));
         state.Observe(context.Dispatcher.Invoke(context.Host.Observe));
         Assert.IsTrue(state.Owns(pending));
         Assert.HasCount(0, state.Rows);

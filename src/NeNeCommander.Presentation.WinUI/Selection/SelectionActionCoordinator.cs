@@ -104,7 +104,8 @@ internal sealed class SelectionActionCoordinator
     private Task CancelPendingAsync(PendingSelectionAction pending)
     {
         _commander.Selection.CancelSelection(pending);
-        return Task.CompletedTask;
+        // The pending identity check can outlive Escape. Publish cancellation while that work still drains.
+        return _callbacks.Render();
     }
 
     private async Task CancelOpenAsync(SelectionPickerOpen open)
