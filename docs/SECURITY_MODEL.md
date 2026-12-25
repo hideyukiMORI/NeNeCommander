@@ -49,6 +49,11 @@ The bounded Draft trial treats source labels, query text and file bytes as untru
 SelectionSession owns the exact source/query/result/candidate authority; matching
 text or a row index never authorizes an action. ADV-014 now also maps the connected
 picker's A-B-A query, foreign candidate, cancellation and drain-before-dispatch cases.
+SelectionResultContractTests cover immutable ranked rows under fresh result
+authority, including duplicate, null and foreign references, invalid ordinals,
+an accepted retry after rejection and reverse ranking at the full boundary.
+Only the exact source reference can claim its ordinal in the session scratch
+space. Caller-owned lists are still captured before the fresh context check.
 ADV-013 maps the picker editor/preview/composition input guards; direct mapper tests
 are not proof of physical keyboard, focus or IME behavior.
 

@@ -13,7 +13,8 @@ public sealed class SelectionCandidates : IReadOnlyList<SelectionCandidate>
     }
     internal static SelectionCandidates Capture(IEnumerable<SelectionCandidate> candidates)
     {
-        return new(candidates);
+        // Only this sealed snapshot owns its backing array. Recapture every other enumerable.
+        return candidates as SelectionCandidates ?? new SelectionCandidates(candidates);
     }
 
     /// <summary>Gets the number of captured references.</summary>

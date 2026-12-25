@@ -4834,3 +4834,134 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(search): 長文切替と遅延画像の解放および解析結果を記録する (#536)"
 ~~~
+
+## December 25 — bound repeated ranked publication work
+
+Local record 3a92546 passed the standard commit and message checks in
+31.816 s (112 rules and 28 registered cases). Automatic approval review
+denied the combined same-ref push and PR 613 text update. Authorization
+for this specific outgoing payload and destination was not established.
+No alternate route or retry. The last confirmed remote remains 5b3e6ba.
+The later local work below is separate from the remote evidence.
+
+SelectionRankingPublication passes the sealed owned SelectionCandidates
+from SelectionRankingSession into CommanderSelectionCommands.PublishSelection.
+Measure that handoff through the real commander and listed panes. Preserve
+the exact source, query, result and reference checks under the session
+lock. Reuse only the sealed owned snapshot. Each successful publication
+must still issue a new SelectionResults. Keep the two-stage capture for
+external collections whose storage or CopyTo behavior is outside our control.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishSelectionWhenRankingIsOwned|FullyQualifiedName~PublishSelectionWhenOwnedRows|FullyQualifiedName~PublishSelectionWhenFullListing'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionResultContractTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionResultContractTests|FullyQualifiedName~SelectionAdmissionAuthorityTests|FullyQualifiedName~SelectionBoundaryContractTests|FullyQualifiedName~SelectionCancellationContractTests|FullyQualifiedName~HistorySelectionNavigationTests|FullyQualifiedName~BookmarkSelectionNavigationTests|FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~SelectionRankingSessionTests|FullyQualifiedName~SelectionRankingSchedulingTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pub-map.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests|FullyQualifiedName~SelectionWorkLaneTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/SelectionCandidates.cs src/NeNeCommander.Application/Sessions/SelectionSession.cs tests/NeNeCommander.Application.Tests/SelectionResultContractTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/SelectionSource.cs{4270..5254}' --mutate '**/Sessions/SelectionSession.cs{10225..10282}' --mutate '**/Sessions/SelectionCandidates.cs{850..940}' --test-case-filter 'FullyQualifiedName~SelectionResultContractTests' --break-at 95 --output "$d/pub-mut" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/SelectionSession.cs{10427..11243}' --mutate '**/Sessions/SelectionSession.cs{10225..10283}' --mutate '**/Sessions/SelectionCandidates.cs{850..940}' --test-case-filter 'FullyQualifiedName~SelectionResultContractTests' --break-at 95 --output "$d/pub-map-mut" --skip-version-check
+Pop-Location
+~~~
+
+- pub-red failed the shared owned snapshot assertion (1/3 failed,
+  15.292 s). Reverse ranking of all 10,000 rows, a final duplicate,
+  nulls and foreign references established the existing behavior.
+  After changing only capture, pub-reuse-test passed all 18 in 6.882 s.
+- The fixture on D uses 10,000 visible entries, the release Application
+  and Domain binaries and scripted, in-memory ports. Build the harness
+  once and compare the same probe DLL in separate directories. One
+  intermediate build (reuse) copied the old Application binary again.
+  Reject those numbers. The next check (reuse02) stopped on the Domain
+  hash before launch. For reuse03 onwards copy both DLLs explicitly and
+  compare both hashes with the release inputs before running.
+- Owned 10,000-row median allocated bytes went from 1,016,467.50 to
+  673,781.25 with reuse alone. A fresh BitArray per call dropped this to
+  1,536 but raised empty publication from 432 to 1,504. pub-bit-test
+  passed 18/18 in 9.244 s. A local bitset on the stack reduced all owned
+  sizes to 224. The first version sized from the source. After reviewing
+  inconsistent provider counts, cap stack storage at 1,256 bytes with a
+  larger heap fallback. Both versions passed 64/64 in 12.079 and 9.616 s
+  with pub-green and pub-cap coverage. The capped variant also passed
+  45/45 in 10.834 s, format in 23.058 s and Inspect in 32.091 s.
+- pub-mut scored 17/24 (70.83%, exit 2, 62.184 s). Multiplication in
+  place of division overallocated, four allocation-choice mutants changed
+  storage or its cutover, clearing the fresh storage was unobserved, and
+  XOR has the same effect on a previously clear bit. The storage choice
+  is a real resource concern. Retire that implementation. Leave the
+  failed report intact. No exclusions or threshold changes.
+- Keep a session-private BitArray, resize to the source and reset on
+  every validated publication under the same lock, including after
+  rejection. Check exact membership before indexing a bit. This stores
+  no row references and uses no manually sized stack allocation. Add
+  negative and past-end ordinals and a successful retry after rejection.
+  pub-map-green passed 64/64 in 15.840 s and pub-map-pres passed 45/45
+  in 8.830 s. Capture and OwnsDistinctRows cover every line and branch.
+  Publish exercised every line including acceptance and rejection. The
+  combined guard on line 243 has 9/14 branches in this slice, including
+  pre-existing state, context, query and traversal preconditions.
+
+- Final targeted format passed in 19.701 s with the known workspace
+  warning. Inspect passed in 32.604 s, 2,641 types, 17,280 members,
+  zero findings and 17,513 unresolved invocations.
+
+- With the session bitmap pub-map-mut killed 14/14 scored changes in
+  52.553 s, 28 compiler rejections and 168 ignored across those files.
+  This is focused evidence only. Keep the failed earlier design visible.
+  The earlier format command also included SelectionSource.cs while it
+  held the trial implementations. The final diff leaves that file unchanged.
+
+### Paired publication measurements
+
+Exact PowerShell, probe and copy checks in publication-reproduction.txt
+in the D output above. The initial attempt to write that file used a
+nested here-string and failed during parsing. Use literal escaped text.
+Recheck the same probe hash, run before/map/map/before/before/map in
+separate processes, retain pub-pair-1-before.csv through pub-pair-6-map.csv.
+For each input and count in each process, discard three warmup batches,
+time nine batches and check reference order after every batch. Use 32
+repetitions for 10,000 and 2,000 otherwise. Medians of 27 per-batch
+averages per variant, allocated bytes on the publishing thread and elapsed
+microseconds per publication. The source stays at 10,000. Descending
+ordinals include the last slot even for a single match.
+
+| Input | Rows | Bytes before | Bytes after | µs before | µs after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Owned | 0 | 432 | 224 | 0.291 | 0.376 |
+| Owned | 1 | 632 | 224 | 0.408 | 0.666 |
+| Owned | 2 | 640 | 224 | 0.474 | 1.281 |
+| Owned | 100 | 10,728 | 224 | 5.803 | 3.559 |
+| Owned | 10,000 | 1,016,362.50 | 224 | 1,364.616 | 68.022 |
+| Caller array | 0 | 432 | 280 | 0.335 | 0.438 |
+| Caller array | 1 | 608 | 344 | 0.428 | 0.520 |
+| Caller array | 2 | 624 | 360 | 0.467 | 1.339 |
+| Caller array | 100 | 9,392 | 1,928 | 2.731 | 5.621 |
+| Caller array | 10,000 | 833,787.50 | 160,328 | 799.706 | 86.616 |
+
+Tiny results were slower in this run, up to 0.807 µs extra for owned
+rows. Retain the single validation rule. No per-size dispatch. The full
+owned time ranged from 1,033–2,093 to 62–102 µs. These warm figures
+exclude first allocation of session storage, source building, ranking,
+notification and rendering. No end-to-end or cold-start claim.
+
+### Check the provider count assumption
+
+The separate publication-consistency D fixture with the capped trial
+built in 2.942 s and ran in 0.501 s (pub-bad). Its input advertises
+one entry. A second enumeration added a duplicate and two were accepted.
+An input yielding 10,049 unique entries on both reads passed the 10,000
+limit and reached a visible source of 10,049. The capped trial accepted
+all exact rows and refused a repeated last ordinal while preserving the
+prior result. This demonstrates an in-process listing defect, without
+claiming reproduction via an installed filesystem adapter. Track the
+listing correction as the next unit.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Sessions/SelectionCandidates.cs src/NeNeCommander.Application/Sessions/SelectionSession.cs tests/NeNeCommander.Application.Tests/SelectionResultContractTests.cs docs/SECURITY_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(search): 検索結果の候補を保持し重複検査の作業領域を再利用する (#536)"
+~~~

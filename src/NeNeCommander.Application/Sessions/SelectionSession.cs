@@ -244,8 +244,7 @@ public sealed class SelectionSession
                 (expected.Source.Kind == SelectionSourceKind.Descendants &&
                     expected.Source.TraversalStatus != SelectionResultStatus.Complete && expected.Source.TraversalStatus != captured.Status) ||
                 !expected.Source.Retains(context.Panes, context.Settings, context.Ownership) ||
-                captured.Candidates.Any(row => row is null || !expected.Source.Contains(row)) ||
-                captured.Candidates.Distinct(System.Collections.Generic.ReferenceEqualityComparer.Instance).Count() != captured.Candidates.Count)
+                !OwnsDistinctRows(expected.Source, captured.Candidates))
             {
                 return null;
             }
@@ -254,6 +253,26 @@ public sealed class SelectionSession
             return captured;
         }
     }
+    // Scratch bits belong to the session lock. They retain no rows and carry no authority between calls.
+    private readonly System.Collections.BitArray _seenOrdinals = new(0);
+
+    private bool OwnsDistinctRows(SelectionSource source, SelectionCandidates rows)
+    {
+        _seenOrdinals.Length = source.Candidates.Count;
+        _seenOrdinals.SetAll(false);
+        for (int index = 0; index < rows.Count; index++)
+        {
+            SelectionCandidate row = rows[index];
+            // Only the exact source reference owns this ordinal, regardless of ranking.
+            if (row is null || !source.Contains(row) || _seenOrdinals[row.Ordinal])
+            {
+                return false;
+            }
+            _seenOrdinals[row.Ordinal] = true;
+        }
+        return true;
+    }
+
     internal bool CanBegin(SelectionPickerOpen expected, SelectionResults results, SelectionCandidate candidate,
         SelectionContext context)
     {

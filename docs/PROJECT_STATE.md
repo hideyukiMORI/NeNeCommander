@@ -33,7 +33,12 @@ zero findings after simplifying the tests and separating menu precedence
 from control classification. The offscreen check passed 26 facts per locale.
 Descendant walks reuse directory pages by depth. The owned NTFS trial
 verified 10,000 entries, cancellation, recovery and refusal at 10,001.
-Latest CodeQL evidence is local pending authorized service readback.
+Local work after 5b3e6ba retains owned ranked rows under fresh result
+authority and reuses session scratch space for exact membership checks.
+The [measurement record](quality/2026-12-08-pane-preview-connection.md#paired-publication-measurements)
+includes the small-result slowdown and full-size gains. Remote update and
+service analysis remain pending authorization. Latest local CodeQL covers
+5b3e6ba.
 Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).

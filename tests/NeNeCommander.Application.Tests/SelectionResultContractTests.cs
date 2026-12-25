@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.Sessions;
 
 namespace NeNeCommander.Application.Tests;
@@ -134,6 +135,84 @@ public sealed class SelectionResultContractTests
         Assert.IsNull(stale);
         Assert.IsNull(context.Session.Selection.BeginSelection(current, original, first.Source.Candidates[0]));
         Assert.AreSame(current, context.Session.Current.Scopes.Selection);
+    }
+
+    /// <summary>Already owned rows can be shared while each publication issues fresh action authority.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
+    public async Task PublishSelectionWhenRankingIsOwnedReusesOnlyTheRowsAsync()
+    {
+        using CommanderContextTestContext context = CommanderContextTestContext.Create();
+        await context.ListBothAsync();
+        SelectionPickerOpen open = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Session.Selection.OpenSelection(SelectionSourceKind.VisibleItems));
+        SelectionCandidate last = open.Source.Candidates[2];
+        SelectionResults first = Publish(context.Session, open, [last, open.Source.Candidates[0]]);
+
+        SelectionResults next = Publish(context.Session, open, first.Candidates);
+
+        Assert.AreSame(first.Candidates, next.Candidates);
+        Assert.AreNotSame(first, next);
+        Assert.IsFalse(context.Session.Selection.CanBeginSelection(open, first, last));
+        Assert.IsTrue(context.Session.Selection.CanBeginSelection(open, next, last));
+    }
+
+    /// <summary>Exact membership must precede ordinal lookup, including a failed publication after a valid one.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
+    public async Task PublishSelectionWhenOwnedRowsAreInvalidPreservesCurrentAuthorityAsync()
+    {
+        using CommanderContextTestContext context = CommanderContextTestContext.Create();
+        await context.ListBothAsync();
+        SelectionPickerOpen open = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Session.Selection.OpenSelection(SelectionSourceKind.VisibleItems));
+        PaneSelectionCandidate first = Assert.IsInstanceOfType<PaneSelectionCandidate>(open.Source.Candidates[0]);
+        SelectionCandidate last = open.Source.Candidates[2];
+        SelectionResults accepted = Publish(context.Session, open, [last, first]);
+        SelectionCandidate[][] invalid = [[last, null!], [first with { }], [last, first, last], [last, last],
+            [PaneSelectionCandidate.Create(-1, first.Entry)], [PaneSelectionCandidate.Create(open.Source.Candidates.Count, first.Entry)]];
+        foreach (SelectionCandidate[] rows in invalid)
+        {
+            SelectionCandidates captured = SelectionCandidates.Capture(rows);
+            Assert.IsNull(context.Session.Selection.PublishSelection(open, open.Query, captured, SelectionResultStatus.Complete));
+            Assert.AreSame(accepted, context.Session.Selection.CurrentSelectionResults);
+        }
+        Assert.IsTrue(context.Session.Selection.CanBeginSelection(open, accepted, last));
+        SelectionResults repeated = Publish(context.Session, open, [last, first]);
+        Assert.AreSame(repeated, context.Session.Selection.CurrentSelectionResults);
+    }
+
+    /// <summary>Reverse rank crosses every ordinal boundary and the final repetition must reject the entire batch.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
+    public async Task PublishSelectionWhenFullListingIsReversedChecksEveryPositionAsync()
+    {
+        using CommanderContextTestContext context = CommanderContextTestContext.Create();
+        (string, DirectoryEntryKind)[] entries = new (string, DirectoryEntryKind)[DirectoryListing.EntryBoundaryLimit];
+        for (int index = 0; index < entries.Length; index++)
+        {
+            entries[index] = ($"item{index:D5}.txt", DirectoryEntryKind.File);
+        }
+        await context.Panes.ListBothAsync(DualPaneSessionTestContext.Listing("C:\\left", entries), CommanderContextTestContext.Listing("C:\\right"));
+        SelectionPickerOpen open = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Session.Selection.OpenSelection(SelectionSourceKind.VisibleItems));
+        SelectionCandidate[] rows = new SelectionCandidate[entries.Length];
+        for (int index = 0; index < rows.Length; index++)
+        {
+            rows[index] = open.Source.Candidates[rows.Length - index - 1];
+        }
+
+        SelectionResults accepted = Publish(context.Session, open, rows);
+
+        Assert.HasCount(rows.Length, accepted.Candidates);
+        for (int index = 0; index < rows.Length; index++)
+        {
+            Assert.AreSame(rows[index], accepted.Candidates[index]);
+        }
+        rows[^1] = rows[0];
+        Assert.IsNull(context.Session.Selection.PublishSelection(open, open.Query, rows, SelectionResultStatus.Complete));
+        Assert.AreSame(accepted, context.Session.Selection.CurrentSelectionResults);
+        Assert.AreSame(open.Source.Candidates[0], accepted.Candidates[^1]);
     }
 
     private static SelectionResults Publish(CommanderSession session, SelectionPickerOpen open, IReadOnlyList<SelectionCandidate> rows)
