@@ -32,7 +32,10 @@ An earlier Escape no longer pre-cancels the post-paste reads. A private
 NTFS trial verified both listings after a completed copy. This change
 is local pending authorization for remote updates. Failure of one
 post-operation read no longer skips the other pane. The original
-exception still reaches the caller.
+exception still reaches the caller. Pending publication and acquisition
+also prevent settings, color and address entry. The combined source
+probe with #536 confirmed that a file-list owner check must precede
+the internal pane call when shortcuts are eventually connected.
 Ordinary Copy, Move and Delete also honor Escape before a queued decision
 and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before

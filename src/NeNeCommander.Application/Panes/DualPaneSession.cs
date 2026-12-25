@@ -56,7 +56,7 @@ public sealed class DualPaneSession
     /// <summary>Gets the current immutable snapshot of both panes and the operation activity.</summary>
     public DualPaneSnapshot Current => new(_left.Current, _right.Current, _activeSide, _operation);
 
-    private bool IsFrozen => _operation.IsRunning || _operation is OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict;
+    internal bool IsFrozen => _operation.IsRunning || _operation is OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict;
 
     /// <summary>Reads a location into one side regardless of which side is active, unless an operation runs or awaits confirmation.</summary>
     /// <param name="side">Pane to read into.</param>

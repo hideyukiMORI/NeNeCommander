@@ -205,7 +205,7 @@ public sealed class CommanderSession
 
     private void OpenSettingsEditor()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _ = _settings.Open();
         }
@@ -213,7 +213,7 @@ public sealed class CommanderSession
 
     private void OpenColorSchemePicker()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _settings.OpenColorSchemes();
         }
@@ -344,13 +344,6 @@ public sealed class CommanderSession
             return Current;
         }
         return Current;
-    }
-
-    private bool PaneInteractionIsFrozen()
-    {
-        return _panes.Current.Operation is
-            OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or
-            OperationAwaitingConflict;
     }
 
     private CommanderSnapshot OpenContextMenu(UserIntent intent)
@@ -500,7 +493,7 @@ public sealed class CommanderSession
 
     private InteractionOwnership AddressOwnership()
     {
-        return PaneInteractionIsFrozen() || _panes.Current.HasReadInProgress
+        return _panes.IsFrozen || _panes.Current.HasReadInProgress
             ? InteractionOwnership.AnotherScopeOwnsInput
             : InteractionOwnership.ScopeOwnsInput;
     }

@@ -1,7 +1,8 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 21 paste destination across conflicts section
-owns the current checkpoint. Earlier sections retain their dated scope.
+Status: Draft #633, Issue #561. The December 25 local session and
+combined-source sections own the current checkpoint. Earlier sections
+retain their dated scope.
 Production clipboard activation remains blocked.
 
 ## Scope and current facts
@@ -3564,4 +3565,143 @@ git add -- src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeComman
 git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(clipboard): 片側の更新で例外が出ても反対側の一覧を更新する (#561)"
+~~~
+
+### Local CodeQL of the pane refresh at a8cdf91
+
+The pair commit passed conformance (112 rules), security (24 registered
+cases) and message checks in 21.048 s. Keep local proof distinct from
+the last remote head. The prior detached local CodeQL tree was clean at
+1ed024c. Verify the original reference hashes, advance only the detached
+checkout to a8cdf91 and repeat run04 local create, analyze and locked
+restore with suffix 05 and analysis05. All exited zero in 279.563,
+235.384 and 3.174 s. No remote submission or service receipt.
+
+~~~powershell
+git diff --name-only 1ed024c a8cdf91 -- '*.cs'
+git diff --name-only origin/main...a8cdf91 -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-05.sarif"
+~~~
+
+SHA256 58A78237DF48DA3541E0A7556164E7D0BB31DCECAF39AE9AB572CBB2339D2776.
+All 1,636 tracked paths match. No inline artifacts. Same five raw
+findings by rule, path, line and message. Same reviewed nondefects
+and dispositions as run04. No additional unresolved local finding.
+Same 195 compilation, 33 summary and 366 extraction messages by
+type, path and text. Six extractor-side restore errors. 129 diagnostics
+on 71 branch C# paths. Among the six changed since run04, only
+PaneOperationSession.cs has diagnostics at line 448 (one compiler
+and three extraction messages at the same offer.DisposeAsync).
+An exploratory location filter encountered notifications without a
+location. Restrict to located records in these three categories.
+
+~~~powershell
+dotnet run --project "$d/offer-binding/Binding.csproj" -c Release -- "$d/pair-ntfs/after/NeNeCommander.Application.dll" "src/NeNeCommander.Application/bin/Release/net10.0/NeNeCommander.Application.dll"
+~~~
+
+offer-binding01 passed in 5.276 s. Use PEReader on the private NTFS
+probe DLL (53095275) and the local input change below (8D743B33).
+Read metadata and decode instruction boundaries without loading either
+as executable code. Both IFilePasteOffer definitions inherit
+System.Runtime's IAsyncDisposable. Both PasteAttempt.ReleaseAsync state
+machines contain one callvirt to its DisposeAsync at IL_0038, one
+ValueTask.GetAwaiter at IL_0040 and ValueTaskAwaiter.GetResult at
+IL_008D. The actual compiler resolved the interface. Preserve the
+extractor limitation and the separate dynamic release tests.
+
+## December 25 — keep pending clipboard work in control of Escape
+
+Use the dual pane owner's IsFrozen test for settings, color scheme and
+address entry. Keep the existing read check for address editing.
+PaneInputOwnership now consumes the same CanInteractWithPanes as the
+session. Retain the independent editor and transient checks. The
+removed concrete OperationRunning checks missed the pending clipboard
+variant. No new key, native adapter wiring, visible style or host command.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscape'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommanderSessionTests|FullyQualifiedName~CommanderSessionAddress|FullyQualifiedName~CommanderSessionBookmarkOwnershipTests|FullyQualifiedName~CommanderSessionLocationsTests|FullyQualifiedName~CommanderPointerAdmissionTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneOperationLifetimeTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/owner.cobertura.xml"
+dotnet restore tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -p:Configuration=Release --locked-mode -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommandEntryPresentationTests|FullyQualifiedName~PanePointerMappingTests|FullyQualifiedName~PanePointerReceiptTests|FullyQualifiedName~PanePointerFocusTests|FullyQualifiedName~PaneFilterPresenterTests|FullyQualifiedName~PaneFilterProjectionTests|FullyQualifiedName~PaneFilterFocusTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/owner-pres.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/CommanderSessionTests.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Presentation.WinUI/Input/PaneInputOwnership.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/CommanderSession.cs{9517..9536}' --mutate '**/Sessions/CommanderSession.cs{9663..9682}' --mutate '**/Sessions/CommanderSession.cs{21423..21476}' --test-case-filter 'FullyQualifiedName~CommanderSessionTests|FullyQualifiedName~CommanderSessionAddressNavigationTests|FullyQualifiedName~CommanderSessionLocationsTests|FullyQualifiedName~CommanderSessionBookmarkOwnershipTests' --break-at 95 --output "$d/owner-mut" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/CommanderSession.cs{9517..9536}' --test-case-filter 'FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscapeAsync' --break-at 95 --output "$d/owner-mut02" --skip-version-check
+Pop-Location
+~~~
+
+- owner-red failed 6/6 in 16.941 s. During both publication and
+  acquisition the commander opened each of settings, colors and the
+  address editor. These could take the next Escape. After the change
+  each stays closed, the operation receives cancellation, retires and
+  permits normal settings entry. owner-green passed 106/106 in 16.483 s.
+- owner-pres exited 1 in 1.505 s with NETSDK1004, missing test assets.
+  Targeted locked restore 3.824 s, owner-pres02 passed 39/39 in
+  19.357 s. Application coverage hit all lines and branches of
+  IsFrozen, OpenSettingsEditor, OpenColorSchemePicker and AddressOwnership.
+  Presentation coverage hit all of PaneInputOwnership.IsAvailable.
+  Its narrower view has 2/4 AddressOwnership and 5/8 IsFrozen branches
+  exercised by the application slice above. Format passed in 14.481 s,
+  Inspect in 57.242 s, 2,307 types, 15,466 members, zero findings,
+  16,305 unresolved invocations.
+- owner-mut passed with two direct kills and one timeout (#4335,
+  the settings check at line 208), 43 compiler rejections and 163
+  ignored in that file, 70.296 s. owner-mut02 selected just that
+  guard and the six discriminating tests. One direct kill in
+  47.121 s, no timeout. Keep both reports.
+
+### Isolated source overlay and command ownership
+
+Use D:/NeNeCommander/outputs/issue-536-561-joint-20261225. Exact
+PowerShell including probe source in reproduction.txt. Compare the
+local heads from 28bd793, archive the search build inputs at a975908
+and overlay the 70 clipboard src/tests paths through a8cdf91 with
+git diff --binary and git apply outside Git. Check both forward and
+reverse applicability without reversing the patch. No working branch
+merge or simulated resolution of the four shared documents.
+
+| Input | SHA256 |
+| --- | --- |
+| search.zip | 64816861C49CAEF818589044F4A05226794BA040C666A7008E2C837F27CE6256 |
+| clipboard.patch | 101FB8EF2C41B82A24EF91B57F7005D58C8AC675DCBA12F0E11B8AC07C75E5AC |
+| owner.patch (this follow-up) | 3500CE4128E400E1152254E28494B3E6FB86592363F74811255A91E459EBE8DE |
+
+- Locked restore 3.674 s. joint-app passed 134/134 in 14.430 s
+  including selection, reveal, read reentry, cancellation, paste,
+  shutdown and dual-pane owners. This is a local combined-source
+  probe, separate from both PRs.
+- joint-admission failed 6/8 in 9.273 s. Holding the clipboard first
+  denied new selection and preview. A direct internal DualPaneSession
+  call while the picker was open, pending or cancelling reached the
+  inert port once in each direction. The pane layer cannot observe
+  those transient owners. No actual clipboard content or valid transfer
+  was supplied. Do not bind a future shortcut directly to this layer.
+- joint-display-before failed both checks in 10.504 s. The real
+  CommandEntryPresenter still offered commands while the operation
+  blocked selection and preview. Apply owner.patch and check reverse
+  applicability. joint-display-after passed both in 9.187 s. Commands
+  are enabled before and after the pending phase and disabled during
+  it and inside the picker. joint-owner passed 8/8 in 8.680 s.
+- In the D-only caller trial, check the file-list ownership condition
+  used by PanePreviewContextAvailable immediately before touching the
+  transport. joint-guard stopped on IDE0046 after 5.658 s. Use a
+  conditional expression. joint-guard02 passed 18/18 in 8.350 s
+  including settings, colors, bookmarks, help, locations, address,
+  filter, window adjustment, palette and stopped selection. This is
+  a feasibility check. Leave that experimental caller outside production.
+  Under ADR-0104 the eventual CommanderSession route must enforce
+  ownership before publication or acquisition and before consuming a
+  key. A preview predicate alone cannot establish actual file-list
+  focus or IME state. The direct internal calls still bypass that
+  higher layer. Keep actual binding, composition, localization and
+  design handoff together after isolated proof.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Application.Tests/CommanderSessionTests.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Presentation.WinUI/Input/PaneInputOwnership.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 応答待ちの入力権限を設定とコマンド表示にも適用する (#561)"
 ~~~

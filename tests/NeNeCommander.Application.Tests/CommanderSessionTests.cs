@@ -14,6 +14,52 @@ namespace NeNeCommander.Application.Tests;
 [TestClass]
 public sealed class CommanderSessionTests
 {
+    /// <summary>Acquisition and publication retain Escape while modal and address entry are refused.</summary>
+    [TestMethod]
+    [DataRow("publish", "settings")]
+    [DataRow("publish", "colors")]
+    [DataRow("publish", "address")]
+    [DataRow("acquire", "settings")]
+    [DataRow("acquire", "colors")]
+    [DataRow("acquire", "address")]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-014")]
+    public async Task HandleAsyncWhenClipboardPendingPreservesEscapeAsync(string phase, string entry)
+    {
+        using CommanderContextTestContext context = CommanderContextTestContext.Create();
+        await context.ListBothAsync();
+        ScriptedPasteOffer port = new();
+        Task pending = phase == "publish"
+            ? context.Panes.Panes.PublishAsync(port, OperationKind.Copy, CancellationToken.None)
+            : context.Panes.Panes.PasteAsync(port, RecordingDualPaneObserver.Create(), CancellationToken.None);
+        try
+        {
+            UserIntent intent = entry switch
+            {
+                "settings" => UserIntent.OpenSettings,
+                "colors" => UserIntent.OpenColorSchemes,
+                _ => UserIntent.FocusAddress,
+            };
+
+            CommanderSnapshot snapshot = await context.HandleAsync(intent);
+            _ = await context.HandleAsync(UserIntent.Escape);
+
+            Assert.AreSame(OperationActivity.ClipboardPending, snapshot.Panes.Operation);
+            Assert.AreSame(SettingsEditorState.Closed, snapshot.Settings.Editor);
+            _ = Assert.IsInstanceOfType<AddressEditorClosed>(snapshot.Scopes.AddressEditor);
+        }
+        finally
+        {
+            port.CompletePublication(FileClipboardPublication.Refused);
+            port.Supply(FilePasteRequest.InvalidOffer);
+            port.Release();
+            await pending;
+        }
+        Assert.AreSame(OperationActivity.Idle, context.Session.Current.Panes.Operation);
+        Assert.AreEqual(phase == "publish", port.PublicationToken.IsCancellationRequested);
+        Assert.AreSame(SettingsEditorState.Open, (await context.HandleAsync(UserIntent.OpenSettings)).Settings.Editor);
+    }
+
     /// <summary>Proves opening settings freezes both pane navigation paths until Escape closes it.</summary>
     [TestMethod]
     public async Task HandleAsyncWhenSettingsAreOpenFreezesPanesUntilEscapeAsync()

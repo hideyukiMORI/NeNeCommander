@@ -101,6 +101,12 @@ pane work, cancel a suspended paste through its gateway continuation and
 await release of the original offer. A stale decision cannot resume it.
 No transfer, refresh or advisory starts during this cancellation. Closing
 clipboard admission also retires the session's Cut evidence.
+CommanderSessionTests covers ADV-014 during pending clipboard publication
+and acquisition. Settings, color and address entry cannot intercept
+Escape. Command entry observes the existing pane interaction rule.
+The internal pane port does not own editor or selector precedence.
+ADR-0104 requires the caller to establish file-list input authority
+before invoking either operation.
 FilePasteSessionTests, PaneOperationDispatchTests and FilePasteRetirementTests
 check ADV-005 across inspection, verification, advisory and refresh. Escape
 in an earlier phase cannot pre-cancel the reads needed to reconcile transfer
