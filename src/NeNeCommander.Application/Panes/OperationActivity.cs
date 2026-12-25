@@ -6,9 +6,6 @@ namespace NeNeCommander.Application.Panes;
 /// </summary>
 public abstract record OperationActivity
 {
-    /// <summary>Restricts concrete cases to this assembly and its trusted friends.</summary>
-    private protected abstract void RestrictDerivation();
-
     private protected OperationActivity()
     {
     }
@@ -16,21 +13,18 @@ public abstract record OperationActivity
     /// <summary>Gets the activity when no operation is running and none has been reported.</summary>
     public static OperationActivity Idle { get; } = new OperationIdle();
 
-    internal bool IsRunning => this is OperationRunning || this == ClipboardPending;
+    /// <summary>Gets whether Escape requests cancellation while all other input is frozen.</summary>
+    internal abstract bool IsRunning { get; }
 
     internal static OperationActivity ClipboardPending { get; } = new PendingClipboard();
 
     private sealed record PendingClipboard : OperationActivity
     {
-        private protected override void RestrictDerivation()
-        {
-        }
+        internal override bool IsRunning => true;
     }
 
     private sealed record OperationIdle : OperationActivity
     {
-        private protected override void RestrictDerivation()
-        {
-        }
+        internal override bool IsRunning => false;
     }
 }

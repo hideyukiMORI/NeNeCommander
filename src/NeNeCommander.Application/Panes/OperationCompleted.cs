@@ -6,9 +6,7 @@ namespace NeNeCommander.Application.Panes;
 /// <summary>Represents the complete typed outcome of the most recent operation.</summary>
 public sealed record OperationCompleted : OperationActivity
 {
-    private protected override void RestrictDerivation()
-    {
-    }
+    internal override bool IsRunning => false;
 
     internal OperationCompleted(OperationKind kind, FileOperationOutcome outcome, PasteNotification? notification = null)
     {
