@@ -4193,3 +4193,52 @@ git commit -m "fix(search): 同じ検索元の二重探索と取消済みの開�
 Run18 covers abf2f47 before this change. Keep the draft and retain
 its active worktree and D-only probe. No release, design approval,
 physical input or IME result.
+
+## December 25 — single-walk candidate, run19
+
+Admission commit 66eaaaee585510e0f42710e483ed6427b2e36b59 passed
+112 rules, 28 registered adversarial cases and the message check in
+37.753 s. The guarded fast-forward push, remote ref and Draft #613
+body comparison matched. Reuse the run17 commands for database
+creation, analysis, locked restore, artifact, diagnostic and finding
+comparison, hash-guarded upload and paginated readback, with the
+following inputs. Compare with run18.
+
+~~~powershell
+$rev='66eaaaee585510e0f42710e483ed6427b2e36b59'
+git diff --name-only abf2f47 HEAD -- '*.cs'
+Get-FileHash "$d/codeql-results-19.sarif"
+~~~
+
+Run19 creation 361.177 s, analysis 264.165 s, locked restore 3.236 s,
+exit 0. Same six internal restore errors. All ten regular package
+roots restored. All 1,907 C# paths match with no inline contents.
+The 121 compilation diagnostics, 20 affected-file summaries and
+317 extraction messages match run18 by type, location and message.
+None on the four changed files. Preserve the buildless limitations.
+SARIF SHA-256
+DCE2D2D870665522300501989340554F9BF329BE9C4E05EB073C2CA57ACBC428.
+Receipt 2da04a90-0009-11f2-86de-e9dc8abe8c79 complete. GitHub analysis
+2483985419, /language:csharp, 164 rules, no service warning or error.
+All seven open instances match the exact commit and ref, with unchanged
+rule, location, message and alert number.
+
+Review the seven locations in the run10 ADR-0102 record again. Claiming
+the source before calling the provider leaves the call outside the lock.
+Ordinary and interrupt disposal can still stop the owner synchronously
+(#162, #163). Rejecting a duplicate start gives it no new exception
+or retirement owner. The first call can still report multiple failures.
+Keep ordered reference-identity checks against the growing list (#170).
+The change creates no preview lease (#166), adds no menu tag (#169) and
+does not change the bounded compression and path fixtures (#168, #171).
+Retain those ownership and style conclusions. Raw open 7, reviewed
+nondefect 7, fixed awaiting reanalysis 0, unresolved 0. No dismissal.
+No new host, physical input, IME, design or release claim.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 二重探索修正後の解析と指摘の再確認を記録する (#536)"
+~~~
