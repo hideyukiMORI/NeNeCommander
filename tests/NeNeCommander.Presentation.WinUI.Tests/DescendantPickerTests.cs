@@ -125,6 +125,44 @@ public sealed class DescendantPickerTests
         Assert.IsEmpty(context.Defects);
     }
 
+    /// <summary>Query edits and Escape cannot discard a second provider fault behind the first completion.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    [DataRow("edited")]
+    [DataRow("escape")]
+    public async Task QueryWhenCaptureHasIndependentFaultsReportsEachOnceAsync(string timing)
+    {
+        ControlledPort port = new();
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        SelectionPickerOpen latest = Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Query(open, "edited")));
+        if (timing == "escape")
+        {
+            Assert.IsTrue(context.Dispatcher.Invoke(context.Escape));
+            await context.Dispatcher.UntilAsync(() => port.Token.IsCancellationRequested);
+        }
+        Exception first = timing == "escape" ? new OperationCanceledException(port.Token) : new InvalidOperationException("Read failed");
+        InvalidOperationException second = new("Release failed");
+        port.Fail(first, second);
+        if (timing == "edited")
+        {
+            await context.Dispatcher.UntilAsync(() => context.Defects.Count > 0);
+            Assert.AreSame(latest, context.Host.State);
+            _ = Assert.IsInstanceOfType<SelectionQueryWorkerFailed>(context.Dispatcher.Invoke(context.Host.Observe).Query);
+        }
+
+        AggregateException actual = await SelectionDrainAssertions.ObserveHostAsync(context);
+        CollectionAssert.AreEqual(new[] { first, second }, actual.Flatten().InnerExceptions);
+        Assert.HasCount(1, context.Defects);
+        Assert.AreEqual(1, context.Finalizations);
+        Assert.AreEqual(1, port.Count);
+        Assert.IsNull(context.Host.Results);
+        Assert.IsEmpty(open.Source.Candidates);
+        Assert.IsEmpty(context.Launcher.Requests);
+    }
+
     /// <summary>Late completion cannot publish or revive the cancelled source.</summary>
     [TestMethod]
     public async Task EscapeWhenCaptureIsPendingRevokesLateListingAsync()
@@ -257,6 +295,35 @@ public sealed class DescendantPickerTests
         Assert.HasCount(0, context.Defects);
     }
 
+    /// <summary>A pre-reveal validation failure must retain both faults without starting the parent read.</summary>
+    [TestMethod]
+    public async Task SubmitWhenValidationFaultsPreservesBothCausesAsync()
+    {
+        TaskCompletionSource<bool> check = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        ControlledPort port = new() { Validation = check.Task };
+        using SelectionHostTestContext context = await SelectionHostTestContext.CreateAsync(port);
+        PaneContent original = context.Commander.Current.Panes.Left.Content;
+        SelectionPickerOpen open = Open(context);
+        await context.Dispatcher.UntilAsync(() => port.Count == 1);
+        port.Complete();
+        await context.Dispatcher.UntilAsync(() => context.Host.Results is not null);
+        SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
+        Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
+        await context.Dispatcher.UntilAsync(() => port.Checks == 1);
+
+        InvalidOperationException first = new("Validation failed");
+        InvalidOperationException second = new("Release failed");
+        check.SetException([first, second]);
+        await context.Dispatcher.UntilAsync(() => context.Defects.Count > 0);
+        AggregateException reported = await SelectionDrainAssertions.ObserveHostAsync(context);
+
+        CollectionAssert.AreEqual(new[] { first, second }, reported.Flatten().InnerExceptions);
+        Assert.HasCount(1, context.Defects);
+        Assert.HasCount(1, context.LeftReads.Tokens);
+        Assert.AreSame(original, context.Commander.Current.Panes.Left.Content);
+        Assert.IsEmpty(context.Launcher.Requests);
+    }
+
     private static SelectionPickerOpen Open(SelectionHostTestContext context)
     {
         return Assert.IsInstanceOfType<SelectionPickerOpen>(context.Dispatcher.Invoke(() => context.Host.Open(
@@ -280,6 +347,11 @@ public sealed class DescendantPickerTests
             Token = cancellationToken;
             _root = root;
             return _pending.Task;
+        }
+
+        internal void Fail(Exception first, Exception second)
+        {
+            _pending.SetException([first, second, first]);
         }
 
         internal void Refuse(SelectionResultStatus reason)

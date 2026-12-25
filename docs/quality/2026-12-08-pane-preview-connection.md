@@ -4242,3 +4242,108 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(search): 二重探索修正後の解析と指摘の再確認を記録する (#536)"
 ~~~
+
+## December 25 — retain independent descendant failures
+
+The run19 record passed the 112 rules, 28 registered cases and message
+checks in 39.810 s as 3f9294d575390b26e9726d0bf699c18dbf5ac636.
+The same guarded push of the document and Draft #613 readback matched.
+Reuse run19. Inspect the latest-edit handoff, expected refusal and
+terminal failure paths under ADR-0097, ADR-0103 and ADR-0058. Review
+SelectionRankingDriver, SelectionWorkLane, SelectionWorkFaults,
+CommanderSelectionHost, SelectionActionCoordinator, CommanderRenderWork,
+CommanderSelectionCommands, the two navigation owners, PaneRead, the
+Windows adapter, scheduler and adjacent fixtures. Use rg with -g
+for ADR globs after a literal wildcard path failed. A cross-branch
+lookup of PaneOperationSession.cs found no such file on the search
+branch. No reliance on the clipboard implementation here.
+
+A normal typed refusal already publishes against the latest query.
+An unexpected failure should terminate the worker. A plain await of
+a faulted provider task can expose only its first cause to that worker.
+Use a controlled provider with original exceptions and no file access.
+These are contract trials. The default local scheduler runs a synchronous
+operation, and no simultaneous real NTFS failures are inferred.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~QueryWhenCaptureHasIndependentFaultsReportsEachOnceAsync'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~CommanderSelectionHostTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/capture-fault.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~DescendantListingTests|FullyQualifiedName~SelectionRankingSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/capture-fault-app.cobertura.xml"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/CommanderSelectionCommands.cs{3432..3691}' --test-case-filter 'FullyQualifiedName~DescendantCaptureTests' --break-at 95 --output "$d/capture-fault-mutation" --skip-version-check
+Pop-Location
+~~~
+
+- capture-fault-red failed 2/2. After an edit the second fault vanished.
+  After Escape the first cancellation exception hid the separate release
+  failure and stop reported no observed defect. Return a repeated first
+  reference as well to check existing reference deduplication.
+- In a local capture-only trial, observe the completed task before
+  awaiting its result. Propagate its aggregate for more than one
+  underlying fault. Keep the original exception for one. IDE0046
+  blocked the first host build. Use a conditional expression.
+  capture-fault-app passed 30/30 in 18.937 s. All six reported
+  decision branches executed. capture-fault-host02 passed 32/32 in
+  15.701 s including both counterexamples. capture-fault-mutation
+  killed both scored variants directly in 57.519 s. File-level
+  compile errors 39 and ignored 72 are outside scoring.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~NavigateFocusingAsyncWhenRevealProviderFaultsRetainsBothCausesAsync'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SubmitWhenValidationFaultsPreservesBothCausesAsync'
+~~~
+
+reveal-fault-red failed both parent listing and second identity check.
+Each exposed InvalidOperationException instead of the two original
+faults. reveal-validation-red failed CS1061 because the presentation
+fixture records tokens instead of requests. Count those tokens.
+reveal-validation-red02 failed the original-cause count on the first
+identity check. These three stages share the same defect.
+
+Use DescendantReadCompletion for the four descendant awaits. Continue
+on the owning context. Observe completion through the non-generic task,
+inspect all causes and then either throw the original aggregate or
+await the original single result. Preserve Escape for a lone expected
+cancellation and ordinary single-error identity. Existing owners decide
+which causes to report and when to retire work. No new dispatcher,
+retry, partial result, pane mutation or ordinary listing route.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~DescendantListingTests|FullyQualifiedName~SelectionRankingSessionTests|FullyQualifiedName~PaneDescendantRevealTests|FullyQualifiedName~PaneReadReentryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/descendant-fault-app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionDrainStateTests|FullyQualifiedName~CommanderSelectionHostTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/descendant-fault-host.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Sessions/DescendantReadCompletion.cs tests/NeNeCommander.Application.Tests/DescendantCaptureTests.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/DescendantReadCompletion.cs' --test-case-filter 'FullyQualifiedName~DescendantCaptureTests|FullyQualifiedName~PaneDescendantRevealTests' --break-at 95 --output "$d/descendant-fault-mutation" --skip-version-check
+Pop-Location
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+descendant-fault-app passed 51/51 in 16.696 s. Every executable line
+and all six branches of DescendantReadCompletion executed.
+descendant-fault-host passed 33/33 in 14.298 s. The latest query
+exposes worker failure while open. Escape never hides the second
+fault at shutdown. The experiment with a repeated first reference
+reports exactly two ordered causes once. No parent read on initial
+validation fault, no replacement content after later faults, no
+launch. These totals overlap the capture-only trial. Formatting
+passed with the known workspace warning in 28.220 s.
+
+descendant-fault-mutation killed both scored variants of the final
+completion helper in 55.977 s. Seven compile errors outside scoring.
+No timeout, no changed threshold. The earlier run covers a different
+location. Never add those counts. Inspect exited 1 after 45.081 s with
+17,480 unresolved invocations. Compare the serialized findings in
+descendant-fault-inspect-result.json with inspect-result03.json.
+All 13 are identical. Retain the existing findings. Some initial
+log probes preceded file creation. Read the completed receipts.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Sessions/CommanderSelectionCommands.cs src/NeNeCommander.Application/Panes/PaneNavigationAction.cs src/NeNeCommander.Application/Sessions/DescendantReadCompletion.cs tests/NeNeCommander.Application.Tests/DescendantCaptureTests.cs tests/NeNeCommander.Application.Tests/PaneDescendantRevealTests.cs tests/NeNeCommander.Presentation.WinUI.Tests/DescendantPickerTests.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(search): 検索と移動で取消に重なった読み取りエラーを保持する (#536)"
+~~~
+
+Run19 predates this change. Keep Draft #613. No ordinary navigation
+change, shared-desktop activity or native acceptance.

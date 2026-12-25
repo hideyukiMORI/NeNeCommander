@@ -332,6 +332,9 @@ descendant capture. SelectionSession admits the walk once for that source
 under its existing lock, before invoking the provider outside the lock.
 An edit cannot grant another start. A fresh picker gets a fresh source.
 SelectionSession accepts the snapshot only while that source retains input.
+DescendantReadCompletion preserves all causes from a single provider task
+during capture, both identity checks and the parent read. A cancellation
+cannot conceal an independent fault. The existing owners handle retirement.
 CommanderSelectionCommands rechecks identity before CommanderSession
 consumes the exact pending candidate. The reveal uses PaneSession navigation
 with preferred focus. DirectoryReadRequest carries a DescendantParentReadRequest

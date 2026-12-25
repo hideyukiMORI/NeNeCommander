@@ -49,7 +49,7 @@ internal abstract record PaneNavigationAction
             CancellationToken cancellationToken)
         {
             // Resume on the pane owner, as for other reads. The provider schedules its own native work.
-            DirectoryReadOutcome outcome = await port.ReadAsync(request, cancellationToken);
+            DirectoryReadOutcome outcome = await DescendantReadCompletion.AwaitAsync(port.ReadAsync(request, cancellationToken));
             if (outcome is not DirectoryReadSucceeded success)
             {
                 return outcome;
@@ -60,7 +60,7 @@ internal abstract record PaneNavigationAction
             }
 
             bool current = success.Listing.Location == Target.Parent &&
-                await _descendants.IsCurrentAsync(Entry, cancellationToken);
+                await DescendantReadCompletion.AwaitAsync(_descendants.IsCurrentAsync(Entry, cancellationToken));
             return cancellationToken.IsCancellationRequested ? DirectoryReadOutcome.Cancelled()
                 : current ? outcome : DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable);
         }

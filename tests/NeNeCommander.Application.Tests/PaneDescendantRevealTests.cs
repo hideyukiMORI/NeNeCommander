@@ -254,6 +254,37 @@ public sealed class PaneDescendantRevealTests
             DirectoryReadRequest.Create(verification.Entry, DirectoryListing.EntryBoundaryLimit + 1));
     }
 
+    /// <summary>Neither a failed parent listing nor a failed final identity check may lose an independent fault.</summary>
+    [TestMethod]
+    [DataRow("listing")]
+    [DataRow("verification")]
+    public async Task NavigateFocusingAsyncWhenRevealProviderFaultsRetainsBothCausesAsync(string stage)
+    {
+        ScriptedDirectoryReadPort reads = ScriptedDirectoryReadPort.Create();
+        TaskCompletionSource<DirectoryReadOutcome> listing = reads.EnqueuePending();
+        Verification verification = new();
+        PaneSession pane = PaneSessionTestContext.CreateSession(reads);
+        InvalidOperationException first = new("Read failed");
+        InvalidOperationException second = new("Cleanup failed");
+        Task<PaneSnapshot> pending = RevealAsync(pane, verification, CancellationToken.None);
+        if (stage == "listing")
+        {
+            listing.SetException([first, second]);
+        }
+        else
+        {
+            listing.SetResult(Success(Parent));
+            verification.Completion.SetException([first, second]);
+        }
+
+        AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => pending);
+
+        CollectionAssert.AreEqual(new[] { first, second }, actual.InnerExceptions);
+        Assert.AreSame(PaneContent.Absent, pane.Current.Content);
+        Assert.AreEqual(stage == "verification", verification.Checked is not null);
+        Assert.HasCount(1, reads.Requests);
+    }
+
     private static Task<PaneSnapshot> RevealAsync(PaneSession pane, Verification verification, CancellationToken token)
     {
         return pane.NavigateFocusingAsync(PathOf(Parent), new PaneNavigationAction.Reveal(verification.Entry, verification), token);

@@ -50,7 +50,7 @@ public sealed class CommanderSelectionCommands
         try
         {
             listing = state.Location is WindowsLocalPath { Parent: not null } root && _selection.Descendants is IDescendantSearchPort port
-                ? await port.CaptureAsync(root, state.HiddenItemVisibility, cancellationToken)
+                ? await DescendantReadCompletion.AwaitAsync(port.CaptureAsync(root, state.HiddenItemVisibility, cancellationToken))
                 : DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -78,7 +78,7 @@ public sealed class CommanderSelectionCommands
             return null;
         }
         if (_selection.Descendants is not IDescendantSearchPort port ||
-            !await port.IsCurrentAsync(selected.Entry, token) || token.IsCancellationRequested)
+            !await DescendantReadCompletion.AwaitAsync(port.IsCurrentAsync(selected.Entry, token)) || token.IsCancellationRequested)
         {
             _selection.CancelSelection(expected);
             return null;

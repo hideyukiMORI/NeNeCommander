@@ -193,6 +193,44 @@ public sealed class DescendantCaptureTests
         Assert.HasCount(0, open.Source.Candidates);
     }
 
+    /// <summary>The provider owns individual faults. A separate release failure must reach the ranking lane even after Escape.</summary>
+    [TestMethod]
+    [DataRow("one")]
+    [DataRow("two")]
+    [DataRow("escape")]
+    public async Task CaptureDescendantsAsyncWhenProviderFaultsPreservesEachCauseAsync(string scenario)
+    {
+        using CancellationTokenSource stop = new();
+        PendingPort port = new();
+        using CommanderContextTestContext fixture = CommanderContextTestContext.Create(port);
+        await fixture.ListBothAsync();
+        CommanderSelectionCommands commands = fixture.Session.Selection;
+        SelectionPickerOpen open = Open(commands);
+        Task<SelectionRankingSource?> pending = commands.CaptureDescendantsAsync(open.Source, stop.Token);
+        InvalidOperationException read = new("Provider read");
+        if (scenario == "one")
+        {
+            port.Fail([read]);
+            Assert.AreSame(read, await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => pending));
+        }
+        else
+        {
+            if (scenario == "escape")
+            {
+                stop.Cancel();
+            }
+            Exception first = stop.IsCancellationRequested ? new OperationCanceledException(stop.Token) : read;
+            InvalidOperationException release = new("Provider release");
+            port.Fail([first, release]);
+            AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(() => pending);
+            CollectionAssert.AreEqual(new[] { first, release }, actual.InnerExceptions);
+        }
+        Assert.IsNull(open.Source.TraversalStatus);
+        Assert.IsEmpty(open.Source.Candidates);
+        Assert.IsNull(await commands.CaptureDescendantsAsync(open.Source, CancellationToken.None));
+        Assert.AreEqual(1, port.Count);
+    }
+
     private static async Task AssertCompletionAsync(Task<SelectionRankingSource?> first, SelectionSource source, string scenario)
     {
         if (scenario == "wrong-root")
@@ -233,6 +271,11 @@ public sealed class DescendantCaptureTests
             _root = root;
             Starting?.Invoke();
             return _first.Task;
+        }
+
+        internal void Fail(Exception[] failures)
+        {
+            _first.SetException(failures);
         }
 
         internal void Cancel()

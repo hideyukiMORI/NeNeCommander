@@ -25,7 +25,9 @@ describes its own scope and Enter action in all three languages, including
 the query's automation help. A pending reveal and cancellation now have
 distinct messages while identity validation drains. Search now distinguishes
 length limits and unsupported filesystems from read failures. A source admits
-one walk even across reentry and query edits. Main and beta.6 are unchanged.
+one walk even across reentry and query edits. Descendant capture and reveal
+preserve independent provider failures even when cancellation arrives first.
+Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
 Draft #613 now includes a bounded fixed-local-NTFS descendant source in the
