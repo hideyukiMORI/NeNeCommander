@@ -3335,3 +3335,58 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(clipboard): 結果公開前のペイン操作とEscの取りこぼしを防ぐ (#561)"
 ~~~
+
+## December 25 — local analysis of the posted-operation change
+
+Commit 1ed024c5512d78a8421b1501fe48a65a86e6468c passed the 112 rules,
+24 registered adversarial cases and commit message check in 30.710 s.
+Fast-forward push and Draft #633 ref/body readback matched. Preserve the
+two earlier untracked records. Reuse the isolated run03 procedure through
+local comparison only. Verify the previous detached HEAD e5b08dc, the
+clean checkout and hashes of the five reference inputs before switching.
+
+~~~powershell
+$rev='1ed024c5512d78a8421b1501fe48a65a86e6468c'
+git switch --detach $rev
+git diff --name-only e5b08dc HEAD -- '*.cs'
+git diff --name-only origin/main...HEAD -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-04.sarif"
+~~~
+
+The same buildless configuration, security-and-quality suite and
+locked restore commands as run03 used run04 names. Times 263.087,
+233.458 and 2.838 s, exit 0. Six extractor-internal restore errors,
+337 resolved references and zero unresolved in its reference count.
+All 1,636 tracked C# sources match case-sensitively. No inline artifacts.
+Local SHA-256
+4CD15F0719BE1C4EDFDF878791041444BFD656EEBF4CD00D1E2530132BD154AC.
+
+No delta in diagnostic type, path and message with multiplicity.
+195 compilation diagnostics, 33 summaries and 366 extraction messages.
+The 70 branch paths have 129 of those. Of the four changed paths since
+run03, only PaneOperationSession.cs line 442 has diagnostics. The
+extractor sees IAsyncDisposable in Microsoft.Bcl.AsyncInterfaces and
+System.Runtime at IFilePasteOffer, then fails to bind DisposeAsync at
+the unchanged offer release (one compiler and three extraction messages).
+Keep this limitation. The actual Release compiler and direct tests of
+release, terminal-drain failure and real STA cleanup cover that call.
+
+The five findings match run03 by rule, location and message. Retain the
+individual ADR-0102 dispositions above. Neither callback reentry guard
+(#162/#163) nor the bounded long-path fixture (#171) changed. The
+apartment startup and teardown ownership of the signals (#176/#177)
+is unchanged. The new trial still joins the STA before teardown.
+Raw local 5, reviewed nondefects 5, unresolved locally 0. No service
+upload attempted. Automatic approval review had blocked the corresponding
+search submission for lack of established external review authorization.
+Keep SEC-013 service readback pending, without reusing an old receipt as
+current approval. Explorer and the isolated shutdown proof remain open.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(clipboard): 操作の引き渡しを修正した後のローカル解析を記録する (#561)"
+~~~
