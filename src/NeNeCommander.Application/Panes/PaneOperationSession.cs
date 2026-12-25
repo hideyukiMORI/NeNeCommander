@@ -82,7 +82,8 @@ internal sealed class PaneOperationSession
             ? Task.FromResult(Current)
             : _paste is PasteAttempt paste
             ? paste.ResumeAsync(awaiting, response, observer, cancellationToken)
-            : ResumeConflictAsync(awaiting, response, observer, cancellationToken);
+            : RunCancellableAsync(awaiting.Continuation.Request,
+                token => ContinueAsync(awaiting, response, observer, token), observer, cancellationToken);
     }
 
     private static TransferConflictResponse CancelConflict()
@@ -90,7 +91,7 @@ internal sealed class PaneOperationSession
         return TransferConflictResponse.Create(TransferConflictDecision.Cancel, TransferConflictScope.Current);
     }
 
-    private async Task<DualPaneSnapshot> ResumeConflictAsync(
+    private async Task<OperationActivity> ContinueAsync(
         OperationAwaitingConflict awaiting,
         TransferConflictResponse response,
         IDualPaneProgressObserver observer,
@@ -99,25 +100,9 @@ internal sealed class PaneOperationSession
         _publish(new OperationRunning(
             awaiting.Kind,
             FileOperationProgress.Create(0, awaiting.Continuation.Sources.Count)));
-        FileOperationOutcome outcome = await RunCancellableAsync(
-            token => _gateway.ResumeAsync(
-                awaiting.Continuation,
-                response,
-                new ProgressRelay(this, awaiting.Kind, observer),
-                token),
-            cancellationToken);
-        if (outcome.Conflicts is ConflictSet conflicts)
-        {
-            TransferContinuation continuation = outcome.Continuation ?? throw new InvalidOperationException("Missing conflict continuation.");
-            _publish(new OperationAwaitingConflict(awaiting.Kind, conflicts, continuation));
-            return Current;
-        }
-        _publish(new OperationCompleted(awaiting.Kind, outcome));
-        if (_paste is null)
-        {
-            await _refresh(awaiting.Continuation.Request, outcome, cancellationToken);
-        }
-        return Current;
+        FileOperationOutcome outcome = await _gateway.ResumeAsync(
+            awaiting.Continuation, response, new ProgressRelay(this, awaiting.Kind, observer), cancellationToken);
+        return Result(awaiting.Kind, awaiting.Continuation.Request, outcome);
     }
 
     internal async Task<FileClipboardPublication> PublishAsync(
@@ -178,7 +163,7 @@ internal sealed class PaneOperationSession
         return _paste.BeginAsync(port);
     }
 
-    internal async Task<DualPaneSnapshot> StartAsync(
+    internal Task<DualPaneSnapshot> StartAsync(
         OperationKind kind,
         FileOperationRequestCreation creation,
         IDualPaneProgressObserver observer,
@@ -187,50 +172,57 @@ internal sealed class PaneOperationSession
         if (creation is FileOperationRequestRejected rejected)
         {
             _publish(new OperationRequestRejected(kind, rejected.Kind));
-            return Current;
+            return Task.FromResult(Current);
         }
 
         FileOperationRequest request = ((FileOperationRequestAccepted)creation).Request;
-        _publish(new OperationRunning(kind, FileOperationProgress.Create(0, request.Sources.Count)));
-        FileOperationOutcome outcome = await RunCancellableAsync(
-            token => _gateway.ExecuteAsync(request, new ProgressRelay(this, kind, observer), token),
-            cancellationToken);
-        if (request is DeleteRequest unconfirmed && outcome.Failure == FileOperationFailureKind.ConfirmationRequired)
-        {
-            _publish(new OperationAwaitingConfirmation(unconfirmed));
-            return Current;
-        }
-        if (outcome.Conflicts is ConflictSet conflicts &&
-            outcome.Continuation is TransferContinuation continuation)
-        {
-            _publish(new OperationAwaitingConflict(kind, conflicts, continuation));
-            return Current;
-        }
-
-        _publish(new OperationCompleted(kind, outcome));
-        if (_paste is null)
-        {
-            await _refresh(request, outcome, cancellationToken);
-        }
-        return Current;
+        return RunCancellableAsync(request,
+            token => ExecuteAsync(kind, request, observer, token), observer, cancellationToken);
     }
 
-    /// <summary>
-    /// Runs one gateway attempt under a session-owned cancellation source so Escape can cancel it,
-    /// and leaves no running activity behind when the attempt throws.
-    /// </summary>
-    private async Task<FileOperationOutcome> RunCancellableAsync(
-        Func<CancellationToken, Task<FileOperationOutcome>> attempt,
+    private async Task<OperationActivity> ExecuteAsync(
+        OperationKind kind,
+        FileOperationRequest request,
+        IDualPaneProgressObserver observer,
+        CancellationToken cancellationToken)
+    {
+        _publish(new OperationRunning(kind, FileOperationProgress.Create(0, request.Sources.Count)));
+        FileOperationOutcome outcome = await _gateway.ExecuteAsync(
+            request, new ProgressRelay(this, kind, observer), cancellationToken);
+        return Result(kind, request, outcome);
+    }
+
+    private static OperationActivity Result(OperationKind kind, FileOperationRequest request, FileOperationOutcome outcome)
+    {
+        return request is DeleteRequest unconfirmed && outcome.Failure == FileOperationFailureKind.ConfirmationRequired
+            ? new OperationAwaitingConfirmation(unconfirmed)
+            : outcome.Conflicts is ConflictSet conflicts && outcome.Continuation is TransferContinuation continuation
+                ? new OperationAwaitingConflict(kind, conflicts, continuation)
+                : new OperationCompleted(kind, outcome);
+    }
+
+    // Ordinary operations own Escape until the decision can be published. Paste owns it through refresh.
+    private async Task<DualPaneSnapshot> RunCancellableAsync(
+        FileOperationRequest request,
+        Func<CancellationToken, Task<OperationActivity>> attempt,
+        IDualPaneProgressObserver observer,
         CancellationToken cancellationToken)
     {
         using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        OperationActivity result;
         try
         {
-            if (_paste is null)
+            _cancelRunningOperation = owned.Cancel;
+            result = await attempt(owned.Token);
+            if (owned.IsCancellationRequested)
             {
-                _cancelRunningOperation = owned.Cancel;
+                result = result switch
+                {
+                    OperationAwaitingConfirmation => OperationActivity.Idle,
+                    OperationAwaitingConflict pending => await ContinueAsync(pending, CancelConflict(), observer, owned.Token),
+                    _ => result
+                };
             }
-            return await attempt(owned.Token);
         }
         catch
         {
@@ -241,6 +233,12 @@ internal sealed class PaneOperationSession
         {
             _cancelRunningOperation = CancelNothingAction;
         }
+        _publish(result);
+        if (result is OperationCompleted completed)
+        {
+            await _refresh(request, completed.Outcome, cancellationToken);
+        }
+        return Current;
     }
 
     private static void CancelNothing()
@@ -307,7 +305,7 @@ internal sealed class PaneOperationSession
             IDualPaneProgressObserver observer,
             CancellationToken cancellationToken)
         {
-            return RunAsync(token => _owner.ResumeConflictAsync(
+            return RunAsync(token => _owner.ContinueAsync(
                 pending, TryKeepConflict(pending, token) ? response : CancelConflict(), observer, token), cancellationToken);
         }
 
@@ -339,16 +337,15 @@ internal sealed class PaneOperationSession
                 {
                     _request = accepted.Request;
                     OperationKind kind = _request is MoveRequest ? OperationKind.Move : OperationKind.Copy;
-                    return await _owner.StartAsync(kind, creation, _observer, token);
+                    return await _owner.ExecuteAsync(kind, _request, _observer, token);
                 }
-                _owner._publish(!token.IsCancellationRequested && creation is FileOperationRequestRejected rejected
-                    ? new OperationRequestRejected(OperationKind.Paste, rejected.Kind) : OperationActivity.Idle);
-                return _owner.Current;
+                return !token.IsCancellationRequested && creation is FileOperationRequestRejected rejected
+                    ? new OperationRequestRejected(OperationKind.Paste, rejected.Kind) : OperationActivity.Idle;
             }, _original);
         }
 
         private async Task<DualPaneSnapshot> RunAsync(
-            Func<CancellationToken, Task<DualPaneSnapshot>> action, CancellationToken cancellationToken)
+            Func<CancellationToken, Task<OperationActivity>> action, CancellationToken cancellationToken)
         {
             using CancellationTokenSource owned = CancellationTokenSource.CreateLinkedTokenSource(_original, cancellationToken);
             _owner._cancelRunningOperation = owned.Cancel;
@@ -358,19 +355,21 @@ internal sealed class PaneOperationSession
 
             async Task DispatchAsync()
             {
-                DualPaneSnapshot result = await action(owned.Token);
-                if (result.Operation is OperationAwaitingConflict pending)
+                OperationActivity result = await action(owned.Token);
+                if (result is OperationAwaitingConflict pending)
                 {
                     if (TryKeepConflict(pending, owned.Token))
                     {
+                        // Transfer Escape to the decision in this turn. Later cleanup cannot touch its successor.
                         terminal = pending;
+                        _owner._cancelRunningOperation = CancelNothingAction;
+                        _owner._publish(pending);
                         return;
                     }
-                    result = await _owner.ResumeConflictAsync(pending, CancelConflict(), _observer, owned.Token);
+                    result = await _owner.ContinueAsync(pending, CancelConflict(), _observer, owned.Token);
                 }
-                terminal = result.Operation;
+                terminal = result;
                 _owner._publish(OperationActivity.ClipboardPending);
-                _owner._cancelRunningOperation = owned.Cancel;
                 if (!_retiring && terminal is OperationCompleted completed && _request is FileOperationRequest request)
                 {
                     await CompletePhaseAsync(RecordAsync(completed, request),
@@ -386,9 +385,9 @@ internal sealed class PaneOperationSession
 
             async Task RetireAsync()
             {
-                _owner._cancelRunningOperation = CancelNothingAction;
                 if (terminal is not OperationAwaitingConflict)
                 {
+                    _owner._cancelRunningOperation = CancelNothingAction;
                     await ReleaseAsync(terminal);
                 }
             }

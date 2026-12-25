@@ -26,6 +26,10 @@ Neither check authorizes persistence. Repeated close requests now share the same
 even during a synchronous paste callback. Paste retains the observed advisory
 when refresh fails and reports independent retirement defects together.
 Each operation state now declares whether Escape requests cancellation.
+Paste keeps ordinary input frozen across posted continuations until release.
+The owner hands Escape to a visible conflict without an intervening turn.
+Ordinary Copy, Move and Delete also honor Escape before a queued decision
+and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before
 returning the original fault. Successful startup retains them through drain.
 File-list shortcuts and native integration remain inactive pending isolated

@@ -82,6 +82,7 @@ public sealed class FilePasteSessionTests
 
         Task<DualPaneSnapshot> running = PasteAsync(fixture, offer);
         _ = await Task.WhenAny(offer.Called, running);
+        Assert.AreSame(OperationActivity.ClipboardPending, fixture.Panes.Current.Operation);
         Assert.AreEqual(1, offer.Notifications);
         Assert.IsFalse(fixture.Panes.Current.CanInteractWithPanes);
         _ = await PasteAsync(fixture, offer);
@@ -237,6 +238,7 @@ public sealed class FilePasteSessionTests
 
         Task<DualPaneSnapshot> running = PasteAsync(fixture, offer);
         _ = await Task.WhenAny(offer.Called, running);
+        Assert.AreSame(OperationActivity.ClipboardPending, fixture.Panes.Current.Operation);
         Assert.AreEqual(1, offer.Notifications);
         _ = await HandleAsync(fixture, UserIntent.Escape);
         offer.CancelNotification();

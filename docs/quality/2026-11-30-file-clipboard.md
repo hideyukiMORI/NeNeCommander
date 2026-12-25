@@ -3151,3 +3151,187 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(clipboard): 起動失敗の修正後に解析結果と資源の寿命を再確認する (#561)"
 ~~~
+
+## December 25 — preserve ownership between posted pane operations
+
+The 8dda743 record passed the Commit checks in 26.456 s. Remote SHA,
+Draft #633 and body were verified. No change to the two untracked
+December 12 records. Keep work and evidence in the same D locations.
+
+Read the selection, port, apartment, gateway and retirement code against
+ADR-0104. The port snapshots bounded input before admission. The actual
+pane caller captures the pane selection, marks the operation pending
+before handoff and passes its captured list. The port never calls a
+user list under the lock or on its STA. Admission still linearizes under
+the lock. No reason to introduce another lock around the snapshot.
+The final sequence check follows ResolveCut, and cancellation prevents
+arming a Cut in the pane owner. No new native ownership assumption.
+
+A different problem was reproducible. Two synchronization contexts can
+post to one serialized queue. When a continuation posts instead of
+running inline, the session could briefly display a completed or rejected
+operation while its offer was retained. The normal progress display
+could also outlive its cancellation target. Drive one owner turn at a
+time with the existing CapabilityOwnerContext. The test-only PostingView
+posts to that same owner. No concurrent session access or timed sleeps.
+
+- dispatch-red failed 3/3 in 14.353 s. After both Copy and invalid input
+  the active side changed to Right before release. Escape after the
+  verified transfer still produced one advisory instead of zero.
+- Return the operation activity privately from execution and continuation.
+  Keep the original PasteAttempt in charge across transfer, notification,
+  refresh and release. Only the final release publishes a terminal result.
+  The first build failed IDE0046 in 2.928 s. Simplify the confirmation
+  expression. dispatch-green2 passed 35/35 in 9.940 s.
+- dispatch-conflict01 failed two of three new rows in 7.846 s. Escape
+  after one or two additional turns left the conflict awaiting a decision.
+  Publish the decision and hand it cancellation in one turn. The old phase
+  may no longer reset its successor's callback. dispatch-impact passed
+  114/114 in 11.146 s. Whitespace passed in 10.620 s, Inspect reported
+  zero findings with 16,238 unresolved invocations in 57.580 s.
+- Read-only independent review (git diff, Get-Content and rg on the
+  owner, dispatch tests, gateway and intent routes) found an extra
+  posting opportunity for ordinary requests. Extended the existing
+  scripted inspection queue with one deliberately delayed task.
+  Renamed FilePasteDispatchTests to PaneOperationDispatchTests as
+  the tests now cover both paths. dispatch-ordinary01 failed 3/3 in
+  9.233 s. An Escape on turn two for Copy and Move and on turn zero
+  for Delete still resulted in a prompt. No real deletion or move.
+- Keep the ordinary cancellation target until the result is ready for
+  publication. Abandon a cancelled delete confirmation as Escape would.
+  Retire a cancelled conflict through its exact gateway continuation.
+  Preserve real completed effects. Both execution and resumption use
+  the same typed result from FileOperationOutcome. Its TransferConflictPause
+  already requires both a conflict set and a continuation together.
+  The scripted tests deliver Escape at every queued turn through the
+  first exposed decision, including the visible prompt. Two existing
+  advisory tests also check the exact pending state.
+- dispatch-ordinary02 passed 118/118 in 12.841 s. The scope includes the
+  direct ordinary operation, naming, confirmation, refresh, conflict,
+  focus, filter, pointer and navigation boundaries of this shared owner.
+  Formatting passed in 8.573 s. CS-013 passed in 30.759 s, 2,307 types,
+  15,452 members, 16,245 unresolved invocations. No finding.
+  dispatch2.cobertura.xml covers every changed line and branch. The
+  empty cancellation action and the defensive check for a mismatched
+  continuation remain gaps in that sample. The later direct cancellation
+  test executes the no-op action. No forged continuation or waiver.
+
+### Owner checks and mutation evidence
+
+Use the filters in order against the corresponding attempts. Reuse the
+first 35-case command after correcting IDE0046. The earlier file and class
+names below predate the test rename. Inspect used the script's own result
+and D copies dispatch-inspect-result.json and dispatch-inspect02-result.json.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoff'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteDispatchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenEscapeBeforeDecision'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~ScriptedFileOperationPortTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch2.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedFileOperationPort.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CancelWhenGatewayHasRetired' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch-late.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{3668..5213}' --mutate '**/Panes/PaneOperationSession.cs{7867..11087}' --mutate '**/Panes/PaneOperationSession.cs{13395..13900}' --mutate '**/Panes/PaneOperationSession.cs{14577..18200}' --test-case-filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --break-at 95 --output "$d/dispatch-mut01" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{2623..4425}' --mutate '**/Panes/PaneOperationSession.cs{7079..10337}' --mutate '**/Panes/PaneOperationSession.cs{12644..13170}' --mutate '**/Panes/PaneOperationSession.cs{13826..17445}' --test-case-filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~ScriptedFileOperationPortTests' --break-at 95 --output "$d/dispatch-mut02" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{10030..10123}' --mutate '**/Panes/PaneOperationSession.cs{15718..15775}' --test-case-filter 'FullyQualifiedName~CancelWhenGatewayHasRetiredDoesNotTargetDisposedAttemptAsync|FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoffRetiresOnceAsync' --break-at 95 --output "$d/dispatch-mut03" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{10024..10130}' --mutate '**/Panes/PaneOperationSession.cs{15708..15797}' --test-case-filter 'FullyQualifiedName~CancelWhenGatewayHasRetiredDoesNotTargetDisposedAttemptAsync|FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoffRetiresOnceAsync' --break-at 95 --output "$d/dispatch-mut04" --skip-version-check
+Pop-Location
+~~~
+
+- dispatch-mut01 failed at 89.66% in 80.524 s. 25 direct kills,
+  one timeout, two survivors (cancellation target reset and pending
+  status), one uncovered diagnostic literal for an impossible unpaired
+  pause. The initial attempt to read the report used the search output
+  path. Read the correct clipboard JSON before deciding what to change.
+- dispatch-mut02 passed at 96.77% in 92.191 s. 29 direct kills, one
+  timeout, one survivor, 69 compiler rejections and 84 ignored in the
+  file. The pending status now has explicit proof. Eliminate duplicate
+  mapping of the same typed pause for first and continued requests.
+- Add a direct check of PaneOperationSession.Cancel after a gateway
+  attempt retires. It cannot call a disposed source and must leave the
+  pending confirmation unchanged. dispatch-late passed in 12.313 s.
+  Whitespace passed in 8.220 s. dispatch-mut03 exited zero after
+  45.180 s but selected no complete mutation. Do not count that as
+  evidence. Compare actual report spans to CRLF source, extend both
+  ranges through the ends of the expressions. dispatch-mut04 killed
+  #3493 (missing reset) and #3535 (negated TryKeepConflict) directly
+  in 57.050 s, zero timeouts or survivors. Keep this focused result
+  separate from the previous 31 and the protected 95% threshold.
+
+### Private COM and local NTFS with posted completions
+
+~~~powershell
+$trial="$d/dispatch-ntfs"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Dispatch.csproj" -c Release
+~~~
+
+dispatch-preparation.txt preserves the exact D-only setup. Copy the
+earlier Retirement.csproj and Program.cs without binaries and copy
+the test-only owner queue into the new project. Each posted callback
+runs under a distinct view of that single queue. Use the real STA, COM
+wrapper and WindowsLocalFileOperationAdapter with a private transport,
+scripted sequences, no user clipboard, Explorer, real format registration
+or user files. Keep unique owned directories under dispatch-ntfs.
+The harness checks all ancestors, NTFS, exclusive creation, file IDs,
+contents, exact effects, call counts and final state.
+
+dispatch-ntfs01 passed 5/5 in 6.908 s including build. The four copies
+each allowed six observations between final progress and advisory.
+Switching panes was denied each time. Escape after verified copy (21
+turns) left two distinct IDs, identical content, one Copied and one
+Verified effect, one refresh read and zero notification attempts.
+The three tests with refresh faults retained Uncertain, Refused and
+both independent faults respectively (25, 25 and 22 turns). The changed
+sequence on a reused Cut exporter still refused without a file transfer,
+notification or refresh (7 turns). All acquired once. Preserve the five
+directory names in dispatch-ntfs01.log. No activation or persistence proof.
+
+### Match the returned decision to its publication
+
+Read-only review of the revised owner and queue (git diff, Get-Content
+and rg on the two affected files) confirmed cancellation and found a
+second observable boundary. The original caller could still receive
+an obsolete prompt if Escape dismissed it before StartAsync resumed.
+Check the result of a still-incomplete call against the actual session.
+A caller that finished before Escape retains its historical snapshot.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenEscapeBeforeDecision'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch-return.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{7079..7753}' --test-case-filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --break-at 95 --output "$d/dispatch-mut05" --skip-version-check
+Pop-Location
+~~~
+
+dispatch-return01 failed 3/3 in 10.076 s on turn five. Copy and Move
+returned a conflict after the session had cancelled it, and Delete
+returned confirmation after the session was idle. Forward the ordinary
+owner task directly. A rejection still returns a completed task.
+dispatch-return02 passed 62/62 in 12.754 s. StartAsync executed both
+branches and all lines. Formatting passed in 8.770 s. Inspect passed
+in 29.921 s with 2,307 types, 15,456 members, no findings and 16,249
+unresolved invocations. This last change affects ordinary entry only.
+Paste calls ExecuteAsync directly. Reuse its unchanged evidence.
+dispatch-mut05 killed the single scored StartAsync change in 52.453 s.
+The unchanged ordinary owner and shared gateway results above remain
+applicable. The two open integration trials retain all previous limits.
+No shortcuts enabled or new production dependencies.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedFileOperationPort.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 結果公開前のペイン操作とEscの取りこぼしを防ぐ (#561)"
+~~~
