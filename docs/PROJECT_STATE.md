@@ -40,7 +40,7 @@ validated rows even if an adapter would change a second enumeration.
 The [measurement record](quality/2026-12-08-pane-preview-connection.md#paired-publication-measurements)
 includes the small-result slowdown and full-size gains. Remote update and
 service analysis remain pending authorization. Latest local CodeQL covers
-5b3e6ba.
+a975908 with seven retained reviewed findings and no new local finding.
 Main and beta.6 are unchanged.
 
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).

@@ -5106,3 +5106,40 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "test(search): 不正な候補の検証で所有済み行への変換を明示する (#536)"
 ~~~
+
+### Local follow-up at a975908
+
+The test-only change passed conformance, security and message checks
+(112 rules, 28 registered cases) in 22.548 s. Repeat the same local
+analysis with suffix 24 and analysis24 on clean a975908.
+
+~~~powershell
+git diff --name-only 1112a1f HEAD -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-24.sarif"
+~~~
+
+Create 273.287 s, analyze 270.522 s and locked restore 3.630 s, exit zero.
+SHA256 EC9DCE32156B304E81F87E9C4DD1756DA04DA0034A4CA02133D629B11D96BA43.
+Exactly 1,908 tracked C# files, no embedded source. Compare results
+against 23 with rule, path, line and full message. Only the
+SelectionResultContractTests missed-select finding disappeared.
+The seven reviewed findings from 22 remain. Zero unresolved locally.
+No change to the 121 compilation, 20 extraction summary or 317
+extraction message records. No diagnostic on the one changed C# path.
+Six extractor restore failures remain. Ten project assets returned to
+the user cache. No service submission or new service approval.
+
+A separate D-only source overlay with #561 a8cdf91 exercises the two
+shared session files. The clipboard task record on that branch owns
+the probe evidence including refused assumptions about direct pane
+admission. The live clipboard is still disabled. No integration or
+visual acceptance follows from the local checks.
+
+~~~powershell
+git diff --check
+git add -- docs/PROJECT_STATE.md docs/quality/2026-12-08-pane-preview-connection.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(search): 結果反映と一覧取り込みの再解析結果を記録する (#536)"
+~~~
