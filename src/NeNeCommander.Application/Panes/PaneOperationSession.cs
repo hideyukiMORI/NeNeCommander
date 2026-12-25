@@ -41,10 +41,23 @@ internal sealed class PaneOperationSession
     // offer between tasks. Cancel through the original gateway continuation before port teardown.
     internal Task StopClipboardAsync()
     {
+        if (_clipboardDrain is not null)
+        {
+            return _clipboardDrain;
+        }
+
         _cut = null;
-        return _clipboardDrain ??= _paste is PasteAttempt paste && Current.Operation is OperationAwaitingConflict pending
-            ? paste.StopAsync(pending)
-            : Task.CompletedTask;
+        if (_paste is not PasteAttempt paste || Current.Operation is not OperationAwaitingConflict pending)
+        {
+            _clipboardDrain = Task.CompletedTask;
+            return _clipboardDrain;
+        }
+
+        // Release can call back into close before StopAsync returns its task. Publish the join first.
+        TaskCompletionSource<Task> drain = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _clipboardDrain = drain.Task.Unwrap();
+        drain.SetResult(paste.StopAsync(pending));
+        return _clipboardDrain;
     }
 
     internal void Cancel()
@@ -279,10 +292,11 @@ internal sealed class PaneOperationSession
             _original = original;
         }
 
-        internal Task<DualPaneSnapshot> StopAsync(OperationAwaitingConflict pending)
+        // Capture even a synchronous start failure in the task shared by all close callers.
+        internal async Task StopAsync(OperationAwaitingConflict pending)
         {
             _retiring = true;
-            return _owner.ResolveConflictAsync(pending, UserIntent.Escape, _observer, CancellationToken.None);
+            _ = await _owner.ResolveConflictAsync(pending, UserIntent.Escape, _observer, CancellationToken.None);
         }
 
         internal Task<DualPaneSnapshot> ResumeAsync(

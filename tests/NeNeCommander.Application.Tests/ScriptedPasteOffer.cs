@@ -49,6 +49,7 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
     internal int Acquisitions { get; private set; }
     internal int Notifications { get; private set; }
     internal int Disposals { get; private set; }
+    internal Action? DuringRelease { get; init; }
     internal Task Called => _called.Task;
     internal Task Disposing => _disposing.Task;
 
@@ -112,6 +113,7 @@ internal sealed class ScriptedPasteOffer : IFileClipboardPort
         public ValueTask DisposeAsync()
         {
             _port.Disposals++;
+            _port.DuringRelease?.Invoke();
             _ = _port._disposing.TrySetResult();
             return new ValueTask(_port._released.Task.WaitAsync(TimeSpan.FromSeconds(15), CancellationToken.None));
         }

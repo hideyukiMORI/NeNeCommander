@@ -48,6 +48,10 @@ around positive ownership confirmation as at close. An uncertain write or
 observation cannot retain a local Cut origin, even if a later acquisition
 returns the same exporter. WindowsClipboardPublicationTests exercises both
 samples and COM failures. WindowsCutOriginTests covers the exact exporter.
+FilePasteShutdownTests covers synchronous reentry during disposal of a
+suspended paste. Publish the shared drain before consuming the original
+conflict continuation. A nested close must wait for the same result or
+failure. Neither caller starts a second release or advisory.
 WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
 wrapper before the final check on the publishing STA. Retire a previous
 identity on a new submission even when the result is uncertain. Never

@@ -98,6 +98,43 @@ public sealed class FilePasteShutdownTests
         Assert.HasCount(1, fixture.Left.Requests);
     }
 
+    /// <summary>A synchronous close callback inside release must join the original drain, including any failure.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    [DataRow("released")]
+    [DataRow("faulted")]
+    public async Task StopClipboardAsyncWhenReleaseReentersSharesThePendingDrainAsync(string outcome)
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        _ = Compose(fixture, new ScriptedSettingsStore(SettingsReadOutcome.Absent()), out DualPaneSession panes);
+        Task? nested = null;
+        ScriptedPasteOffer offer = new() { DuringRelease = () => nested = panes.StopClipboardAsync() };
+        _ = await PauseAsync(fixture, panes, offer);
+
+        Task first = panes.StopClipboardAsync();
+        Assert.IsNotNull(nested);
+        bool returnedEarly = nested.IsCompleted;
+        if (outcome == "released")
+        {
+            offer.Release();
+            await Task.WhenAll(first, nested);
+        }
+        else
+        {
+            offer.FaultRelease();
+            InvalidOperationException defect = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => first);
+            Assert.AreSame(defect, await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => nested));
+        }
+
+        Assert.IsFalse(returnedEarly);
+        Assert.AreSame(first, nested);
+        Assert.AreSame(first, panes.StopClipboardAsync());
+        Assert.AreEqual(1, offer.Disposals);
+        Assert.AreEqual(0, offer.Notifications);
+        Assert.HasCount(1, fixture.Left.Requests);
+    }
+
     private static CommanderSession Compose(
         DualPaneSessionTestContext fixture, ScriptedSettingsStore store, out DualPaneSession panes)
     {

@@ -2451,3 +2451,66 @@ worktree and the local output directory pending isolated acceptance.
 submit-inspect exited 0, zero findings and 16,153 unresolved invocations.
 git diff --check passed with a working-copy line ending notice for this
 Markdown file. The private tests add no executable entry point or packaging.
+
+## December 25 — share the suspended paste drain during synchronous reentry
+
+submit-commit passed conformance (112 rules), the 24-case commit security
+registration check and the message check. Publish 0153f4526cff2caa6cc38c38fbbffb5e811e2846
+to the existing branch. Verify the remote and compare the updated draft body
+after editing. The untracked December 12 handoff and daily report are intact.
+
+A second close after the first StopClipboardAsync returns already shared the
+drain. A callback during disposal could arrive earlier, before the coalescing
+assignment completed. At that point the pane had left the conflict, so the
+nested call obtained a completed task. An independent shutdown could advance
+to settings before the acquired offer was released and miss a release fault.
+
+Retain ADR-0071's precondition that the host drains pane work first. The
+existing PaneOperationSession now assigns one unwrapped task before invoking
+the same Escape continuation. PasteAttempt.StopAsync captures synchronous
+startup failures into its returned task too. Reentrant, ordinary duplicate
+and later calls all receive the same task, including its original exception.
+No new worker or release route. The synchronous scripted callback initiates
+a nested close without blocking on its own release.
+
+~~~powershell
+git fetch origin feat/561-file-clipboard
+git push -u origin HEAD:refs/heads/feat/561-file-clipboard
+git ls-remote origin refs/heads/feat/561-file-clipboard
+gh pr view 633 --repo hideyukiMORI/NeNeCommander --json state,isDraft,headRefOid,body
+$body | gh pr edit 633 --repo hideyukiMORI/NeNeCommander --body-file -
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~StopClipboardAsyncWhenReleaseReenters'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~SettingsSessionShutdownTests|FullyQualifiedName~DualPaneConflictTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/drain.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~WindowPlacementSettingsTests|FullyQualifiedName~ConflictSubmissionOwnershipTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{1748..2488}' --mutate '**/Panes/PaneOperationSession.cs{12086..12330}' --test-case-filter 'FullyQualifiedName~FilePasteShutdownTests' --break-at 95 --output "$d/drain-mutation" --skip-version-check
+Pop-Location
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git commit -m "fix(clipboard): 解放中に再入した終了要求でも同じ処理の完了を待つ (#561)"
+~~~
+
+- drain-red failed 2/2. The second call returned before normal release
+  and did not observe the release exception. Both failures reproduced
+  without OLE, desktop input or actual transfer.
+- drain-green passed 28/28. In drain.cobertura.xml both changed methods
+  executed all their lines and reported branches. The initial filter used
+  two names that did not select the intended conflict fixtures. Correct
+  the names and include placement and decision ownership in drain-conflicts,
+  21/21. Assert that an interrupted paste disposes exactly once, emits no
+  advisory, performs no extra read and delivers the same defect to both
+  callers. The existing settings test waits for final persistence on fault.
+- drain-format passed. drain-inspect passed with zero findings and 16,163
+  unresolved invocations. drain-mutation targeted the two changed method
+  spans at the 95% Application bar. In the whole file 59 compile errors
+  and 117 ignored lie outside scoring. Both scored mutations were killed
+  (3406, inverting the existing drain test, and 3511, discarding retirement).
+  This is not a class-wide score. Keep the red and callback-order tests
+  as direct proof of the behavior the mutation operators do not generate.
+
+The public shortcut and native composition remain disabled. The paired
+post-exit and newer-offer proofs are still required. No activation, CI,
+merge, release or completed worktree cleanup.

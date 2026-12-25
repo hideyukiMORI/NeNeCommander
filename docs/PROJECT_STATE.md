@@ -21,7 +21,8 @@ owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md
 On December 25 the private submission and close checks were tightened to
 reject unstable or unavailable sequence samples around a positive ownership
 answer. An uncertain submission retains no Cut origin. Neither check
-authorizes persistence. File-list shortcuts and native integration
+authorizes persistence. Repeated close requests now share the same release
+even during a synchronous paste callback. File-list shortcuts and native integration
 remain inactive pending isolated Explorer, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.
