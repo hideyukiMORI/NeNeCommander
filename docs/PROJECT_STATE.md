@@ -61,6 +61,9 @@ Paste561-11 verified the other direction. A single Explorer Copy
 reached the current pane through the gateway. The original remained
 intact, the copy had a distinct identity and both listings refreshed.
 Notification was refused on the non-advisory transport as expected.
+Paste561-12 passed same-name Explorer Copy conflicts with scripted
+Skip and Escape. Both preserved the source and existing target without
+file effects or completion notifications. Physical input remains open.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 

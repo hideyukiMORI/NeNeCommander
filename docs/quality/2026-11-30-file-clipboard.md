@@ -4172,3 +4172,45 @@ Copy in each direction on the dedicated machine. It does not cover
 Cut, Move, other volumes, conflicts, cancellation, disappearance,
 completion notifications, UI or activation. No production input
 changed for this record.
+
+## December 26 — same-name Explorer Copy, Skip and Escape
+
+**Paste561-12 passed on Windows build 26300 at 23:03:06 JST.**
+The isolated kit used `edf3e06` (product code `1d6bff1`). One Explorer
+Copy changed the sequence from 578 to 593. Two independent paste
+attempts used separate new local folders. Each acquired the exact
+request once with S_OK and three samples of 593. Each reached a Copy
+conflict with Cancel initially focused and ordinary pane input frozen.
+
+| Scripted choice | Result |
+| --- | --- |
+| Skip current | Succeeded with the source recorded as the sole item not transferred. No cancellation. |
+| Escape | Cancelled without recording a successful skip. |
+
+Neither operation reported file effects or a completion notification.
+The source and each pre-existing fixture retained their respective
+contents and file identities. The session retained the left active
+pane and the expected entry on both sides. Both fixtures were held
+against writes. This checks the decision paths and outcomes, not
+unlocked replacement, physical keys, conflict UI or overwrite.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-conflicts-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-conflicts12-20261226'
+Get-Content "$kit/preparation.txt"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-conflicts.jsonl"
+Import-Csv "$kit/assemblies.csv" | ForEach-Object {
+    if ((Get-FileHash -LiteralPath $_.Path).Hash -ne $_.Hash) { throw 'assembly mismatch' }
+}
+git diff --check
+git diff --cached --check
+~~~
+
+All seven rows passed the validator. The retained copy matched the
+1,157-byte download. The four assembly hashes matched the kit record
+and the three product DLLs matched the Release outputs. All 199 entries
+matched after extraction. Private COM and NTFS tests passed both choices
+and refused a foreign path and Move. HERO refused live execution.
+Logs remain local. No product code changed for this record. Keep
+shortcut activation, Cut, Move and remaining Explorer cases open.
