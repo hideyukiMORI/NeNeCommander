@@ -23,8 +23,11 @@ release. Search and preview remain required. External Cut is follow-up.
 batch once. LocalCut561-14 on FAMICOM confirmed two publications
 without a file list or drop preference. The first yielded a bound local
 Move request and the second gave way to Explorer Copy. The newer Copy
-survived port disposal. Local transfer with the real marker, worker
-exit while owning it and physical input checks remain open.
+survived port disposal. Move561-15 confirmed one same-volume move,
+refusal after source recreation and marker disappearance on worker
+exit. A later internal CommanderSession check rejects stale or
+inactive file lists and competing input scopes. It passed a combined
+search trial with the non-closed selection check retained.
 
 hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
 December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
@@ -87,8 +90,9 @@ External Move remains disabled. After both private completion notifications
 and release, a second session rejected all four attempts to reuse
 a path naming a recreated file. The isolated reader could still
 decode that path. Do not rely on notification to revoke it.
-File-list shortcuts and native integration remain inactive pending isolated
-Explorer Copy, local Cut, replacement, shutdown and input proof.
+File-list shortcuts and native host integration remain inactive.
+Cross-volume, additional conflict and shutdown cases, real focus,
+keyboard and IME proof remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

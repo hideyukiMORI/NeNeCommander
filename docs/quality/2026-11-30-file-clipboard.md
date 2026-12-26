@@ -4544,3 +4544,57 @@ simulated sequence change stopped before movement. The 198 files
 matched after extraction, HERO refused live mode, and the validator
 rejected both offline receipts, invalid fields and missing exit.
 The live Move and post-exit observation are pending. No product change.
+
+## December 27 — Dedicated Move and clipboard input ownership
+
+Move561-15 passed on FAMICOM (Windows build 26300, 312a039).
+The original and retained six-event receipts agreed. The kit and
+the four assembly and four input digests matched the preparation.
+One live OLE publication advanced the sequence from 692 to 696.
+The issuing session used its bound Cut without reading a native
+payload. The single NTFS transfer kept the file ID and contents,
+removed the source and refreshed both pane snapshots with the right
+pane active. After a different file took the original path, a second
+Paste read the marker once and the native port refused the request.
+Both identities and contents remained intact. A separate test guard
+also prohibited a second transfer. Refusal by that guard alone could
+not pass. The worker drained its STA while owning the marker and
+exited with code zero. The parent observed no marker, file list or
+drop preference. The kit did not clear the clipboard.
+
+The later CommanderSession change is independent of that live result.
+Before publication or acquisition it checks the same modal conditions
+as navigation, pane availability and the exact displayed active list.
+It delegates to the existing pane actions. ADV-014 covers ten competing
+scopes, stale and passive lists, pending publication, release and an
+admitted Cut with its bound origin. No shortcuts or host wiring changed.
+
+In a private combination of 358f441 and #536 at 54b177e, preserve
+the search branch's non-closed selection test when extracting the
+shared navigation condition. Run the earlier 18-case probe through
+the new methods with the experimental preview precheck removed.
+Both orders passed, including pending, draining and stopped selection.
+The two documentation conflicts were outside this source-only trial.
+Preserve this condition and the cross-feature cases at integration.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-local-move-20261227'
+pwsh -NoProfile -File "$kit/verify.ps1" -Log 'D:/NeNeCommander/evidence/issue-561-move15-20261227/first-move.jsonl'
+$out='D:/NeNeCommander/outputs/issue-561-commander-20261227'
+Get-Content "$out/commands.txt"
+Get-Content "$out/admission.log","$out/related.log","$out/joint.log","$out/admitCut.log"
+Get-Content "$out/complexity.log"
+Get-Content "$out/mut.log" -Tail 2
+git diff --check
+git diff --cached --check
+~~~
+
+Release passed 23 admission and session cases, 36 related ownership
+and navigation cases, then one positive Cut case. The combined run
+passed 30 cases including 12 overlapping tests. The four methods had
+full line and branch coverage in admission.xml. Focused Stryker killed
+19/19 tested mutants, with four redundant block mutations filtered.
+Whitespace verification passed and CS-013 inspection found no findings.
+This tests session ownership with an inert port. Physical key routing,
+focus, IME, host lifetime, other volumes and remaining Explorer races
+still require proof. No result file is part of the change.

@@ -118,6 +118,10 @@ pane work, cancel a suspended paste through its gateway continuation and
 await release of the original offer. A stale decision cannot resume it.
 No transfer, refresh or advisory starts during this cancellation. Closing
 clipboard admission also retires the session's Cut evidence.
+CommanderClipboardTests covers ADV-014 before clipboard admission.
+A competing input scope, unavailable pane or stale active listing
+must prevent publication, Cut source inspection and Paste acquisition.
+The host still has to establish native list focus and IME ownership.
 CommanderSessionTests covers ADV-014 during pending clipboard publication
 and acquisition. Settings, color and address entry cannot intercept
 Escape. Command entry observes the existing pane interaction rule.

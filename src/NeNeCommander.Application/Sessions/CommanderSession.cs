@@ -47,6 +47,42 @@ public sealed class CommanderSession
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());
 
+    private bool AnotherScopeOwnsInput()
+    {
+        return _bookmarks.IsNavigating ||
+            _settings.Current.Editor != SettingsEditorState.Closed ||
+            _scopes.AddressEditor.Current is not AddressEditorClosed ||
+            _scopes.CommandPalette.Current is CommandPaletteOpen ||
+            _scopes.WindowAdjustment.Current is WindowAdjustmentOpen ||
+            _scopes.KeyboardHelp.Current is KeyboardHelpOpen ||
+            _scopes.Locations.Current is not LocationsClosed ||
+            _scopes.NameFilter.Current is not PaneFilterClosed;
+    }
+
+    // The caller must separately establish file-list focus and native text/IME ownership.
+    internal bool CanUseFileClipboard(PaneSnapshot expected)
+    {
+        DualPaneSnapshot panes = _panes.Current;
+        return !AnotherScopeOwnsInput() && panes.CanInteractWithPanes &&
+            ReferenceEquals(panes.Of(panes.ActiveSide), expected) && expected.Content is PaneContentListed;
+    }
+
+    internal Task<FileClipboardPublication> PublishFilesAsync(
+        PaneSnapshot expected, IFileClipboardPort port, OperationKind preference, CancellationToken cancellationToken)
+    {
+        return CanUseFileClipboard(expected)
+            ? _panes.PublishAsync(port, preference, cancellationToken)
+            : Task.FromResult(FileClipboardPublication.Refused);
+    }
+
+    internal Task<DualPaneSnapshot> PasteFilesAsync(
+        PaneSnapshot expected, IFileClipboardPort port, ICommanderProgressObserver observer, CancellationToken cancellationToken)
+    {
+        return CanUseFileClipboard(expected)
+            ? _panes.PasteAsync(port, observer, cancellationToken)
+            : Task.FromResult(_panes.Current);
+    }
+
     /// <summary>Reads one pane location unless another interaction owns modal input.</summary>
     public async Task<CommanderSnapshot> NavigateAsync(
         PaneSide side,
@@ -55,14 +91,7 @@ public sealed class CommanderSession
     {
         ArgumentNullException.ThrowIfNull(side);
         ArgumentNullException.ThrowIfNull(location);
-        if (_bookmarks.IsNavigating ||
-            _settings.Current.Editor != SettingsEditorState.Closed ||
-            _scopes.AddressEditor.Current is not AddressEditorClosed ||
-            _scopes.CommandPalette.Current is CommandPaletteOpen ||
-            _scopes.WindowAdjustment.Current is WindowAdjustmentOpen ||
-            _scopes.KeyboardHelp.Current is KeyboardHelpOpen ||
-            _scopes.Locations.Current is not LocationsClosed ||
-            _scopes.NameFilter.Current is not PaneFilterClosed)
+        if (AnotherScopeOwnsInput())
         {
             return Current;
         }
