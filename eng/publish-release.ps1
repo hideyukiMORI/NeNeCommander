@@ -3,7 +3,10 @@ param(
     [Parameter(Mandatory)]
     [string] $OutputDirectory,
     [Parameter()]
-    [string] $WindowsSdkLicensePath
+    [string] $WindowsSdkLicensePath,
+    [Parameter()]
+    [ValidateNotNullOrEmpty()]
+    [string] $StoreTrialDirectory
 )
 
 Set-StrictMode -Version Latest
@@ -47,6 +50,11 @@ function Assert-ReleaseDestination {
 
 $root = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $destination = Assert-ReleaseDestination -Path $OutputDirectory -RepositoryRoot $root
+$trial = $null
+if ($PSBoundParameters.ContainsKey('StoreTrialDirectory')) {
+    . (Join-Path $PSScriptRoot 'store-trial.ps1')
+    $trial = Read-StoreTrialInputs -Directory $StoreTrialDirectory
+}
 $project = 'src/NeNeCommander.App/NeNeCommander.App.csproj'
 [xml] $projectXml = Get-Content -LiteralPath (Join-Path $root $project) -Raw
 $version = [string] $projectXml.Project.PropertyGroup.Version
@@ -157,10 +165,16 @@ try {
         launchCheck = 'not-run'
         releaseApproval = 'not-evaluated; packaging alone does not establish release readiness'
     }
+    $trialChecksum = ''
+    if ($null -ne $trial) {
+        $package = New-StoreTrialPackage -Trial $trial -Destination $destination -Payload $payload -Files $files -Name $name
+        $manifest['storeTrial'] = $package
+        $trialChecksum = "$($package.sha256)  $($package.path)`n"
+    }
     $manifestPath = Join-Path $destination 'release-manifest.json'
     [System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 12) + "`n")
     $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    [System.IO.File]::WriteAllText((Join-Path $destination 'SHA256SUMS.txt'), "$archiveHash  $name.zip`n$manifestHash  release-manifest.json`n")
+    [System.IO.File]::WriteAllText((Join-Path $destination 'SHA256SUMS.txt'), "$archiveHash  $name.zip`n$manifestHash  release-manifest.json`n$trialChecksum")
     Write-Host "Packaged $archive. Launch and release evidence remain separate."
 }
 finally {

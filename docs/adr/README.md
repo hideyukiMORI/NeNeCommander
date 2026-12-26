@@ -33,6 +33,9 @@ It remains proposed on that branch and is not accepted by this index. Number all
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
 
+[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
+Only local packaging trials are in scope. #536 and #561 use 0103–0105.
+
 ## Accepted decisions
 
 - [ADR-0001: Strictness is mechanically enforced](0001-strictness-is-mechanically-enforced.md)
