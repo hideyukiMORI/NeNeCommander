@@ -3913,3 +3913,46 @@ This observation does not rule out intermittent clipboard contention.
 It covers neither a paste nor a file transfer. Bidirectional Explorer
 transfers, cut, replacement, shutdown persistence, notifications and
 product input remain open. File-list shortcuts stay disabled.
+
+## December 26 — controlled replacement and normal exit
+
+Exit561-07 at `780433a` on Windows build 26300, 20:21:48–49 JST.
+The publisher used WindowsFileClipboardPort and WindowsClipboardSource.
+A barrier held the publishing STA after its last sequence sample while
+continuing to pump messages. B published a different single-file Copy
+before A returned from the barrier. Each read used a fresh STA after
+the corresponding child had exited. There was no flush, retry, clear,
+restoration, file transfer or product key activation.
+
+| Stage | Sequence | First observation |
+| --- | --- | --- |
+| Baseline, then A publication and final sample | 442 → 447 → 447 | B had not yet published. |
+| B published, then A exited | 452 → 452 | B retained ownership. Both the file list and Copy DWORD matched B. **Pass for this order.** |
+| B exited after that read | 453 → 453 | No owner window. Acquisition succeeded but neither format passed the byte check. **Hold.** |
+
+Both OleGetClipboard results were S_OK. The receipt does not distinguish
+a failed GetData from a successful read with unexpected bytes. Do not
+infer an individual format HRESULT, an empty clipboard, a guaranteed
+race outcome or cold-exit behavior. A live OLE read before B's exit
+did not establish persistence. Keep ADR-0104 activation blocked.
+
+The private harness initially threw on a missing marshalled stream and
+then opened a writer before pipe connection. Simulate the acquisition
+failure explicitly and initialize the connected writer. The final
+private COM, admission, negative controls and simulated process order
+passed, including after extraction. All 199 entries matched. HERO
+refused the live path. The receipt validator's time fixture was corrected
+to compare UTC. The original real-device verdict remains HOLD.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-exit-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-exit07-20261226'
+Get-Content "$d/preparation.txt"
+pwsh -NoProfile -File "$d/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$d/verify.ps1" -Log "$e/first-exit.jsonl"
+pwsh -NoProfile -File "$e/inspect.ps1"
+~~~
+
+The strict validator rejects the receipt. The separate inspection
+checks the local digest, all eight rows and both observed outcomes.
+The original receipt and kit remain local.

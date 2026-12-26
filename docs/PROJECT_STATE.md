@@ -47,6 +47,9 @@ reference per rejected noncanonical success. The same reader refuses
 failed outputs without acquiring their borrowed references.
 On December 26 the isolated Read561-06 probe read one Explorer copy
 request on its first attempt. It did not paste or transfer the file.
+In Exit561-07, a replacement Copy survived the original publisher's
+exit. After the replacement publisher exited, neither format passed
+the exact readback check. Post-exit availability remains a blocker.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 
