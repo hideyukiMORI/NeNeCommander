@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-25, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
+Updated: 2026-12-26, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -41,8 +41,9 @@ Caller-supplied search results stop at the first excess row. The
 [publication checks](quality/2026-12-08-pane-preview-connection.md#bounded-publication-measurements)
 include a one-million-row stream and the ordinary owned path.
 The [measurement record](quality/2026-12-08-pane-preview-connection.md#paired-publication-measurements)
-includes the small-result slowdown and full-size gains. Remote update and
-service analysis remain pending authorization. Latest local CodeQL covers
+includes the small-result slowdown and full-size gains. On December 26
+a joint trial with the clipboard branch exercised the new listing during
+a private NTFS copy. Service analysis remains pending. Local CodeQL covers
 64e6d46 with seven retained reviewed findings and no new local finding.
 Main and beta.6 are unchanged.
 

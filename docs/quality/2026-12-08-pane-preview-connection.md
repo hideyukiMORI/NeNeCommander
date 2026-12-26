@@ -5301,3 +5301,15 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "docs(search): 候補上限の解析結果と組み合わせ試験を記録する (#536)"
 ~~~
+
+## December 26 — listing during clipboard refresh
+
+The [clipboard trial record](https://github.com/hideyukiMORI/NeNeCommander/blob/feat/561-file-clipboard/docs/quality/2026-11-30-file-clipboard.md#december-26--compiled-release-paths-and-joint-copy)
+owns commands and results for the local combination of afb003d and
+6c0fc1b. Three private NTFS copies confirmed the second pane displayed
+a newly enumerated entry despite an injected first-pane read failure.
+The search changes after 64e6d46 are documentation only. Reuse the
+unchanged selection and display results above. Keyboard, IME, final
+design and service acceptance remain open. hide authorized ordinary
+branch pushes and updates to both Draft descriptions on December 26.
+The authorization excludes analysis file submission and integration.
