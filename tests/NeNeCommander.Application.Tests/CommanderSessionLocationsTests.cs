@@ -72,7 +72,7 @@ public sealed class CommanderSessionLocationsTests
         CommanderSnapshot refused = await fixture.HandleAsync(UserIntent.OpenLocations);
 
         Assert.AreSame(before.Scopes.AddressEditor, refused.Scopes.AddressEditor);
-        Assert.AreSame(before.Scopes.CommandPalette, refused.Scopes.CommandPalette);
+        Assert.AreSame(before.Scopes.Selection, refused.Scopes.Selection);
         Assert.AreSame(before.Scopes.WindowAdjustment, refused.Scopes.WindowAdjustment);
         fixture.AssertNotOpened(refused);
     }
@@ -134,11 +134,11 @@ public sealed class CommanderSessionLocationsTests
     {
         using Fixture fixture = await Fixture.ListedWithCatalogsAsync();
         CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.CommandPalette);
+            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.Selection);
 
         CommanderSnapshot opened = await fixture.HandleAsync(UserIntent.SubmitCommand(palette, UserIntent.OpenLocations));
 
-        Assert.AreSame(CommandPaletteState.Closed, opened.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, opened.Scopes.Selection);
         _ = Assert.IsInstanceOfType<LocationsOpen>(opened.Scopes.Locations);
     }
 
@@ -339,7 +339,7 @@ public sealed class CommanderSessionLocationsTests
                         DisplayPreferences.Create(ColorScheme.NeNeDark, HiddenItemVisibility.Hidden, KeyHintVisibility.Shown, InterfaceLanguage.System),
                         catalog, PaneSortPreferences.Default, null)),
                     static _ => { });
-            Session = new CommanderSession(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(Drives, WslRoots), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+            Session = new CommanderSession(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(Drives, WslRoots), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
         }
 
         internal ScriptedDirectoryReadPort Left { get; } = ScriptedDirectoryReadPort.Create();
@@ -403,7 +403,7 @@ public sealed class CommanderSessionLocationsTests
             Assert.AreSame(before.Panes.Operation, after.Panes.Operation);
             Assert.AreSame(before.Settings.Editor, after.Settings.Editor);
             Assert.AreSame(before.Scopes.AddressEditor, after.Scopes.AddressEditor);
-            Assert.AreSame(before.Scopes.CommandPalette, after.Scopes.CommandPalette);
+            Assert.AreSame(before.Scopes.Selection, after.Scopes.Selection);
             Assert.AreSame(before.Scopes.WindowAdjustment, after.Scopes.WindowAdjustment);
             Assert.AreSame(before.Scopes.Locations, after.Scopes.Locations);
         }

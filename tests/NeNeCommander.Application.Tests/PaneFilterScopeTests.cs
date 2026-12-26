@@ -234,7 +234,7 @@ public sealed class PaneFilterScopeTests
         using CommanderContextTestContext fixture = CommanderContextTestContext.Create();
         await fixture.ListBothAsync();
         CommanderSnapshot paletteSnapshot = await fixture.HandleAsync(UserIntent.OpenCommandPalette);
-        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(paletteSnapshot.Scopes.CommandPalette);
+        CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(paletteSnapshot.Scopes.Selection);
         Assert.AreSame(CommandAvailability.Available,
             palette.Candidates.Single(candidate => candidate.Intent == UserIntent.OpenPaneFilter).Availability);
 
@@ -243,11 +243,11 @@ public sealed class PaneFilterScopeTests
         CommanderSnapshot filtered = await fixture.HandleAsync(UserIntent.ChangePaneFilterText(editor, "b.txt"));
         _ = await fixture.HandleAsync(UserIntent.FinishPaneFilter(EditingOf(filtered), PaneFilterEditAction.Blur, EditingOf(filtered).Query.Text));
         CommandPaletteOpen clearPalette = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.CommandPalette);
+            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.Selection);
         CommanderSnapshot cleared = await fixture.HandleAsync(UserIntent.SubmitCommand(clearPalette, UserIntent.ClearPaneFilter));
 
-        _ = Assert.IsInstanceOfType<CommandPaletteClosed>(opened.Scopes.CommandPalette);
-        _ = Assert.IsInstanceOfType<CommandPaletteClosed>(cleared.Scopes.CommandPalette);
+        _ = Assert.IsInstanceOfType<SelectionClosed>(opened.Scopes.Selection);
+        _ = Assert.IsInstanceOfType<SelectionClosed>(cleared.Scopes.Selection);
         Assert.IsTrue(StateOf(cleared.Panes.Left).NameFilter.IsEmpty);
         Assert.AreSame(PaneSide.Left, Assert.IsInstanceOfType<PaneFilterClosed>(cleared.Scopes.NameFilter).FileListFocusSide);
         Assert.HasCount(1, fixture.Panes.Left.Requests);

@@ -89,7 +89,7 @@ public sealed class CommanderRenderOwnershipTests
         try
         {
             SynchronizationContext.SetSynchronizationContext(context);
-            pending = CommanderRenderWork.AwaitAsync(work.Task, static () => { });
+            pending = CommanderRenderWork.AwaitAsync(work.Task, static () => Task.CompletedTask);
         }
         finally
         {

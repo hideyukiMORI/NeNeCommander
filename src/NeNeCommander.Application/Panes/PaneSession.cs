@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Launching;
 using NeNeCommander.Application.Settings;
@@ -21,17 +23,14 @@ namespace NeNeCommander.Application.Panes;
 /// </summary>
 public sealed class PaneSession
 {
-    private static readonly Action<PaneSnapshot> AbandonNothingAction = AbandonNothing;
-
     private readonly int _entryBoundary;
     private readonly HiddenItemVisibility _initialHiddenItemVisibility;
     private readonly PaneSortOrder _initialSortOrder;
     private readonly IFileLauncher _fileLauncher;
     private readonly IDirectoryReadPort _port;
     private readonly VisiblePageCapacity _visiblePageCapacity;
-    private object? _latestNavigation;
-    private Action<PaneSnapshot> _abandonLatestRead = AbandonNothingAction;
-    private ExceptionDispatchInfo? _orphanedReadFault;
+    private PaneRead? _latestNavigation;
+    private List<ExceptionDispatchInfo>? _orphanedReadFaults;
 
     /// <summary>Initializes an empty session over one read port.</summary>
     /// <param name="port">Provider-neutral directory read port.</param>
@@ -67,11 +66,16 @@ public sealed class PaneSession
     /// <returns>The snapshot current after the read completed or was superseded.</returns>
     public Task<PaneSnapshot> NavigateAsync(FileSystemPath location, CancellationToken cancellationToken)
     {
+        return NavigateFocusingAsync(location, null, cancellationToken);
+    }
+
+    internal Task<PaneSnapshot> NavigateFocusingAsync(FileSystemPath location, PaneNavigationAction.Reveal? reveal, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(location);
         ThrowOrphanedReadFault();
         return Current.Activity is PaneLaunching
             ? Task.FromResult(Current)
-            : NavigateAsync(location, null, PaneNavigationAction.Append, cancellationToken);
+            : NavigateAsync(location, reveal?.Target, reveal ?? PaneNavigationAction.Append, cancellationToken);
     }
 
     /// <summary>
@@ -320,20 +324,14 @@ public sealed class PaneSession
         PaneState? previousState = Current.Content is PaneContentListed previous
             ? previous.State
             : null;
-        PaneRead read = PaneRead.Start(
-            _port,
-            new DirectoryReadRequest(location, _entryBoundary),
-            RecordOrphanedReadFault,
-            cancellationToken);
-        _latestNavigation = read;
-        _abandonLatestRead = read.Abandon;
-        Current = Current.WithActivity(new PaneLoading(location));
-        _ = await Task.WhenAny(read.Provider, read.Abandonment);
-        if (read.IsAbandoned)
+        PaneRead read = new(RecordOrphanedReadFault, cancellationToken);
+        Task<DirectoryReadOutcome> provider = StartReadAsync(read, location, action);
+        _ = await Task.WhenAny(provider, read.Abandonment);
+        if (!read.TryClaimOutcome())
         {
             return await read.Abandonment;
         }
-        DirectoryReadOutcome outcome = await read.Provider;
+        DirectoryReadOutcome outcome = await provider;
         if (!ReferenceEquals(read, _latestNavigation))
         {
             return Current;
@@ -353,38 +351,73 @@ public sealed class PaneSession
         return Current;
     }
 
+    // Establish both loading and cancellation ownership before either provider can reenter.
+    private Task<DirectoryReadOutcome> StartReadAsync(PaneRead read, FileSystemPath location, PaneNavigationAction action)
+    {
+        PaneRead? previous = _latestNavigation;
+        PaneSnapshot before = Current;
+        _latestNavigation = read;
+        Current = before.WithActivity(new PaneLoading(location));
+        try
+        {
+            return read.StartAsync(token => ReadAsync(action, location, token));
+        }
+        catch
+        {
+            if (ReferenceEquals(_latestNavigation, read))
+            {
+                _latestNavigation = previous;
+                Current = before;
+            }
+            throw;
+        }
+    }
+
+    private Task<DirectoryReadOutcome> ReadAsync(PaneNavigationAction action, FileSystemPath location, CancellationToken token)
+    {
+        DirectoryReadRequestCreation creation = action is PaneNavigationAction.Reveal reveal
+            ? DirectoryReadRequest.Create(reveal.Entry, _entryBoundary)
+            : DirectoryReadRequest.Create(location, _entryBoundary);
+        return creation is DirectoryReadRequestAccepted accepted && accepted.Request.Location == location
+            ? action.ReadAsync(_port, accepted.Request, token)
+            : Task.FromResult(DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable));
+    }
+
     /// <summary>
-    /// Abandons the read in flight: a fresh navigation identity supersedes it, the abandoned state
+    /// Abandons the read in flight: the current read is retired, the abandoned state
     /// is published over the unchanged content, and only then is the read completed for its
     /// waiting caller and its own token cancelled.
     /// </summary>
     private PaneSnapshot AbandonRead(PaneLoading loading)
     {
-        _latestNavigation = new object();
+        PaneRead read = _latestNavigation ?? throw new InvalidOperationException("A loading pane must own a read.");
+        _latestNavigation = null;
         Current = Current.WithActivity(new PaneReadAbandoned(loading.Target));
-        _abandonLatestRead(Current);
+        read.Abandon(Current);
         return Current;
     }
 
     /// <summary>
-    /// Keeps the fault of an abandoned read whose caller no longer waits, so the next entry
-    /// point rethrows it on the owner's existing defect path instead of losing it.
+    /// Several abandoned providers may fail before the next entry. Keep them in completion order
+    /// and hand them to the existing defect path once, preserving a single original exception.
     /// </summary>
     private void RecordOrphanedReadFault(ExceptionDispatchInfo fault)
     {
-        _orphanedReadFault = fault;
+        (_orphanedReadFaults ??= []).Add(fault);
     }
 
     private void ThrowOrphanedReadFault()
     {
-        ExceptionDispatchInfo? fault = _orphanedReadFault;
-        _orphanedReadFault = null;
-        fault?.Throw();
-    }
-
-    private static void AbandonNothing(PaneSnapshot abandoned)
-    {
-        _ = abandoned;
+        if (_orphanedReadFaults is not { } faults)
+        {
+            return;
+        }
+        _orphanedReadFaults = null;
+        if (faults.Count == 1)
+        {
+            faults[0].Throw();
+        }
+        throw new AggregateException(faults.ConvertAll(static fault => fault.SourceException));
     }
 
     private PaneSnapshot CompleteNavigation(
@@ -398,7 +431,14 @@ public sealed class PaneSession
             _visiblePageCapacity,
             preferredFocus,
             ResolveHiddenItemVisibility());
-        PaneState filtered = PaneReducer.CarryNameFilter(previousState, navigated);
+        // Ordinary navigation can fall back to a nearby item. Reveal must never select a different row.
+        if (action is PaneNavigationAction.Reveal && preferredFocus is not null &&
+            !FileSystemPathIdentityComparer.Instance.Equals(navigated.FocusItem, preferredFocus))
+        {
+            return Current.WithActivity(new PaneReadFailed(preferredFocus, FileOperationFailureKind.ProviderUnavailable));
+        }
+        PaneState filtered = action is PaneNavigationAction.Reveal
+            ? navigated : PaneReducer.CarryNameFilter(previousState, navigated);
         PaneState ordered = PaneReducer.ApplySortOrder(
             filtered,
             previousState?.SortOrder ?? _initialSortOrder,
@@ -407,7 +447,7 @@ public sealed class PaneSession
         {
             ordered = PaneReducer.RecoverRefreshFocus(previousState, ordered, preferredFocus);
         }
-        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action);
+        PaneState committed = PaneReducer.CommitNavigation(previousState, ordered, action is PaneNavigationAction.Reveal ? PaneNavigationAction.Append : action);
         return PaneSnapshot.IdleWith(new PaneContentListed(committed, succeeded.Listing, succeeded.DriveKind));
     }
 

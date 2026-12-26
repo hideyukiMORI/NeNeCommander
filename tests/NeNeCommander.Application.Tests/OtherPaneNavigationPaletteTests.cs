@@ -48,14 +48,14 @@ public sealed class OtherPaneNavigationPaletteTests
             _ = await session.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
         }
         _ = await session.HandleAsync(UserIntent.ToggleSelection, observer, CancellationToken.None);
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(UserIntent.OpenCommandPalette, observer, CancellationToken.None)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(UserIntent.OpenCommandPalette, observer, CancellationToken.None)).Scopes.Selection);
         Assert.AreSame(CommandAvailability.Available, CommanderSessionTestValues.Candidate(open, UserIntent.OpenCurrentLocationInOtherPane).Availability);
         destination.Enqueue(DirectoryReadOutcome.Succeeded(listing, null));
         PaneSnapshot before = session.Current.Panes.Of(sourceSide);
 
         CommanderSnapshot after = await session.HandleAsync(UserIntent.SubmitCommand(open, UserIntent.OpenCurrentLocationInOtherPane), observer, CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, after.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, after.Scopes.Selection);
         Assert.AreSame(sourceSide, after.Panes.ActiveSide);
         Assert.AreSame(before, after.Panes.Of(sourceSide));
         Assert.AreSame(listing, Assert.IsInstanceOfType<PaneContentListed>(after.Panes.Of(sourceSide.Other).Content).Listing);
@@ -70,7 +70,7 @@ public sealed class OtherPaneNavigationPaletteTests
         using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
         DirectoryListing listing = DualPaneSessionTestContext.Listing(@"C:\same", ("a.txt", DirectoryEntryKind.File));
         await fixture.ListBothAsync(listing, listing);
-        CommandPaletteSession palette = new();
+        SelectionSession palette = new();
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(palette.Open(fixture.Panes.Current, CommandSurface.Palette, InteractionOwnership.ScopeOwnsInput));
         Assert.AreSame(CommandAvailability.Available, CommanderSessionTestValues.Candidate(open, UserIntent.OpenCurrentLocationInOtherPane).Availability);
         DualPaneSnapshot before = fixture.Panes.Current;
@@ -96,14 +96,14 @@ public sealed class OtherPaneNavigationPaletteTests
         left.Enqueue(DirectoryReadOutcome.Succeeded(source, null));
         _ = await session.NavigateAsync(PaneSide.Left, source.Location, CancellationToken.None);
         RecordingCommanderObserver observer = new();
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(UserIntent.OpenCommandPalette, observer, CancellationToken.None)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(UserIntent.OpenCommandPalette, observer, CancellationToken.None)).Scopes.Selection);
         TaskCompletionSource<DirectoryReadOutcome> provider = right.EnqueuePending();
         Task<DualPaneSnapshot> navigation = panes.NavigateAsync(PaneSide.Right, DualPaneSessionTestContext.ParsePath(@"D:\newer"), CancellationToken.None);
         PaneSnapshot pending = panes.Current.Right;
 
         CommanderSnapshot after = await session.HandleAsync(UserIntent.SubmitCommand(open, UserIntent.OpenCurrentLocationInOtherPane), observer, CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, after.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, after.Scopes.Selection);
         Assert.AreSame(pending, after.Panes.Right);
         Assert.AreSame(open.Left, after.Panes.Left);
         Assert.HasCount(1, right.Requests);

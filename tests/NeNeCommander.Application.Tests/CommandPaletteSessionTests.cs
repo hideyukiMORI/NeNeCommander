@@ -27,7 +27,7 @@ public sealed class CommandPaletteSessionTests
         IReadOnlyList<CommandCandidate> candidates =
             [new CommandCandidate(UserIntent.OpenFocused, CommandAvailability.Available, CommandMenuGroup.FocusedItem)];
         CommandPaletteOpen foreign = new(panes, CommandSurface.Palette, candidates);
-        CommandPaletteSession owner = new();
+        SelectionSession owner = new();
 
         CommandPaletteValidation cancelled = owner.Validate(
             UserIntent.CancelCommandPalette(foreign),
@@ -45,7 +45,7 @@ public sealed class CommandPaletteSessionTests
         Assert.AreSame(CommandPaletteValidation.NothingToDispatch, cancelled);
         Assert.AreSame(CommandPaletteValidation.NothingToDispatch, submitted);
         Assert.AreSame(CommandPaletteValidation.NothingToDispatch, unrelated);
-        Assert.AreSame(CommandPaletteState.Closed, owner.Current);
+        Assert.AreSame(SelectionState.Closed, owner.Current);
     }
 
     /// <summary>Proves an unlisted active pane refuses admission even while this scope owns input.</summary>
@@ -54,12 +54,12 @@ public sealed class CommandPaletteSessionTests
     {
         using FileOperationGateway gateway = new(ScriptedFileOperationPort.Create(null, null));
         DualPaneSnapshot panes = CreatePanes(gateway).Current;
-        CommandPaletteSession owner = new();
+        SelectionSession owner = new();
 
-        CommandPaletteState refused = owner.Open(panes, CommandSurface.Palette, InteractionOwnership.ScopeOwnsInput);
+        SelectionState refused = owner.Open(panes, CommandSurface.Palette, InteractionOwnership.ScopeOwnsInput);
 
-        Assert.AreSame(CommandPaletteState.Closed, refused);
-        Assert.AreSame(CommandPaletteState.Closed, owner.Current);
+        Assert.AreSame(SelectionState.Closed, refused);
+        Assert.AreSame(SelectionState.Closed, owner.Current);
     }
 
     private static DualPaneSession CreatePanes(FileOperationGateway gateway)

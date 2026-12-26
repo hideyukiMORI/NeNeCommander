@@ -152,8 +152,8 @@ public sealed class PaneSessionNullGuardTests
             new ScriptedSettingsStore(SettingsReadOutcome.Absent()),
             SettingsReadOutcome.Absent(),
             static _ => { });
-        TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
-        TransientScopeSnapshot scopeStates = new(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), CommandPaletteState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed);
+        TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
+        TransientScopeSnapshot scopeStates = new(new PaneScopeSnapshot(AddressEditorState.Closed, LocationsState.Closed, PaneFilterState.Closed), SelectionState.Closed, WindowAdjustmentState.Closed, KeyboardHelpState.Closed);
         CommanderBookmarkCommands bookmarks = new(panes, settings);
         ConstructorInfo commanderConstructor = typeof(CommanderSession).GetConstructor(
             [typeof(DualPaneSession), typeof(SettingsSession), typeof(TransientScopeOwners), typeof(CommanderBookmarkCommands)]) ??

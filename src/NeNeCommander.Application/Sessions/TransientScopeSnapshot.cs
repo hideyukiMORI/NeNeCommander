@@ -10,16 +10,16 @@ public sealed record TransientScopeSnapshot
     /// <summary>Receives pane scopes and each complete application-scope state.</summary>
     internal TransientScopeSnapshot(
         PaneScopeSnapshot panes,
-        CommandPaletteState commandPalette,
+        SelectionState selection,
         WindowAdjustmentState windowAdjustment,
         KeyboardHelpState keyboardHelp)
     {
         ArgumentNullException.ThrowIfNull(panes);
-        ArgumentNullException.ThrowIfNull(commandPalette);
+        ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(windowAdjustment);
         ArgumentNullException.ThrowIfNull(keyboardHelp);
         _panes = panes;
-        CommandPalette = commandPalette;
+        Selection = selection;
         WindowAdjustment = windowAdjustment;
         KeyboardHelp = keyboardHelp;
     }
@@ -27,8 +27,8 @@ public sealed record TransientScopeSnapshot
     /// <summary>Gets the sole AddressEditor scope state.</summary>
     public AddressEditorState AddressEditor => _panes.AddressEditor;
 
-    /// <summary>Gets the sole CommandPalette scope state.</summary>
-    public CommandPaletteState CommandPalette { get; }
+    /// <summary>Gets the sole Selection scope state.</summary>
+    public SelectionState Selection { get; }
 
     /// <summary>Gets the sole WindowAdjustment scope state.</summary>
     public WindowAdjustmentState WindowAdjustment { get; }

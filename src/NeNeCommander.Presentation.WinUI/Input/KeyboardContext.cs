@@ -74,6 +74,26 @@ public abstract record KeyboardContext
         }
     }
 
+    /// <summary>Gets the current-item picker query/results context using the shared selection actions.</summary>
+    public static KeyboardContext SelectionPicker { get; } = new SelectionPickerContext();
+
+    /// <summary>Gets read-only preview focus, whose editing, selection and scrolling stay native.</summary>
+    public static KeyboardContext SelectionPreview { get; } = new SelectionPreviewContext();
+
+    private sealed record SelectionPickerContext : KeyboardContext
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record SelectionPreviewContext : KeyboardContext
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private KeyboardContext()
     {
     }

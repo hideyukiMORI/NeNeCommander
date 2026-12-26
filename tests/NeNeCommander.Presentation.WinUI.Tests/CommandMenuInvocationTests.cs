@@ -22,7 +22,7 @@ public sealed class CommandMenuInvocationTests
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+            (await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         CommandMenuInvocation invocation = new(open);
         List<Action> queue = [];
         List<UserIntent> forwarded = [];
@@ -47,7 +47,7 @@ public sealed class CommandMenuInvocationTests
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+            (await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         CommandMenuInvocation invocation = new(open);
         List<Action> queue = [];
         List<UserIntent> forwarded = [];
@@ -71,7 +71,7 @@ public sealed class CommandMenuInvocationTests
     {
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         CommandMenuInvocation invocation = new(open);
         List<Action> queue = [];
         List<UserIntent> forwarded = [];
@@ -83,7 +83,7 @@ public sealed class CommandMenuInvocationTests
         queue[0]();
         Assert.AreEqual(1, forwarded.Count);
         Assert.IsNull(invocation.Submit(open.Candidates[0]));
-        CommandPaletteClosed closed = Assert.IsInstanceOfType<CommandPaletteClosed>((await fixture.HandleAsync(forwarded[0])).Scopes.CommandPalette);
+        SelectionClosed closed = Assert.IsInstanceOfType<SelectionClosed>((await fixture.HandleAsync(forwarded[0])).Scopes.Selection);
         Assert.AreSame(PaneSide.Left, closed.FileListFocusSide);
     }
 
@@ -93,16 +93,16 @@ public sealed class CommandMenuInvocationTests
     {
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
-        CommandPaletteOpen first = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+        CommandPaletteOpen first = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         CommandMenuInvocation old = new(first);
         List<Action> queue = [];
         List<UserIntent> forwarded = [];
         old.Close(queue.Add, forwarded.Add);
-        CommandPaletteOpen replacement = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.CommandPalette);
+        CommandPaletteOpen replacement = Assert.IsInstanceOfType<CommandPaletteOpen>((await fixture.HandleAsync(UserIntent.OpenContextMenu)).Scopes.Selection);
         Assert.AreNotSame(first, replacement);
         queue[0]();
         CommanderSnapshot unchanged = await fixture.HandleAsync(forwarded.Single());
-        Assert.AreSame(replacement, unchanged.Scopes.CommandPalette);
+        Assert.AreSame(replacement, unchanged.Scopes.Selection);
     }
 
     /// <summary>Proves a departing/stopping adapter invalidates all queued and subsequent callbacks.</summary>

@@ -9,79 +9,90 @@ namespace NeNeCommander.Application.Panes;
 /// <summary>
 /// Owns one directory read a pane session started (ADR-0058): the token source linked to the
 /// caller's token, the provider task, and the abandonment the waiting caller also observes. The
-/// provider task is always observed exactly once: by the waiting caller while the read is not
-/// abandoned, and by this read's completion callback after it is, so an abandoned read that faults
-/// reaches the session as an orphaned fault instead of an unobserved task exception.
+/// waiting caller claims the completed task unless Escape wins first. An unclaimed fault then
+/// reaches the session exactly once, regardless of when the release callback runs.
 /// </summary>
 internal sealed class PaneRead
 {
     private readonly TaskCompletionSource<PaneSnapshot> _abandonment;
     private readonly CancellationTokenSource _cancellation;
-    private readonly Action<ExceptionDispatchInfo> _orphanedFault;
+    private Action<ExceptionDispatchInfo>? _orphanedFault;
+    private Task<DirectoryReadOutcome>? _provider;
 
-    private PaneRead(CancellationTokenSource cancellation, Task<DirectoryReadOutcome> provider, Action<ExceptionDispatchInfo> orphanedFault)
+    internal PaneRead(Action<ExceptionDispatchInfo> orphanedFault, CancellationToken cancellationToken)
     {
-        _cancellation = cancellation;
+        _cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _orphanedFault = orphanedFault;
         _abandonment = new TaskCompletionSource<PaneSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Provider = provider;
     }
-
-    /// <summary>Gets the provider task; it runs to completion even after the read is abandoned.</summary>
-    internal Task<DirectoryReadOutcome> Provider { get; }
 
     /// <summary>Gets the task that completes with the abandoned snapshot when the read is abandoned.</summary>
     internal Task<PaneSnapshot> Abandonment => _abandonment.Task;
 
-    /// <summary>Gets whether the user abandoned this read.</summary>
-    internal bool IsAbandoned => _abandonment.Task.IsCompleted;
+    /// <summary>Give the waiting caller sole responsibility for observing the completed task.</summary>
+    internal bool TryClaimOutcome()
+    {
+        if (Abandonment.IsCompleted)
+        {
+            return false;
+        }
+        _orphanedFault = null;
+        return true;
+    }
 
     /// <summary>
     /// Starts the provider read with a token source linked to the caller's token. The source is
     /// disposed when the provider task completes, or at once when the provider throws synchronously.
     /// </summary>
-    internal static PaneRead Start(
-        IDirectoryReadPort port,
-        DirectoryReadRequest request,
-        Action<ExceptionDispatchInfo> orphanedFault,
-        CancellationToken cancellationToken)
+    internal Task<DirectoryReadOutcome> StartAsync(Func<CancellationToken, Task<DirectoryReadOutcome>> readAsync)
     {
-        CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        Task<DirectoryReadOutcome> provider;
         try
         {
-            provider = port.ReadAsync(request, cancellation.Token);
+            _provider = readAsync(_cancellation.Token);
         }
         catch
         {
-            cancellation.Dispose();
+            _cancellation.Dispose();
             throw;
         }
-        PaneRead read = new(cancellation, provider, orphanedFault);
-        provider.GetAwaiter().OnCompleted(read.Release);
-        return read;
+        _provider.GetAwaiter().OnCompleted(Release);
+        return _provider;
     }
 
     /// <summary>
     /// Completes the waiting caller with the abandoned snapshot and cancels the read's own token
-    /// while the provider is still running. A provider that already completed has released its
+    /// while the provider is still running. A provider that already completed may have released its
     /// token source, so it is not touched.
     /// </summary>
     internal void Abandon(PaneSnapshot abandoned)
     {
         _abandonment.SetResult(abandoned);
-        if (!Provider.IsCompleted)
+        // Escape can arrive inside the provider call, before it has returned a task.
+        if (_provider is { IsCompleted: true })
         {
-            _cancellation.Cancel();
+            ReportUnclaimedFault();
+            return;
         }
+        _cancellation.Cancel();
     }
 
     private void Release()
     {
         _cancellation.Dispose();
-        if (IsAbandoned && Provider.Exception is AggregateException fault)
+        if (Abandonment.IsCompleted)
         {
-            _orphanedFault(ExceptionDispatchInfo.Capture(fault.InnerExceptions[0]));
+            ReportUnclaimedFault();
+        }
+    }
+
+    // Release and Escape can run in either order on the owner, even after the caller saw the fault.
+    private void ReportUnclaimedFault()
+    {
+        if (_orphanedFault is { } report && _provider?.Exception is AggregateException fault)
+        {
+            _orphanedFault = null;
+            Exception cause = fault.InnerExceptions.Count == 1 ? fault.InnerExceptions[0] : fault;
+            report(ExceptionDispatchInfo.Capture(cause));
         }
     }
 }

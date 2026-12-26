@@ -74,15 +74,16 @@ public sealed class KeyboardChordTests
         KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.LowerG), UserIntent.FocusFirst);
     }
 
-    /// <summary>Proves plain F3 leaves a pending chord alone and Ctrl+F4 cancels it before sorting.</summary>
+    /// <summary>Proves picker, preview and sorting entries cancel the pending chord before their declared action.</summary>
     [TestMethod]
-    public void MapWhenSortKeyFollowsGKeepsOrCancelsChordByDeclaration()
+    public void MapWhenPickerPreviewOrSortKeyFollowsGCancelsChordAndEmitsIntent()
     {
         KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
 
         _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.LowerG)));
-        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F3)));
-        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.LowerG), UserIntent.FocusFirst);
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F3), UserIntent.OpenSelectionPicker);
+        _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.LowerG)));
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4), UserIntent.OpenPanePreview);
         _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.LowerG)));
         KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardModifier.Control), UserIntent.SortByExtension);
         _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.LowerG)));

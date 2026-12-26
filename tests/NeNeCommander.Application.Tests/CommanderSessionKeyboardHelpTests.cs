@@ -67,14 +67,14 @@ public sealed class CommanderSessionKeyboardHelpTests
     {
         using Fixture fixture = await Fixture.ListedAsync();
         CommandPaletteOpen palette = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.CommandPalette);
+            (await fixture.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.Selection);
 
         CommanderSnapshot direct = await fixture.HandleAsync(UserIntent.OpenHelp);
         CommanderSnapshot submitted = await fixture.HandleAsync(UserIntent.SubmitCommand(palette, UserIntent.OpenHelp));
 
-        Assert.AreSame(palette, direct.Scopes.CommandPalette);
+        Assert.AreSame(palette, direct.Scopes.Selection);
         Assert.AreSame(KeyboardHelpState.Closed, direct.Scopes.KeyboardHelp);
-        Assert.AreSame(CommandPaletteState.Closed, submitted.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, submitted.Scopes.Selection);
         _ = Assert.IsInstanceOfType<KeyboardHelpOpen>(submitted.Scopes.KeyboardHelp);
     }
 
@@ -183,7 +183,7 @@ public sealed class CommanderSessionKeyboardHelpTests
                     new ScriptedSettingsStore(SettingsReadOutcome.Absent()),
                     SettingsReadOutcome.Absent(),
                     static _ => { });
-            Session = new CommanderSession(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+            Session = new CommanderSession(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
         }
 
         internal ScriptedDirectoryReadPort Left { get; } = ScriptedDirectoryReadPort.Create();

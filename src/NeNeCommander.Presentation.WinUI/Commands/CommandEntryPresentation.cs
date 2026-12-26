@@ -13,7 +13,7 @@ public sealed record CommandEntryPresentation
         IsEnabled = PaneInputOwnership.IsAvailable(snapshot);
     }
 
-    /// <summary>Gets the three existing commands in their declared display order.</summary>
+    /// <summary>Gets the existing commands in their declared display order.</summary>
     public IReadOnlyList<CommandEntryButton> Buttons { get; }
 
     /// <summary>Gets the projected enabled appearance; Application still admits every invocation.</summary>

@@ -6,7 +6,7 @@ using NeNeCommander.Application.Panes;
 namespace NeNeCommander.Application.Sessions;
 
 /// <summary>Captures both pane endpoints, surface and candidates for one command selection.</summary>
-public sealed record CommandPaletteOpen : CommandPaletteState
+public sealed record CommandPaletteOpen : SelectionState
 {
     private protected override void RestrictDerivation()
     {

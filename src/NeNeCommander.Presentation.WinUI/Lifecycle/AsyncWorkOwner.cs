@@ -92,6 +92,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
+            // CompleteRun can reenter Stop through disposal or defect callbacks.
             if (_stopped || _fault is not null || HasOwnedWork)
             {
                 return false;
@@ -132,6 +133,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
+            // Retiring the prior interrupt can synchronously close admission.
             if (_stopped || _fault is not null || _interrupt is { Completion.Task.IsCompleted: false })
             {
                 return false;
