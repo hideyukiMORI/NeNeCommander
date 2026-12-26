@@ -57,6 +57,10 @@ after drain, only when the original owner and sequence still match.
 Exit561-10 passed with the incorporated Copy adapter. After A lost
 ownership and both publishers exited, the first read matched B's
 file list and Copy preference. The Explorer paste matched B's bytes.
+Paste561-11 verified the other direction. A single Explorer Copy
+reached the current pane through the gateway. The original remained
+intact, the copy had a distinct identity and both listings refreshed.
+Notification was refused on the non-advisory transport as expected.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 

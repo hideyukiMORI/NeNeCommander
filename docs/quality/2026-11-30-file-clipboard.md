@@ -4124,3 +4124,51 @@ Keep activation blocked. The Windows host and file-list keys were not
 involved. The current inbound paste path, Cut and Move, cross-volume
 cases, conflicts, cancellation, replacement during other phases,
 notification ordering and native input still need separate evidence.
+
+## December 26 — Explorer Copy into the current pane
+
+**Paste561-11 passed on Windows build 26300 at 22:22 JST.** The
+dedicated executable used the #561 sources at `51c7f48` (product
+`1d6bff1`). The Domain, Application and Windows assemblies matched
+the Release outputs. The fixture gate allowed only one exact Copy
+from Sample into a new empty local folder. The source stayed open
+against writes. The Windows adapter acquired one offer. The trial
+passed it to DualPaneSession.PasteAsync and FileOperationGateway.
+
+- Baseline 550 became 565. The single acquisition returned S_OK.
+  All three samples were 565. The source and destination matched.
+- The gateway reported success with one Copied and one Verified
+  effect. The original retained its identity and contents. The
+  destination matched the fixture bytes with a distinct file identity.
+- The left listing held the copy, the right listing held the original
+  and the left side stayed active. These are session observations.
+  The kit did not test rendering or file-list key routing.
+- Notification returned Refused as expected on the non-advisory
+  transport. No completion notification was sent to Explorer.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-inbound-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-inbound11-20261226'
+Get-Content "$kit/preparation.txt"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-paste.jsonl"
+Import-Csv "$kit/assemblies.csv" | ForEach-Object {
+    if ((Get-FileHash -LiteralPath $_.Path).Hash -ne $_.Hash) { throw 'assembly mismatch' }
+}
+git diff --check
+git diff --cached --check
+~~~
+
+An initial kit build failed on a missing test helper (CS0103).
+The existing capacity factory fixed the fixture. Before and after
+extraction, private COM and NTFS checks accepted Copy and rejected
+a different path and Move with empty destinations. All 199 extracted
+files matched. HERO refused the live entry. The verifier matched
+the distribution hash and accepted all three receipt rows. The
+538-byte retained copy matched the download. Logs remain local.
+
+Together with Exit561-10, this covers one same-volume, single-file
+Copy in each direction on the dedicated machine. It does not cover
+Cut, Move, other volumes, conflicts, cancellation, disappearance,
+completion notifications, UI or activation. No production input
+changed for this record.
