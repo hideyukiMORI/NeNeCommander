@@ -3845,3 +3845,50 @@ git diff --cached --check
 git diff --cached --stat
 git commit -m "fix(clipboard): 読み取りを拒否した成功応答の参照を解放する (#561)"
 ~~~
+
+## December 26 — compiled release paths and joint copy
+
+The latest change from 840c482 to 6c0fc1b touched the COM reader,
+medium and five test files. Verify the existing Release binaries before
+reusing the focused results above. Compare the CodeView GUID and portable
+PDB ID for each assembly and the PDB source hashes for all seven files.
+Read the two method bodies and exception regions with PEReader. Earlier
+inline attempts stopped on namespace placement and unhandled operand
+types. The completed inspection (18:21:49–18:21:50 JST, 0.542 s) matched
+all seven files. The output directory retains the exact scripts, logs
+and timing. Each trial uses a fresh output directory.
+
+~~~powershell
+$r='D:/NeNeCommander/outputs/issue-561-com-20261226'
+& "$r/inspect-release.ps1"
+& "$r/pair.ps1"
+~~~
+
+- ReadMedium branches at IL_002A. Negative status skips the release of
+  the provider medium. Nonnegative status enters the try at IL_0035.
+  Only zero reaches CopyBytes. ReleaseStgMedium at IL_004D runs in
+  finally before the separate storage cleanup at IL_0054.
+- ConfirmsAbsence returns early for a negative status or null pointer.
+  Only zero calls InspectFormats at IL_001F. The finally at IL_002A
+  releases the non-null successful output even on an early refusal.
+  This check covers the compiled branches and complements the private
+  reference counts. The earlier CodeQL run 06 covers only 840c482.
+  Current candidate analysis and service acceptance remain pending.
+
+The joint trial (18:23:15–18:23:35 JST, 19.728 s including builds)
+used git archive at afb003d, applied the clipboard delta 28bd793..6c0fc1b
+to the selected Domain, Application, Windows and test paths, and verified
+reverse applicability. Rebuild the Windows project and the existing
+pair-ntfs probe against that combination. Both Release builds produced
+zero warnings and errors. In 3/3 fresh NTFS fixtures the private COM
+copy preserved original content and identity, created a distinct verified
+copy, suppressed the advisory after Escape and retained the injected
+left read error. The right listing showed both entries, including
+fresh.txt. Escape recovered the left pane. No OS clipboard or Explorer
+input. The prior combined input and presentation tests used 840c482.
+Their inert port does not call the changed Windows reader or medium.
+The three shared C# files are unchanged since that comparison.
+Document reconciliation, isolated native input and exit persistence
+remain open. hide authorized the two ordinary pushes and Draft body
+updates on December 26. No analysis upload or integration was authorized
+by that instruction.

@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-25, Issues #635 and #561. This is the current checkpoint and navigation map.
+Updated: 2026-12-26, Issues #635 and #561. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -30,7 +30,9 @@ Paste keeps ordinary input frozen across posted continuations until release.
 The owner hands Escape to a visible conflict without an intervening turn.
 An earlier Escape no longer pre-cancels the post-paste reads. A private
 NTFS trial verified both listings after a completed copy. This change
-is local pending authorization for remote updates. Failure of one
+was verified with the search branch in a private NTFS copy trial on
+December 26. The joint check used an injected left read failure and
+confirmed the right listing still updated. Failure of one
 post-operation read no longer skips the other pane. The original
 exception still reaches the caller. Pending publication and acquisition
 also prevent settings, color and address entry. The combined source
