@@ -4255,3 +4255,59 @@ Get-Content result.log,late-result.log
 
 Both builds passed with zero warnings. Local fixtures and logs remain
 outside Git while #561 is open. No production or shortcut change.
+
+## December 26 — same-session Cut through Move on private NTFS files
+
+At `6d79dad` on HERO, the private COM transport returned the original
+publisher through a unique wrapper on its owning STA. Only this trial
+transport enabled Move. The session published from the left pane,
+activated the right and pasted through the gateway and Windows adapter.
+Each trial used a fresh directory. Pre-existing targets were read-locked.
+
+| Trial | Observed outcome before replay |
+| --- | --- |
+| direct | A single move retained the NTFS identity. |
+| keep | Keep Both preserved the existing target. Copy, verification and source removal completed in order under the offered new name. |
+| batch | Select All moved both files atomically per item with both identities retained. |
+| mixed | Skip current retained the first source. Keep Both transferred the second by copy, verification and removal. Both earlier targets remained. |
+| cancel | Skip current then Escape on the second conflict cancelled without file effects. |
+| escape | At progress 1 of 2 the observer sent Escape. Cancelled with exactly one atomic move. |
+| locked | At progress 1 of 2 the observer held the second source against removal. PartiallyCompleted with Move failure and exactly one atomic move. |
+
+Before replay the two listings matched disk and the right pane was
+active. The first attempt acquired the offer once, including repeated
+conflicts. Only the three fully transferred cases reported Refused
+on this transport without advisory support. The others reported no
+notification. After recreating each vacated source with new bytes,
+the second Paste returned InvalidOffer in all seven cases. Final paths,
+bytes and identities matched, including replacements and skipped files.
+
+The first run passed direct, then the trial incorrectly required an
+atomic rename for keep. TransferExecution only seeks that capability
+without a conflict choice. The corrected check required the exact
+three effects and a separate destination identity. Retain direct and
+run the four remaining cases. The partial trial initially failed to
+compile (CS0117 and CA1812). Use PartiallyCompleted and omit the unused
+recording observer from that trial. Final builds had no warnings.
+
+~~~powershell
+Set-Location 'D:/NeNeCommander/outputs/issue-561-cut-move-20261226'
+$env:TEMP="$PWD/temp"
+$env:TMP=$env:TEMP
+$bin='bin/Release/net10.0-windows10.0.26100.0'
+$exe='NeNeCommander.Application.Tests.dll'
+dotnet build ./src/Move.csproj -c Release -nr:false
+dotnet "./src/$bin/$exe" direct keep batch mixed cancel
+dotnet build ./src/Move.csproj -c Release -nr:false
+dotnet "./src/$bin/$exe" keep batch mixed cancel
+dotnet build ./partial/Partial.csproj -c Release -nr:false
+dotnet "./partial/$bin/$exe" escape locked
+Get-Content first-result.log,remaining-result.log,partial-result.log
+~~~
+
+The commands record the attempts across harness revisions. The three
+product DLLs matched the Paste561-12 hashes before each execution.
+Local logs and fixtures remain outside Git for open #561. No product
+changes. This covers interruption between items only. Explorer Cut,
+competing processes, cross-volume moves, interruption within one
+file, external notifications and physical input remain open.
