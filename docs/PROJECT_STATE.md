@@ -20,7 +20,11 @@ within the originating NeNe Commander session for the initial Store
 release. Search and preview remain required. External Cut is follow-up.
 [ADR-0107](adr/0107-session-local-cut.md) records the boundary. Draft
 #633 publishes a path-free OLE marker and consumes a confirmed private
-batch once. Real marker, replacement, close and input checks are pending.
+batch once. LocalCut561-14 on FAMICOM confirmed two publications
+without a file list or drop preference. The first yielded a bound local
+Move request and the second gave way to Explorer Copy. The newer Copy
+survived port disposal. Local transfer with the real marker, worker
+exit while owning it and physical input checks remain open.
 
 hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
 December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)

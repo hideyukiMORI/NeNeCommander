@@ -4474,3 +4474,73 @@ The trials did not use the system clipboard. Real OLE registration,
 visibility, replacement, close and host interaction still require
 dedicated proof. Keep shortcuts and native host composition off.
 Release analysis and integration review remain open.
+
+## December 27 — marker and replacement on the dedicated desktop
+
+LocalCut561-14 at `312a039` passed on FAMICOM, Windows build 26300,
+at 01:35:04 JST. The two publications took the sequence from 656 to
+660 and 664. At both checks the marker was available while CF_HDROP
+and Preferred DropEffect were unavailable. The first acquisition
+returned the expected local Move request and origin, without reading
+a native offer. No transfer was requested.
+
+Explorer Copy then changed the sequence to 679. The next acquisition
+read one native offer and returned exactly the sample as Copy without
+a Cut origin. Close reported Replaced. After port disposal the probe
+observed the same Explorer owner and sequence. The sample stayed intact.
+This establishes replacement and close with the newer owner. It does
+not prove local file movement or exit while owning the marker.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-local-cut-20261227'
+$e='D:/NeNeCommander/evidence/issue-561-localcut14-20261227'
+Get-Content "$kit/preparation2.txt"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-localcut.jsonl"
+foreach($file in (Import-Csv "$kit/assemblies.csv")+(Import-Csv "$kit/inputs.csv")){
+    if((Get-FileHash -LiteralPath $file.Path).Hash -cne $file.Hash){throw 'file mismatch'}
+}
+~~~
+
+The first packaging comparison stopped on different build revisions
+from kit 13. The Application and Domain inputs matched the current
+Release and private NTFS tests, with no source changes to those
+projects. All 198 extracted files matched. The five receipt rows
+passed on the 731-byte download and its retained copy. Both hashes
+matched, as did the kit archive, three assemblies and five probe inputs.
+Only the summary is tracked. Reuse the previous unchanged product tests.
+
+### Dedicated session Move preparation
+
+Move561-15 uses the same revision. A fresh child process runs the
+session with one new file and a new empty target. Admit only the exact
+bound local Move. Verify one atomic move, the same file ID, contents
+and both listings, then create a different occupant at the old path.
+Require a refused native replay. The guard will never dispatch a second
+transfer, even if the native read unexpectedly returns a request. Drain
+the STA before worker exit. On the dedicated desktop the parent then
+checks for absence of CF_HDROP and Preferred DropEffect. It records
+private format availability separately. No clipboard bytes are read
+after process exit. This tests session commands without physical keys.
+
+The first assembly comparison stopped on an old Windows DLL in the unit
+test output matching a retained Stryker backup at `a082da7`. The kit,
+current Release and all four earlier NTFS trial outputs agreed. Rebuild
+the test project without rebuilding dependencies and check the DLL
+before and after a focused rerun. All 22 cases passed. The packaging
+comparison then passed without changing the matching criteria.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-local-move-20261227'
+Get-Content "$kit/preparation.txt","$kit/refresh-record.txt"
+Get-Content "$kit/pinned.log","$kit/unpacked.log","$kit/guard.log"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+git diff --check
+git diff --cached --check
+~~~
+
+Private COM to owned NTFS passed before and after extraction. A
+simulated sequence change stopped before movement. The 198 files
+matched after extraction, HERO refused live mode, and the validator
+rejected both offline receipts, invalid fields and missing exit.
+The live Move and post-exit observation are pending. No product change.
