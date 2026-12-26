@@ -106,3 +106,53 @@ Get-Content "$c/SHA256SUMS.txt" | ForEach-Object {
    Keep submission and publication under hide's control. A successful
    local pack is not certification. Verify the actual Store install after
    publication and separately check any published GitHub ZIP.
+
+## December 26 — icon and dedicated PC preparation
+
+hide requested a family icon and named a separate test PC. The design
+references were the Nib and Folio app-icon.svg originals and Ledger's
+packaging/msix/icon.svg. Its older candidate EXE yielded no embedded
+icon. NeNe Commanderリナ ran in an interactive background terminal in
+the existing dedicated design folder with only the Skill tool and the
+installed design plugin. Both design:design-system and design:design-handoff
+returned a local SVG proposal. Only the family geometry, palette and design
+brief were provided. No source upload, browser input or Canvas publication.
+
+The D output above retains icon/design-brief.txt, design-receipt.txt,
+NeNeCommander.svg, render-verified.cjs, family-verified.png and twelve
+PNG sizes in icon/. The SVG SHA-256 is
+2189FA6312333482ADA79B43875F368F8C72E5E10860EF70DC2539804AA91C29.
+The first rendering stopped at a provisional corner alpha check (134/255
+at 16 px). A 24/256 corner radius spans 1.5 px at that size. Verify
+partial transparency at small sizes and transparent corner pixels at 44
+and above. No art change. Both comparison sheets have the same hash.
+At 16 and 24 px the light and amber panes remain visible against both
+backgrounds. The dark tile boundary blends into a dark surface.
+Approval and on-device taskbar review are pending.
+
+Use the existing Node runtime and sharp outside the repository. The
+icon-only repack reused the unchanged 6067467 payload and switched just
+the three PNGs. 18:52:57–18:53:18 JST (20.630 s), 591 files matched.
+The icon-trial report records MSIX SHA-256
+38efd4647d3750c4f36a24f17d750c6e797fac054befce08de828a7666d62d62.
+Keep this unsigned trial outside the submission workflow.
+
+~~~powershell
+# Exact preparation commands in the D output, including SDK and fixture paths
+Get-Content "$r/icon-trial-command.txt"
+Get-Content "$r/icon-trial/report.json"
+Get-Content D:/NeNeCommander/outputs/issue-561-explorer-read-20261226/preparation.txt
+~~~
+
+The separate PC can use the refreshed Read561-06.zip at the last
+directory above. Rebuilt the existing Read561-05 read-only probe from
+the #561 source at c3685ff. The revision, kit ID, sample and version
+changed. The admission rules remain. dotnet publish and both direct
+and extracted Read561.exe --self-test runs passed 8/8 private COM and
+128/128 admission cases. ZIP creation, 198 file comparisons and extracted
+self-test took 10.763 s (18:52:29–18:52:39 JST). No PDBs or XML docs.
+44,334,001 bytes, SHA-256
+B249D5665F3668F30F20886B1D5761BE8FBC37982AA67F8CB16B0BD31A4979B9.
+Live results are pending. This observes the first Explorer Copy read
+only. It cannot accept Cut, transfers, persistence, activation or
+the production UI. No transfer of the kit to the other PC was performed.

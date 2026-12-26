@@ -53,25 +53,7 @@ Verify the final shortcut map and scope before adding these lines to each listin
 
 ## Privacy notice draft for the integrated release
 
-**公開前の確認用。** 発行者が問い合わせ先、保管期間、削除手順、対象バージョン、発効日を確認するまで公開しないでください。
-
-NeNe Commander は、選択した場所の一覧表示、検索、プレビュー、ファイル操作のために、
-ファイル名、パス、属性、必要なファイル内容を処理します。ファイルを開くと、
-Windows が関連付けられたアプリにファイルを渡します。ネットワーク共有にアクセスすると、
-Windows が現在のサインイン情報を使って接続先に認証を試みます。
-WSL の場所を使うときは、対象のディストリビューションにアクセスします。
-
-表示設定、ウィンドウの位置、ブックマークの名前やパスなどは、Windows ユーザーごとの
-設定ファイルに保存します。ブックマークはアプリ内で削除できます。
-上書き処理が中断されると、保存先にパスを含む復旧情報や作業中のファイル、
-元の内容の控えが残ることがあります。処理結果を確認し、復旧に必要なものを保護してください。
-
-ファイルをコピーまたは切り取ると、対象のパスと操作の種類が Windows のクリップボードに渡ります。
-ほかのアプリがその情報を読み取れる場合があります。貼り付け時にはクリップボードから対象の一覧と操作の種類を読み取ります。
-共有端末では、機密性の高いファイルの取り扱いに注意してください。
-
-サポートを依頼するときは、個人情報、ファイルの内容、ネットワーク名、認証情報などを
-公開の不具合報告に書き込まないでください。
+[Japanese privacy policy draft](PRIVACY-ja-DRAFT.md)
 
 Before publication, reconcile this draft with the actual shipped clipboard behavior,
 third-party services, diagnostics, data sent to the publisher, sharing, retention,
