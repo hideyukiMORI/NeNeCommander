@@ -5,7 +5,7 @@ using System.Runtime.InteropServices.Marshalling;
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
 /// <summary>Publishes and reads OLE data on the clipboard STA. Never clears or flushes another owner's data.</summary>
-internal sealed partial class WindowsClipboardSource : IWindowsClipboardSource
+internal sealed partial class WindowsClipboardSource : IWindowsClipboardRenderSource
 {
     public uint ReadSequence()
     {
@@ -33,6 +33,47 @@ internal sealed partial class WindowsClipboardSource : IWindowsClipboardSource
     {
         return OleGetClipboard(out data);
     }
+
+    public IntPtr ReadLocalOwner()
+    {
+        IntPtr owner = GetClipboardOwner();
+        return owner != IntPtr.Zero && GetWindowThreadProcessId(owner, out uint process) != 0
+            && process == GetCurrentProcessId() ? owner : IntPtr.Zero;
+    }
+
+    public bool TryOpen()
+    {
+        return OpenClipboard(IntPtr.Zero) != 0;
+    }
+
+    public bool TryRequest(uint format)
+    {
+        // Windows owns the returned handle. Do not dereference, retain or release it.
+        return GetClipboardData(format) != IntPtr.Zero;
+    }
+
+    public bool TryClose()
+    {
+        return CloseClipboard() != 0;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetClipboardOwner();
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetCurrentProcessId();
+
+    [LibraryImport("user32.dll")]
+    private static partial int OpenClipboard(IntPtr window);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetClipboardData(uint format);
+
+    [LibraryImport("user32.dll")]
+    private static partial int CloseClipboard();
 
     [LibraryImport("ole32.dll")]
     private static partial int OleSetClipboard(INativeWindowsFileOffer data);

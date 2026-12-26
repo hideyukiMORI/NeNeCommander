@@ -51,8 +51,10 @@ In Exit561-07, a replacement Copy survived the original publisher's
 exit. After the replacement publisher exited, neither format passed
 the exact readback check. Exit561-08 passed both checks when a separate
 controller requested both format handles before the replacement publisher
-exited. The publishing STA alone has yet to prove persistence without
-a prior reader.
+exited. Exit561-09 passed on the publishing STA with no prior reader
+in the trial. The draft now requests the two Copy formats on that STA
+after drain, only when the original owner and sequence still match.
+Dedicated Windows proof of the incorporated adapter remains open.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 

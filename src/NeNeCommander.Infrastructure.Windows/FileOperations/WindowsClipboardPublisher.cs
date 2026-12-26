@@ -16,6 +16,7 @@ internal sealed class WindowsClipboardPublisher
     private uint _cutSequence;
     private FileClipboardPublication _last = FileClipboardPublication.Refused;
     private WindowsClipboardData? _confirmed;
+    private WindowsClipboardCopyRendering? _copy;
 
     internal WindowsClipboardPublisher(IWindowsClipboardSource source, CancellationToken stop)
     {
@@ -44,15 +45,17 @@ internal sealed class WindowsClipboardPublisher
         FileOperationRequestFailureKind? failure = WindowsClipboardData.Create(
             sources, preference, format, out WindowsClipboardData? data);
         return failure is null && data is not null && !_stop.IsCancellationRequested && !token.IsCancellationRequested
-            ? SubmitOnce(data, origin)
+            ? SubmitOnce(data, origin, preference, format)
             : FileClipboardPublication.Refused;
     }
 
     // OleSetClipboard owns a reference for delayed rendering. Never infer non-delivery from a
     // late error, retry the write, or compensate by clearing or restoring a global clipboard.
-    private FileClipboardPublication SubmitOnce(WindowsClipboardData data, FileCutOrigin? origin)
+    private FileClipboardPublication SubmitOnce(
+        WindowsClipboardData data, FileCutOrigin? origin, OperationKind preference, uint format)
     {
         _confirmed = null;
+        _copy = null;
         _origin = null;
         _last = FileClipboardPublication.Uncertain;
         try
@@ -62,6 +65,8 @@ internal sealed class WindowsClipboardPublisher
                 _last = ObserveStableOwner(data, out uint sequence);
                 if (_last == FileClipboardPublication.Published)
                 {
+                    _copy = preference == OperationKind.Copy && _source is IWindowsClipboardRenderSource source
+                        ? new WindowsClipboardCopyRendering(source, sequence, format) : null;
                     _confirmed = data;
                     _origin = origin;
                     _cutSequence = sequence;
@@ -70,7 +75,7 @@ internal sealed class WindowsClipboardPublisher
         }
         catch (COMException)
         {
-            return FileClipboardPublication.Uncertain;
+            _last = FileClipboardPublication.Uncertain;
         }
         return _last;
     }
@@ -101,7 +106,13 @@ internal sealed class WindowsClipboardPublisher
     // This observation cannot authorize a later flush. Another writer can win even before IsCurrent returns.
     internal FileClipboardPublication ObserveAtClose()
     {
-        return _confirmed is null ? _last : ObserveStableOwner(_confirmed, out _);
+        if (_confirmed is null)
+        {
+            return _last;
+        }
+        FileClipboardPublication observed = ObserveStableOwner(_confirmed, out uint sequence);
+        return observed == FileClipboardPublication.Published && _copy is not null && !_copy.TryRender(sequence)
+            ? FileClipboardPublication.Uncertain : observed;
     }
 
     private FileClipboardPublication ObserveStableOwner(WindowsClipboardData data, out uint before)

@@ -3994,3 +3994,85 @@ checks and simulated child ordering passed. The extracted 199 files
 matched. HERO refused live execution. The validator rejected simulated
 and incomplete evidence and accepted all ten real records. The retained
 1,412 bytes matched the received file. No raw log was uploaded.
+
+## December 26 — publisher-only exit and guarded Copy rendering
+
+Exit561-09 used the normal STA loop at `41a0a68` with a diagnostic
+callback between drain and OleUninitialize. Unlike 08, the controller
+did not request either format or acquire the OLE object until **both**
+publishers exited. It observed owner and sequence metadata only.
+The diagnostic checked that the request ran on the thread that published.
+
+Windows build 26300, 21:20:05 JST. Sequence 489 became 494 for A and
+remained 494 at A's last sample. B published at 499 before A resumed.
+A found the stale publication inside the lock, requested neither handle
+and closed. B remained the owner. B's own STA obtained both handles and
+closed successfully. After B exited there was no owner window. The first
+independent acquisition returned S_OK. Both the exact file list and Copy
+DWORD matched B. Sequence 499 held through the final read. **Pass for this
+controlled order.** No Explorer paste, transfer, Cut or product shortcut.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-publisher-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-exit09-20261226'
+Get-Content "$kit/preparation.txt"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-exit.jsonl"
+~~~
+
+All seven rows passed. The retained copy matches the 1,040 received
+bytes. Private guards, COM, ordering and negative receipt tests passed,
+including a simulated result that must not count as live proof. The
+199 extracted entries matched. HERO refused the live path.
+
+### Incorporation into the existing publisher
+
+The Windows adapter now supplies the guarded request operations for
+the same OLE exporter. Only a confirmed Copy records the local window,
+sequence and registered preference. A new submission discards this
+state even if publication becomes uncertain. On drain the existing
+publisher checks the exact COM object and stable sequence. A change
+since publication vetoes both requests. Under a single open it checks
+the sequence again, checks the local window around the requests and
+closes in finally. A failed request stops further requests. There is
+no flush, clear, re-publication, fallback transport, borrowed handle
+access or additional worker. A positive close observation does not
+guarantee what a consumer will receive later.
+
+Run from the #561 worktree. The selected build covers the changed
+adapter, its direct tests and existing publication, close and Cut
+boundaries. Reuse unchanged decoding and transfer proofs.
+
+~~~powershell
+$o='D:/NeNeCommander/outputs/issue-561-retention-20261226'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCopyRenderingTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsCutOriginTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$o/close04.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardRenderSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardCopyRendering.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCopyRenderingTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardCopyRendering.cs' --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCopyRenderingTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$o/render-mutation" --skip-version-check
+Pop-Location
+git diff --check
+git diff --cached --check
+~~~
+
+Initial builds stopped on IDE0046, then test analyzer diagnostics
+(IDE0028, IDE0058, CA2201, IDE0046, IDE0005) and CS0246 after the
+wrong import was removed. Corrected without suppression. Release
+passed 69/69, no skips. Whitespace verification passed. CS-013 passed
+with no findings. The inspection reported 16,349 unresolved invocations.
+
+The focused coverage report shows 24/24 lines in the rendering guard
+and 69/69 in the publisher, both with all measured branches. The 13
+executable lines in WindowsClipboardSource were not exercised against
+the global clipboard. The prior diagnostic is evidence for the order,
+not the new adapter binary. Keep native acceptance open until the real
+adapter runs on a dedicated desktop. No shared clipboard test on HERO.
+
+Stryker at the unchanged 90% threshold scored 71/72 (98.61%).
+The guard killed 20/20 and the publisher killed 51/52. Twelve compile
+errors and 13 ignored mutations in those files were outside scoring.
+Survivor 819 changes the creation guard from AND to OR. The factory
+initializes data to null and assigns it exactly when failure is null,
+so the predicates agree for every normal return. Retain the survivor.
+The new native calls still need dedicated proof and applicable review.
+No file-list shortcuts, native host wiring or release acceptance.

@@ -60,6 +60,15 @@ nonzero clipboard sequence. Only a positive answer requires a second sample.
 If it differs, is unavailable or throws a COM error, report Uncertain without
 retrying. A positive observation is not authority to flush. A later writer or
 delayed rendering can still change what another application receives.
+WindowsClipboardCopyRenderingTests covers the Copy-only request step
+under ADV-005. Record the local owner and sequence on the publishing
+STA. After drain, require the exact OLE object and original sequence.
+After opening, verify the sequence again and verify the same local
+window before each format request and after the last one. Windows
+retains both handles. Do not inspect or release them. Always close a
+successful open once. Report uncertainty on any failed guard, request
+or close. No Cut rendering, retry, clear, restoration or flush. The
+requests do not authorize a file operation or prove future availability.
 WindowsClipboardSequenceTests and WindowsCutOriginTests cover ADV-005
 during acquisition. On the clipboard STA require a nonzero sequence before
 acquisition and the same sample immediately after acquisition and after
