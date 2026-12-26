@@ -4076,3 +4076,51 @@ initializes data to null and assigns it exactly when failure is null,
 so the predicates agree for every normal return. Retain the survivor.
 The new native calls still need dedicated proof and applicable review.
 No file-list shortcuts, native host wiring or release acceptance.
+
+## December 26 — incorporated Copy adapter and Explorer paste
+
+**Exit561-10 passed on Windows build 26300, 21:59:19–21:59:41 JST.**
+The isolated executable compiled the adapter sources at `1d6bff1`,
+including WindowsClipboardSource, WindowsClipboardPublisher and
+WindowsClipboardCopyRendering. The probe observed calls and held A at
+its last sequence sample. It did not supply the rendering algorithm.
+The eight recorded clipboard source hashes matched the worktree.
+
+| Stage | Observation |
+| --- | --- |
+| A published and started closing | Baseline 512 became 517. B replaced A after A's last sample at 517. |
+| A exited | At 522 the stale request obtained neither handle, closed the clipboard and reported Uncertain. B remained the owner. |
+| B exited | The adapter requested both handles while B owned the offer, closed successfully and reported Published. No owner window remained. |
+| First independent read | S_OK. Both the exact B file list and Copy DWORD matched. Sequence 522 was unchanged through the read. |
+| Explorer paste | The operator confirmed the paste. The fixture check found the expected bytes in PasteHere/B.txt. Source files remained locked against writes and passed revalidation. |
+
+The last timestamp includes manual interaction. The kit checked the
+destination bytes, not the identity of the process creating the file.
+This establishes one post-exit outbound Copy in the controlled order.
+The earlier 07 failure remains recorded. The new native calls now have
+direct evidence for this order. The private coverage report is unchanged.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-integrated-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-exit10-20261226'
+Get-Content "$kit/preparation.txt"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-exit.jsonl"
+Import-Csv "$kit/clipboard-inputs.csv" | ForEach-Object {
+    if ((Get-FileHash -LiteralPath $_.Path).Hash -ne $_.Hash) { throw 'source mismatch' }
+}
+git diff --check
+git diff --cached --check
+~~~
+
+The verifier matched the distribution hash and accepted all eight rows.
+The 1,173-byte retained receipt matched the download. The 200 extracted
+files matched, private controls passed and the validator rejected a
+missing or mismatched paste. HERO refused the live path. No raw data
+was uploaded. This documentation change reuses the unchanged 69 tests
+and targeted mutation results above.
+
+Keep activation blocked. The Windows host and file-list keys were not
+involved. The current inbound paste path, Cut and Move, cross-volume
+cases, conflicts, cancellation, replacement during other phases,
+notification ordering and native input still need separate evidence.

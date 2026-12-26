@@ -54,7 +54,9 @@ controller requested both format handles before the replacement publisher
 exited. Exit561-09 passed on the publishing STA with no prior reader
 in the trial. The draft now requests the two Copy formats on that STA
 after drain, only when the original owner and sequence still match.
-Dedicated Windows proof of the incorporated adapter remains open.
+Exit561-10 passed with the incorporated Copy adapter. After A lost
+ownership and both publishers exited, the first read matched B's
+file list and Copy preference. The Explorer paste matched B's bytes.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 
