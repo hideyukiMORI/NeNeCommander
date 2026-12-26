@@ -11,6 +11,9 @@ internal sealed class TestClipboardSource : IWindowsClipboardSource
 {
     public bool IsIsolatedMoveTrial { get; init; } = true;
     internal OwnedFileDropOffer Data { get; set; } = new();
+    internal Action? DuringMarker { get; init; }
+    internal int Registrations { get; private set; }
+    internal uint Marker { get; init; } = 0xC456;
     internal uint Preference { get; init; } = OwnedFileDropOffer.Preference;
     internal int Status { get; init; }
     internal Func<OwnedFileDropOffer, OwnedFileDropOffer?> Supply { get; init; } = static value => value;
@@ -53,6 +56,13 @@ internal sealed class TestClipboardSource : IWindowsClipboardSource
         CheckApartment = Thread.CurrentThread;
         DuringCheck?.Invoke();
         return OwnerStatus;
+    }
+
+    public uint RegisterLocalCut()
+    {
+        Registrations++;
+        DuringMarker?.Invoke();
+        return Marker;
     }
 
     public uint RegisterPreference()

@@ -51,12 +51,43 @@ public sealed class WindowsClipboardDataTests
         {
             Assert.AreEqual(Unsupported, native.EnumFormatEtc(2, out IntPtr writes));
             Assert.AreEqual(IntPtr.Zero, writes);
-            VerifyEnumeration(native);
-            VerifyEnumeration(native);
+            VerifyEnumeration(native, 15, Preference);
+            VerifyEnumeration(native, 15, Preference);
         });
     }
 
-    private static void VerifyEnumeration(INativeWindowsFileOffer native)
+    /// <summary>The marker has a single constant format. Neither the path list nor a drop effect exists.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public void GetDataWhenLocalCutExposesOnlyMarker()
+    {
+        const ushort marker = 0xC456;
+        WindowsClipboardData? data = WindowsClipboardData.LocalMarker(marker, Preference);
+        Assert.IsNotNull(data);
+        WithNative(data, native =>
+        {
+            VerifyEnumeration(native, marker);
+            WindowsFileDropMedium reader = new();
+            Assert.IsNull(reader.Read(native, marker, out ReadOnlyMemory<byte> payload));
+            Assert.IsTrue(payload.Span.SequenceEqual(new byte[4]));
+            foreach (ushort format in new ushort[] { 15, Preference })
+            {
+                IntPtr descriptor = WindowsFileDropMedium.AllocateFormat(format);
+                try
+                {
+                    Assert.AreEqual(OwnedFileDropOffer.Unavailable, native.QueryGetData(descriptor));
+                    Assert.IsNotNull(reader.Read(native, format, out _));
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(descriptor);
+                }
+            }
+        });
+    }
+
+    private static void VerifyEnumeration(INativeWindowsFileOffer native, params ushort[] expected)
     {
         Assert.AreEqual(0, native.EnumFormatEtc(1, out IntPtr pointer));
         Assert.AreNotEqual(IntPtr.Zero, pointer);
@@ -69,10 +100,12 @@ public sealed class WindowsClipboardDataTests
                 FORMATETC[] entries = new FORMATETC[3];
                 int[] count = new int[1];
                 Assert.AreEqual(1, cursor.Next(entries.Length, entries, count));
-                Assert.AreEqual(2, count[0]);
-                Assert.AreEqual((short)15, entries[0].cfFormat);
-                Assert.AreEqual(Preference, unchecked((ushort)entries[1].cfFormat));
-                foreach (FORMATETC descriptor in entries.AsSpan(0, 2))
+                Assert.AreEqual(expected.Length, count[0]);
+                for (int index = 0; index < expected.Length; index++)
+                {
+                    Assert.AreEqual(expected[index], unchecked((ushort)entries[index].cfFormat));
+                }
+                foreach (FORMATETC descriptor in entries.AsSpan(0, expected.Length))
                 {
                     Assert.AreEqual(TYMED.TYMED_HGLOBAL, descriptor.tymed);
                     Assert.AreEqual(DVASPECT.DVASPECT_CONTENT, descriptor.dwAspect);

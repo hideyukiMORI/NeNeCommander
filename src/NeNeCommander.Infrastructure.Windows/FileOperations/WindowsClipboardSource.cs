@@ -17,6 +17,11 @@ internal sealed partial class WindowsClipboardSource : IWindowsClipboardRenderSo
         return RegisterClipboardFormatW("Preferred DropEffect");
     }
 
+    public uint RegisterLocalCut()
+    {
+        return RegisterClipboardFormatW("NeNeCommander.LocalCut");
+    }
+
     public int Publish(INativeWindowsFileOffer data)
     {
         ArgumentNullException.ThrowIfNull(data);

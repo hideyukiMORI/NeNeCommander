@@ -4,6 +4,10 @@ Status: accepted by hide on 2026-12-12
 
 Date: 2026-12-12
 
+[ADR-0107](0107-session-local-cut.md) narrows the initial Store scope
+to session-local Cut and bidirectional Explorer Copy. External Cut and
+its full interoperability proof remain follow-up work.
+
 Issue [#561](https://github.com/hideyukiMORI/NeNeCommander/issues/561), Draft [#633](https://github.com/hideyukiMORI/NeNeCommander/pull/633).
 Acceptance covers the architecture and implementation. Keep shortcuts and native
 activation disabled until isolated Explorer interoperability and lifetime proof pass.

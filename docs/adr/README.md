@@ -145,6 +145,8 @@ ADR-0103 belongs to the descendant search decision on Draft PR #613.
 
 - [ADR-0105: Interpret Explorer Copy plus Link as Copy](0105-explorer-copy-preference.md)
 
+- [ADR-0107: Limit file Cut to one NeNe Commander session](0107-session-local-cut.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

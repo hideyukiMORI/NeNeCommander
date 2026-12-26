@@ -22,15 +22,23 @@ internal sealed partial class WindowsClipboardData : INativeWindowsFileOffer
     private const int InvalidAspect = unchecked((int)0x8004006B);
     private const int SameFormat = 0x00040130;
     private readonly WindowsFileDropMedium _medium = new();
-    private readonly ushort _preferenceFormat;
-    private readonly byte[] _files;
-    private readonly byte[] _effect;
+    private readonly ushort _format;
+    private readonly byte[]? _files;
+    private readonly byte[] _payload;
 
-    private WindowsClipboardData(ushort preferenceFormat, ArrayBufferWriter<byte> files, ArrayBufferWriter<byte> effect)
+    private WindowsClipboardData(ushort format, byte[]? files, byte[] payload)
     {
-        _preferenceFormat = preferenceFormat;
-        _files = files.WrittenSpan.ToArray();
-        _effect = effect.WrittenSpan.ToArray();
+        _format = format;
+        _files = files;
+        _payload = payload;
+    }
+
+    // Never retain paths, identity or a transfer effect in the externally callable marker.
+    internal static WindowsClipboardData? LocalMarker(uint marker, uint preference)
+    {
+        return marker is >= 0xC000 and <= ushort.MaxValue && marker != preference
+            ? new WindowsClipboardData((ushort)marker, null, [0, 0, 0, 0])
+            : null;
     }
 
     internal static FileOperationRequestFailureKind? Create(ReadOnlySpan<FileSystemPath> sources,
@@ -48,7 +56,7 @@ internal sealed partial class WindowsClipboardData : INativeWindowsFileOffer
             ?? WindowsFileDrop.Encode(sources, files);
         if (failure is null)
         {
-            data = new WindowsClipboardData((ushort)preferenceFormat, files, effect);
+            data = new WindowsClipboardData((ushort)preferenceFormat, files.WrittenSpan.ToArray(), effect.WrittenSpan.ToArray());
         }
         return failure;
     }
@@ -62,7 +70,7 @@ internal sealed partial class WindowsClipboardData : INativeWindowsFileOffer
         WindowsFileDropMedium.Clear(medium);
         int status = CheckFormat(format, out ushort id);
         return status == 0
-            ? _medium.Write(medium, id == WindowsFileDropMedium.FileList ? _files : _effect)
+            ? _medium.Write(medium, id == _format || _files is null ? _payload : _files)
             : status;
     }
 
@@ -84,7 +92,7 @@ internal sealed partial class WindowsClipboardData : INativeWindowsFileOffer
             return PointerError;
         }
         id = unchecked((ushort)Marshal.ReadInt16(format));
-        if (id != WindowsFileDropMedium.FileList && id != _preferenceFormat)
+        if (id != _format && (_files is null || id != WindowsFileDropMedium.FileList))
         {
             return InvalidFormat;
         }
@@ -139,8 +147,13 @@ internal sealed partial class WindowsClipboardData : INativeWindowsFileOffer
         IntPtr descriptors = Marshal.AllocHGlobal(2 * stride);
         try
         {
+            if (_files is null)
+            {
+                WindowsFileDropMedium.WriteFormat(descriptors, _format);
+                return SHCreateStdEnumFmtEtc(1, descriptors, out formats);
+            }
             WindowsFileDropMedium.WriteFormat(descriptors, WindowsFileDropMedium.FileList);
-            WindowsFileDropMedium.WriteFormat(descriptors + stride, _preferenceFormat);
+            WindowsFileDropMedium.WriteFormat(descriptors + stride, _format);
             return SHCreateStdEnumFmtEtc(2, descriptors, out formats);
         }
         finally

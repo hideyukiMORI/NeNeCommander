@@ -218,6 +218,17 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         try
         {
             linked.Token.ThrowIfCancellationRequested();
+            FileOperationRequestCreation? local = publisher.TakeLocal(current.Destination, out FileCutOrigin? origin);
+            linked.Token.ThrowIfCancellationRequested();
+            if (local is not null)
+            {
+                if (local is FileOperationRequestAccepted accepted)
+                {
+                    current.CutOrigin = origin;
+                    Retain(current, accepted, null, linked.Token);
+                }
+                return local;
+            }
             uint format = _source.RegisterPreference();
             if (format is < 0xC000 or > ushort.MaxValue)
             {
@@ -283,18 +294,22 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     }
 
     private void Retain(
-        Acquisition current, FileOperationRequestAccepted creation, WindowsPasteAdvisory advisory, CancellationToken cancellationToken)
+        Acquisition current, FileOperationRequestAccepted creation, WindowsPasteAdvisory? advisory, CancellationToken cancellationToken)
     {
         lock (_gate)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            current.HasAdvisory = advisory is not null;
             current.Ready.SetResult(creation);
         }
         // Never pump under the gate. Stop cannot tear down an object still owned by a conflict continuation.
         while (!current.ReleaseRequested)
         {
             _pump(_wake);
-            DispatchAdvisory(current, creation.Request, advisory, cancellationToken);
+            if (advisory is not null)
+            {
+                DispatchAdvisory(current, creation.Request, advisory, cancellationToken);
+            }
         }
     }
 
@@ -303,7 +318,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         lock (_gate)
         {
             if (_closing || current.ReleaseRequested || !ReferenceEquals(current, _active) ||
-                current.Notified is not null || _source is not IIsolatedPasteSource)
+                current.Notified is not null || !current.HasAdvisory || _source is not IIsolatedPasteSource)
             {
                 return Task.FromResult(PasteNotification.Refused);
             }
@@ -397,6 +412,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         internal FileCutOrigin? CutOrigin { get; set; }
         internal TaskCompletionSource<FileOperationRequestCreation> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource Released { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal bool HasAdvisory { get; set; }
         internal volatile bool ReleaseRequested;
         internal CancellationToken NotificationToken { get; set; }
         internal TaskCompletionSource<PasteNotification>? Notified { get; set; }

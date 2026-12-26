@@ -20,6 +20,25 @@ internal static class WindowsFileDrop
     internal static FileOperationRequestFailureKind? Encode(ReadOnlySpan<FileSystemPath> sources, IBufferWriter<byte> output)
     {
         ArgumentNullException.ThrowIfNull(output);
+        List<string> names = new(Math.Min(sources.Length, FilePasteRequest.MaximumItems));
+        FileOperationRequestFailureKind? failure = Measure(sources, names, out int size);
+        if (failure is null)
+        {
+            WriteNames(names, output.GetSpan(size)[..size]);
+            output.Advance(size);
+        }
+        return failure;
+    }
+
+    // A session-only Cut checks the same path and size bounds without serializing a file list.
+    internal static bool CanPublishLocally(ReadOnlySpan<FileSystemPath> sources)
+    {
+        return Measure(sources, null, out _) is null;
+    }
+
+    private static FileOperationRequestFailureKind? Measure(ReadOnlySpan<FileSystemPath> sources, List<string>? names, out int size)
+    {
+        size = HeaderLength + sizeof(char);
         if (sources.IsEmpty)
         {
             return FileOperationRequestFailureKind.EmptySources;
@@ -30,8 +49,6 @@ internal static class WindowsFileDrop
         }
 
         HashSet<FileSystemPath> identities = new(FileSystemPathIdentityComparer.Instance);
-        List<string> names = new(sources.Length);
-        int size = HeaderLength + sizeof(char);
         foreach (FileSystemPath source in sources)
         {
             FileOperationRequestFailureKind? failure = ValidateSource(source, identities);
@@ -44,10 +61,8 @@ internal static class WindowsFileDrop
             {
                 return FileOperationRequestFailureKind.InvalidOffer;
             }
-            names.Add(source.CanonicalText);
+            names?.Add(source.CanonicalText);
         }
-        WriteNames(names, output.GetSpan(size)[..size]);
-        output.Advance(size);
         return null;
     }
 

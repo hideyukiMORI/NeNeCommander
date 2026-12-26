@@ -15,6 +15,13 @@ Do not append an entire session log here or treat an old pending entry as curren
 
 ## Current checkpoint
 
+On December 27 hide selected bidirectional Explorer Copy and Cut only
+within the originating NeNe Commander session for the initial Store
+release. Search and preview remain required. External Cut is follow-up.
+[ADR-0107](adr/0107-session-local-cut.md) records the boundary. Draft
+#633 publishes a path-free OLE marker and consumes a confirmed private
+batch once. Real marker, replacement, close and input checks are pending.
+
 hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
 December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
 owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md).
@@ -77,7 +84,7 @@ and release, a second session rejected all four attempts to reuse
 a path naming a recreated file. The isolated reader could still
 decode that path. Do not rely on notification to revoke it.
 File-list shortcuts and native integration remain inactive pending isolated
-Explorer, replacement, shutdown and input proof.
+Explorer Copy, local Cut, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

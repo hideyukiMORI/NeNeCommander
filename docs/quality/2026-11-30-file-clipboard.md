@@ -4400,3 +4400,77 @@ rows and matched by SHA-256. The kit archive, three assemblies and
 five local probe inputs matched their records. Reuse the preceding
 private cases and validator checks. Only the evidence record changed.
 No log or binary was uploaded.
+
+## December 27 — session-only Cut marker
+
+[ADR-0107](../adr/0107-session-local-cut.md) narrows the initial Store
+scope. Keep the ordinary policy on both sides. External Copy continues
+to use the existing file offer. For local Cut, WindowsClipboardData
+advertises only a four-byte constant on a distinct registered format.
+Never serialize a file list for this marker. The publisher keeps the
+bounded original paths, marker, origin and sequence private until the
+first acquisition. Check exact ownership between sequence reads. A
+replacement retires local state and may supply an ordinary Copy. Keep
+the exact lease until release without any completion advisory.
+
+### Focused evidence
+
+- Release passed 45 format, admission and file-list cases. The ownership
+  and lifetime selection initially passed 114/115. The new test compared
+  two separately parsed destination objects by reference. Retaining the
+  original input fixed the fixture. The corrected case and 38 additional
+  reader and origin tests passed 39/39. Four subsequent cancellation and
+  uncertainty cases passed 4/4. The two registered-range endpoints also
+  passed during the final targeted mutation baseline.
+- CS-013 reported zero findings with unresolved invocations retained.
+  The changed-file whitespace check passed. Both inspections preceded
+  the last two endpoint rows. No gate or exemption changed.
+- The publisher and marker trial killed 93/98 mutants (94.90%). Four
+  changed inclusive endpoints. With the new endpoint cases the two
+  affected ranges killed 20/20. Keep the first report. The remaining
+  publisher mutant 843 replaces the conjunction of successful creation
+  and non-null data with a disjunction. WindowsClipboardData.Create
+  sets data only on success, so the two predicates coincide on every
+  return today. No suppression or threshold change.
+- The private NTFS integration ran the same four groups of fixtures as
+  the preceding movement and source-identity trials, with new files
+  and the actual new local branch. The transport registered a distinct
+  marker, left isolated Move off, required zero native acquisitions for
+  the local request and one for the refused replay. Direct, Keep Both,
+  batch, mixed, cancellation, interruption and partial failure passed
+  7/7. Original or changed source before Paste passed 4/4. Changes
+  during conflicts passed 3/3. Reuse unchanged session/provider proof.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-local-marker-20261227'
+$env:TEMP="$out/temp"
+$env:TMP=$env:TEMP
+$tests='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'
+dotnet test --project $tests -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsFileDropTests' --timeout 60s --output Detailed
+dotnet test --project $tests -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsLocalCutTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardCopyRenderingTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsPasteRaceTests' --coverage --coverage-output-format cobertura --coverage-output "$out/local-lease.cobertura.xml" --timeout 60s --output Detailed
+dotnet test --project $tests -c Release --no-restore -- --filter 'FullyQualifiedName~AcquireAsyncWhenMarkerStillOwnedReturnsOriginalSelectionOnceAsync|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsFileDropReaderTests' --timeout 60s --output Detailed
+dotnet test --project $tests -c Release --no-restore -- --filter 'FullyQualifiedName~PublishAsyncWhenCancelledOrUncertainCannotAcquireMoveAsync' --timeout 60s --output Detailed
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardData.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardDataTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsLocalCutTests.cs
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+$source='../../src/NeNeCommander.Infrastructure.Windows/FileOperations'
+$body=[IO.File]::ReadAllText((Join-Path $PWD "$source/WindowsClipboardData.cs"))
+$start=$body.IndexOf('internal static WindowsClipboardData? LocalMarker')
+$end=$body.IndexOf('internal static FileOperationRequestFailureKind? Create')
+if($start -lt 0 -or $end -le $start){throw 'span'}
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --mutate "**/FileOperations/WindowsClipboardData.cs{$start..$end}" --test-case-filter 'FullyQualifiedName~WindowsLocalCutTests|FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsClipboardCopyRenderingTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$out/marker-mutation" --skip-version-check
+$publisher=[IO.File]::ReadAllText((Join-Path $PWD "$source/WindowsClipboardPublisher.cs"))
+$low=$publisher.IndexOf('if (preference is < 0xC000')
+$high=$publisher.IndexOf('WindowsClipboardData? marker')
+if($low -lt 0 -or $high -le $low){throw 'boundary'}
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate "**/FileOperations/WindowsClipboardPublisher.cs{$low..$high}" --mutate "**/FileOperations/WindowsClipboardData.cs{$start..$end}" --test-case-filter 'FullyQualifiedName~WindowsLocalCutTests|FullyQualifiedName~WindowsClipboardDataTests' --break-at 90 --output "$out/bounds-mutation" --skip-version-check
+Pop-Location
+Get-Content "$out/isolated-trials.txt"
+git diff --check
+git diff --cached --check
+~~~
+
+The trials did not use the system clipboard. Real OLE registration,
+visibility, replacement, close and host interaction still require
+dedicated proof. Keep shortcuts and native host composition off.
+Release analysis and integration review remain open.

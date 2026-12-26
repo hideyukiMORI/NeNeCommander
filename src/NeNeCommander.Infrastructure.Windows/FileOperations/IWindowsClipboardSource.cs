@@ -9,6 +9,11 @@ internal interface IWindowsClipboardSource
     // Sample on the owning STA. Zero or a change can veto acquisition or a positive publication or close observation, never authorize an operation.
     public uint ReadSequence();
     public uint RegisterPreference();
+    public uint RegisterLocalCut()
+    {
+        return 0;
+    }
+
     public int Publish(INativeWindowsFileOffer data);
     public int IsCurrent(INativeWindowsFileOffer data);
     public int Acquire(out INativeWindowsFileOffer? data);

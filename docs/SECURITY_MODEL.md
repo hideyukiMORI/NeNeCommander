@@ -84,8 +84,16 @@ advisory formats. External notifications remain disabled.
 WindowsPasteRaceTests covers ADV-004 and ADV-005 across competing gateways.
 A resumed conflict must retain the original identity. A consumer first
 inspecting a recreated path can instead bind the replacement. Under ADR-0104
-deny Move by default on both clipboard publication and acquisition. Only
-isolated test transports opt in. WindowsClipboardMoveAdmissionTests proves
+deny external Move on both clipboard publication and acquisition. Only
+isolated test transports opt into file-list Move. Under
+[ADR-0107](adr/0107-session-local-cut.md), WindowsLocalCutTests and
+WindowsClipboardDataTests cover ADV-005 and ADV-016 for local Cut.
+Publish only a constant marker, never a file list, transfer preference
+or origin. Consume the private source batch once. Verify the exact OLE
+owner between stable samples matching the original publication. A
+replacement retires the batch and can supply its own Copy. Unknown
+ownership, cancellation and failed registration confer no authority.
+No advisory can be sent for the private request. WindowsClipboardMoveAdmissionTests proves
 the default policy, preservation of Copy and refusal without conversion.
 FileCutIdentityTests additionally covers local pane Cut under ADV-004 and
 ADV-005. Bind the ordered source paths, full identities and stable object

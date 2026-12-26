@@ -14,6 +14,7 @@ internal sealed class WindowsClipboardPublisher
     private readonly CancellationToken _stop;
     private FileCutOrigin? _origin;
     private uint _cutSequence;
+    private LocalCut? _localCut;
     private FileClipboardPublication _last = FileClipboardPublication.Refused;
     private WindowsClipboardData? _confirmed;
     private WindowsClipboardCopyRendering? _copy;
@@ -27,8 +28,9 @@ internal sealed class WindowsClipboardPublisher
     internal FileClipboardPublication Submit(
         ReadOnlySpan<FileSystemPath> sources, OperationKind preference, FileCutOrigin? origin, CancellationToken token)
     {
-        if (_stop.IsCancellationRequested || token.IsCancellationRequested ||
-            (preference == OperationKind.Move && !_source.IsIsolatedMoveTrial))
+        _localCut = null;
+        _origin = null;
+        if (_stop.IsCancellationRequested || token.IsCancellationRequested)
         {
             return FileClipboardPublication.Refused;
         }
@@ -36,6 +38,10 @@ internal sealed class WindowsClipboardPublisher
         uint format;
         try
         {
+            if (preference == OperationKind.Move && !_source.IsIsolatedMoveTrial)
+            {
+                return origin is null ? FileClipboardPublication.Refused : SubmitLocal(sources, origin, token);
+            }
             format = _source.RegisterPreference();
         }
         catch (COMException)
@@ -47,6 +53,52 @@ internal sealed class WindowsClipboardPublisher
         return failure is null && data is not null && !_stop.IsCancellationRequested && !token.IsCancellationRequested
             ? SubmitOnce(data, origin, preference, format)
             : FileClipboardPublication.Refused;
+    }
+
+    private FileClipboardPublication SubmitLocal(ReadOnlySpan<FileSystemPath> sources, FileCutOrigin origin, CancellationToken token)
+    {
+        if (!WindowsFileDrop.CanPublishLocally(sources))
+        {
+            return FileClipboardPublication.Refused;
+        }
+        uint preference = _source.RegisterPreference();
+        if (preference is < 0xC000 or > ushort.MaxValue || token.IsCancellationRequested || _stop.IsCancellationRequested)
+        {
+            return FileClipboardPublication.Refused;
+        }
+        WindowsClipboardData? marker = WindowsClipboardData.LocalMarker(_source.RegisterLocalCut(), preference);
+        if (marker is null || token.IsCancellationRequested || _stop.IsCancellationRequested)
+        {
+            return FileClipboardPublication.Refused;
+        }
+        FileClipboardPublication result = SubmitOnce(marker, null, OperationKind.Move, preference);
+        if (result == FileClipboardPublication.Published && !token.IsCancellationRequested && !_stop.IsCancellationRequested)
+        {
+            _localCut = new LocalCut(sources, origin, marker, _cutSequence);
+        }
+        return result;
+    }
+
+    // Consume before observing ownership. A replacement may be read independently as a normal Copy.
+    internal FileOperationRequestCreation? TakeLocal(FileSystemPath destination, out FileCutOrigin? origin)
+    {
+        origin = null;
+        if (_localCut is not { } cut)
+        {
+            return null;
+        }
+        _localCut = null;
+        FileClipboardPublication owner = ObserveStableOwner(cut.Marker, out uint sequence);
+        if (owner == FileClipboardPublication.Replaced)
+        {
+            return null;
+        }
+        if (owner != FileClipboardPublication.Published || sequence != cut.Sequence)
+        {
+            return FilePasteRequest.InvalidOffer;
+        }
+        origin = cut.Origin;
+        return cut.CreateRequest(destination);
     }
 
     // OleSetClipboard owns a reference for delayed rendering. Never infer non-delivery from a
@@ -150,6 +202,28 @@ internal sealed class WindowsClipboardPublisher
         catch (COMException)
         {
             return FileClipboardPublication.Uncertain;
+        }
+    }
+
+    private sealed class LocalCut
+    {
+        private readonly FileSystemPath[] _sources;
+
+        internal LocalCut(ReadOnlySpan<FileSystemPath> sources, FileCutOrigin origin, WindowsClipboardData marker, uint sequence)
+        {
+            _sources = sources.ToArray();
+            Origin = origin;
+            Marker = marker;
+            Sequence = sequence;
+        }
+
+        internal FileCutOrigin Origin { get; }
+        internal WindowsClipboardData Marker { get; }
+        internal uint Sequence { get; }
+
+        internal FileOperationRequestCreation CreateRequest(FileSystemPath destination)
+        {
+            return MoveRequest.Create(_sources, destination);
         }
     }
 }
