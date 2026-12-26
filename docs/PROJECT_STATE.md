@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-26, Issue #640. This is the current checkpoint and navigation map.
+Updated: 2026-12-27, Issue #640. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -17,7 +17,9 @@ Do not append an entire session log here or treat an old pending entry as curren
 
 On December 26 hide made both search/preview #536 (Draft #613) and
 file clipboard #561 (Draft #633) required for the first Microsoft Store
-release. [Issue #640](quality/2026-12-26-store-trial.md) records the
+release. On December 27 hide limited Cut to the originating session.
+Explorer Copy in both directions remains required. The listing and
+privacy drafts reflect that scope. [Issue #640](quality/2026-12-26-store-trial.md) records the
 optional local MSIX packaging trial from main 28bd793 and remaining
 acceptance. The ZIP remains the default. The trial contains neither
 required feature and is not authorized for installation or submission.

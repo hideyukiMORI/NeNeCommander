@@ -47,17 +47,19 @@ You can browse UNC shares. Writing to network shares is unsupported.
 
 Verify the final shortcut map and scope before adding these lines to each listing.
 
-- 表示中の項目を F3 で検索し、通常の一覧では F4 で内容をプレビューできます。対応するローカル NTFS フォルダーでは配下の名前も検索できます。ファイル一覧で Ctrl+C、Ctrl+X、Ctrl+V を使ってコピー、切り取り、貼り付けができます。
-- Find visible items with F3 and preview supported files from the ordinary pane with F4. Search by name in supported local NTFS subfolders. Use Ctrl+C, Ctrl+X and Ctrl+V in the file list to copy, cut and paste files.
-- 按 F3 搜索可见项目，在普通窗格中按 F4 预览支持的文件。可在支持的本地 NTFS 文件夹中按名称搜索下级项目。在文件列表中按 Ctrl+C、Ctrl+X 和 Ctrl+V 复制、剪切和粘贴文件。
+- 表示中の項目を F3 で検索し、通常の一覧では F4 で内容をプレビューできます。対応するローカル NTFS フォルダーでは配下の名前も検索できます。エクスプローラーとの間では Ctrl+C と Ctrl+V で双方向にコピーできます。Ctrl+X で切り取ったファイルは、切り取ったときと同じ NeNe Commander のセッションで一度だけ貼り付けられます。
+- Find visible items with F3 and preview supported files from the ordinary pane with F4. Search by name in supported local NTFS subfolders. Use Ctrl+C and Ctrl+V to copy files to and from File Explorer. Files cut with Ctrl+X can be pasted once, only in the NeNe Commander session where you cut them.
+- 按 F3 搜索可见项目，在普通窗格中按 F4 预览支持的文件。可在支持的本地 NTFS 文件夹中按名称搜索下级项目。使用 Ctrl+C 和 Ctrl+V 可在本应用与文件资源管理器之间双向复制文件。按 Ctrl+X 剪切的文件只能在执行剪切的同一 NeNe Commander 会话中粘贴一次。
 
 ## Privacy notice draft for the integrated release
 
-[Japanese privacy policy draft](PRIVACY-ja-DRAFT.md)
+- [日本語](PRIVACY-ja-DRAFT.md)
+- [English](PRIVACY-en-DRAFT.md)
+- [简体中文](PRIVACY-zh-Hans-DRAFT.md)
 
-Before publication, reconcile this draft with the actual shipped clipboard behavior,
+Before publication, reconcile all three drafts with the actual shipped clipboard behavior,
 third-party services, diagnostics, data sent to the publisher, sharing, retention,
-rights and deletion contact. Supply reviewed translations and a public policy URL.
+rights and deletion contact. Review the translations and supply a public policy URL.
 The desktop app requires a policy even if it collects no personal information.
 See [Microsoft's checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).
 The initial inventory covers WindowsLocalSettingsLocation, SettingsDocumentSerializer,
@@ -75,9 +77,16 @@ an elevated token. The first trial declares no virtualization exemption.
    text file in the first folder. Use Ctrl+L and Tab to show both folders.
 2. Select the file, press F5 and verify the second folder in Explorer.
    Check that the source remains. Press F1 to see the available commands.
-3. On the accepted build, test F3 and F4 in the ordinary pane, close with
-   Escape and check file-list Copy and Paste with a second disposable file
-   in an isolated test account. Avoid live personal data.
-4. WSL and network shares are optional. No account is required for local
+3. On the accepted build, check F3 and F4 from the file list. Close
+   each with Escape. Use an isolated test account and disposable files
+   with distinct names for the remaining steps.
+4. Copy a file from Explorer into the other folder in NeNe Commander.
+   Reverse the direction with another file. Verify each source remains
+   and each destination matches the original contents.
+5. In NeNe Commander, cut a new file with Ctrl+X and paste it into the
+   other pane with Ctrl+V. Verify the source moved once. Paste again
+   and check both folders are unchanged. Use a fresh file to check
+   that a Cut in Explorer is refused here and leaves the source intact.
+6. WSL and network shares are optional. No account is required for local
    file operations. Record any prerequisites and known limitations of the
    actual submitted build.

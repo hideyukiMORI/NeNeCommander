@@ -1,6 +1,6 @@
 # Microsoft Store preparation — Issue #640
 
-Updated 2026-12-26. This is the current release preparation record.
+Updated 2026-12-27. This is the current release preparation record.
 **Submission blocked.** hide confirmed the product reservation and supplied
 the Partner Center identity on December 26. Store ID 9NVCD1269MQR.
 Both [search and preview](https://github.com/hideyukiMORI/NeNeCommander/pull/613)
@@ -72,10 +72,12 @@ Get-Content "$c/SHA256SUMS.txt" | ForEach-Object {
 ## Remaining work before submission
 
 1. Finish the two Draft features above. Cover physical keys, focus, IME,
-   preview switching and design. Prove Explorer Copy and Cut both ways,
-   source recreation, cancellation, conflicts, replacement and safe close
-   on an isolated system. Require file-list input ownership before connecting
-   shortcuts. Reconcile PROJECT_STATE and SECURITY_MODEL at integration.
+   preview switching and design. Prove Explorer Copy both ways and
+   single-use Cut within the originating session. Verify refusal of
+   external Cut, source recreation, cancellation, conflicts, replacement
+   and safe close on an isolated system. Require file-list input ownership
+   before connecting shortcuts. Reconcile PROJECT_STATE and SECURITY_MODEL
+   at integration.
 2. Review packaged startup and Windows App SDK dependencies on a clean
    Windows 11 x64 system. Verify ordinary permissions, desktop activation,
    local files, UNC reads, WSL, Shell and file association behavior. Test
@@ -85,9 +87,10 @@ Get-Content "$c/SHA256SUMS.txt" | ForEach-Object {
    including visibility after exit, update and uninstall. Do not enable
    a virtualization exception without a decision and proof. Microsoft
    describes the [virtualization boundary](https://learn.microsoft.com/en-us/windows/msix/desktop/flexible-virtualization).
-3. Confirm the exact reserved display name, approved icon and listing
-   languages. Use final screenshots of the accepted build with synthetic
-   files. Supply at least one desktop PNG at 1366×768 or larger for each
+3. Confirm the exact reserved display name and listing languages.
+   Verify the approved icon in the installed app and on the taskbar.
+   Use final screenshots of the accepted build with synthetic files.
+   Supply at least one desktop PNG at 1366×768 or larger for each
    prepared listing. Review [asset requirements](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images).
    Review the [draft text](../release/STORE_COPY.md), confirm private
    contact and retention practices, publish an accurate policy at a
@@ -128,7 +131,7 @@ partial transparency at small sizes and transparent corner pixels at 44
 and above. No art change. Both comparison sheets have the same hash.
 At 16 and 24 px the light and amber panes remain visible against both
 backgrounds. The dark tile boundary blends into a dark surface.
-Approval and on-device taskbar review are pending.
+hide approved the design. Installed icon and taskbar review remain open.
 
 Use the existing Node runtime and sharp outside the repository. The
 icon-only repack reused the unchanged 6067467 payload and switched just
@@ -153,6 +156,20 @@ and extracted Read561.exe --self-test runs passed 8/8 private COM and
 self-test took 10.763 s (18:52:29–18:52:39 JST). No PDBs or XML docs.
 44,334,001 bytes, SHA-256
 B249D5665F3668F30F20886B1D5761BE8FBC37982AA67F8CB16B0BD31A4979B9.
-Live results are pending. This observes the first Explorer Copy read
-only. It cannot accept Cut, transfers, persistence, activation or
-the production UI. No transfer of the kit to the other PC was performed.
+Read561-06 observed the first Explorer Copy read only. It did not
+test Cut, transfers, persistence, activation or the production UI. No transfer of the kit to the other PC was performed.
+
+## December 27 — Initial clipboard scope
+
+Follow [ADR-0107 in the clipboard draft](https://github.com/hideyukiMORI/NeNeCommander/blob/d84a99a0b69eb5a1ff4d747e41da886c0ba38169/docs/adr/0107-session-local-cut.md).
+The [clipboard record](https://github.com/hideyukiMORI/NeNeCommander/blob/d84a99a0b69eb5a1ff4d747e41da886c0ba38169/docs/quality/2026-11-30-file-clipboard.md)
+covers FAMICOM trials through Move561-15. These include single-file
+Copy in each direction, refusal of Explorer Cut, replacement and
+one local move with replay refusal and marker loss at worker exit.
+The session ownership check followed the live trial. These probes
+do not establish packaged UI, keyboard or IME behavior. Keep the
+three listing additions conditional. The privacy drafts distinguish
+Copy paths from the path-free marker that replaces the clipboard
+on Cut. Review the drafts against the final build before publication.
+No package inputs changed. Review local links, terminology and
+`git diff --check` for this documentation update.
