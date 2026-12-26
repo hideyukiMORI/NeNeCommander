@@ -89,3 +89,35 @@ Official deployment references:
 - [Unpackaged WinUI distribution](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app)
 - [Windows App SDK self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
 - [.NET runtime-specific publishing defaults](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/8.0/runtimespecific-app-default)
+
+## Application icon
+
+The source is [app-icon.svg](../design/app-icon.svg), the family artwork
+selected by hide on December 26 for #642. The two filled paths describe
+the active and opposite pane. The dark tile and transparent corners
+are part of the mark. This static product identity is independent of
+the selected UI color scheme and Windows contrast settings. It does not
+convey live pane state. No external image, font or licensed icon pack is
+included. The drawing was proposed by NeNe Commanderリナ from the shared
+family design brief. Existing licensing rules for the app apply.
+
+The App project runs eng/render-app-icon.ps1 with PowerShell 7 on Windows
+(pwsh in STA mode with desktop drawing assemblies) before WinUI compiles
+the application. The tool reads only this narrow SVG shape vocabulary.
+The compiler's ApplicationIcon input is an ICO with PNG frames at 16,
+20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. The same render produces
+Square44x44Logo.png, StoreLogo.png (50) and Square150x150Logo.png. Use
+these three outputs with the matching publish in the #640 trial. Keep
+all generated images under the App project's obj folder or in dedicated
+release outputs. Never commit them or edit individual sizes.
+
+After building, run the following check with a new output directory.
+For published-file verification set ApplicationDirectory to the unpacked
+product directory. The check inspects resources without launching the app.
+Appearance on the taskbar, in Alt+Tab, under high contrast and after
+Store installation remains a separate shell observation.
+
+~~~powershell
+$build = 'Release/net10.0-windows10.0.26100.0/win-x64'
+pwsh -NoProfile -NonInteractive -STA -File ./eng/prove-app-icon.ps1 -ApplicationDirectory "./src/NeNeCommander.App/bin/$build" -IconDirectory "./src/NeNeCommander.App/obj/$build/app-icon" -OutputDirectory D:/NeNeCommander/outputs/<task-id>/proof
+~~~
