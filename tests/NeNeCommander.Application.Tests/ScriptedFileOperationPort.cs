@@ -21,7 +21,7 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
     private readonly Queue<ProviderStepOutcome> _fileCreations = [];
     private readonly Queue<AtomicMoveCapabilityOutcome> _atomicMoveCapabilities;
     private readonly Queue<ProviderStepOutcome> _atomicMoves;
-    private readonly Queue<FileInspectionOutcome> _inspections;
+    private readonly Queue<Task<FileInspectionOutcome>> _inspections;
     private readonly Queue<ProviderStepOutcome> _preflights;
     private readonly Queue<TransferPreflightOutcome> _transferPreflights;
     private readonly Queue<ProviderStepOutcome> _renames;
@@ -67,7 +67,14 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
 
     internal void EnqueueInspection(FileInspectionOutcome outcome)
     {
-        _inspections.Enqueue(outcome);
+        _inspections.Enqueue(Task.FromResult(outcome));
+    }
+
+    internal TaskCompletionSource<FileInspectionOutcome> DelayInspection()
+    {
+        TaskCompletionSource<FileInspectionOutcome> pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _inspections.Enqueue(pending.Task);
+        return pending;
     }
 
     internal void EnqueuePreflight(ProviderStepOutcome outcome)
@@ -132,9 +139,9 @@ internal sealed class ScriptedFileOperationPort : IFileOperationPort
     {
         _calls.Add("Inspect:" + path.CanonicalText);
         _inspectionPurposes.Add(purpose);
-        FileInspectionOutcome outcome = _inspections.Dequeue();
+        Task<FileInspectionOutcome> inspection = _inspections.Dequeue();
         InvokeCallback(ScriptedCallbackPoint.AfterInspection);
-        return Task.FromResult(outcome);
+        return inspection;
     }
 
     public Task<TransferPreflightOutcome> PreflightTransferAsync(

@@ -29,12 +29,126 @@ are added. The pane's drive-kind report is descriptive, never permission to muta
 - Enforcement: `eng/adversarial-cases.json`, security scan, and adversarial tests.
 
 Every material threat has a stable ID, owner, expected defense, and test mapping. A security-relevant behavior change updates the threat model and its test in the same change.
+Under [ADR-0104](adr/0104-file-clipboard-lifetime.md), ADV-005 also covers
+late clipboard acquisition, replayed conflict decisions and cancellation
+after a verified move. PaneOperationSession freezes input before acquisition,
+checks the active listing identity, retains one offer across conflict and
+keeps notification status separate from file effects. FilePasteSessionTests
+exercises these boundaries through the existing gateway with controlled
+offers. A notification cannot authorize deletion or retry.
+WindowsFileClipboardPortTests covers one admission per STA, cancellable
+acquisition, the exact retained COM reference, stale and duplicate disposal,
+refusal during close, apartment failure and drain after an in-flight call.
+FileClipboardPublicationTests and WindowsClipboardPublicationTests extend
+ADV-005 and ADV-016 to the same admission slot for Copy and Cut. Freeze the
+complete list before calling OLE. After submission, cancellation, replacement
+or a failed ownership check never permits replay, clearing or restoration.
+Only after a successful write, require the same stable nonzero sequence
+around positive ownership confirmation as at close. An uncertain write or
+observation cannot retain a local Cut origin, even if a later acquisition
+returns the same exporter. WindowsClipboardPublicationTests exercises both
+samples and COM failures. WindowsCutOriginTests covers the exact exporter.
+FilePasteShutdownTests covers synchronous reentry during disposal of a
+suspended paste. Publish the shared drain before consuming the original
+conflict continuation. A nested close must wait for the same result or
+failure. Neither caller starts a second release or advisory.
+WindowsClipboardCloseTests covers ADV-005 at shutdown. Release the paste
+wrapper before the final check on the publishing STA. Retire a previous
+identity on a new submission even when the result is uncertain. Never
+fall back to an older offer. Before the final ownership check require a
+nonzero clipboard sequence. Only a positive answer requires a second sample.
+If it differs, is unavailable or throws a COM error, report Uncertain without
+retrying. A positive observation is not authority to flush. A later writer or
+delayed rendering can still change what another application receives.
+WindowsClipboardSequenceTests and WindowsCutOriginTests cover ADV-005
+during acquisition. On the clipboard STA require a nonzero sequence before
+acquisition and the same sample immediately after acquisition and after
+decoding and any local Cut check. Discard the entire request on uncertainty
+or change, release the wrapper and never retry automatically. Equality
+proves neither origin nor ownership and cannot authorize a flush or Move.
+WindowsPasteAdvisoryTests extends ADV-005 to a private COM receiver only.
+Claim the exact lease once, keep each borrowed medium alive until return
+and never retry an uncertain call. Stop before the second Move notification
+on cancellation, release, close or failure. Neither an advisory nor its
+result grants deletion authority. WindowsClipboardSource supplies no
+advisory formats. External notifications remain disabled.
+WindowsPasteRaceTests covers ADV-004 and ADV-005 across competing gateways.
+A resumed conflict must retain the original identity. A consumer first
+inspecting a recreated path can instead bind the replacement. Under ADR-0104
+deny Move by default on both clipboard publication and acquisition. Only
+isolated test transports opt in. WindowsClipboardMoveAdmissionTests proves
+the default policy, preservation of Copy and refusal without conversion.
+FileCutIdentityTests additionally covers local pane Cut under ADV-004 and
+ADV-005. Bind the ordered source paths, full identities and stable object
+IDs from the gateway to one confirmed publication in the session. Consume
+that evidence on the first admitted paste. Reject unbound clipboard Move
+and compare every root with the gateway's actual transfer inspection before
+preflight. A matching path, clipboard value or port cannot supply an ID.
+This does not establish the provenance of another application's offer.
+Under ADV-005, FileCutIdentityTests and WindowsCutOriginTests also require
+a fresh process-local origin for each Cut. Never derive it from serialized
+data. On the isolated Windows transport, require the acquired COM wrapper
+to resolve to the very same confirmed managed exporter and recheck that
+it is current. A different sequence between confirmed Cut and acquisition
+vetoes that origin even when the same exporter has become current again.
+Consume it before inspecting the wrapper. A later sequence match cannot
+revive it. Withhold the origin for another object, an opaque proxy,
+an uncertain owner or a replay. Refuse the pane Move before inspection
+when the session, port or origin does not match. The origin grants no
+rights to the filesystem and never replaces the ordered identity checks.
+FilePasteShutdownTests covers ADV-005 at normal close. After the host drains
+pane work, cancel a suspended paste through its gateway continuation and
+await release of the original offer. A stale decision cannot resume it.
+No transfer, refresh or advisory starts during this cancellation. Closing
+clipboard admission also retires the session's Cut evidence.
+CommanderSessionTests covers ADV-014 during pending clipboard publication
+and acquisition. Settings, color and address entry cannot intercept
+Escape. Command entry observes the existing pane interaction rule.
+The internal pane port does not own editor or selector precedence.
+ADR-0104 requires the caller to establish file-list input authority
+before invoking either operation.
+FilePasteSessionTests, PaneOperationDispatchTests and FilePasteRetirementTests
+check ADV-005 across inspection, verification, advisory and refresh. Escape
+in an earlier phase cannot pre-cancel the reads needed to reconcile transfer
+effects. Caller cancellation and a new Escape during refresh still reach
+the actual read. Neither event restarts the transfer or advisory.
+FilePasteRetirementTests also exercises a failed first read. Attempt
+the second in sequence, keep independent failures in phase order and
+retain the transfer facts through the single offer release.
+FilePasteConflictLifetimeTests covers ADV-005 when the original paste
+destination changes during or between conflict rounds. Check the exact
+captured pane and request before exposing or resuming a conflict. If
+stale or cancelled, consume the continuation with Cancel, release once
+and leave the replacement listing untouched. A decision for a previous
+round cannot retire or advance the current one.
+Live publication,
+acquisition, native callbacks,
+shutdown and Explorer interoperability still require isolated proof.
 ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility
 owners; one internal DirectoryEntrySnapshot owns each published sequence without
 exposing mutable storage through public collection APIs. This keeps listing-based
 file handoff and visible focus consistent after publication. It is an in-process
 ownership guarantee, not a filesystem identity lock or a new provider admission rule.
+
+ADV-016 covers the bounded in-memory DROPFILES import in #561.
+WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
+provider-aware duplicates and the exact size/count/path boundaries. The input
+is untrusted. WindowsFileDropMedium bounds HGLOBALs before copying and
+returns each successful medium to its owner. WindowsFileDropReaderTests
+checks cancellation, lock refusal, provider-owned releases, inconsistent
+format enumeration and a failed second GetData. The reader accepts only
+S_OK but releases media and enumerators returned on other successful
+statuses. FailedFileDropOwnershipTests keeps borrowed failure outputs
+with the provider under ADV-016. Only a corroborated missing
+preference defaults to Copy. A decoded request is never proof of effects,
+permission to overwrite, or authorization for an external delete callback.
+
+For outbound offers, WindowsClipboardDataTests covers ADV-016 and ADV-005.
+Render only frozen CF_HDROP and Preferred DropEffect bytes. Give every
+successful read an independent medium. Refused SetData never takes ownership
+or changes the captured intent, even with a release request. A Cut preference
+does not authorize deletion. No advisory connections or live activation.
 
 ADV-016 also covers the accepted FileOperationRequest source sequence. Its existing
 owner copies each accepted sequence once and does not expose mutable backing

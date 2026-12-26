@@ -1,0 +1,3915 @@
+# File clipboard investigation — November 30, 2026
+
+Status: Draft #633, Issue #561. The December 25 local session and
+combined-source sections own the current checkpoint. Earlier sections
+retain their dated scope.
+Production clipboard activation remains blocked.
+
+## Scope and current facts
+
+The public request is file-list Ctrl+C/Ctrl+X/Ctrl+V, bidirectional Explorer copy/cut/
+paste, understandable collisions/cancellation/failure, and unchanged text editing.
+Main 75d22c9 has no file clipboard adapter or intent. Its canonical F5/F6 route is
+KeyboardIntentMapper -> CommanderSession -> DualPaneSession -> CopyRequest/MoveRequest
+-> FileOperationGateway. DualPaneSession.TransferAsync selects the current visible
+selection/focus and captures the passive destination. StartAsync and conflict resume
+own operation state, cancellation/progress, receipts and pane refresh.
+
+Proposed invariant: clipboard import/export exchanges a bounded offer of paths and
+an explicit transfer intent. It never grants overwrite consent, proves copied data,
+or authorizes source deletion. A paste targets the captured active listed folder
+and enters the same transfer gateway. F5/F6 keep their passive destination. Cut does
+not remove source files at publication. Foreign completion callbacks cannot invoke
+a new deletion route or manufacture a verified-copy receipt.
+
+Current remote read-back confirms #530/#531/#562/#545/#523 are closed, #561/#536/#560
+remain open, and the #564 checklist is stale. The repository has no open or closed
+GitHub milestone objects. This investigation does not update remote issue bodies.
+
+## Platform findings and unresolved choice
+
+Microsoft's [Shell clipboard formats](https://learn.microsoft.com/en-us/windows/win32/shell/clipboard)
+define CF_HDROP as an existing-file path list and Preferred/Performed/Logical effects
+and Paste Succeeded as distinct communication formats. A source's preferred effect
+is a request, not a completed operation. The
+[Shell transfer scenarios](https://learn.microsoft.com/en-us/windows/win32/shell/datascenarios)
+distinguish target-owned optimized moves from copies that request source-side deletion.
+The latter cannot be accepted as authority for this application's deletion gateway.
+Initial compatibility must explicitly cover ordinary filesystem objects, not assume
+that all virtual items and third-party data objects use the optimized path.
+
+[WinRT copy and paste](https://learn.microsoft.com/en-us/windows/apps/develop/communication/copy-and-paste)
+provides DataPackage/RequestedOperation; the
+[Clipboard API](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.datatransfer.clipboard?view=winrt-26100)
+has UI/foreground constraints. SetContentWithOptions can exclude history and roaming.
+StorageItems and completion behavior must be proved with Explorer before choosing
+that transport; a generic ReportOperationCompleted(Move) must not accidentally ask
+another application to delete paths already removed by our verified Move.
+
+The alternative OLE transport offers precise Shell formats but needs explicit COM,
+medium and apartment lifetime. The existing WindowsShellIoScheduler owns one short
+STA operation and does not run a persistent message loop. It cannot safely be used
+as an unreviewed long-lived clipboard owner. A dedicated clipboard lifetime or an
+existing host dispatcher contract must be designed before implementation, without
+adding a second generic scheduler or filesystem-operation path.
+
+[OleGetClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-olegetclipboard)
+can make RPC calls to a live source and returns untrusted data; objects should not
+be held unnecessarily. Import must bound counts, bytes and individual path length,
+parse every path once, reject malformed/ambiguous/duplicate input as a whole, retain
+exact capture ownership, and handle cancellation/late completion without redirecting
+the paste. No text-to-file fallback, shell command, network credential mechanism,
+clipboard history read, observer log or implicit content export is proposed.
+
+[OleIsCurrentClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleiscurrentclipboard)
+applies only to an object the source published. It is not an identity check available
+to arbitrary consumers. Sequence numbers alone also do not prove object lifetime.
+A completion must address the exact acquired offer; cleanup must never clear a newer
+foreign clipboard. Pending-cut state is informational, not pane selection ownership.
+
+## Validation boundary before product code
+
+Resolve one transport using a bounded, task-owned protocol experiment. Do not write
+or restore the user's clipboard. Windows documents that a
+[window station owns its clipboard](https://learn.microsoft.com/en-us/windows/win32/winstation/about-window-stations-and-desktops);
+a separate desktop in WinSta0 is insufficient isolation. A dedicated noninteractive
+window station/process may support native codec/lifetime proof. Its feasibility and
+any inability to establish actual Explorer compatibility remain explicit; synthetic
+IDataObject callbacks are not an Explorer end-to-end test.
+
+After the transport decision: propose the application port, one clipboard state
+owner, exact paste continuation/receipts and shutdown drain in an ADR; review the
+trust boundary before implementation. Select pure parser/ownership/input tests,
+codec and native lifetime tests, relevant transfer consumers, adversarial cases,
+coverage/mutation and security analysis from the actual change. Unchanged unrelated
+settings, bookmarks and provider suites are not repeated. App and keyboard/IME proof
+remain distinct from a full physical-input claim.
+
+## Design consultation and execution record
+
+The first detailed consultation launch was rejected before execution by automatic
+approval: specific authority for potentially sensitive project information export
+was not established. No brief or repository content was sent by that rejected action.
+The safer replacement sends only published Issue561, published keyboard behavior and
+generic UX questions. Its fixed payload hash is
+F7744672E0461A4F4B1B41CA8217C71ED55AD3F753E8D7C8FCEF90B269835CE5.
+Read/Write tools are disabled; Skill and read-only discovery are available. It was
+approved and launched08:36:16JST, hidden PID16068. The service rejected execution before any model output because the weekly
+allowance is100% used (HTTP429); reset is December1,01:00JST. Exit1, generated
+tokens0 and costUSD0 are recorded. No Skill invocation, advice or Canvas artifact
+was produced. Design consultation remains pending; no substitute approved visual
+handoff is claimed and no retry/overage/model switch is made.
+
+Evidence and raw output are D:/NeNeCommander/evidence/file-clipboard-20261130 and
+D:/NeNeCommander/outputs/file-clipboard-20261130. The clean worktree was created from
+main75d22c9 at D:/NeNeCommander/worktrees/issue-561-clipboard on feat/561-file-clipboard.
+Only the investigation and handoff documents are authored in the repository. Git
+hooks are inherited as.githooks. Separate helper builds/runs are described below; no
+product build/test/shared-clipboard interaction/publication/merge/release has run.
+Keep this unfinished work and all unique evidence. After acceptance/integration and
+permanent evidence collection, verify exact paths, ignored/untracked files, links and
+running references before cleanup; preserve branches/commits and unrelated work.
+
+## Isolated native feasibility preparation — 08:41 JST
+
+Prepared isolation-source04 is a diagnostic outside production, using only the pinned
+SDK and framework references. Offline restore and Release build both pass with zero
+warnings/errors; it has not executed. The script creates a unique create-only window
+station with a current-user/SYSTEM DACL, confirms its name/noninteractive flag, creates
+and binds a private desktop, then uses an invisible owner window. Every clipboard
+access is preceded by the station/desktop guard. Only a fixed diagnostic Unicode
+marker is written/read/removed in that new station. Original clipboard contents are
+never read or copied. Handles and the initial process/thread association are restored.
+A necessary independent read-only source review is pending before execution.
+
+Sources, exact commands, hashes and results are in isolation-build04.json/log and
+isolation-prepared04.json. No product source/build/test, shared clipboard, Explorer
+or physical-input proof is implied. The existing directory-merge mutation28 remains
+independent and running; no frozen input has changed.
+
+## Isolated-station result — 08:45 JST
+
+Read-only review06 found no required correction in isolation04. Execution06 stopped
+at CreateWindowStation before clipboard access. The original error remains. Diagnostic07
+changes only error-code reporting and confirms ERROR_ACCESS_DENIED(5). Named window
+station creation requires administrator membership under the documented API.
+
+Prepared08 uses the documented null-name path without requesting elevation. CREATE_ONLY
+remains1 (also checked in the installed WinUser.h); the returned name must differ from
+the original and from WinSta0, and every access still checks the noninteractive station
+and private desktop. Read-only delta review09 found no required correction. Offline
+restore/Release build08 passes zero warnings/errors. Execution09 stops at creation
+with ERROR_ALREADY_EXISTS(183): the session-derived station already exists, so the
+create-only guard correctly refuses reuse. No clipboard API ran in06/07/09; each
+process reports original station restored. No user clipboard content was inspected,
+saved, overwritten or restored.
+
+This environment cannot yet provide the proposed new isolated station with the current
+token. Do not remove CREATE_ONLY, reuse an existing station, switch to WinSta0, request
+UAC/admin changes, or claim native clipboard interoperability. All original sources,
+logs and results remain. An isolated environment or a separately authorized controlled
+clipboard acceptance will be needed for end-to-end proof; no such action is prepared
+or requested here. Protocol/parser design and memory-only experiments may continue,
+but the native/global clipboard and Explorer proof remain unexecuted.
+
+## Memory-only wire-format investigation — 09:03 JST
+
+Diagnostic12/13 uses only fixed synthetic bytes and a copied, hashed normal Domain
+assembly. The canonical FileSystemPath.Parse and identity comparer perform path
+validation once; all path-source hashes equal the current clipboard branch. No path
+is accessed. This does not add a production parser or a new dependency. Candidate
+limits are 1MiB allocation,4096items,32767UTF-16 code units per path; these are proposed
+resource bounds, not an accepted product limit. ANSI is explicitly unsupported and
+missing Preferred DropEffect means Copy; only exact1/2 select Copy/Move, with0/3/4/
+unknown values refused. Provider capability and source-root checks remain the gateway's
+responsibility, beyond wire decoding.
+
+Both offline Release builds pass with zero warnings/errors. The13 persistent log
+records38managed checks (including50000seeded corruptions), then6native comparison
+checks passing before one native count assertion fails. The managed cases cover
+header/size/offset/termination/count/path boundaries, all-or-none refusal, duplicate
+Windows/WSL identities, WSL case distinction, native allocation padding and ambiguous
+effects. Failed12/13 remain failed; they are not relabeled as complete passing runs.
+
+The separate native14 characterization uses21fresh, zeroed4096-byte HGLOBAL objects,
+verifies every input byte after copying, and calls DragQueryFileW only on fixed,
+documented Unicode structures with invented paths. No clipboard/OLE/window/file API
+is called. At pFiles20, fWide1/2/FFFFFFFF all return exactly2correct paths. At each
+pFiles21/22/24/32/40/64, all3fWide variants return20instead of2; those mismatched
+counts are not enumerated. Native14 exits0 as a completed characterization with18
+observed differences, not21successful compatibility cases. Underlying cause and
+behavior on other Windows builds are unproved. Runtime OS version reports10.0.26300.0;
+shell32 file version is10.0.26100.9949. A CIM OS-detail query was denied; no elevated
+query is required for this scoped conclusion.
+
+The [DROPFILES definition](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/ns-shlobj_core-dropfiles)
+specifies a byte offset and a nonzero Unicode flag. The measured difference means a
+future exporter should use the canonical20-byte header, and a bounded managed reader
+must not assume undocumented native behavior for unusual offsets. This is an
+engineering inference, not a claim that Windows' implementation was inspected.
+[GlobalSize](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-globalsize)
+may include allocation padding; the reader ends at the complete list terminator and
+never treats later bytes as another path. The native comparison follows
+[DragQueryFileW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragqueryfilew)
+count/length contracts on task-owned valid data only.
+
+Exact preparation hashes, restore/build/run arguments, exits,38managed cases,
+50000corruptions, native rows and failures are retained in codec-prepared12/13,
+codec-build12, codec-run12/13, codec-checks12/13, native-codec-run14,
+native-codec-checks14 and codec-findings15 in the dated evidence root. Source trees
+codec-source12/13/native-codec-source14 and D output trees remain unfinished evidence.
+No production input, native28 frozen input, public repository or design approval is
+changed by this investigation. No new native/global clipboard proof is claimed.
+
+The approval explanation to hide distinguishes the first rejected detailed export
+from the approved public-only brief and Claude's later usage-limit refusal. hide's
+acknowledgement is not treated as a new external-data permission. Unaffected technical
+work continues under the existing continuous-development instruction.
+
+Independent read-only review16 finds no required correction in codec13/native14 API
+widths, Unicode layout, HGLOBAL ownership or bounded claims. It performs no build,
+execution, edit or Clipboard access and does not add runtime compatibility evidence.
+
+## Proposed capture/completion contract — 09:11 JST
+
+The [boundary proposal](../design/2026-11-30-file-clipboard-contract.md) records exact
+active-destination capture before await, one operation/continuation owner, bounded
+all-or-none import and source-qualified notification. It explicitly distinguishes
+Succeeded with Skip or SourcePartiallyDeleted from whole-offer Move completion.
+Notification failure cannot retry file effects or authorize source deletion. Transport,
+STA/lifetime/shutdown races, live Explorer and final visuals remain unresolved; this
+is not an accepted ADR or product implementation. Independent read-only review19
+finds no required correction, without execution or edits.
+
+Command reconciliation20 preserves original13/14 metadata where PowerShell joined
+three display-command strings into one array element, and records their exact three
+structured command/argument arrays separately. Actual executions, logs and exits are
+unchanged, so no diagnostic is rerun. Text review17 first found one trailing blank
+line; CRLF/EOF-only normalization then passes diff-check. Local documentation commit
+eab9fd6 passes normal commit hooks (112rules/security24), without product tests or CI.
+
+## Source-generated COM apartment proof — December 8, 16:05 JST
+
+hide's current continuous-milestone instruction remains active. Search/preview
+#536 is saved independently on Draft #613; this clipboard work changes none of its
+source or evidence. Live Issue #561 still requests file-list Ctrl+C/X/V, Explorer
+copy/cut/paste in both directions, clear conflict/cancellation/failure outcomes and
+unchanged text editing. No GitHub milestone is assigned. The actual #560 directory
+merge is now accepted on main; its old pending state above is historical.
+
+The existing clean feat/561-file-clipboard tree was reconciled with accepted main
+daf08b4 through normal merge 600d7b3, without conflicts or product tests merely for
+base movement. The original branch contains four research documents and no product
+implementation. Current AGENTS/state/workflow, ownership/input/security and coding
+contracts govern the continuation. The old design-service quota is a November 30
+observation, not evidence of today's availability or permission to bypass a denial.
+
+### Decision and exact scope
+
+The next useful decision was whether the existing source-generated COM mechanism
+can support a dedicated STA IDataObject owner, instead of assuming that creating a
+managed object on an STA establishes callback affinity. The existing short-lived
+WindowsShellIoScheduler has no persistent message pump and is not extended by this
+experiment. One standalone, offline .NET diagnostic creates an owned source STA
+with a native message loop and a separate client STA. It marshals the IDataObject
+through CoMarshalInterThreadInterfaceInStream/CoGetInterfaceAndReleaseStream, then
+calls the real native vtable. It does not unwrap the object into a direct managed
+call. The declared IID and all nine method slots preserve the IDataObject ABI.
+
+The workload is two invented Unicode paths in one canonical 20-byte DROPFILES
+payload and two synthetic four-byte advisory values. The advisory format number
+is diagnostic-only; no Shell communication format is registered. The source owns
+an immutable byte copy; GetData creates a separate HGLOBAL for each successful
+request. The client releases returned media through ReleaseStgMedium. Successful
+SetData with fRelease=false borrows the caller's medium, while fRelease=true takes
+and releases it. All COM initialization, native references and the message pump
+remain within this one process. A task-owned WM_QUIT ends only its source thread.
+
+No global clipboard API, file lookup, Shell transfer, Explorer process, shared
+window-station change or desktop input is present. OLE initialization and normal
+COM marshaling do not establish clipboard publication/acquisition proof. This is
+a diagnostic outside the repository, not a second product transport or new dependency.
+
+### Original commands and results
+
+All artifacts are retained under D:/NeNeCommander/outputs/file-clipboard-20261208.
+The plan was written before execution; its stopping condition is one completed
+characterization or a concrete failure, not an open-ended runtime campaign.
+
+```powershell
+dotnet restore apartment-source-01/ApartmentProbe.csproj --configfile NuGet.Config
+dotnet build apartment-source-01/ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet apartment-source-01/bin/Release/net10.0/ApartmentProbe.dll apartment-result-01.json
+```
+
+The working directory for these exact commands is that output root. The recorder
+retains each command's argument array, start/end times, elapsed duration and exit.
+NuGet.Config has no package source; the pinned SDK/BCL need no new dependency.
+
+| Selected unit | Original result |
+| --- | --- |
+| Offline restore 01 | Exit 0; 1.895 s. |
+| Release build 01 | Exit 0, zero warnings/errors; 4.930 s. |
+| Native apartment run 01 | Twelve recorded conditions, no failure, exit 0; 16:05:43.998–16:05:44.308 JST, 0.305 s. |
+
+Three GetData and two SetData callbacks all execute on source thread 42300 while
+the client is thread 9564. IAgileObject and IMarshal queries both return E_NOINTERFACE
+(0x80004002); standard cross-apartment marshaling still succeeds. These are direct
+observations of this generated object/runtime, not a claim that every managed COM
+object has the same affinity. The two simultaneous returned media are distinct,
+contain the exact expected bytes and remain independent when the first is released.
+A later fresh read succeeds. Unsupported text format is refused. The borrowed
+advisory remains readable by its caller; the exact object records values [1, 2].
+Both apartments uninitialize after their owned client/reference/media cleanup.
+No COM-reference leak census, pUnkForRelease override, failed SetData ownership,
+concurrent foreign process or hanging/reentrant RPC is claimed by this run.
+
+apartment-plan-01, apartment-restore/build/run-01, the full logs and result JSON,
+original source and apartment-input-binding-01 retain the evidence. The last file
+binds only the diagnostic source/project/configuration, built DLL and result bytes;
+it is not a repository-wide fingerprint. No failed runtime attempt is omitted.
+A later exploratory rg call with a Windows wildcard in a literal path is rejected
+before reading product code; subsequent source discovery must use rg --files or
+--glob. This is a discovery error, not a product failure.
+
+### Consequence and remaining acceptance
+
+The source-generated IDataObject plus a dedicated pumping STA is now the single
+candidate for the next OLE lifetime proposal. This resolves the concrete callback-
+affinity feasibility question and stops this experiment. It does not accept an ADR,
+activate a port, add Ctrl+C/X/V, or establish Explorer compatibility. No concurrent
+WinRT/raw-Win32 implementation is started. The existing gateway remains the only
+filesystem-effect path and DualPaneSession retains transfer admission/lifetime.
+
+The [STA contract](https://learn.microsoft.com/en-us/windows/win32/com/single-threaded-apartments)
+requires message dispatch and marshaled cross-apartment pointers. The
+[SetData contract](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-setdata)
+transfers medium ownership only after successful reception with fRelease=true.
+[ReleaseStgMedium](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-releasestgmedium)
+must honor the returned medium/release owner; freeing every HGLOBAL directly is
+not equivalent. These requirements inform the remaining negative/lifetime proof.
+
+Keep three unresolved decisions explicit before product activation: native offered-
+object replacement and shutdown without clearing/flushing foreign content; retained
+ownership and drain when foreign RPC is still executing; and the exact source-
+qualified completion policy, including partial moves, rejected notifications and
+concurrent consumers. The documented OleIsCurrentClipboard check is a source-only
+observation, not an atomic claim-and-flush or an import identity check. A completed
+memory-only call does not establish safe teardown during a live foreign call.
+
+Shell's documented optimized-move sequence avoids PerformedDropEffect=Move and
+uses the exact acquired object's completion channel. It does not allow this app to
+turn a foreign callback into DeleteRequest or to infer complete movement from a
+Succeeded enum with Skip. External object behavior is not controlled by our sender;
+protocol-value safety and actual Explorer behavior remain separate proof claims.
+
+The native isolation failures from November 30 remain unchanged. Do not remove
+CREATE_ONLY, reuse that station, access/restore the user clipboard or infer new
+permission for shared-desktop input. Native/global clipboard and Explorer proof
+need an isolated environment or separately authorized controlled acceptance. Final
+input/design proof and the accepted transport/lifetime ADR are still outstanding.
+Only these research documents change; text/link/diff review and normal Commit
+checks are selected, with no product suite, coverage, mutation or CI. Retain the
+unfinished worktree, prior failures and new raw evidence; no cleanup is due.
+
+
+## Pending native call and existing normal-close owner — December 8, 16:23 JST
+
+Current ADR-0071 already chooses cancellation followed by actual owned cleanup,
+without a shutdown timeout for a blocking synchronous call. AsyncWorkOwner and
+WindowShutdownOwner implement that ordering; a new clipboard shutdown coordinator
+or forced apartment teardown is not needed. The remaining concrete question was
+whether this owner can retain an actual marshaled GetData call after cancellation,
+discard its late bytes and close only after native release.
+
+drain-plan-01 selects one explicit-barrier case, not a rerun of apartment-01. The
+diagnostic copies the current unchanged AsyncWorkOwner, WorkDrainState and
+WindowShutdownOwner source files. The existing normal Application/Domain assemblies
+from the earlier ranking input-binding supply their actual UserIntent dependencies;
+no ranking code executes and no application type stub is substituted. Their exact
+source/copy hashes are in drain-input-binding-01. The fresh diagnostic build compiles
+the three current owner sources; no copied Presentation binary supplies those owners.
+
+A synthetic IDataObject GetData callback signals entry and waits on a task-owned
+barrier on its source STA. The separate native client remains inside the COM call.
+The actual work owner receives a normal-close cancellation through the copied
+WindowShutdownOwner. Assertions before releasing the barrier prove the terminal
+task remains pending, repeated Stop shares that task, replacement work and duplicate
+close are refused, and neither token disposal, apartment teardown nor final close
+has happened. A finally block releases the diagnostic barrier; no timed sleep,
+global clipboard call or physical input drives this ordering.
+
+When GetData returns, the diagnostic verifies the exact synthetic bytes and calls
+ReleaseStgMedium, releases the client interface and uninitializes its apartment.
+The cancelled acquisition publishes nothing. It then posts WM_QUIT to only its
+source thread and awaits that thread's reference release and OleUninitialize.
+Only after this work finishes does the existing owner dispose its token and admit
+the one final-close callback. That callback separately observes completed media and
+apartment cleanup. The native GetData callback executes on the source STA; the final-close callback here is not a WinUI dispatcher proof.
+
+| Selected unit | Original result |
+| --- | --- |
+| Offline drain restore 01 | Exit 0; 1.265 s. |
+| Release drain build 01 | Exit 0, zero warnings/errors; 3.647 s. |
+| Native drain run 01 | 16/16 conditions; 16:23:55.156–16:23:55.380 JST, 0.221 s; normal process exit 0. |
+
+Final facts are NativeCompleted/MediumReleased/ClientUninitialized/
+SourceUninitialized=true, Published=0, CancellationDisposed=1, CloseCount=1,
+CloseSawReleasedMediaAndApartments=true and no observed defects. Original commands,
+argument arrays, logs, result and source remain in the same December 8 output:
+
+~~~powershell
+dotnet restore drain-source-01/DrainProbe.csproj --configfile NuGet.Config
+dotnet build drain-source-01/DrainProbe.csproj -c Release --no-restore -nr:false
+dotnet drain-source-01/bin/Release/net10.0/DrainProbe.dll drain-result-01.json
+~~~
+
+This is actual COM and current-owner component evidence for the proposed successful
+late-return path. It is not a production clipboard adapter, composed WinUI close,
+failed/reentrant foreign call, interprocess security proof, bounded shutdown time,
+or a guarantee that an uncooperative native call will return. The diagnostic's
+discard decision is proposed adapter behavior, not behavior already added to main.
+Stop this experiment at its supported ownership decision; reuse the preceding
+independent medium/affinity result instead of replaying it.
+
+The OLE proposal can use the existing wait-and-drain contract: close admission,
+cancel the captured intent, keep its native call/media/apartment owned until return,
+discard a stale/cancelled acquisition, then drain through the existing window owner.
+Do not replace this with a timeout that destroys the active apartment. Actual
+publication replacement/flush safety and whole-offer completion notification remain
+unresolved, separately from this now-proved component ordering.
+
+Read-only environment discovery found neither WindowsSandbox executable at the two
+checked System32 paths nor a command alias in this session. The installed Docker
+CLI could not read its sandboxed config and found no default engine pipe; this does
+not establish the status of every host VM or Docker context. No engine/feature was
+installed, enabled or started. At 16:18 JST, hide was asked whether a Windows VM
+with clipboard sharing disabled or a dedicated machine is available. That question
+remains pending; elapsed time grants no access to the user clipboard.
+
+Literal Windows wildcard/path discovery and initially guessed source paths failed
+before reading files; rg --files located the actual Lifecycle owner. No product
+failure or repair is attributed to discovery mistakes. No product source, dependency,
+gate, settings or user trial changed. The repository edit remains documents only,
+with text/link/diff review and normal Commit checks. No CI or unrelated test/mutation
+tier runs. Retain the unfinished Draft #633 and both dated evidence roots; there is
+no completed-task cleanup.
+
+## Completion and replacement review — December 8, 17:24 JST
+
+Read-only review at current head 0eae374 follows the exact gateway owners and official
+OLE/Shell contracts to make the remaining clipboard decision concrete. This adds no
+production source or test result. The existing boundary proposal now specifies the
+whole-offer completion predicate, one candidate notification sequence and additional
+controlled cases; global clipboard activation remains blocked on isolated proof.
+
+TransferExecution.ExecuteEntryAsync records root and descendant Skip in
+NotTransferred. ExecutePlanAsync can still return Succeeded after those explicit
+choices. MoveOneAsync adds SourceDeleted for the original root only when the resolved
+plan does not retain it; successful atomic moves publish AtomicallyMoved. The current
+ProviderDirectoryRemovalValidation requires the exact selected removal inventory.
+These facts support requiring one terminal effect per offered Move root, as well as
+success/no-skip and the exact retained request/offer association. Neither a count nor
+arbitrary child effects establish whole-offer movement.
+
+The Copy predicate deliberately differs: AddTransferEffects publishes resolved-merge
+Copied/Verified effects on New/Overwrite plan entries, not necessarily on the original
+root. A root-effect requirement would reject legitimate completed merges, including
+empty child work. Use the existing gateway's complete successful no-skip outcome for
+that exact Copy request, without duplicating its receipt validation or claiming that
+all retained artifacts have disappeared. Read the existing
+ProviderDirectoryRemovalValidationTests, GatewaySkippedReceiptTests and
+TransferDirectoryContinuationTests as source evidence for the current contract;
+none is rerun or presented as a new execution result.
+
+The official sources consulted are linked in the proposal: OleSetClipboard,
+OleFlushClipboard, OleIsCurrentClipboard, OleUninitialize, WM_RENDERALLFORMATS,
+Shell data-transfer scenarios and Shell clipboard formats. A
+[July 2025 third-party report](https://stackoverflow.com/questions/79716748/is-windows-explorers-handling-of-delete-on-paste-buggy)
+claims source deletion after reporting PasteSucceeded despite no actual complete
+move. It is an unverified report without an accepted answer, not proof of current
+Explorer behavior. It motivates explicit partial-offer and recreated-source cases,
+without overriding the primary contract or implying that a completed optimized move
+is equivalent to the report's intentionally unmoved fixtures.
+
+The proposed Move sequence first sends PerformedDropEffect=None, then only on an
+accepted first call sends PasteSucceeded=Move. This is one candidate for the controlled
+matrix, not an accepted guarantee: concurrent consumers, a new clipboard publication,
+source recreation, failed or indeterminate callbacks still need actual native proof.
+Claim notification-attempt ownership before calling foreign code; do not retry an
+unknown side effect. The exact transfer outcome remains visible even when notification
+is rejected. The existing source-only ownership precheck does not settle the shutdown
+race; the WM_RENDERALLFORMATS after-open check explains why. No empty/flush/restore,
+clipboard listener, global format registration, native call or desktop input runs.
+
+The selected repository verification is text/local-link/diff review and the normal
+Commit hook. There is no product, mutation, build or CI execution for this document
+refinement. Relevant reads use Get-Content on the exact owner files and rg -n for
+Succeeded, NotTransferred, effect publication and current tests. Two exploratory
+reads use a wrong ADR filename and an unsupported literal Windows wildcard path;
+rg --files and -g locate the intended existing files. Those discovery failures change
+no source. The previous 12-condition apartment and 16-condition held-call results
+remain independent, unchanged evidence; they do not prove these newly specified cases.
+
+The pending 16:18 isolated-Windows question has no answer recorded. Do not infer
+permission from elapsed time or this proposal. Keep Draft #633, its transport ADR,
+actual Explorer/input/design acceptance unfinished. No completed-task cleanup is due. The
+existing output/worktree and raw earlier failures remain retained.
+
+## December 12: in-memory file list admission
+
+hide confirmed there is currently no isolated Windows environment. No shared
+clipboard access, export, input injection, provider work or Explorer experiment.
+Main 28bd793 supplies the current pinned SDK. The Draft now contains the pure
+WindowsFileDrop decoder and FilePasteRequest validation. This supersedes older
+documentation-only status for this part. No transport/lifetime ADR is adopted.
+The decoder takes already bounded bytes and an optional decoded preference.
+The future native owner must cap the actual allocation before copying, distinguish
+absent preference from malformed data and keep the exact acquired offer alive.
+
+Accept an even in-range byte offset past the 20-byte header, a nonzero Unicode
+flag, at most 1 MiB, 4096 paths and 32767 UTF-16 units per path. Stop at the
+list terminator. Preserve code units and ignore padding. Missing preference or
+1 maps to Copy and 2 maps to Move. The existing domain parser, copy/move
+factories and path comparer retain provider semantics. No partial request,
+new execution route or source removal. Root offers are refused at admission.
+
+From the existing #561 worktree:
+
+~~~powershell
+$project = 'tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteRequest.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs src/NeNeCommander.Application/FileOperations/FileOperationRequestFailureKind.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Evidence in D:/NeNeCommander/outputs/file-clipboard-20261208. CA1062 corrected
+in the data-driven test before the first 12 passes. Three further tests passed
+on Unicode/length/rejection reasons. CS-013 Inspect found cognitive complexity
+16 in Decode. Separate header and name handling. Final 15/15 passed, zero
+skips (drop04.log), changed-file whitespace passed, final Inspect zero findings,
+15290 unresolved invocations (drop-complexity02.log). No product key binding,
+completion notification, native transport or release acceptance is implied.
+
+## December 12: whole-offer transfer facts
+
+FilePasteCompletion checks the final gateway facts in memory. Succeeded excludes
+failure and pending conflict by construction. Any skip prevents completion.
+Empty merged copies qualify. Move requires exactly one terminal effect per
+original root under provider-aware path identity, even for mixed routes.
+This internal check alone cannot establish offer ownership, authorize removal
+or issue a notification. Exact acquisition, cancellation and single-attempt
+ownership remain pending with the transport decision.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'
+dotnet restore $project --locked-mode -p:Configuration=Release
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteCompletionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteCompletion.cs tests/NeNeCommander.Application.Tests/FilePasteCompletionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Same evidence directory as above. Corrected line endings, cognitive complexity
+13 (limit 10) and IDE0046. Final completion04.log shows 5/5 passed, zero skips,
+including WSL case sensitivity and skipped descendants. Whitespace passed.
+completion-inspect03.log reports zero findings and 15307 unresolved invocations.
+No desktop, clipboard, filesystem transfer or Explorer interaction.
+
+## December 12: bounded Unicode export in owned memory
+
+WindowsFileDrop.Encode validates and snapshots canonical paths before requesting
+any output storage. It clears the exact payload including header padding and
+terminators, and preserves UTF-16 units. This code handles only CF_HDROP bytes.
+It does not acquire clipboard ownership, publish a preference or execute a transfer.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'
+dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Existing locked restore reused. Fixed IDE0046, IDE0058 and IDE0305. In the same
+output directory encode03.log records 18/18 passed with zero skips, including
+dirty output storage, Unicode round trip, invalid batches and the exact 1 MiB
+boundary plus one UTF-16 unit. Whitespace passed. encode-inspect.log reports
+zero findings and 15322 unresolved invocations.
+
+## December 12: preferred drop effect in owned memory
+
+Decode now accepts the logical preference bytes. Absence alone defaults to Copy.
+A supplied value must be one little-endian DWORD equal to 1 or 2. The eventual
+native reader must distinguish allocation padding from the logical value and
+refuse failed retrieval. Encoding rejects non-transfer kinds before writing.
+No shared clipboard, COM or filesystem operation is involved.
+
+~~~powershell
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDrop.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Locked restore reused. Same output directory, preference1.log 20/20 passed,
+zero skips. Whitespace passed. pref-inspect.log recorded zero findings and
+15329 unresolved invocations.
+
+## December 12: completion through gateway and directory execution
+
+The existing gateway records CopyTargetCreated before copy verification and
+retains it on success. The original predicate rejected both verified routes
+(paste-gateway01.log, 2 failures in 9). Accept that intermediate fact only
+under the existing success and no-skip checks. Move still requires every root
+terminal exactly once. No new provider calls, transport or deletion authority.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePaste'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FilePasteCompletion.cs tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteGatewayTests.MoveAsyncWhenDirectoryRetainsSkippedChild|FullyQualifiedName~ProviderDirectoryRemovalValidationTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DirectoryTransferExecutionTestContext.cs tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+git diff --check
+git diff --cached --check
+~~~
+
+In the same evidence directory paste-gateway02.log shows 10/10 including
+failed verification without source deletion, pause, all Skip and mixed Move.
+gateway-inspect.log shows zero findings, 15348 unresolved invocations before
+the test-only fixture extension. Exposed the exact original Move request in
+the mixed merge fixture. paste-directory.log shows 10/10 including the new
+selective removal case and affected validation tests. Both format checks
+passed. Scripted provider only, no actual file operations or native calls.
+
+## December 12: active paste destination
+
+Capture uses the existing CanInteractWithPanes guard and the exact active
+listed pane, even for an empty folder with an absent passive pane. A request
+must carry the captured location object. Cancellation, a different active
+side, replacement of the pane snapshot or concurrent external work prevents
+a match. This predicate checks only the destination. It cannot replace
+session-owned operation identity, admission, cancellation or shutdown.
+F5/F6 and the session command routes are unchanged. No input binding added.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDestinationTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FilePasteDestination.cs tests/NeNeCommander.Application.Tests/FilePasteDestinationTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+IDE0046 fixed before tests. Same output directory, paste-destination02.log
+4/4 passed with zero skips, whitespace passed, destination-inspect.log
+zero findings and 15371 unresolved invocations. Scripted session snapshots
+only. No clipboard access or filesystem mutation.
+
+## December 12: source selection
+
+The internal FileClipboardOffer captures the active side, Copy/Move preference
+and immutable selection or focus fallback from DualPaneSession.SelectSources.
+The only change to that shared method is assembly visibility. No publication,
+cut marker, mutation, input handling or platform adapter is activated. The
+size in bytes is checked separately at encoding.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FileClipboardOfferTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FileClipboardOffer.cs tests/NeNeCommander.Application.Tests/FileClipboardOfferTests.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git diff --cached --check
+~~~
+
+Same output directory. paste-offer01.log 17/17 passed, zero skips including
+the existing Copy, Move and Delete session callers, active side, selection
+changes, focus, blocked input and the 4096/4097 boundary. Format passed.
+offer-inspect.log reports zero findings and 15394 unresolved invocations.
+
+## December 12: proposed transport lifetime
+
+[ADR-0104](../adr/0104-file-clipboard-lifetime.md) proposes one OLE adapter
+and retains the isolated shutdown and notification proof as open conditions.
+No ADR acceptance or transport implementation. Reviewed the template sections,
+checked local links in the ADR and index using Get-Content, regex link extraction
+and Test-Path, then git diff --check and git diff --cached --check. Documentation
+only, no product build, test, mutation or workflow run.
+
+## December 12: rejected media, custom release owner and nested callback
+
+Three separate offline x64 diagnostics adapted the earlier apartment probe in
+D:/NeNeCommander/outputs/file-clipboard-20261208/media-20261212-01 through
+media-20261212-03. Each retains its plan.txt, Program.cs, project and pinned
+SDK file, restore.log, build.log, run.log and result.json. These are temporary
+diagnostic sources outside the product. No new dependency or product code.
+Each directory used the following commands with package sources cleared.
+
+~~~powershell
+dotnet restore ApartmentProbe.csproj --configfile ../NuGet.Config
+dotnet build ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet bin/Release/net10.0/ApartmentProbe.dll result.json
+~~~
+
+All three builds succeeded without warnings. Each result recorded no failure,
+distinct owner and caller STAs, and all observed callbacks on the owner.
+
+| Run | Observed result |
+| --- | --- |
+| 01 | 14 recorded conditions. Failed GetData returned no medium. Rejected SetData with either release flag left the original bytes readable by the caller, which released the medium. No advisory was recorded. A local HGLOBAL-backed stream supplied the custom release owner and reached zero on the independent final release. |
+| 02 | 10 recorded conditions. GetData returned a medium with nonzero pUnkForRelease across the STA boundary. After the client used ReleaseStgMedium, the source stream retained its exact handle and bytes. The final release returned zero in this run. |
+| 03 | 7 recorded conditions. A cross-STA borrowed SetData synchronously called through the same object's native GetData entry on its owner thread. Independent bytes survived the nested call. The outer advisory was recorded once and the borrowed bytes remained readable. |
+
+Reviewed result.json with ConvertFrom-Json and checked the sources for global
+clipboard and input calls with Select-String. No desktop input, real filesystem
+transfer, global clipboard call, format registration or Explorer process.
+The nested entry was deliberate and local to the receiving apartment. It does
+not establish behavior of a foreign process, replacement races or application
+shutdown. No notification protocol or production transport is accepted.
+Text and diff review only for this evidence update.
+
+## December 12: file drop mutation review
+
+At a082da7 the first focused Complete run failed at 86.59% (71 killed,
+11 survived, exit 2). Add a valid path misaligned or overlapping the header,
+an aligned offset two bytes past the allocation and an exact 4096-name
+round trip. No production or threshold changes. From the #561 worktree,
+$d points to D:/NeNeCommander/outputs/file-clipboard-20261208.
+
+~~~powershell
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~DecodeWhenOffsetWould|FullyQualifiedName~DecodeWhenOffsetIsJust|FullyQualifiedName~EncodeWhenExactlyAtItemLimit'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+git diff --check
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+drop-added.log 4/4 passed and changed-file whitespace passed. Both reports
+retained in drop-mutation01 and drop-mutation02 under reports/mutation-report.json.
+Run02 found 24 tests and reached 91.46% (75 killed, seven survived,
+no timeouts, exit 0, threshold 90%). The result applies only to WindowsFileDrop.
+925/956/957/969 remove required non-null collaborator guards. Their omission
+remains untested. 981 and 995 move an equality boundary where four remaining
+bytes cannot contain a valid absolute path with two terminators. 1014 changes
+the zero case already handled by the preceding immediate return. No baseline,
+suppression, coverage claim or inference about native transport.
+
+## December 12: paste request, destination and completion mutation
+
+Application-only Complete mutation at the protected 95% threshold. Keep the
+same existing $d output root and locked restore. Exercise FilePasteRequest
+directly so native decoding cannot mask an admission error.
+
+~~~powershell
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRequestTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteRequestTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FilePaste*.cs' --test-case-filter 'FullyQualifiedName~FilePaste' --break-at 95 --output "$d/paste-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRequestTests.CreateWhenCopyRequested|FullyQualifiedName~FilePasteRequestTests.CreateWhenArguments|FullyQualifiedName~FilePasteDestinationTests.MatchesWhenRequest|FullyQualifiedName~FilePasteDestinationTests.MatchesWhenArguments'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteRequestTests.cs tests/NeNeCommander.Application.Tests/FilePasteDestinationTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FilePaste*.cs' --test-case-filter 'FullyQualifiedName~FilePaste' --break-at 95 --output "$d/paste-mutation02" --skip-version-check
+Set-Location ../..
+git diff --check
+git diff --cached --check
+~~~
+
+request1.log 3/3 passed. paste-mutation01 failed at 88.14% with 52 killed,
+five survivors and two uncovered. Explicitly require CopyRequest for Copy,
+reject unrelated requests even on successful completion, and check missing
+arguments before cancellation or invalid-count short circuits. request2.log
+4/4 passed. Both format checks passed. paste-mutation02 found 21 tests and
+killed all 59 executable mutants (26 completion, 21 request, 12 destination)
+without timeouts, 100%, exit 0. Stryker also reported 13 compile errors and
+10 ignored mutations in those files outside the scored set. See both output
+directories under reports/mutation-report.json. No source or policy change,
+no combined score and no claim for native integration.
+
+## December 12: clipboard source capture mutation
+
+The isolated Application selection capture has its own Complete measurement.
+Same output root and threshold, unchanged production.
+
+~~~powershell
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FileClipboardOffer.cs' --test-case-filter 'FullyQualifiedName~FileClipboardOfferTests' --break-at 95 --output "$d/offer-mutation01" --skip-version-check
+Set-Location ../..
+$project='tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj'; dotnet test --project $project -c Release --no-restore -- --filter 'FullyQualifiedName~FileClipboardOfferTests.CaptureWhenRequiredInputs'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FileClipboardOfferTests.cs
+Set-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/FileClipboardOffer.cs' --test-case-filter 'FullyQualifiedName~FileClipboardOfferTests' --break-at 95 --output "$d/offer-mutation02" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+offer-mutation01 failed at 87.50%, 14 killed and two missing-argument guards
+survived. Use the existing null-guard assertions against the unlisted pane
+case. offer-guards.log 1/1 passed and changed-file format passed.
+offer-mutation02 passed at 100%, 16 killed, six compile errors outside the
+score. Both reports retained under reports/mutation-report.json within
+their output directories. This score applies only to FileClipboardOffer.
+
+## December 12: copy and move skips on resume
+
+Exercise the existing gateway and scripted provider for both transfer kinds.
+A successful resume with any skipped item must still reject whole-offer
+completion. Check that the non-skipped item ends at verification for a copy
+with no deletion, and at source removal for a move. No native callback or
+shared clipboard is involved.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteGatewayTests.ResumeAsyncWhenSkipped'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteGatewayTests.cs
+git diff --cached --check
+~~~
+
+4/4 passed (skip-copy01.log), format exit 0. The earlier mutation results
+describe the earlier test inputs. No production change or new score claimed.
+
+## December 12: identical callback failures before and after observation
+
+The proposed ADR-0104 advisory rule needs a counterexample to inferring
+non-delivery from a failed return. Use a synthetic in-process IDataObject
+across two STAs. Four independent calls use marker bytes, not Shell effects.
+No retry, publication, clipboard access, file transfer or product change.
+
+D:/NeNeCommander/outputs/file-clipboard-20261208/media-20261212-04
+retains plan.txt, Program.cs, project, SDK file, logs and result.json.
+The existing offline source configuration was reused.
+
+~~~powershell
+dotnet restore ApartmentProbe.csproj --configfile ../NuGet.Config
+dotnet build ApartmentProbe.csproj -c Release --no-restore -nr:false
+dotnet bin/Release/net10.0/ApartmentProbe.dll result.json
+~~~
+
+Build passed with zero warnings. All 12 conditions passed. Four owner STA
+callbacks returned E_FAIL (0x80004005). With release=0 the receiver recorded
+only marker 1 of 0 and 1. With release=1 it recorded only marker 3 of 2 and
+3. Each original medium remained readable on return and was released by
+the caller. Both apartments exited. These controlled outcomes show why a
+failure alone cannot distinguish an unrecorded advisory from a recorded one.
+Keep notification uncertainty separate from file completion and never repeat
+file work or infer deletion permission. This provides no Explorer evidence,
+cross-process proof or decision on notification order or transport activation.
+
+The prior skip test change also passed
+`pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect`
+on a655ae1 (zero findings, 15433 unresolved invocations).
+
+## December 12: file drop guard coverage
+
+Default reference array slots provide missing runtime collaborators without
+nullable suppression. Check the four guard parameter names, null list member
+refusal and zero committed bytes. No clipboard or file transfer.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests.ConvertWhenRequiredInputsAreMissing'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropTests.cs
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation03" --skip-version-check
+Set-Location ../..
+git diff --cached --check
+~~~
+
+drop-guards.log passed 1/1, format exited 0. drop-mutation03 reached
+96.34% at the unchanged 90% threshold, 79 killed and three survivors
+(981, 995, 1014 as analyzed in run02), no timeouts, seven compile errors
+and nine ignored outside the score. The four guard omissions are detected.
+See drop-mutation03/reports/mutation-report.json. This is a codec-only result.
+
+## December 12: simultaneous snapshots survive withdrawal
+
+Two offline x64 diagnostics in the same file-clipboard output directory,
+media-20261212-05 and media-20261212-06, reuse the offline restore, build
+and execution commands from run04. Each directory retains the source, plan,
+project, SDK file, logs and result.json. Both builds passed without warnings.
+The custom object lives on its own pumping STA. Marshal a separate stream
+to each of two simultaneous caller STAs. Both must obtain their own HGLOBAL
+before either sends a synthetic marker. Both must finish their single calls
+before either checks its original bytes. No global clipboard, actual Shell
+advisory, external process, file operation or publication is involved.
+
+- Run05 recorded two distinct handles and intact payloads after both calls.
+  Sent [1,1] and Effects [1,1] show that per-caller single delivery permits
+  two identical notifications. Ignore the inherited outer unwind check
+  (no nested call in this version) and the older two-apartment wording.
+- Run06 withdrew further reads at the first notification. All nine checks
+  passed. Six callbacks ran on the owner. Each repeat read returned
+  DV_E_FORMATETC with an empty medium. Both original snapshots remained
+  readable, with the same two advisories and distinct live handles. All
+  three apartments exited.
+
+Refusing new reads cannot revoke acquired bytes. Never rely on withdrawal
+or a count of callbacks to establish exclusive transfer ownership or to
+authorize removal. Actual Explorer behavior across processes, a second
+consumer between two different Shell formats and recreated paths still
+require isolated proof. ADR-0104 remains proposed.
+
+## December 12: ADR-0104 accepted by hide
+
+The decision supersedes the proposed status in earlier entries. Use one
+clipboard port and the existing file operation gateway. Implementation may
+proceed. Keep product shortcuts and native activation disabled pending
+isolated Explorer and lifetime proof. Neither the candidate callback sequence
+nor a shutdown flush is authorized for use on a shared desktop. Reviewed
+decision text, local links with Test-Path and git diff --check. Documentation
+only, no build, test or CI required.
+
+## December 12: session-owned paste without native activation
+
+DualPaneSession now admits an internal paste against the active listed pane.
+PaneOperationSession owns the existing gateway dispatch, conflict resume and
+cancellation for the session. Only that owner retains the acquired clipboard
+object. The session freezes competing actions before acquisition and through
+release. A rejected or stale result performs no file work. Repeated conflict
+retains the original request. Terminal success without skips may notify once.
+Use the gateway outcome for file effects even when notification is uncertain.
+Keep the shortcut, native adapter, publication and window shutdown unwired.
+
+Commands from the #561 root (Release, scripted ports only):
+
+~~~powershell
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenCancelledInside|FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenNotAdmitted'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneSessionTests|FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests.PasteAsyncWhenNotificationThrows'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Application/Panes/PasteNotification.cs src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationKind.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/DualPaneSnapshot.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+adopt-build01 IDE0040 resolved with explicit interface visibility. Release
+builds 02/03 passed without warnings. Initial CS-013 Inspect reported
+DualPaneSession size 369 and handler complexity 11. Separating the gateway
+lifetime resolved both. session-test01 CA2000 and IDE diagnostics resolved
+by separating the scripted acquisition port from its per-call lease and
+correcting the test code. session-test02 5/5, session-test03 50/50,
+session-test04 2/2. The session-test03 and 05 filter is identical. After unifying completion construction and guaranteeing
+refresh on advisory failure, session-test05 passed 52/52. session-test06
+adds one passing transport exception test. Count 53 distinct cases, including
+11 paste cases and 42 regressions for the directly shared operation owner.
+No real files, clipboard or input devices used by these tests. Changed-file
+whitespace passed. Final Inspect exited 0 with no findings and 15520 unresolved invocations. Earlier mutation measurements apply only to the indicated
+helpers. Native interaction, shutdown drain and full integration proof remain
+open for Draft #633.
+
+## December 13: Explorer Copy preference (ADR-0105)
+
+On the dedicated FAMICOM local console (Windows 26300 x64), hide confirmed
+no concurrent use, history/sync off and disposable contents. Registry reads
+for history/sync were inconclusive. The isolated COM check passed 9/9.
+Explorer to Explorer copy preserved both 65-byte files (SHA-256 matched HERO).
+The initial comparison used array length by mistake. Per-file comparison passed.
+These observations are separate from application transfer proof.
+
+With the 72243e9 decoder, the read-only OLE probe observed the same 118-byte
+drop length for both actions. Ctrl+C returned DWORD 5 and was rejected.
+Ctrl+X returned 2 and produced Move. Both preference allocations were 4 bytes.
+The original file digest was unchanged. See D:/NeNeCommander/outputs/famicom-20261213
+($d below), ExplorerRead/ExplorerRead-20261213-102220-876-Copy.json and
+ExplorerRead/ExplorerRead-20261213-102228-450-Cut.json.
+
+hide approved [ADR-0105](../adr/0105-explorer-copy-preference.md). Only exact
+5 joins Copy. Unknown flags, Link alone and combinations with Move remain
+rejected. No new operation or outbound effect. Existing request factory,
+gateway, source limits and notification code are unchanged.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropTests'
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDrop.cs' --test-case-filter 'FullyQualifiedName~WindowsFileDropTests' --break-at 90 --output "$d/drop-mutation" --skip-version-check
+Set-Location "$d/ExplorerRead5"
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/ExplorerRead.exe --self-test
+'' | ./dist/ExplorerRead.exe
+~~~
+
+Before the fix only the new 5 case failed (25/26). Afterward 26/26 passed.
+Focused mutation 19:26:39–19:27:28 JST, 96.39% against 90%. All scored
+mutants at the preference check and request selection were killed. Three
+surviving equality changes concern unchanged size, offset and name limits.
+No whole-layer claim. The diagnostic links WindowsFileDrop.cs directly.
+Six codec cases, x64 layouts and bounded medium release passed. HERO refused
+normal launch (exit 2). All 198 ZIP entries and remote SHA-256 matched:
+ExplorerRead5.zip 71BDD17229BDECEF2F2DE6DB531A3BC5333416DB1D7D7609BEEAED6A96A0F770.
+FAMICOM readback passed 2/2 with the 2e55c3f decoder. hide reconfirmed
+isolation and used Explorer on the same Inbox file. Ctrl+C (5) produced
+Copy at 19:38:14 JST and Ctrl+X (2) produced Move (displayed as Cut) at
+19:38:22 JST. Both returned 118 bytes and a four-byte preference, no error.
+HERO compared both JSON files with the Results share using Get-FileHash
+and checked the expected and observed actions, effect, lengths and pass flags.
+Evidence under $d/ExplorerRead5:
+- ExplorerRead5-20261213-103814-630-Copy.json
+- ExplorerRead5-20261213-103822-772-Cut.json
+
+The Inbox source SHA-256 still matched the original
+123E4E5193CF9C3785575A551EF9F64E6E75657A0927C448EA7BA1C90688BD2B.
+This proves Explorer-to-decoder recognition only. No paste, notification, replacement, shutdown
+or shortcut activation proved by this diagnostic. Keep #633 Draft.
+
+## December 13: Explorer Copy through FileOperationGateway
+
+The isolated FAMICOM Paste561 diagnostic used the 2e55c3f decoder and
+the existing FileOperationGateway with ProviderFileOperationPort. Only
+NeNe-Paste-561.txt from the local Inbox could be copied to Results.
+The harness required the known digest and refused existing targets.
+
+Under D:/NeNeCommander/outputs/famicom-20261213/Paste561 on HERO:
+~~~powershell
+dotnet build -c Release -p:DefineConstants=HERO_TEST -o localtest
+./localtest/Paste561.exe
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+'' | ./dist/Paste561.exe
+~~~
+Offline copy, verification, selection, effect and collision checks passed.
+The distributed build refused HERO (exit 2). Paste561.zip SHA-256 was
+42AC5DE810182E6169BDD1C9FD0E5BD34F8B49DFFBA9D94749A8BE4B5A65F614.
+
+- 20:06:58 JST, Paste561-20261213-110658-810.json: admission failed
+  before dispatch. Source unchanged and target absent. The exact input
+  mismatch is unknown. The separate PasteCheck561 diagnostic does not
+  establish the cause of this failure.
+- 20:26:34 JST, Paste561-20261213-112634-698.json: hide used Explorer
+  Ctrl+C and confirmed with Y. The original Paste561 reported effect 5,
+  one completion, CopiedEffect then VerifiedEffect and no failure.
+  HERO compared the recovered JSON against the share and checked all
+  three files with Get-Item and Get-FileHash. The original, Inbox source
+  and Results copy were 60 bytes each, SHA-256
+  ED2F7F85640BC457D29DF091F4F24664155A8AE5CF02B05C7B0E84B6A6059611.
+  See Paste561-112634-comparison.json alongside both original results.
+
+This establishes a single same-volume copy from an Explorer offer.
+The probe directly submitted the decoded request. Application Ctrl+V,
+retained-object notification, Move, outbound publication and shutdown
+remain unproved. Keep native activation disabled and #633 in Draft.
+
+## December 13: live Copy publication to Explorer
+
+On FAMICOM, hide confirmed isolation before Publish561 offered only
+NeNe-Out-561.txt from Inbox. The diagnostic linked WindowsFileDrop.Encode
+and EncodePreference at d6b135d and hosted its own pumping STA and IDataObject.
+It kept the source open for reading. The application UI was not involved.
+
+HERO commands in D:/NeNeCommander/outputs/famicom-20261213/Publish561:
+~~~powershell
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/Publish561.exe --self-test
+'' | ./dist/Publish561.exe
+~~~
+The in-process test passed format enumeration, separate media, Copy
+roundtrip and refusals. Normal launch on HERO refused (exit 2). All 203
+entries matched. The received Publish561.zip SHA-256 was
+16A587D58E8B6AA4F203342EF4D32F521BD537C3CC0CF0273ACEE20695C0E5A5.
+
+At 21:56:32 JST, Publish561-20261213-125632-366.json reported Pass,
+TargetMatches and Replaced. HERO verified the recovered JSON against
+the Results share. Get-Item and Get-FileHash confirmed the HERO original,
+Inbox source and Results target each contained 60 bytes with SHA-256
+5FF3E14A1512EA8E9ECC60692C285C60F206B279653E48B512B4FD25EDA4E083.
+See Publish561-comparison.json in the same evidence directory.
+
+The offer served 33 file-list reads and 89 preference reads. It refused
+all 59 SetData calls by design. The diagnostic recorded neither format
+nor caller for those calls. These counts cannot identify completed
+transfers, callback ordering or notification acceptance. OleIsCurrentClipboard
+returned S_FALSE before exit. No clear, restore or flush was requested.
+This proves live single-file Copy to Explorer and observed loss of ownership.
+It does not establish the replacement contents after exit, own-offer
+persistence, shutdown races, Cut, or production shortcut readiness.
+Keep #633 in Draft.
+
+## December 13: controlled process exit and replacement
+
+FAMICOM Lifetime561 (ZIP SHA-256 D70192EC089D0C062B674CFAD41DB1C63F2067E196B51FD4BC917F477FDFBC33)
+used the two NeNe-Out-561.txt paths above. hide confirmed isolation.
+HERO recovered both JSON files in D:/NeNeCommander/outputs/famicom-20261213/Lifetime561
+and verified both against Results with Get-FileHash. Both file fixtures
+still matched the original digest.
+
+- Lifetime561-20261213-133637-730-OwnExit.json: the child owned the
+  Inbox offer before normal exit (code 0). The first OleGetClipboard
+  failed with CLIPBRD_E_CANT_OPEN (800401D0). No data was read.
+  Persistence remains unproved. The error alone does not establish loss.
+- Lifetime561-20261213-133637-878-Replacement.json: after the child
+  reported ownership, the parent published the Results path. The child
+  observed loss of ownership and exited normally. The parent then read
+  the exact replacement Copy and still owned it. This proves that ordering
+  only. No clear, restore or explicit flush occurred.
+
+The follow-up ExitTiming561 takes three separate observations after a
+single publisher exit. Keep all samples, including failures. The first
+read can affect later reads. The replacement case is not repeated.
+For each kit in its own named output directory, HERO ran:
+~~~powershell
+dotnet publish -c Release -r win-x64 --self-contained true -o dist
+./dist/Lifetime561.exe --self-test
+'' | ./dist/Lifetime561.exe
+~~~
+Use ExitTiming561.exe for the second kit. COM and dry child-process
+tests passed, including retention of a simulated first acquisition error
+in the timing kit. Normal HERO launch refused (exit 2). No product
+activation or shutdown decision follows from these partial results.
+
+## December 20: Surface shutdown trial
+
+[ADR-0104](../adr/0104-file-clipboard-lifetime.md) requires both availability
+after exit and preservation of newer offers. This Copy-only diagnostic uses
+the draft's WindowsFileDrop codec and OLE STA. It performs no file transfer.
+The production shutdown policy and key bindings remain on hold.
+
+### Without explicit rendering
+
+At 16:39 JST hide ran Surface561-01 on a dedicated Windows build 26300 x64
+Surface. The checklist was confirmed and the in-process COM checks passed
+9/9. The controller observed normal publisher exit. OleGetClipboard succeeded
+at each observation. GetData for CF_HDROP returned DV_E_FORMATETC (80040064)
+each time, before the Preferred DropEffect read. Both availability flags
+were false. The sequence number was 11 before and after each read. A window
+was reported only after the first read. These observations do not rule out
+an earlier replacement or identify the opener.
+
+| Planned ms | Observed start/end ms | Readback |
+| --- | --- | --- |
+| 0 | 0–4 | GetData 15: 80040064 |
+| 250 | 256–256 | GetData 15: 80040064 |
+| 1500 | 1507–1507 | GetData 15: 80040064 |
+
+The three observations came from one run. Earlier reads can influence later
+ones. Keep the separate December 13 acquisition failure. A fixed delay did
+not recover the offer in the observed interval. Under
+`D:/NeNeCommander/outputs/issue-561-surface-20261220`, the screen transcript
+and pasted JSON share stem `ExitTiming561-Surface-20261220-073913-303`
+with suffixes `-screen.md` and `-chat.json`. All three rows match. The pasted
+data has no byte-level binding to the Surface file. ZIP SHA-256
+`584B22D9391BD03156AC6F0F6F9CC7A1450705B83DDC2E8E5DE3B0788DE97C3A`.
+
+### Conditional rendering and replacement
+
+Surface561-02 under `D:/NeNeCommander/outputs/issue-561-surface-close-20261220`
+retains the child publisher, the same 60-byte source and the three sample
+targets. A separate controller can publish a second path. Pipes order the
+actions without racing sleeps. A positive initial and final ownership check
+and matching nonzero sequence numbers allow a single OleFlushClipboard.
+There is no clear, restore or retry. The last check and the call are separate.
+The trial cannot establish atomicity between them.
+
+| Case | Controlled order | Required observation after child exit |
+| --- | --- | --- |
+| BeforeFlush | Controller replaces after close begins, before final guard | Skip rendering. Controller still owns the exact replacement Copy. |
+| AfterFlush | Controller replaces after successful rendering, before publisher exit | Controller still owns the exact replacement Copy. |
+| OwnExit | No replacement | Both formats available and exact original Copy after successful rendering. |
+
+Each sample checks the single decoded path and Copy effect. Wrong ownership,
+unexplained sequence movement or an incomplete run blocks acceptance. A result
+from a live controller does not prove persistence after that controller exits.
+
+HERO commands in the respective output roots, using the pinned SDK and
+the existing #561 build inputs (draft 4e958bd for the second trial):
+
+~~~powershell
+dotnet publish src/ExitTiming561.csproj -c Release -r win-x64 --self-contained true -o Surface561
+& ./Surface561/ExitTiming561.exe --self-test
+'' | ./Surface561/ExitTiming561.exe
+dotnet publish src/Close561.csproj -c Release -r win-x64 --self-contained true -o SurfaceClose561
+& ./SurfaceClose561/Close561.exe --self-test
+'' | ./SurfaceClose561/Close561.exe
+~~~
+
+Both builds and offline tests passed. Normal redirected launches refused
+with exit 2. The second self-test passed COM 9/9, admission 32/32, media
+and refusal checks, three dry child handshakes and negative verdict checks
+including the two earlier error types. No live clipboard use on HERO.
+SurfaceClose561.zip contains 200 entries checked against the staged files
+by length and SHA-256, 44,465,817 bytes compressed, SHA-256
+`56F93D6F02D9398C0B8641EF80E0695F80597D9B72452A869A6E0015334810A9`.
+
+### Surface561-02 live result, 17:06 JST
+
+hide ran `Close561.exe` with `TEST` on Windows build 26300 x64. The local
+isolation checklist was confirmed and COM passed 9/9. The controller
+recorded three normal child exits and **2/3 cases passed**. Each row is a
+single ordered run. Times are milliseconds after observing the child exit.
+
+| Case | Close and ownership | Readback at actual start times |
+| --- | --- | --- |
+| BeforeFlush | Sequence 39 to 44. Final owner check S_FALSE. Rendering skipped. | Exact replacement Copy at 1, 254 and 1502 ms. |
+| AfterFlush | Render succeeded, sequence 49 to 51. Replacement at 56. | Exact replacement Copy at 0, 259 and 1509 ms. |
+| OwnExit | Render succeeded, sequence 61 to 63. | GetData 49318 failed with 800401D0 at 0–3 ms. Exact original Copy at 256 and 1502 ms. **Failed.** |
+
+The controller retained the replacement in all six relevant observations.
+Both formats were advertised in all nine observations. Each read ended
+with the same sequence number it started with. In OwnExit the first call
+to OleGetClipboard and the CF_HDROP read succeeded. The next request for
+Preferred DropEffect failed with CLIPBRD_E_CANT_OPEN. The registered
+format number is specific to this run. This is separate from the December
+13 acquisition failure and the missing formats in Surface561-01. No
+window was reported at the sample boundaries. The cause remains unknown.
+
+Both later reads succeeded without republishing. They do not erase the
+first failure or establish a safe wait duration. Do not guess Copy or
+dispatch a transfer when a present preference cannot be read. Keep the
+last-check-to-render race and immediate availability unresolved under
+ADR-0104. No repeated live run, automatic retry, product activation or
+integration follows from this trial.
+
+HERO retained `Close561-20261220-080610-299.jsonl` in the Surface561-02
+output root. The received download and saved copy both measured 2,524
+bytes with SHA-256
+`0FE394DD7DAF7490C1D2645F358E134A3703B5BA6354BAF3B1230BBBC4046C21`.
+No separate digest was collected at the Surface. HERO used
+`Get-FileHash -LiteralPath $source` and `Get-FileHash -LiteralPath $dest`,
+then `Get-Content -LiteralPath $dest | ForEach-Object { ConvertFrom-Json -InputObject $_ }`.
+The five records matched the expected kit, case order and summary.
+Independent checks of the guards, HRESULTs, replacement ownership, three
+timestamps per case, sequence numbers, format flags and readbacks yielded
+3/3, 3/3 and 2/3 exact reads respectively.
+
+### Surface561-03 live result, 17:53 JST
+
+This diagnostic distinguishes immediate readback, controlled contention
+and a replacement **between** the last ownership check and OleFlushClipboard.
+The Windows 26300 x64 run confirmed isolation, COM 9/9 and normal child
+exits. It used one original publication for Own and Hold, then a fresh
+publisher and a separate controller's replacement for Late.
+
+| Case | Observed | Conclusion |
+| --- | --- | --- |
+| Own | Flush returned S_OK, sequence 12 to 14. The read started 1.5076 ms after observing exit and completed at 7.5806 ms. | Exact original path and Copy. One immediate success. |
+| Hold | After the file list read, a helper held OpenClipboard(NULL) across the Preferred DropEffect request. It signalled HELD and exited with code 0 on release. Sequence stayed 14. | GetData 49315 returned 800401D0 at the intended stage. The controlled failure reproduced the symptom. |
+| Late | The publisher observed ownership twice at sequence 19. A pipe barrier allowed the controller to publish sequence 24 before the admitted flush. The old flush returned 80004005 (E_FAIL). | The exact new path and Copy were readable after publisher exit. Sequence stayed 24 and the controller retained ownership before and after readback. |
+
+The holder only opened and closed the clipboard. It never read or wrote
+data. Both formats were advertised and all three window probes were false
+even with the deliberate hold. A null [open window](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getopenclipboardwindow)
+cannot exclude contention. The format ID is per run. This shows one
+sufficient cause of the earlier symptom, without identifying the opener
+or proving what occurred in Surface561-02. Keep that failed observation.
+
+The late injection was restricted to a known test controller window and
+matching replacement sequence. The old offer served zero file and effect
+callbacks. The controller recorded zero extra renders before inspection.
+The preservation verdict depends on the actual replacement and ownership,
+not the generic failure code. Never classify E_FAIL as evidence of safe
+replacement or automatically retry a failed flush. The controlled case
+does not make the check and call atomic or guarantee arbitrary competing
+publishers. No Cut, transfer, Explorer interaction or production activation
+is established. [ADR-0104](../adr/0104-file-clipboard-lifetime.md) still
+requires safe handling of unreadable preferences and independent shutdown
+and notification proof.
+
+HERO kept the sources, packages and received `Race561-20261220-085320-856.jsonl`
+under `D:/NeNeCommander/outputs/issue-561-surface-race-20261220`.
+The 1,585-byte download and retained copy matched by Get-FileHash, SHA-256
+`A1F89C974AD044E0F51FD776DADC1C7AD11685AAF3536DA85B6168CD202337D3`.
+The same JSONL readback procedure as Surface561-02 checked all five rows,
+including phase timing, live format ID, guards, sequence and owner samples,
+holder release, callbacks, decoded results and summary. No independent
+Surface digest or evidence distinguishing the two package layouts was supplied.
+
+~~~powershell
+dotnet publish src/Race561.csproj -c Release -r win-x64 --self-contained true -o Race561
+& ./combined/Race561.exe --self-test
+'' | ./combined/Race561.exe
+~~~
+
+Build and offline COM, admission, simulated preference failure, handshake
+and negative verdict tests passed. Redirected normal input was rejected
+(exit 2). The four-file supplement matched 192 shared dependencies in
+the previous kit. Running `./Race561.exe --self-test` in the supplement
+alone failed before application startup (missing hostpolicy.dll on HERO).
+The Surface launch failure was reported without an error transcript.
+A complete package with the same tested executable and an error-retaining
+launcher passed length and SHA-256 checks for all 201 entries. Running
+`'' | & ./patch-only-check/Start-Race561.cmd` stopped on missing hostfxr.dll
+(exit 3). `'' | & './full check/Start-Race561.cmd'` reached the application's
+redirected input refusal (exit 2). Neither launch check used the live HERO
+clipboard.
+
+## December 20: retained Windows offer reader
+
+On a9569ac plus the seven C# inputs in this change, WindowsFileDropReader
+consumes one borrowed IDataObject synchronously on the caller's STA.
+It neither obtains nor releases the outer object. The eventual port must
+own it through conflict, notification and shutdown. No global clipboard
+access, keyboard registration, publication, flush, retry or worker was
+added. The reader returns the existing WindowsFileDrop.Decode / FilePasteRequest
+result. No new execution path or file authority is granted.
+
+- ADV-016. GetData once for CF_HDROP. A registered preference with a
+  successful QueryGetData gets one read. Even DV_E_FORMATETC on that
+  read or the Surface CLIPBRD_E_CANT_OPEN yields InvalidOffer, never Copy.
+  A failed registration, ambiguous query, or failed file read also refuses.
+- Only a query returning DV_E_FORMATETC plus a complete DATADIR_GET list
+  containing CF_HDROP and omitting the preference allows the absent default.
+  Refuse incomplete, contradictory or oversized lists. The conservative
+  local cap is 256 descriptors plus one end check. This may reject a
+  legitimate non-enumerating or unusually large offer. Enumeration is
+  corroboration, not a claim of atomicity or trust in a foreign provider.
+- Check GlobalSize before locking or copying. Limit CF_HDROP to 1 MiB,
+  and the preference allocation to 64 bytes including allocator slack.
+  Only its first DWORD is decoded. Return each successful medium through
+  ReleaseStgMedium, including provider-owned and refused media. Release
+  target-device memory and the unique enumerator on the same thread.
+- ADV-005. Cancellation between provider calls stops acquisition. A call
+  in progress may still block. The application must retain its existing
+  cancellation and stale-result checks. Reuse the unchanged 72243e9
+  FilePasteSessionTests.PasteAsyncWhenOfferIsInvalidRefusesBeforeGatewayAsync
+  result for InvalidOffer (no gateway or notification). No direct port
+  integration is claimed.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-read-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader-final.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/reader-com.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsFileOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsOfferFormats.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+The first build rejected a direct COM type pattern and an unused import.
+The revised build passed. Test compilation rejected a managed implementation
+of the consumer-only generated interfaces, style violations and then token
+position. The first fixture projected the framework IDataObject and IEnumFORMATETC
+as COM objects, testing the generated consumer against a separate ABI
+declaration. First 19 passed, then 21 on STA including pUnkForRelease
+reference balance on success and refusal. The first coverage report missed
+GlobalLock refusal after valid size. Inject only the failed lock on a real
+owned allocation, verify one attempt and no query. Also cancel inside each
+GetData. These 23/23 passed. The first commit hook then flagged the required
+managed SetData boolean parameter under CS-002. The final test-only COM
+producer declares the consumed IDataObject prefix with native 32-bit BOOL
+and PreserveSig on GetData. Keep the framework FORMATETC, STGMEDIUM and
+IEnumFORMATETC. This also permits a direct S_FALSE read refusal test.
+Final x64 Release 24/24 passed, none skipped. No desktop clipboard or
+filesystem transfer was used.
+
+QLT-008 focused reader-com.cobertura.xml records WindowsFileDropReader
+53/53 lines and 32/32 branches, WindowsFileDropMedium 51/51 and 22/22.
+No gaps reported in those two classes. This does not cover the OS, generated
+marshalling internals, hostile native memory corruption or a whole layer.
+Format passed and CS-013 Inspect reported no findings. Retain the reports
+and logs under $out for the unfinished draft. The normal Commit hook applies.
+No unrelated suite, mutation of native pointer arithmetic or full CI requested.
+
+Acceptance remains blocked under ADR-0104. The next boundary is retaining
+and releasing the exact offer on its apartment in the actual port. Recheck
+interprocess behavior, Explorer interoperability, lifetime through shutdown,
+replacement, notification and physical input before activation. The December
+20 Surface results above used diagnostic binaries, not this reader.
+
+## December 20: OLE acquisition and lifetime
+
+Draft #633 on db82d39 plus this change. Under ADR-0104 and ADR-0071,
+WindowsFileClipboardPort implements the existing application port. Its single
+STA owns OLE initialization, one admission slot and the exact unique wrapper
+until the owner releases the offer. There is no pending operation queue or
+new transfer command. The two application interfaces and the closed advisory
+result cross the assembly boundary without exposing COM. The session entry
+remains internal. There is no UI composition or product activation.
+
+- Close refuses admission, cancels acquisition and drains through OleUninitialize.
+  The port does not issue cancellation to an already delivered session. The
+  session must cancel or resolve its conflict and dispose that offer before
+  the host awaits the port's final shutdown. Shutdown may wait on a foreign
+  call. Duplicate and stale disposal cannot release a replacement.
+- The worker never holds the admission lock across native work or message
+  dispatch. A failed read releases the wrapper before returning a refusal.
+  An unexpected apartment fault reaches the acquisition or release waiter
+  and shutdown. NotifyAsync always reports Refused without sending SetData.
+- The reader, codec, gateway and conflict policy are unchanged. Reuse the
+  prior 24 reader tests for wire and medium behavior. The two focused suites
+  below separately exercise the port with real local COM wrappers and the
+  existing session with its controlled port. They do not prove a composed UI.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-lifetime-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet restore src/NeNeCommander.Presentation.WinUI/NeNeCommander.Presentation.WinUI.csproj --locked-mode -p:Configuration=Release
+dotnet build src/NeNeCommander.Presentation.WinUI/NeNeCommander.Presentation.WinUI.csproj -c Release --no-restore
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -Mode Product
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port2.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port3.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/port4.cobertura.xml"
+$dll=(Resolve-Path 'src/NeNeCommander.Infrastructure.Windows/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Infrastructure.Windows.dll').Path
+dotnet run --project "$out/pump/Pump.csproj" -c Release -- $dll
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Application/Panes/PasteNotification.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardApartment.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Build ownership and unused-return diagnostics were corrected. The first
+CS-002 inspection needed the missing Presentation assembly. Locked restore
+and Release build passed, then 178 abstract records and 161 visible closed
+roots gave zero failures. The 11 FilePasteSessionTests passed. Test compilation
+initially rejected a directly constructed COMException and later detected a
+test lease disposal path. Use the HRESULT translation and awaited disposal.
+The first nine Windows tests all failed on CoWaitForMultipleHandles returning
+0x80004021 here. Keep the failed report as partial. The single replacement
+pump uses [MsgWaitForMultipleObjectsEx](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-msgwaitformultipleobjectsex)
+and rechecks ownership after at most one dispatched message. Nine passed,
+then eleven with a null object and a worker fault. CS-013 inspection rejected
+primary constructor syntax. Use an explicit constructor. Final x64 Release
+12/12 passed including a wait fault after delivery. Format passed. Final
+CS-013 Inspect reported zero findings.
+
+QLT-008 review of port4.cobertura.xml and separate evidence:
+
+- Verified native reference count above baseline while retained and back to
+  baseline on release, late cancellation, read refusal and post-delivery fault.
+  One STA was reused across replacements. Close during blocked GetData did
+  not complete before the test released the call. The unobserved cancellation
+  filter alternative does not turn an unrelated error into a normal refusal.
+  Cancellation checks with the linked token end at handoff. Both phases of
+  unexpected worker failure have explicit waiter assertions.
+- The suite exercised event wakeup. The separate local pump probe posted
+  through a WindowsFormsSynchronizationContext from another thread to the
+  actual WindowsClipboardApartment. The callback ran on its owner STA 4 and
+  the worker drained. It used no shared clipboard. A wake with no queued
+  message simply returns to the ownership check. Native wait failure itself
+  was not forced using an invalid handle. The controlled wait exception
+  tested propagation and release. Retain logs, reports and the probe under
+  $out while the draft remains open.
+- WindowsClipboardSource.RegisterPreference and Acquire remain unexecuted.
+  No global reads or writes, Explorer, live transfer or interprocess proof
+  here. [OleGetClipboard](https://learn.microsoft.com/windows/win32/api/ole2/nf-ole2-olegetclipboard)
+  retains provider resources. Verify consequences across long conflicts and
+  replacement on an isolated Windows desktop before activation.
+
+Acceptance remains blocked. Still required are isolated acquisition and
+Explorer proof, safe publication and replacement across shutdown, advisory
+safety, host close ordering and keyboard/IME acceptance. No release, full
+gate, broad mutation or publication was requested by this focused change.
+
+## December 20: immutable outbound IDataObject
+
+Draft #633 on 1390a98 plus this change. WindowsClipboardData prepares a
+single read-only object from captured paths and Copy or Move. It calls the
+existing WindowsFileDrop encoders before exposing an object. No clipboard
+or file access, pane lookups or deletion callbacks are part of rendering.
+No selection logic, execution route, content conversion or dependency added.
+
+The shared source-generated IDataObject now has all nine slots. Only
+CF_HDROP and the registered Preferred DropEffect are readable.
+[QueryGetData](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-querygetdata)
+and GetData validate the same format, device, aspect, index and HGLOBAL
+mask. Each read returns a new zero-initialized movable allocation. A failed
+write does not transfer a handle. Refusing SetData leaves the caller's
+medium intact regardless of the release flag. No outgoing advisory or
+incoming subscription is enabled.
+
+Use [SHCreateStdEnumFmtEtc](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shcreatestdenumfmtetc)
+for independent GET cursors with exactly two descriptors. The shared ABI
+passes the enumeration pointer directly. On import the reader wraps the
+successful result uniquely, then releases the wrapper and original owned
+reference on the same STA. No absence default on enumeration failure.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-export-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardDataTests' --coverage --coverage-output-format cobertura --coverage-output "$out/data1.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests' --coverage --coverage-output-format cobertura --coverage-output "$out/data2.cobertura.xml"
+dotnet run --project "$out/shell/ShellRead.csproj" -c Release
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/INativeWindowsFileOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardData.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardDataTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Initial build stopped on IDE0046. After correction, 36 existing reader
+and lifetime cases passed. First 12 outbound cases passed. Added canonical
+format and missing pointer checks, failed allocation and lock, and checked
+the actual DWORD after rejected SetData. Because the medium and ABI are
+shared, the final x64 Release run includes all three impacted classes:
+14 outbound, 24 reader and 12 lifetime cases passed (50/50, zero skipped).
+Format and CS-013 Inspect passed with zero findings. Unchanged application
+capture and codec inputs reuse the existing FileClipboardOfferTests and
+WindowsFileDropTests evidence. No whole-layer coverage or CI claim.
+
+QLT-008 focused data2.cobertura.xml and separate Windows evidence:
+
+- WindowsClipboardData covered 66/66 lines and all measured branches.
+  Ordered Unicode round trips passed through the generated COM producer and
+  consumer after clearing the original source array. The framework's typed
+  IEnumFORMATETC observed exactly the two intended descriptors. Refusals,
+  independent handles, registration bounds and unchanged caller-owned bytes
+  have direct assertions.
+- WindowsFileDropMedium 80/80 lines. Only the 32-bit FORMATETC stride
+  alternative was unobserved on x64. WindowsFileDropReader 59/59 lines.
+  A non-null successful enumerator without the required COM interface was
+  not fabricated. The type guard refuses it before calling Next. The
+  controlled provider implements the declared interface and failed or
+  inconsistent lists are covered. This does not certify arbitrary malformed
+  native pointers or other architectures.
+- Independent process-local probe ShellRead uses the Release assembly and the
+  framework's IDataObject, without WindowsFileDropReader. For each of Copy
+  and Move it cleared the input array, retrieved CF_HDROP twice and verified
+  both paths in order via [DragQueryFileW](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-dragqueryfilew),
+  including Japanese and a surrogate pair. It read the logical preference
+  between calls (1 then 2 in the respective runs) and released each medium.
+  Both passed. Retain the probe, logs and reports under $out for this draft.
+
+Activation remains blocked under ADR-0104. No OleSetClipboard, live clipboard,
+Explorer transfer, external Cut completion, shutdown flush or shortcut was
+exercised or enabled. Next connect the captured offer to publication on the
+same retained STA. Still require isolated replacement and exit proof before
+activation. The private probe makes no claim about the live Shell consumer.
+
+## December 20: publication on the retained STA
+
+Draft #633 on 1c0b7fe plus this change. DualPaneSession.PublishAsync is an
+internal entry. PaneOperationSession captures selected paths or focus once
+with FileClipboardOffer.Capture, installs cancellation and publishes the
+existing pending activity before the first await. The session restores the
+prior activity on return. No request enters FileOperationGateway. The port
+receives the ordered list and Copy or Move, never a pane or a delete command.
+
+WindowsFileClipboardPort takes a bounded snapshot and shares one admission
+slot, wake event and pumping STA with paste. It rejects competitors instead
+of queuing them. Registration, encoding, one publication and a check of the
+same IDataObject run off the UI thread and outside the admission lock.
+Close stops admission, cancels work before submission and drains an in-flight
+call. Escape or close cannot undo a submitted write. A registered object
+owns its captured bytes independently of the initiating pane.
+
+| Publication observation | FileClipboardPublication |
+| --- | --- |
+| No submission, including invalid input or observed early cancellation | Refused |
+| Set succeeded and the ownership check returned S_OK | Published at the check only |
+| Set succeeded and the ownership check returned S_FALSE | Replaced |
+| Failed or indeterminate write, indeterminate check or cancelled port without an outcome | Uncertain |
+
+[OleSetClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-olesetclipboard)
+retains the object's COM reference for delayed rendering.
+[OleIsCurrentClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleiscurrentclipboard)
+observes ownership at one instant. Never retry, clear, restore an older
+clipboard, infer file effects or flush on the strength of that observation.
+No retained Cut indication or advisory is enabled. The dormant adapter has
+no exit persistence policy yet. A live publication may become unavailable
+when OLE shuts down. Do not enable it until ADR-0104's exit conditions pass.
+
+Focused Release commands from the issue worktree:
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-ole-publish-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -Mode Product
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardOfferTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/win.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/winfinal.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/FileClipboardPublication.cs src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Application.Tests/FileClipboardPublicationTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+Corrected the initial missing System import, ownership diagnostic on paste
+handoff and conditional style findings. Build succeeded with zero warnings.
+The public result has four closed alternatives. CS-002 checked 179 abstract
+records and 162 visible closed roots with zero failures. Application passed
+21/21. Windows passed 24/24 then 26/26 with the two pre-worker cancellation
+cases. Final total 47 with no skips. Format passed. CS-013 Inspect reported
+zero findings. Reuse the unchanged 1c0b7fe medium and Shell parser evidence.
+No broad regression or release gate is claimed.
+
+QLT-008 review of app.cobertura.xml and winfinal.cobertura.xml:
+
+- FileClipboardPublicationTests proves selected paths, focus fallback,
+  frozen input, Escape, no file effects and preservation of a late result.
+  All measured lines and branches in PaneOperationSession.PublishAsync ran.
+  The four unused RestrictDerivation methods are compiler barriers under
+  ADR-0073 and have no runtime callers.
+- WindowsClipboardPublicationTests proves the same STA as paste, reentrant
+  rendering of the original names after changing the caller's array, exact
+  object identity, admission in both directions, pre-submission denial,
+  ambiguous errors, fault propagation and replacement while closing. Both
+  first-provider guards ran. The nested Publication class had no measured
+  gaps. The remaining alternative in the acquisition cancellation filter
+  belongs to paste, covered by the earlier review.
+- The two suites use independent controlled ports. The global OLE calls
+  in WindowsClipboardSource are intentionally unexecuted on the shared
+  desktop. This does not prove global registration, interprocess ownership,
+  actual Explorer transfers, post-exit availability or host close ordering.
+  Retain reports and logs under $out for the open draft.
+
+Activation is still blocked. The next proof needs the new registration
+path on an isolated Windows desktop, including immediate replacement,
+close during publication and exact bytes after exit. Keep product shortcuts,
+composition and external completion notifications disabled.
+
+## December 20: registration kit 04
+
+Register561-04 targets the dormant publication path from 812908f. No
+production inputs changed. The standalone x64 diagnostic compiles the
+eleven clipboard sources from Infrastructure.Windows directly and references
+the existing Release Application and Domain binaries. Its controlled
+IWindowsClipboardSource uses CoMarshalInterThreadInterfaceInStream and
+CoGetInterfaceAndReleaseStream between separate pumping port apartments.
+No shared clipboard is accessed by the self-test.
+
+In D:/NeNeCommander/outputs/issue-561-registration-20261220 with the pinned
+SDK and local packs, the initial self-test passed Copy and Cut. The final
+version adds delayed readback from a second publisher after disposing the
+first publisher's apartment. Both names in each batch, order, destination
+and exact operation were checked. No file request was executed.
+
+~~~powershell
+dotnet publish src/Register561.csproj -c Release -r win-x64 --self-contained true -o kit
+& ./kit/Register561.exe --self-test
+dotnet publish src/Register561.csproj -c Release -r win-x64 --self-contained true -o Register561-04
+& ./Register561-04/Register561.exe --self-test
+'' | & ./Register561-04/Register561.exe
+& './extracted check/Register561-04/Register561.exe' --self-test
+'' | & './extracted check/Register561-04/Start-Register561.cmd'
+Get-FileHash -Algorithm SHA256 ./Register561-04.zip
+git diff --cached --check
+~~~
+
+Final self-test passed 3/3 and the admission truth table passed 128/128.
+Only the final package is intended for isolated use. Register561-04.zip
+contains the full runtime, launcher and instructions, excluding PDBs.
+All 199 entries matched by count and individual SHA-256 after extraction.
+The archive is 44385232 bytes, SHA-256
+3385CF4803C151A5CA73B430206D62ACACDB232029C614793244870B439DE5B6.
+The extracted copy repeated the passes. Both redirected normal launch
+checks stopped before global access (exit 2). The launcher kept the
+result visible and no live JSONL was produced. Retain the kit and source
+in the same D output directory for the unfinished work.
+
+The live branch remains unexecuted. It requires an isolated local Windows
+11 x64 test console, ordinary local privileges, no enabled history or sync
+detected and explicit TEST confirmation. It rejects HERO. It can replace
+clipboard contents up to three times without restoration. Only synthetic
+paths are used. The planned observations are Copy, Cut, and a replacement
+Copy before and after stopping the old apartment. Later global reads and
+replacements require the process to own the clipboard. An ownership check
+is not atomic. The safety boundary still requires an isolated machine.
+
+No live OLE success, cross-process Explorer transfer, simultaneous external
+replacement or post-process persistence follows from this diagnostic.
+The latter still requires separate proof under ADR-0104. Do not activate
+shortcuts, advisory delivery or exit flushing based on this test.
+
+## December 20: observe the last publication at close
+
+The Windows port now keeps at most one confirmed outbound identity on its
+own STA. WindowsClipboardPublisher owns the existing submission and ownership
+mapping. A refusal before submission leaves the prior identity alone. Clear
+the local reference before attempting the next write. If delivery or ownership
+is uncertain, keep that outcome without falling back to an older identity.
+A known replacement stays retired. These rules never clear the clipboard.
+
+On normal close, finish admitted work and release the exact paste wrapper
+before observing a still-confirmed publication once on that same STA outside
+the gate, before OleUninitialize. Repeated disposals join the same lifetime.
+ExitPublication exposes the last observation only after successful apartment
+shutdown. Refused means nothing reached submission. Published means the
+identity matched at the observation point only. The observation grants no
+authority to flush, retry, restore or run file operations.
+
+Focused ADR-0061 scope covers the port, publication, held acquisition and
+close. No new native API, format, application contract or UI activation.
+Reuse prior decoder, exporter and application proofs for unchanged inputs.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-close-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests' --coverage --coverage-output-format cobertura --coverage-output "$out/winfinal.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Observe561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- The initial build reported IDE0032. The final Release test build used
+  an auto-property with a guarded getter and passed 36/36, including ten
+  close cases. Formatting passed. CS-013 reported zero findings.
+- Cobertura showed all lines and branches of WindowsClipboardPublisher
+  and the nested Publication covered. WindowsFileClipboardPort had all
+  lines and 98% branches. Its only gap was the previously reviewed
+  acquisition cancellation exception filter at line 206. No exemption.
+- The separate Observe561 diagnostic links the changed port and publisher,
+  excludes WindowsClipboardSource and has no global clipboard mode. It passed
+  Copy, Cut, replacement before the final check and replacement between
+  sampling identity and returning the answer (4/4). It marshals real COM
+  interfaces between STA threads and checks both Unicode names, order,
+  operation and destination. The private transport captured both formats
+  from the winning object, released the media and decoded the owned bytes
+  after all three apartments stopped. The newer offer was also read from
+  another STA after the first publisher stopped.
+- In the last case the old owner still received Published. Only the
+  diagnostic's private lock and second identity comparison prevented
+  capturing the stale bytes. That lock cannot exclude another process.
+  This is a counterexample to treating an observation as permission,
+  not a claim about Windows flush behavior. No global reads, writes or
+  flushes, file effects or interactive desktop changes were exercised.
+  Keep this diagnostic under the D output directory while #561 is open.
+  Kit 04 remains a separate earlier snapshot.
+
+ADR-0104 still requires isolated Windows post-process readback and preservation
+of a newer external offer, actual host drain, Explorer interoperability and
+advisory safety. No persistence strategy was enabled.
+
+## December 20: isolated paste advisory
+
+The existing PaneOperationSession completion check remains the only caller
+after a verified transfer. In WindowsFileClipboardPort the retained lease
+can now claim one advisory, including a claim cancelled before dispatch.
+Only an IIsolatedPasteSource supplies the candidate format IDs. The actual
+WindowsClipboardSource does not implement that contract and cannot send
+this advisory. No system format registration or UI activation was added.
+
+The owning STA uses the exact acquired object and decoded request after
+its message pump wakes. No gate spans SetData. Never reacquire, dispatch
+a file operation or retry. Validate registered IDs against the preference
+format and each other before the Move sequence. Copy sends Performed=1.
+Move sends Performed=0, then PasteSucceeded=2 only after S_OK and another
+cancellation check. Never send Performed=2. Each DWORD is in an independent
+movable HGLOBAL borrowed with fRelease=FALSE, released by the caller even
+on failure. A pre-call refusal differs from a nonzero result or incomplete
+sequence, which remains uncertain. This cannot change verified file effects.
+
+Focused ADR-0061 scope includes the Windows lease and shared port, lifecycle
+and publication, and the reader because its private COM fixture now exposes
+the SetData slot with raw pointers and preserved HRESULTs. Reuse the earlier
+application completion, conflict, refresh and gateway tests for unchanged
+inputs. No new dependency, native import or global data path. Keep the
+ADR-0104 trust-boundary review and isolated acceptance open before activation.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-advisory-20261220'
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests' --coverage --coverage-output-format cobertura --coverage-output "$out/advisory.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IIsolatedPasteSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsPasteAdvisory.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteAdvisoryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Advisory561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Corrected IDE0046 in the sequence and IDE0055, IDE0017 and CA2000 in
+  the fixtures. Release test build passed 79/79 including 19 new cases.
+  Formatting passed and CS-013 reported zero findings.
+- The private tests cover byte values and format order, replacement,
+  reentrant duplicate claims, stale leases, allocation failure, invalid
+  identifiers, unexpected request type, failed or positive nonzero HRESULTs,
+  pump failure and interruption by Escape, release or close while the
+  medium is borrowed. The receiver reads the medium after interruption.
+  Reference counts return to baseline and the waiting tasks settle.
+- Cobertura: WindowsFilePasteOffer had all lines and branches. The port
+  retained its previously reviewed acquisition cancellation filter gap
+  (line 207), with all lines covered. WindowsPasteAdvisory had all branches
+  and 95.24% lines. The defensive COMException handler at lines 95 and 97
+  was not entered. The PreserveSig slot returns receiver failures directly
+  as HRESULTs, including E_FAIL across apartments. Those failure paths
+  exercised uncertainty and release. A managed COM interop exception at
+  the call boundary remains unobserved. No exception injection through
+  unrelated cancellation code and no exemption.
+- The D-only Advisory561 diagnostic linked the changed adapter sources,
+  excluding WindowsClipboardSource. A private COM stream connected two
+  real pumping STA ports. Copy, Move, rejection of the first Move call
+  and rejection of the second passed 4/4. All callbacks ran on the
+  publisher's thread, distinct from the reader. A nested file-list read
+  left the borrowed bytes intact. The successful sequences were 1 and
+  0 then 2. E_FAIL on call one stopped at 0. E_FAIL on call two stopped
+  after 0 then 2. Both were uncertain. All duplicate claims were refused.
+  Retain that source and evidence in the same D directory for open #561.
+
+No shared clipboard, Explorer, user input or actual file transfer was used.
+This is an isolated candidate only. Competing consumers, recreated paths,
+interprocess behavior and actual Explorer acceptance still require proof.
+No host shutdown persistence or shortcut behavior is claimed.
+
+## December 20: competing consumers and recreated paths
+
+**Move activation blocked by a reproduced late-inspection hazard.**
+A consumer holding an old CF_HDROP list can first inspect the named entry
+after another consumer has moved it and a different file exists at that
+path. The gateway then observes the replacement as its initial source.
+Checking that observation again cannot associate it with the old offer.
+The transfer was deliberately stopped at a destination conflict. No loss
+or Explorer behavior is inferred from that observation.
+
+Under ADR-0104, IWindowsClipboardSource now defaults to refusing Move.
+WindowsClipboardPublisher rejects Cut before registering a format or
+submitting data. The port releases an incoming Move without exposing an
+accepted request to the session. It never substitutes Copy. Only isolated
+test transports opt in. The Windows adapter inherits the refusal. No
+change to the ADR-0105 decoder, gateway, F5/F6 or host composition.
+An earlier diagnostic binary such as kit 04 predates this guard.
+
+### Evidence
+
+- WindowsPasteRaceTests acquires the same private offer on two STAs.
+  One gateway pauses on an existing destination before the other moves
+  the file atomically. Recreate the same-length source before notification
+  or during the first SetData. While that callback is blocked, resume
+  KeepBoth using the original continuation. Both runs reject with
+  IdentityChanged, no effects, provider steps or new continuation.
+  File IDs and bytes of the moved original, replacement and existing
+  destination survive. After releasing both leases and closing the winner,
+  the other port can still acquire the newer Copy sentinel.
+- Consumers561 used a private marshaled COM object, two separate consumer
+  STAs, one publisher STA, two gateways and owned NTFS files. Both readers
+  decoded the same Cut before the first move. With the first advisory
+  held, the late gateway saw the replacement ID, distinct from the moved
+  original. Cancelled before any second effect. The publisher observed
+  Performed=0 and PasteSucceeded=2. This schedule overlaps the first
+  callback, without asserting what happens in the gap after it returns.
+- The guarded diagnostic repeated the same scenario with the second
+  transport first using the default, then opting into the isolated trial.
+  Default returned InvalidOffer and refused notification. Opt-in reproduced
+  the replacement observation. All three files retained their expected IDs
+  and contents after each shutdown. The separate D sources, logs and
+  synthetic fixtures remain for open #561. These are in-process COM results.
+  No global clipboard, Explorer, other user's files or external process
+  participated.
+
+### Focused verification
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-ole-race-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsPasteRaceTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests'
+Push-Location $out
+dotnet run --project ./src/Consumers561.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/IsolatedPasteSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteAdvisoryTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsPasteRaceTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardMoveAdmissionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./guarded/Consumers561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+The first diagnostic ran before introducing the default refusal. Use the
+guarded version to compare both cases on the changed sources. Corrected
+a redundant cast and extracted the lease checks after an initial CS-013
+finding (42 lines). The initial race cases passed 2/2 and affected fixture
+consumers 79/79. Changing the shared source contract and both admission
+points required rechecking those boundaries. Final Release passed 85/85,
+including four default-policy cases, both race cases, acquisition, retained
+lease, publication, notification and shutdown. Format passed and CS-013
+reported zero findings. No product-wide gate requested for this restricted
+Windows adapter change. Reuse unchanged decoder, gateway and session proof.
+
+Cobertura covered all lines and branches of the interface default and
+publisher. The port had all lines and 98.57% branches with only the
+previously reviewed cancellation filter alternative at line 207 absent.
+The real source was constructed to check its default policy without any
+native clipboard call. No coverage exemption or activation claim.
+
+A general Move solution still needs evidence tying the original object to
+the authorized transfer, including consumers outside this process. Per-lease
+notification, withdrawal of subsequent reads and extra path-existence checks
+do not supply that evidence. Post-exit persistence, external replacement,
+Explorer and host input acceptance remain open.
+
+## December 20: same-session Cut identity
+
+The pane session records one ordered local batch before Cut publication.
+FileOperationGateway.CaptureCutAsync uses the existing nonblocking execution
+lease and InspectAllAsync with IdentityOnly. No destination, conflict decision
+or deletion capability is requested. Reject unsupported path classes, roots,
+missing stable IDs, cancellation and incomplete or mismatched observations.
+Copy publication still performs no source inspection.
+
+Retain the binding only for a confirmed, uncancelled Cut. An admitted new
+publication retires it. The first admitted paste consumes it even on failure.
+For Move require the same session and port instance and the original ordered
+paths under FileSystemPathIdentityComparer. Bind trusted local observations
+to the validated request without changing its destination. No ID is decoded
+from the clipboard. ExecuteTransferAsync compares both full and stable
+identities against the very snapshots it passes to FrozenTransfer. A mismatch
+fails the whole batch with IdentityChanged before conflict or provider work
+beyond inspection. Preserve a specific inspection failure such as NotFound.
+Conflict resume retains the bound request. Ordinary F6 moves carry no Cut
+evidence and use the existing inspection and transfer rules.
+
+**Scope limit.** The port instance and matching file observations do not
+authenticate an external IDataObject, identify an intervening publication
+with identical paths, protect other processes or freeze directory children
+before transfer preflight. This is an additional local guard. The default
+Windows Move refusal remains in force in both directions. Keep external
+notifications, shortcuts and host composition inactive under ADR-0104.
+
+### Evidence and commands
+
+ADR-0061 scope covers the internal capture and request binding, the common
+Copy/Move inspection branch, session cancellation, conflicts, notification
+and release. No provider contract, file transfer algorithm, delete admission,
+native ABI or UI was changed. Reuse earlier proof of unchanged provider
+containment, overwrite, verification and deletion safeguards. No global
+clipboard or desktop input was involved.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-cut-binding-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Application/NeNeCommander.Application.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --output Detailed --timeout 25s
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --output Detailed
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~FilePasteGatewayTests|FullyQualifiedName~GatewayMoveTests|FullyQualifiedName~GatewayAtomicMoveTests|FullyQualifiedName~GatewayCopyTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/cut.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~FilePasteGatewayTests|FullyQualifiedName~GatewayMoveTests|FullyQualifiedName~GatewayAtomicMoveTests|FullyQualifiedName~GatewayCopyTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests' --coverage --coverage-output-format cobertura --coverage-output "$out/final.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~GatewayTransferAdmissionTests|FullyQualifiedName~DualPaneCopySessionTests' --coverage --coverage-output-format cobertura --coverage-output "$out/admission.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/FileOperations/FileCutSnapshot.cs src/NeNeCommander.Application/FileOperations/FileOperationGateway.cs src/NeNeCommander.Application/FileOperations/MoveRequest.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FileCutTestContext.cs tests/NeNeCommander.Application.Tests/FileClipboardPublicationTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FileCutIdentityTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/CutIdentity.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Initial build passed. Two early session runs waited on a scripted response
+  after six completed cases. Stopped those test processes. The new fixture
+  supplied a different stable ID from the existing verification receipt.
+  Aligned the fake IDs and bounded scripted waits, explicitly allowing late
+  results after cancellation (CA2016). Then 15/15 passed. Initial focused
+  suite passed 59/59. Extracted binding to address a CS-013 finding of 11
+  and corrected IDE0046. Final Release passed 62/62 plus 8/8 additional
+  transfer-admission and ordinary Copy cases on the same build. Formatting
+  passed and CS-013 reported zero findings.
+- FileCutIdentityTests checks replacement with unchanged apparent metadata,
+  rewrite, missing ID, provider path mismatch, disappearing source, late
+  batch change, order, unbound or replayed attempts, unrelated ports, capture
+  failures, cancellation, nested admission and unsupported paths. The pane
+  tests cover successful transfer, repeated conflict, Escape and late advisory.
+- Cobertura for the final build covered all lines and branches of the cut
+  snapshot, capture, session binding, publication and paste entry. The
+  remaining cancellation jump at gateway line 158 in final.cobertura.xml
+  was covered by admission.cobertura.xml. The only uncovered MoveRequest
+  line was the unchanged RestrictDerivation compiler marker. No waiver.
+- The D-only CutIdentity diagnostic used the application test assembly name
+  for internal test access, the Release assemblies and private COM transport
+  linked to the Windows adapter. Two reader STAs decoded the same Cut from
+  a third STA. To stress the gateway independently of single use in the
+  session, explicitly bound both requests to the same original evidence.
+  The first atomically moved the NTFS file. Recreated the source with
+  different bytes and object ID but the same name, length, creation time
+  and last-write time. With the first callback held, the second gateway
+  returned IdentityChanged, no continuation, zero effects and zero provider
+  steps. All three file IDs and contents matched expectations after shutdown.
+  Retain the diagnostic and owned evidence under the D output directory
+  while #561 remains open. This does not prove Explorer interoperability.
+
+## December 20: Cut origin
+
+A second Cut can describe the same paths, files and effects. Each pending
+pane Cut now has a distinct FileCutOrigin. Only a confirmed publication
+whose caller has not cancelled can supply the pane's next paste. Compare
+the reference on the acquired lease with the session's own reference and
+require the same port before MoveRequest.BindCut. No clipboard format,
+file identifier or serialized value can provide this reference.
+
+WindowsClipboardPublisher keeps the origin beside the confirmed exporter
+on its STA. The first isolated decoded Move consumes the origin even on
+mismatch. Resolve the wrapper to its managed exporter, compare references
+and check ownership again. Release the temporary COM reference in finally.
+Keep close observation independent. Copy cannot carry an origin. The pane
+consumes its own evidence on the first admitted paste, including refusal.
+Existing conflict resume continues with the bound request and retained
+object. The pane rejects foreign origins before file inspection or advisory
+delivery.
+
+This only recognizes the exact local exporter on a private transport.
+An opaque OLE proxy cannot prove origin. A current-owner check is a
+point-in-time observation and cannot authorize a later write or flush.
+The default Windows source still refuses Cut and Move. No global clipboard,
+Explorer, production shortcut or host shutdown path was exercised or enabled.
+
+### Evidence and commands
+
+ADR-0061 focused scope covers both port implementations, lease identity,
+pane admission, the dedicated STA and adjacent publication, close, race
+and advisory behavior. The file gateway, native formats, protocol and
+filesystem operations did not change. Reuse the previous gateway and
+NTFS results for those unchanged boundaries only.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-cut-origin-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsCutOriginTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEarlierCutOfSameSelectionReturnsRejectsReplayAsync'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/FileCutOrigin.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs src/NeNeCommander.Application/Panes/IFileClipboardPort.cs src/NeNeCommander.Application/Panes/IFilePasteOffer.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFilePasteOffer.cs tests/NeNeCommander.Application.Tests/FileCutIdentityTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
+
+- Initial overlapping builds hit CS2012. Serialized the subsequent builds,
+  fixed CA1068 on internal cancellation parameters and used HRESULT failure
+  conversion in the fixture to resolve CA2201. No suppression was added.
+- Application Release passed 34/34 plus the focused repeat-Cut case 1/1.
+  Reject missing, unrelated, stale and cross-port origins before any new
+  inspection or advisory. Coverage for FileCutOrigin, PublishedCut and
+  pane PublishAsync was complete in the application run.
+- Windows Release first passed 67/67. Then made lease construction discard
+  the origin on refusal, including cancellation inside the ownership check.
+  Final Windows Release passed 69/69. A private generated COM exporter was
+  recognized once. Replaying its earlier twin with identical paths and
+  preference failed even when the current exporter still had ownership.
+  Replacement, uncertain ownership, a COM failure, cancellation and foreign
+  COM data returned no origin. The foreign reference count returned to its
+  baseline. No system clipboard or filesystem data was used in those tests.
+- WindowsClipboardPublisher and WindowsFilePasteOffer have full measured
+  line and branch coverage in the Windows run. The port has full line
+  coverage. Its remaining branch is the existing cancellation exception
+  filter at AcquireOnApartment. No exception was injected after handoff.
+  Formatting passed,
+  CS-013 reported zero findings and the staged diff check passed.
+
+## December 20: suspended paste at close
+
+An operation awaiting a conflict decision has returned to its caller but
+still owns one retained offer. The host already stops admission and awaits
+pane work before CommanderSession.StopAsync (ADR-0071). At that boundary
+DualPaneSession now retires local clipboard admission and Cut evidence.
+Only a suspended paste resumes with the existing Escape decision against
+the exact gateway continuation. No new transfer path or shutdown owner
+was added. Ordinary Escape still refreshes the panes. Close skips refresh
+and advisory delivery, awaits the same lease disposal and shares the
+drain across repeated requests. The final settings queue drains even if
+release faults. Failure propagates to the existing shutdown owner.
+
+This is the session phase of shutdown. Do not await the apartment's exit
+alone while a conflict owns an offer. Native composition, global clipboard
+use, Explorer compatibility and post-exit preservation of both our own
+and a newer foreign publication remain unproved. No flush or shortcut
+activation was added.
+
+### Evidence and commands
+
+ADR-0061 scope covers admission, conflict ownership, release, adjacent
+ordinary conflicts and final settings persistence. No native ABI, format,
+gateway, provider or window close adapter changed. Reuse prior STA, input
+and window checks only for their unchanged behavior.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-clipboard-close-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Application/NeNeCommander.Application.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~WindowPlacementSettingsTests|FullyQualifiedName~SettingsSessionShutdownTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Shutdown.csproj -c Release
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-build -- --filter 'FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~ConflictSubmissionOwnershipTests' --coverage --coverage-output-format cobertura --coverage-output "$out/ordinary.cobertura.xml"
+git diff --cached --check
+~~~
+
+- Initial build flagged CA1859. Returned the concrete snapshot task from
+  the nested stop method. Release then passed 51/51 and the same build
+  passed 9/9 ordinary conflict and decision ownership cases. Formatting
+  passed and CS-013 reported zero findings.
+- The focused coverage report exercised the stop branches, late clipboard
+  refusal, suspended lease release, settings drain and failure propagation.
+  The existing lost-request exception in PasteAttempt.RunAsync was not
+  exercised. The gateway always returns its own frozen request. No invalid
+  continuation was manufactured to force the invariant to fail.
+- FilePasteShutdownTests holds disposal pending through duplicate stop,
+  rejects replay at the gateway, and verifies no extra read, provider call
+  or notification. A separate release failure waits for the final placement
+  write before reaching the caller.
+- A D-only diagnostic used the test friend assembly name, Release assemblies,
+  the linked Windows port and private COM wrappers. The actual gateway
+  encountered a same-name NTFS conflict for both Copy and Cut. For Copy,
+  stopped the commander session before the port. For Cut, requested port
+  disposal first, verified it was pending, then stopped the session before
+  awaiting port exit. Both cancelled with one acquisition, two listing reads,
+  no advisory or effect, successful STA exit and unchanged contents and IDs
+  for both files. Retain the diagnostic, owned files and results in the
+  output directory above while #561 remains open. This did not launch a GUI
+  or read or write the system clipboard.
+
+## December 20: replacement while reading
+
+A file list and its Preferred DropEffect come from separate calls on the
+same wrapper. They cannot be combined if the backing clipboard has visibly
+changed. WindowsFileClipboardPort now samples the source before acquiring
+the object, before reading it and immediately before handing off an accepted
+request, including after local Cut resolution. Reject zero or a change.
+Release acquired COM references on the owning apartment, issue no advisory
+and do not reacquire. A subsequent user action can acquire a fresh offer.
+After handoff, conflicts and release still use only the retained offer.
+
+The only new system call is
+[GetClipboardSequenceNumber](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber)
+in WindowsClipboardSource. The number is local to the window station and
+delayed rendering can change it. A valid delayed offer may therefore be
+refused on first use. No automatic retry or guess of Copy is allowed.
+Equal samples cannot authenticate an exporter or exclude a wrap, a
+misbehaving source or a later replacement. They grant no authority to
+flush. The observed Surface busy read remains a separate refusal case.
+
+### Evidence and commands
+
+ADR-0061 focused scope covers the internal source contract, acquisition,
+both read formats, local Cut resolution, advisory ownership and STA close.
+Only a read-only DWORD observation was added at the existing inactive
+boundary. No new access to bytes, data format, native memory ownership,
+file operation or external publication was enabled. Reuse the prior session
+and gateway evidence. No full or deep-review result is claimed here.
+Keep the native boundary review and isolated Explorer acceptance pending.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-copy-retention-20261220'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet build src/NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj -c Release --no-restore
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardSequenceTests' --coverage --coverage-output-format cobertura --coverage-output "$out/consumer.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardSource.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/TestClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IsolatedPasteSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardSequenceTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Sequence.csproj -c Release
+dotnet run --project ./close/Shutdown.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Release build passed with zero warnings. Focused Windows tests passed
+  80/80. Formatting passed and CS-013 reported zero findings. Windows
+  clipboard port line coverage was complete. Only the existing acquisition
+  cancellation exception filter at line 208 has a branch gap. The real
+  WindowsClipboardSource was deliberately not exercised on a shared machine.
+- WindowsClipboardSequenceTests injects replacement during acquisition,
+  file list delivery, preference query, preference read and enumeration
+  for missing preference. It checks zero at each sample, cancellation,
+  balanced references, no automatic replay and a separate fresh request.
+  WindowsCutOriginTests also replaces during the final owner check.
+- In the D-only diagnostic, removed unused fixture links after CA1812.
+  A real marshaled COM wrapper on a second STA served the original Move
+  list followed by a different offer's Copy effect. The port rejected
+  the mixed pair. A new request returned only the second path as Copy.
+  Both apartments drained. The change number was scripted in this trial.
+- With a stable private sequence, repeated the previous NTFS conflict
+  diagnostic against the changed port. Copy and Cut cancelled cleanly
+  with both file IDs and contents preserved, including a pending apartment
+  stop for Cut. Retain both updated harnesses and owned results under the
+  output root while #561 is open. Older linked harnesses target the earlier
+  internal transport contract.
+
+## December 21: Explorer first read kit 05
+
+Read561-05 checks one controlled Explorer Copy against the actual acquisition
+path from ba74fef. A successful read must decode exactly the packaged sample,
+the expected destination and Copy, with all three sequence observations
+equal and nonzero. The destination is just a parsed name. No gateway,
+notification, transfer, deletion or publication is invoked in the live
+trial. A user copying the sample replaces the existing clipboard contents.
+
+**Isolated Windows only.** The executable rejects HERO, redirected input
+and output, remote sessions, elevated or non-local users and unsupported
+devices. Check Windows 11 x64, a dedicated local Surface or FAMICOM account
+with no personal data, history and synchronization off and sharing tools
+stopped. Extract the complete archive to local NTFS and launch
+Start-Read561.cmd. Confirm with TEST only after the on-screen checklist.
+After the prompt select only Sample/NeNe561.txt in Explorer and press Ctrl+C
+once. Return to the console and press Enter.
+
+Require a new nonzero sequence after confirmation. Check the
+[clipboard owner](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardowner)
+and the local Explorer executable before the attempt and recheck the same
+window and process at the acquisition checkpoints. These checks can refuse
+a legitimate offer. They cannot prove origin or make the read atomic.
+Only the dedicated environment permits this diagnostic. No global clipboard
+or desktop access was authorized on the development machine.
+
+Read561-05-*.jsonl records the kit, revision, OS build, UTC timestamps,
+baseline, sequence samples, acquisition HRESULT when called, match flag and
+verdict. No path, clipboard payload, account or machine name is recorded.
+A missing or incomplete log is inconclusive. A changed first read can be
+followed by one explicit additional read with 2 and Enter only while the
+last sequence and owner still match. Do not recopy. A second success exits
+5 and leaves the original failure intact. A change is not proof of delayed
+rendering. Do not infer a safe retry interval or relax the production guard.
+
+### Evidence and commands
+
+This is a diagnostic-only checkpoint. Retain sources and offline evidence
+in D:/NeNeCommander/outputs/issue-561-explorer-read-20261221 while #561 is
+open. Read561 links the existing Windows adapter files and the same Release
+Application and Domain dependencies. The private fixture allows constructing
+a Move for the refusal test. The live reader never opts into Move.
+Reuse the December 20 port and shutdown results for unchanged production
+inputs. No new production behavior, user clipboard or Explorer result.
+
+~~~powershell
+dotnet publish ./src/Read561.csproj -c Release -r win-x64 --self-contained true -o ./Read561
+& ./Read561/Read561.exe --self-test
+& './展開テスト 05/Read561.exe' --self-test
+'' | & './展開テスト 05/Start-Read561.cmd'
+'' | & './incomplete/Start-Read561.cmd'
+Get-FileHash -LiteralPath ./Read561-05.zip
+git diff --cached --check
+~~~
+
+- Corrected a private fixture that refused its own Move before the reader
+  could reject it. Final offline checks passed 8/8 private COM and guard
+  cases plus all 128 admission combinations.
+- The archive (44,508,534 bytes) was extracted to a path with spaces
+  and Japanese characters. All 203 entries matched by size and SHA-256.
+  Extracted self-test passed. The redirected launcher refused HERO with
+  exit 2 and produced no live log. The incomplete launcher exited 3.
+- Read561-05.zip SHA-256 B190FA74669090422E6F9B67FAC06435DF6BCD2158C50E8CEE356AEBA72B327B.
+- Live run pending. No post-exit preservation, Explorer interoperability or
+  readiness for shortcut activation follows from these offline results.
+
+## December 21: paste destination across conflicts
+
+The initial request already checked the active side and exact listing.
+A same-path reload while a conflict was pending could still leave a
+decision applicable to the old request. PasteAttempt now retains the
+original FilePasteDestination through every round. Match the original
+request and listing after preflight and before resuming a qualified
+decision. Ignore unrelated or obsolete submissions before entering the
+paste attempt.
+
+If the target is stale or the linked token has been cancelled, consume
+the exact continuation through FileOperationGateway.ResumeAsync with
+Cancel. Release the retained object without advisory, clipboard reread
+or refresh of a replacement listing. Ordinary current decisions retain
+the existing gateway and refresh behavior. This is an application-level
+listing check. Filesystem identity checks remain the gateway's responsibility.
+
+### Evidence and commands
+
+ADR-0061 scope covers the changed paste and shared conflict dispatch,
+including ordinary F5/F6 decisions, close, repeated conflicts, cancellation,
+Cut admission and release. Reuse previous Windows transport, decoder and
+provider proof for unchanged inputs. No new OS API, clipboard activation
+or external file access is required. The separate Explorer 05 live test
+remains pending. Its reader inputs were not changed.
+
+~~~powershell
+$out = 'D:/NeNeCommander/outputs/issue-561-paste-cancel-20261221'
+$tempRoot=Join-Path $out 'temp'
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+$env:TMP=$tempRoot
+$env:TEMP=$tempRoot
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteConflictLifetimeTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~ConflictSubmissionOwnershipTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FileCutIdentityTests' --coverage --coverage-output-format cobertura --coverage-output "$out/app.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteConflictLifetimeTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location $out
+dotnet run --project ./src/Conflict561.csproj -c Release
+Pop-Location
+git diff --cached --check
+~~~
+
+- Before the fix four targeted cases failed. Three stale Skip decisions
+  reached a second preflight and returned success. A reload during initial
+  preflight exposed a late conflict. No destructive action was reproduced.
+- Corrected IDE0046 in decision dispatch. Final Release passed 54/54,
+  including all four regressions, replay of an obsolete decision after a
+  second conflict and cancellation through either input token. Formatting
+  passed and CS-013 reported zero findings. The measured RunAsync and
+  decision dispatch branches were covered. The invariant exceptions for
+  an unrelated request or missing continuation require invalid gateway
+  output and were not forced.
+- D-only diagnostic with the test friend assembly name, Release binaries,
+  linked Windows port, private COM and new NTFS fixtures passed Copy and
+  Cut. Both real same-name conflicts allowed KeepBoth. After refreshing
+  the same target folder through the pane owner, submitting the old
+  KeepBoth cancelled the transfer. The new listing remained current, no
+  extra file appeared, source and target contents and file IDs matched,
+  no advisory was sent and the STA exited after one acquisition. Keep the
+  diagnostic and owned files under the output root while #561 is open.
+  No shared clipboard, desktop input or dedicated machine was used.
+
+## December 25 — Qualify the last ownership observation (#561, ADV-005)
+
+Resumed the existing Draft #633 from 33d95d0 after comparing main, the
+open Issue, gh pr view 633 and the December 20 handoff. Preserve the two
+untracked December 12 report and handoff files. Read Surface561-02 and
+Surface561-03 above. The former had a failed immediate preference read,
+the latter one controlled replacement with preserved data despite E_FAIL.
+Neither identifies a safe flush interval.
+
+[OleIsCurrentClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleiscurrentclipboard)
+observes a supplied object. [OleFlushClipboard](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-oleflushclipboard)
+has no expected-object argument. The two operations do not provide a
+documented atomic compare and flush. [GetClipboardSequenceNumber](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboardsequencenumber)
+can return zero without access and delayed rendering can defer a change.
+Use sequence changes only to veto a positive observation.
+
+After drain, WindowsClipboardPublisher.ObserveAtClose samples on the
+publishing STA before checking the last confirmed object. It resamples
+only after S_OK. Zero, a changed number or a COM failure yields Uncertain.
+Keep an explicit replacement answer. Never resubmit, clear, restore, retry
+or flush. An unchanged number and S_OK are still only observations. A
+replacement after that final sample remains possible. A rendering change
+may also produce Uncertain without a replacement. There is no new native
+API, owner, transport, shortcut or production activation.
+
+### Commands and evidence
+
+Run in D:/NeNeCommander/worktrees/issue-561-clipboard on SDK 10.0.405.
+Log and timing JSON pairs under $d retain JST start, end, elapsed seconds
+and exit status. The private test source and COM wrappers never read or
+write the shared clipboard. No file operation or native input was issued.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet restore tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj --locked-mode -p:Configuration=Release -nr:false
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DisposeAsyncWhenOwnerReturnsSuccess|FullyQualifiedName~DisposeAsyncWhenSequenceFails'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/close.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DisposeAsyncWhenNothingSubmitted|FullyQualifiedName~DisposeAsyncWhenOwnershipChanges'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/publisher-mutation" --skip-version-check
+Set-Location ../..
+git diff --check
+git diff --cached --check
+~~~
+
+Locked restore passed. close-red failed 6/6 before the change. A scripted
+19 to 24 transition during the ownership query, 19 to 0, an initial zero
+and either sample throwing all previously reported Published. Stable 19
+to 19 retained Published but failed the same-apartment sampling assertion.
+These are controlled observations, not a reproduction of a Windows race.
+
+close-green passed 53/53. Review of close.cobertura.xml shows all executable
+lines and all eight branch outcomes of ObserveAtClose exercised. Additional
+assertions in close-samples passed 5/5 overlapping cases for no sample without
+a publication and no second sample on negative or uncertain ownership.
+The other tests and product inputs are unchanged. close-format passed.
+close-inspect found zero violations with 16,133 unresolved invocations.
+
+The first publisher-mutation run passed 93.02% against 90% (40 killed,
+3 survived, 7 compile errors and 7 ignored in the file). All three survivors
+were outside ObserveAtClose. Review of publisher-mutation/reports/mutation-report.json
+found one observable gap. Mutant 807 would check ownership again on a replay
+with an exhausted local Cut origin. Even without a second origin this can
+call foreign code. Assert the observation count after replay in both private
+COM paths. cut-replay passed 7/7 on the unchanged implementation.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~AcquireAsyncWhenIdenticalCuts|FullyQualifiedName~AcquireAsyncWhenCancelledDuringOwnerCheck'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Set-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/publisher-mutation02" --skip-version-check
+Set-Location ../..
+~~~
+
+The line 45 mutant (792) changes the conjunction to disjunction. The only
+factory, WindowsClipboardData.Create, sets data if and only if failure is
+absent. Both operands therefore always agree. At line 70 (803), omitting
+the catch return falls through to _last, already set to Uncertain before
+Publish. Observe normalizes its own COM errors. These two mutations have
+no distinct outcome on the admitted inputs. Retain both in the score.
+
+cut-format and cut-inspect passed. The latter found no violations and
+16,136 unresolved invocations. publisher-mutation02 passed 95.35% at the
+same threshold (41/43 killed, only 792 and 803 survived, 7 compile errors
+and 7 ignored outside scoring). No suppression or baseline. This measures
+WindowsClipboardPublisher only.
+
+The next isolated observation still needs a known replacement after the
+last sample and independent exact post-exit reads of both payload formats.
+Check who owns the replacement, not just the API result. Preserve an
+unreadable first attempt independently. No persistence strategy or
+activation is accepted here. Retain the worktree and outputs while open.
+
+## December 25 — confirm the submitted object before retaining a Cut
+
+The earlier close observation passed the normal commit checks and was
+published to Draft #633 as 97865e0456a2fb07377a8fc580380d15efa83029.
+Readback confirmed the draft revision and updated evidence. Keep the two
+pre-existing untracked December 12 documents untouched.
+
+The close review raised the same question at submission. A transport can
+report success for the initial owner query while the sequence changes.
+A Published result would retain a Cut origin. The new tests exercise the
+production STA with private offers only. They perform no real clipboard
+access or file transfer. Sequence equality is still only supporting evidence.
+See the Microsoft API references in the preceding section.
+
+Use ObserveStableOwner after a successful submission and at close. Only
+a stable, nonzero pair around a positive answer can retain a confirmed
+object. A failed native write needs no sample. A missing or changed sample
+or a COM failure leaves the outcome uncertain. A definite negative answer
+is still Replaced. Acquisition already has its own sequence checks around
+the entire read, including any local origin lookup. Leave those intact.
+Do not retry, clear or restore. No shortcut or production activation.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishAsyncWhenOwnerReportsSuccess|FullyQualifiedName~PublishAsyncWhenSampleFailsAfterWrite'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/submit.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PublishAsyncWhenOwnerChangesDuringConfirmationRetiresCut'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/submit-mutation" --skip-version-check
+Pop-Location
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/IWindowsClipboardSource.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardPublicationTests.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsClipboardCloseTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git commit -m "fix(clipboard): 公開直後の所有確認が不確かな切り取りを引き継がない (#561)"
+~~~
+
+submit-red failed 6/6. Initial zero, 9 to 0, 9 to 10 and failures on
+either sample returned Published. The stable 9 to 9 case also failed
+because no sample ran on the publishing apartment. submit-green passed
+59/59. Count the initial samples separately from those at close. In
+submit.cobertura.xml all executable lines and reported branches of
+WindowsClipboardPublisher ran. submit-cut then passed the added private
+COM replay case. Reacquiring the exact same managed exporter could still
+decode the isolated test request but carried no Cut origin and triggered
+no new ownership check. Neither a genuine foreign Move nor a gateway
+dispatch is authorized by that test. submit-format passed.
+
+submit-mutation passed at 95.45% (42/44 killed, seven compile errors,
+eight ignored outside scoring). The two survivors are still 792 and
+803 as analyzed above. ObserveStableOwner contains no surviving change.
+The 90% bar was unchanged. This scope does not establish post-exit
+availability, clipboard isolation or native Explorer behavior. Retain the
+worktree and the local output directory pending isolated acceptance.
+
+submit-inspect exited 0, zero findings and 16,153 unresolved invocations.
+git diff --check passed with a working-copy line ending notice for this
+Markdown file. The private tests add no executable entry point or packaging.
+
+## December 25 — share the suspended paste drain during synchronous reentry
+
+submit-commit passed conformance (112 rules), the 24-case commit security
+registration check and the message check. Publish 0153f4526cff2caa6cc38c38fbbffb5e811e2846
+to the existing branch. Verify the remote and compare the updated draft body
+after editing. The untracked December 12 handoff and daily report are intact.
+
+A second close after the first StopClipboardAsync returns already shared the
+drain. A callback during disposal could arrive earlier, before the coalescing
+assignment completed. At that point the pane had left the conflict, so the
+nested call obtained a completed task. An independent shutdown could advance
+to settings before the acquired offer was released and miss a release fault.
+
+Retain ADR-0071's precondition that the host drains pane work first. The
+existing PaneOperationSession now assigns one unwrapped task before invoking
+the same Escape continuation. PasteAttempt.StopAsync captures synchronous
+startup failures into its returned task too. Reentrant, ordinary duplicate
+and later calls all receive the same task, including its original exception.
+No new worker or release route. The synchronous scripted callback initiates
+a nested close without blocking on its own release.
+
+~~~powershell
+git fetch origin feat/561-file-clipboard
+git push -u origin HEAD:refs/heads/feat/561-file-clipboard
+git ls-remote origin refs/heads/feat/561-file-clipboard
+gh pr view 633 --repo hideyukiMORI/NeNeCommander --json state,isDraft,headRefOid,body
+$body | gh pr edit 633 --repo hideyukiMORI/NeNeCommander --body-file -
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~StopClipboardAsyncWhenReleaseReenters'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~SettingsSessionShutdownTests|FullyQualifiedName~DualPaneConflictTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/drain.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~WindowPlacementSettingsTests|FullyQualifiedName~ConflictSubmissionOwnershipTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{1748..2488}' --mutate '**/Panes/PaneOperationSession.cs{12086..12330}' --test-case-filter 'FullyQualifiedName~FilePasteShutdownTests' --break-at 95 --output "$d/drain-mutation" --skip-version-check
+Pop-Location
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteShutdownTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs docs/COMMAND_MODEL.md docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git commit -m "fix(clipboard): 解放中に再入した終了要求でも同じ処理の完了を待つ (#561)"
+~~~
+
+- drain-red failed 2/2. The second call returned before normal release
+  and did not observe the release exception. Both failures reproduced
+  without OLE, desktop input or actual transfer.
+- drain-green passed 28/28. In drain.cobertura.xml both changed methods
+  executed all their lines and reported branches. The initial filter used
+  two names that did not select the intended conflict fixtures. Correct
+  the names and include placement and decision ownership in drain-conflicts,
+  21/21. Assert that an interrupted paste disposes exactly once, emits no
+  advisory, performs no extra read and delivers the same defect to both
+  callers. The existing settings test waits for final persistence on fault.
+- drain-format passed. drain-inspect passed with zero findings and 16,163
+  unresolved invocations. drain-mutation targeted the two changed method
+  spans at the 95% Application bar. In the whole file 59 compile errors
+  and 117 ignored lie outside scoring. Both scored mutations were killed
+  (3406, inverting the existing drain test, and 3511, discarding retirement).
+  This is not a class-wide score. Keep the red and callback-order tests
+  as direct proof of the behavior the mutation operators do not generate.
+
+The public shortcut and native composition remain disabled. The paired
+post-exit and newer-offer proofs are still required. No activation, CI,
+merge, release or completed worktree cleanup.
+
+## December 25 — retire the Cut origin across separate publications
+
+The drain commit 88066452d47266fd6136addbf736e955f381d3ea passed
+112 conformance rules, the 24-case security registration check and the
+message check in 26.532 s. Repeat the guarded fetch, push, remote check
+and PR body update above. Both heads and the draft body matched.
+
+A stable positive submission and a stable later acquisition left a gap
+between the two samples. Republish the same managed exporter with the
+same paths and effect on a private transport. It is current again, but
+its sequence has changed before the first acquisition sample. origin-red
+failed precisely that row of seven. A superseded Cut origin was returned.
+
+Retain the sample from the positive publication check on the publishing
+STA. Compare it to the existing acquisition sample when consuming the
+origin. A change vetoes the origin before another COM query. The test
+transport can still decode the Move. PublishedCut.Bind rejects an unbound
+Move before gateway inspection. Equality cannot authorize a Move, identify
+a writer or guarantee continuity. Delayed rendering can conservatively
+cost a local Cut. Do not infer hostile replacement or relax any other
+check. Keep Copy, the production Move refusal and close observation intact.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~AcquireAsyncWhenIdenticalCutsRequireExactCurrentObjectAsync'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsPasteAdvisoryTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/origin.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsClipboardPublisher.cs' --test-case-filter 'FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --break-at 90 --output "$d/origin-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsCutOriginTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsClipboardPublisher.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsCutOriginTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 再公開された同じオブジェクトに切り取り元を引き継がない (#561)"
+~~~
+
+- origin-green passed 94/94. In origin.cobertura.xml every reported
+  line and branch of SubmitOnce, ResolveCut, ObserveAtClose,
+  ObserveStableOwner and ReadAndRetain ran. The unchanged cancellation
+  exception filter at port line 208 has one of two outcomes. The new
+  comparison runs before the retained offer exists.
+- origin-format passed. origin-inspect flagged 43 logical lines in the
+  expanded test. Preserve origin-inspect-result.json. Move scenario setup
+  into LocalSource.PrepareAcquisition and strengthen replay by returning
+  the sequence to its earlier value. origin-replay passed all 11 origin
+  cases. origin-format02 and origin-inspect02 passed with zero findings
+  and 16,163 unresolved invocations in the latter.
+- origin-mutation before the fixture split scored 44/46 killed (95.65%),
+  above the 90% Windows threshold. The same two equivalent variants
+  survive at 792 and 803 as in submit-mutation. In the publisher, seven
+  compile errors and eight ignored are outside the denominator. No score
+  is claimed for the added replay assertion or the entire adapter.
+
+Keep the private COM and owned race fixtures distinct from Explorer
+acceptance. No shared clipboard, persistence experiment or activation.
+
+## December 25 — preserve advisory facts and independent faults during paste retirement
+
+The ca3a865 commit passed the normal checks in 24.55 s (112 conformance
+rules, 24 registered adversarial cases, message convention). The guarded
+branch fetch, fast-forward push, remote head comparison and draft body
+readback matched. Inspect CaptureCutAsync cancellation before publication
+and WindowsFileDropMedium allocation and four-byte preference bounds.
+Leave those contracts unchanged.
+
+The existing PasteAttempt owns transfer, advisory, refresh and release.
+Nested finally blocks allowed a later failure to replace an earlier
+one. Keep the same order, pane context, lease and conflict continuation.
+Wait for both tasks before inspecting individual defects. Use async
+callbacks to include synchronous startup failures. Propagate the ordinary
+single exception or cancellation through WhenAll. When both phases fault,
+combine distinct causes by reference, including a shared STA defect only
+once. Keep a completed advisory alongside its transfer before attempting
+refresh. Do not retry a call or compensate by deleting a file.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenRetirementAlsoFailsPreservesEachDefectAsync'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/retire.cobertura.xml"
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenRetirementAlsoFailsPreservesEachDefectAsync|FullyQualifiedName~HandleAsyncWhenReadFaultedEscapeAbandonsWithoutTouchingTheDisposedToken'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{14765..19037}' --test-case-filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --break-at 95 --output "$d/retire-mutation" --skip-version-check
+Pop-Location
+~~~
+
+- retire-red failed three of four new rows. Refresh, release or both
+  overwrote an earlier failure. The same-reference row already passed.
+- retire-green stopped at IDE0305. Replace ToArray with a collection
+  expression and repeat as retire-green02. 53/55 passed. Two assertions
+  incorrectly assumed immediate pane interaction after refresh failed.
+  Check ADR-0058 and the existing abandonment test. Assert PaneLoading
+  until Escape and PaneReadAbandoned after it. retire-recover passed
+  5/5. The first collection has 45 covered line records and all reported
+  branches in the target, but accompanies the two assertion failures.
+- retire-format passed. retire-inspect found zero issues with 16,174
+  unresolved invocations. retire-mutation scored 91.67%, below the
+  Application 95% bar (exit 2). Fourteen killed, eight timeouts, two
+  survivors (3559 omitted waiting before inspecting cleanup, 3579 let
+  a present offer bypass cancellation). In this file 68 compile errors
+  and 104 ignored were unscored. Keep the failed run.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRetirementTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~FilePasteRetirementTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/retire2.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{14765..18951}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests' --break-at 95 --output "$d/retire-mutation02" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenSkipConflictsAgainRetainsExactOfferUntilFinalDecisionAsync|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgressSkipsNotificationAsync|FullyQualifiedName~PasteAsyncWhenRefreshFailsKeepsNotificationAsync'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{15545..15582}' --mutate '**/Panes/PaneOperationSession.cs{18352..18499}' --test-case-filter 'FullyQualifiedName~PasteAsyncWhenSkipConflictsAgainRetainsExactOfferUntilFinalDecisionAsync|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgressSkipsNotificationAsync|FullyQualifiedName~PasteAsyncWhenRefreshFailsKeepsNotificationAsync' --break-at 95 --output "$d/retire-mutation03" --skip-version-check
+Pop-Location
+~~~
+
+Move the new cases to FilePasteRetirementTests. Delay a failing release
+until its start is observed. Cancel from the last progress callback,
+after successful verification. A cancellation inside verification itself
+would change the gateway result. Test a refresh defect following each
+possible advisory result. retire-notice-red failed exactly these three of
+nine cases. Each result was null. Move the terminal assignment ahead of
+refresh. retire-notice-green passed 60/60 in 13.500 s including build
+and collection. The 44 reported line records and branches within
+PasteAttempt lines 349–435 in retire2.cobertura.xml are covered.
+
+retire-format02 passed. retire-inspect02 passed with zero findings and
+16,200 unresolved invocations. retire-mutation02 scored 100% with
+20 killed and three timeouts. Both earlier survivors now die directly.
+In this file 69 compile errors and 104 ignored remain outside scoring.
+The remaining timeouts inverted retention of a conflict (3542) or
+changed advisory eligibility (3577, 3578). Pre-answer release, refresh
+and notification in the repeated-skip case. Check zero release after
+each pending conflict, one release at completion and zero notifications.
+retire-direct passed 5/5. retire-mutation03 killed all six variants on
+the two affected conditions, including 3542, 3577 and 3578, without
+timeouts (69 compile errors, 121 ignored in this file). The two passes
+overlap. No new whole-class score, change to mutation policy or broader
+lifetime claim. The additional test change only pre-completes three
+responses and checks the first pause. Reuse the unaffected results.
+Log probes during setup preceded creation of the second inspect and
+mutation logs. Read the completed files once available.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/ScriptedPasteOffer.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 貼り付け後の通知結果と複数の終了エラーを保持する (#561)"
+~~~
+
+These tests use owned scripted ports and no shared clipboard. Public
+activation, external interoperability and isolated input proof remain open.
+
+## December 25 — private COM, real NTFS and late presentation failure
+
+The retirement commit 0e78fce3d33620eb088355e9e0979d3fc6c42806 passed
+the normal checks in 55.700 s (112 rules, 24 registered cases and
+commit-message check). Guarded fetch and fast-forward push to
+feat/561-file-clipboard succeeded. Confirmed the remote ref and Draft
+#633 body readback. Keep the earlier untracked December 12 handoff
+and daily report unchanged.
+
+Use a D-only diagnostic based on the December 21 Conflict561 project.
+Inspect the existing fixture and link its current port sources and Release
+dependencies. Use WindowsClipboardApartment and WindowsFileClipboardPort
+with a process-private IIsolatedPasteSource, a real COM wrapper and a
+scripted sequence. The transport never opens the system clipboard. The
+existing WindowsLocalFileOperationAdapter handles the actual transfer.
+The pane refresh has a scripted failure. Check RefreshBothAsync on
+DualPaneSession, which owns this operation. An initial lookup for a
+standalone PaneOperationRefresh.cs found no such file.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+$previous='D:/NeNeCommander/outputs/issue-561-paste-cancel-20261221/src'
+$trial="$d/retirement-ntfs"
+New-Item -ItemType Directory -Path "$trial/src","$trial/temp"
+Copy-Item -LiteralPath "$previous/Conflict561.csproj" -Destination "$trial/src/Retirement.csproj"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Retirement.csproj" -c Release
+~~~
+
+The exact harness remains at retirement-ntfs/src/Program.cs. Reject linked
+ancestors and a non-NTFS drive. Make a separate unique directory per run
+with fresh source/item.txt and an empty target. Write only with CreateNew.
+Retain the input and output files under the four owned directories named
+by retire-ntfs.log. retire-ntfs passed all four cases in 22.196 s including
+compilation. There were no Explorer calls or actual clipboard format
+registrations. Count the advisory format request independently of SetData.
+
+| Case | Observed result |
+| --- | --- |
+| Copy with a valid advisory format and exporter refusal of SetData | One format request. Preserve Uncertain plus the exact refresh error. |
+| Copy with an invalid advisory format | One format request. Preserve Refused plus the exact refresh error. |
+| Copy with a fault in the STA format getter | The paste reports the STA fault and the refresh failure in that order. Release adds no duplicate. The port stop still reports the same STA fault, with uncertain close ownership. |
+| Same Cut exporter with changed sequence | The session rejects the request. No destination file, advisory format request or refresh. Source ID and content unchanged. |
+
+Each Copy acquired once and recorded exactly one Copied and one Verified
+effect. Verify the source ID, both contents, distinct destination ID and
+one file per directory. Escape recovers the faulted listing after release.
+No compensating deletion or retry. This is neither live clipboard proof
+nor an isolated Explorer result. Keep activation disabled.
+
+## December 25 — CodeQL and resource review on 0e78fce
+
+Check the verified Draft #633 ref before preparing an isolated detached
+checkout. The working copy already has 1,004 generated C# probe files
+under artifacts/record-closure/Product. Leave those and the two December
+12 documents intact. Compare the detached C# inputs to git ls-files
+case-sensitively. Read AGENTS.md, PROJECT_STATE and DEVELOPMENT_WORKFLOW
+at the candidate and compare with the earlier required reading. Review
+SEC-008, ADR-0031, ADR-0102, ADR-0104 and the relevant source and tests.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+$repo='hideyukiMORI/NeNeCommander'
+$rev='0e78fce3d33620eb088355e9e0979d3fc6c42806'
+$root='D:/NeNeCommander/worktrees/issue-561-codeql-0e78fce'
+git rev-parse HEAD
+git status --short
+gh pr view 633 --repo $repo --json isDraft,headRefOid
+git worktree add --detach $root $rev
+Set-Location -LiteralPath $root
+git status -sb
+git ls-files -- '*.cs'
+Get-ChildItem -Path . -Recurse -File -Filter '*.cs'
+git diff --name-only origin/main...HEAD -- '*.cs'
+$tool='D:/NeNeCommander/outputs/search-pane-preview-20261208/codeql-tool-2.27.6/codeql/codeql.exe'
+$n='01'
+& $tool database create "$d/codeql-database-$n" --language=csharp --build-mode=none "--source-root=$root" --codescanning-config=.github/codeql/codeql-config.yml --threads=2 --ram=4096
+& $tool database analyze "$d/codeql-database-$n" codeql/csharp-queries:codeql-suites/csharp-security-and-quality.qls --format=sarif-latest "--output=$d/codeql-results-$n.sarif" --sarif-category=/language:csharp --threads=2 --ram=4096
+dotnet restore NeNeCommander.slnx -p:Configuration=Release --locked-mode -nr:false
+Get-FileHash "$d/codeql-results-$n.sarif"
+$s=(Get-Content -Raw "$d/codeql-results-$n.sarif" | ConvertFrom-Json -AsHashtable -Depth 100).runs[0]
+Compare-Object -CaseSensitive @(git ls-files -- '*.cs') @($s.artifacts | ForEach-Object { [uri]::UnescapeDataString($_.location.uri) })
+$s.artifacts | Where-Object {$_.ContainsKey('contents')}
+$s.results | ForEach-Object { $_.ruleId; $_.locations[0].physicalLocation; $_.message.text }
+$s.invocations[0].toolExecutionNotifications | Group-Object {$_.descriptor.id}
+Select-String -SimpleMatch "Error: Command 'dotnet restore --no-dependencies" "$d/codeql-create-$n.log"
+~~~
+
+Both runs match all 1,635 tracked source paths with no inline artifacts.
+Use the 63 changed C# paths from the merge base with origin/main for the
+diagnostic breakdown. Inspect all findings independent of path. Six
+internal restore errors in each run. Database, analysis and regular
+locked restore commands each exited 0.
+
+| Run | Creation s | Analysis s | Restore s | Compilation / summaries / extraction messages | Changed-path diagnostics |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 01 | 328.664 | 188.691 | 3.471 | 2994 / 756 / 10001 | 217 |
+| 02 | 263.952 | 241.384 | 3.706 | 229 / 40 / 486 | 129 |
+
+Run01 SHA-256 7232FD175830FC0A3343430EAA41AA5DB3463BBF57B0838EECB07E3AD31A64EB.
+Seven results. Missing SDK symbols made separate members on line 64 of
+RecursionGraph.cs appear identical (PartialDefinitionPart and ReducedFrom).
+Inspect the ten missing namespace groups. Retain this incomplete experiment
+locally. No upload. For run02 make the five existing compiler and restored
+reference assemblies discoverable inside the dedicated checkout only.
+Validate the SDK and project.assets.json first. Compare source and copy hashes
+and record assembly versions. No changes to solution, dependencies, source
+selection, suite, extractor mode or query configuration.
+
+~~~powershell
+$path='artifacts/codeql-existing-references'
+if (Test-Path $path){throw 'existing reference folder'}
+if ((dotnet --version) -ne '10.0.405'){throw 'SDK drift'}
+$j=Get-Content tests/NeNeCommander.Infrastructure.Windows.Tests/obj/project.assets.json -Raw |ConvertFrom-Json -AsHashtable
+$tf='net10.0-windows10.0.26100.0'
+if (!$j.targets[$tf]['MSTest.TestFramework/4.5.3'].compile.ContainsKey('lib/net9.0/MSTest.TestFramework.dll') -or ($j.project.frameworks[$tf].downloadDependencies | Where-Object name -eq 'Microsoft.Windows.SDK.NET.Ref').version -ne '[10.0.26100.57, 10.0.26100.57]'){throw 'version mismatch'}
+$pkg=@($j.packageFolders.Keys)[0]
+$sdk='C:/Program Files/dotnet/sdk/10.0.405/Roslyn/bincore'
+$win=Join-Path $pkg 'microsoft.windows.sdk.net.ref/10.0.26100.57/lib/net8.0'
+$refs=@("$sdk/Microsoft.CodeAnalysis.dll","$sdk/Microsoft.CodeAnalysis.CSharp.dll","$win/Microsoft.Windows.SDK.NET.dll","$win/WinRT.Runtime.dll",(Join-Path $pkg 'mstest.testframework/4.5.3/lib/net9.0/MSTest.TestFramework.dll'))
+$files=@($refs | ForEach-Object {Get-Item -LiteralPath $_})
+[void](New-Item -ItemType Directory -Path $path)
+$receipt=@(foreach($f in $files){ $dest=Join-Path $path $f.Name
+Copy-Item -LiteralPath $f.FullName -Destination $dest
+$hash=(Get-FileHash -LiteralPath $f.FullName).Hash
+if((Get-FileHash $dest).Hash -ne $hash){throw 'hash mismatch'}
+[pscustomobject]@{file=$f.FullName;version=[Reflection.AssemblyName]::GetAssemblyName($f.FullName).Version.ToString();sha256=$hash} })
+$receipt | ConvertTo-Json|Set-Content -Encoding utf8NoBOM "$d/codeql-references-02.json"
+$receipt|Select-Object version,@{n='File';e={Split-Path $_.file -Leaf}}
+if ((git status --porcelain) -or (git rev-parse HEAD) -ne $rev){throw 'unexpected tracked changes'}
+
+$n='02'
+~~~
+
+Repeat the database through diagnostic commands above using 02.
+The extra RecursionGraph result disappears. Run02 SHA-256
+C21462222C33642012BA3FA058A2C7526FAC87FDC27E7A2B3248B98EE94B6764.
+For changed files, 78 compilation diagnostics comprise CS0177 (1),
+CS0762 (2), CS8795 (18), CS0433 (2), CS1061 (13) and CS8410 (42).
+The extractor lacks generated interop bodies and sees ambiguous
+IAsyncDisposable definitions. Also retain 34 type and 17 target
+resolution messages. Check the real Release builds in this checkout.
+
+~~~powershell
+dotnet build tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -nr:false
+dotnet build tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -nr:false
+~~~
+
+Both passed with zero errors and warnings in 20.157 and 10.579 s.
+This checks compilation only. The extraction gaps remain. Verify
+the clean detached revision and remote Draft head against the SHA
+above. Hash-check the SARIF with Get-FileHash before upload.
+
+~~~powershell
+$ref='refs/heads/feat/561-file-clipboard'
+$pr=gh pr view 633 --repo $repo --json isDraft,headRefOid | ConvertFrom-Json
+if (!$pr.isDraft -or $pr.headRefOid -ne $rev -or (Get-FileHash "$d/codeql-results-02.sarif").Hash -ne 'C21462222C33642012BA3FA058A2C7526FAC87FDC27E7A2B3248B98EE94B6764'){throw 'unexpected analysis inputs'}
+$bytes=[IO.File]::ReadAllBytes("$d/codeql-results-02.sarif")
+$mem=[IO.MemoryStream]::new()
+$gzip=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionLevel]::Optimal,$true)
+$gzip.Write($bytes,0,$bytes.Length)
+$gzip.Dispose()
+$payload=@{commit_sha=$rev;ref=$ref;sarif=[Convert]::ToBase64String($mem.ToArray())} | ConvertTo-Json -Compress
+$mem.Dispose()
+$payload | gh api --method POST "repos/$repo/code-scanning/sarifs" --input - | Tee-Object -FilePath "$d/codeql-upload-02.json"
+if ($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+$id=(Get-Content "$d/codeql-upload-02.json" -Raw | ConvertFrom-Json).id
+gh api "repos/$repo/code-scanning/sarifs/$id"
+foreach($kind in 'analyses','alerts'){
+    gh api --paginate --slurp "repos/$repo/code-scanning/${kind}?ref=refs%2Fheads%2Ffeat%2F561-file-clipboard&per_page=100" | Set-Content -Encoding utf8NoBOM "$d/$kind-02.json"
+}
+~~~
+
+Receipt bb9f82a4-0007-11f2-822d-00fd3c558945 complete. GitHub analysis
+2483950311, /language:csharp, 164 rules, no service warning or error.
+Six open alerts. Compare every most_recent_instance to the revision
+and branch. No dismissal or waiver.
+
+- #162 and #163, cs/constant-condition in AsyncWorkOwner.cs lines 95 and
+  135. Ordinary replacement and interrupt can both synchronously stop
+  the owner while disposing the prior run. Review both cases of
+  StartWhenPriorDisposalStopsOwnerRejectsReplacement in
+  AsyncWorkOwnerStartingCleanupTests. One and two disposals respectively,
+  pending inside disposal and no replacement. Removing either guard
+  would accept work after Stop. Retain both as reviewed nondefects.
+- #171, cs/string-concatenation-in-loop in
+  WindowsTransferPathObservationLongTests.cs line 70. Each iteration
+  adds 151 characters and must supply the complete immutable prefix to
+  root.Resolve before deciding whether another segment fits. Fixed test
+  lengths of 256, 469 and 1,996 limit the loop to at most 13 additions.
+  A builder still needs a new string per observation and adds another
+  mutable object. Retain the direct bounded expression as a nondefect.
+- #173, cs/type-test-of-this in OperationActivity.cs line 19. The
+  current cases classify correctly but a new case would silently fall
+  through to idle behavior for cancellation. Replace the structural
+  placeholder with the actual classification under ADR-0073 below.
+- #174 and #175, cs/missed-using-statement in WindowsFileClipboardPort.cs
+  lines 17 and 18. Both fields must survive construction. A lexical
+  using would invalidate the first wait, publication or cancellation.
+  A real defect exists before successful startup. The constructor could
+  throw without transferring ownership to a disposable port. The OS
+  event would await finalization. The private token source at that
+  point has no timer or registrations. It too should be disposed.
+  Read-only independent review at the same HEAD agreed after inspecting
+  construction, shutdown, publisher, lease and advisory paths and the
+  port, close, race and advisory tests with git rev-parse HEAD, rg and
+  Get-Content. The reviewer ran no tests and made no edits.
+
+At run02 review time raw open 6, reviewed nondefect 3, fixed awaiting
+reanalysis 0, unresolved 3. Keep the Draft. Address all three below.
+
+## December 25 — cancellation belongs to each activity
+
+Read the six sealed public cases, the two nested cases, DualPaneSession
+and DualPaneSnapshot. Inspect the property support in RecordClosureProbe
+and ADR-0073. A Windows rg call with a literal Operation* path failed.
+Use a directory plus -g 'Operation*.cs'. There is no separate Stryker
+configuration in the test directory. Use the root file as before.
+
+Replace the empty derivation guard and the subtype test with one
+inaccessible abstract getter. Only PendingClipboard and OperationRunning
+accept Escape as cancellation. Idle, rejected, completed, confirmation,
+conflict and name entry retain their existing behavior. No dispatch
+or public API change. A new case has to specify its classification.
+
+~~~powershell
+Set-Location -LiteralPath 'D:/NeNeCommander/worktrees/issue-561-clipboard'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/activity.cobertura.xml"
+$proof="$d/activity-proof"
+if (Test-Path -LiteralPath $proof) {throw 'existing proof'}
+$files=@('global.json','eng/architecture.json')
+foreach ($project in (Get-Content -Raw eng/architecture.json|ConvertFrom-Json).projects){
+    if ($project.path -notlike 'src/*' -or $project.name -eq 'NeNeCommander.App'){continue}
+    $target=([xml](Get-Content -Raw $project.path)).Project.PropertyGroup.TargetFramework
+    $files+=$project.path
+    $files+=((Split-Path -Parent $project.path)+"/bin/Release/$target/"+$project.name+'.dll')
+}
+if ($files.Count -ne 10){throw 'unexpected inputs'}
+foreach ($file in $files){
+    New-Item -ItemType Directory -Path (Split-Path -Parent "$proof/$file") -Force | Out-Null
+    Copy-Item -LiteralPath $file -Destination "$proof/$file"
+    if ((Get-FileHash $file).Hash -cne (Get-FileHash "$proof/$file").Hash){throw 'copy mismatch'}
+}
+pwsh -NoProfile -File ./eng/verify-record-closure.ps1 -RepositoryRoot "$proof"
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/OperationActivity.cs{859..900}' --mutate '**/Panes/OperationActivity.cs{987..1029}' --mutate '**/Panes/OperationRunning.cs{308..349}' --mutate '**/Panes/OperationCompleted.cs{272..314}' --mutate '**/Panes/OperationRequestRejected.cs{298..340}' --mutate '**/Panes/OperationAwaitingConflict.cs{288..330}' --mutate '**/Panes/OperationAwaitingConfirmation.cs{429..471}' --mutate '**/Panes/OperationAwaitingName.cs{696..738}' --test-case-filter 'FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneMoveSessionTests' --break-at 95 --output "$d/activity-mutation" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationRunning.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/OperationRequestRejected.cs src/NeNeCommander.Application/Panes/OperationAwaitingConflict.cs src/NeNeCommander.Application/Panes/OperationAwaitingConfirmation.cs src/NeNeCommander.Application/Panes/OperationAwaitingName.cs
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/OperationActivity.cs src/NeNeCommander.Application/Panes/OperationRunning.cs src/NeNeCommander.Application/Panes/OperationCompleted.cs src/NeNeCommander.Application/Panes/OperationRequestRejected.cs src/NeNeCommander.Application/Panes/OperationAwaitingConflict.cs src/NeNeCommander.Application/Panes/OperationAwaitingConfirmation.cs src/NeNeCommander.Application/Panes/OperationAwaitingName.cs
+git diff --cached --check
+git diff --cached --stat
+git commit -m "refactor(clipboard): 操作状態ごとに中断要求を受けるか明示する (#561)"
+~~~
+
+activity-tests passed 74/74 in 29.425 s. Inspect the Cobertura method
+lines for get_IsRunning. All eight executed. The isolated compiler proof
+uses exact copies of the four Release assemblies and manifests to
+preserve the earlier artifacts. In 28.918 s, 179 abstract records,
+162 visible roots closed including OperationActivity, zero failures.
+activity-mutation killed all eight selected Boolean reversals directly
+in 69.281 s. No timeout. Inspect the JSON per file. No score for other
+methods. Formatting passed in 11.761 s. Commit
+2ba113b7e920d82b25eef852840358e37b23c671 passed 112 rules,
+24 registered cases and the message check in 46.859 s.
+
+## December 25 — synchronous apartment failure
+
+Inspect WindowsFileClipboardPort, WindowsClipboardApartment, comparable
+lease cleanup and fault tests. Check named-field observation only in
+the test. Use an isolated diagnostic linking the actual port and replacing
+only the apartment implementation. Have StartAsync capture the two
+initially live signals from the unpublished target and throw the exact
+same fault before starting any thread. Observe disposal before the
+diagnostic releases its references in finally. No global clipboard access.
+
+~~~powershell
+$trial="$d/startup"
+if (Test-Path $trial) {throw 'already exists'}
+New-Item -ItemType Directory -Path "$trial/src","$trial/temp" | Out-Null
+Get-Content "$d/retirement-ntfs/src/Retirement.csproj" | Where-Object {$_ -notmatch 'WindowsClipboardApartment.cs'} | Set-Content -LiteralPath "$trial/src/Startup.csproj" -Encoding utf8NoBOM
+# Program.cs retained under startup/src, including UnusedSource and the failing apartment.
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+$project="$d/startup/src/Startup.csproj"
+(Get-Content $project | Where-Object {$_ -notmatch '/tests/'}) | Set-Content -LiteralPath $project -Encoding utf8NoBOM
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+~~~
+
+startup-red failed to build in 4.981 s. The earlier NTFS trial linked
+three unused helpers reported by CA1812. Remove the trial test links
+from this diagnostic. Keep warnings as errors. startup-red02 exited 1
+in 4.957 s. All 64 failures propagated, 0 events closed and 0 token
+sources disposed at the observation point. No reliance on GC or global
+process handle counts.
+
+Validate the source and pump before allocation. If the event constructor
+fails, the token source has not been allocated. If the token source or
+thread startup throws, close the event and any token source already
+allocated and rethrow. After successful launch observe the lifetime
+outside the catch. The worker still owns the signals during all pumps,
+including a borrowed offer. DisposeAsync awaits the lifetime after
+OleUninitialize. No lexical using can end at the constructor boundary.
+
+~~~powershell
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/startup.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileClipboardPort.cs{1290..1864}' --test-case-filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --break-at 90 --output "$d/startup-mutation" --skip-version-check
+Pop-Location
+~~~
+
+startup-green 64/64 in 4.480 s for both resources and fault identity.
+startup-windows passed 96/96 in 27.010 s, including null guards and the
+real STA held in its last pumping wait. Check both sides of disposal.
+Formatting passed. Inspect returned zero findings and 16,208 unresolved
+invocations. Coverage missed lines 44 and 47–49. startup-mutation
+failed the 90% threshold in 65.625 s at 40%. Two guards killed.
+The initially signaled event survived and both disposal deletions
+had no coverage. Keep the failure.
+
+Give the same constructor a controlled startup delegate. The normal
+overloads always use WindowsClipboardApartment.StartAsync. The
+permanent failure test observes exactly the two named private fields
+on the unpublished loop target. It checks the initially unsignaled
+event before any worker or caller can race the observation. Require
+the exact fault, closed handle, disposed source and zero clipboard
+acquisitions. No new public access, mutable global or alternate
+production starter.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsCutOriginTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/startup02.cobertura.xml"
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileClipboardPort.cs{1595..2190}' --test-case-filter 'FullyQualifiedName~WindowsFileClipboardPortTests' --break-at 90 --output "$d/startup-mutation02" --skip-version-check
+Pop-Location
+$trial="$d/startup"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Startup.csproj" -c Release
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+startup-windows02 passed 97/97 in 17.606 s. All constructor lines
+executed. The null side at line 55 is unobserved. It requires allocation
+of CancellationTokenSource itself to fail. Do not force process memory
+exhaustion. Source order and the null conditional preserve that failure
+after releasing the event. startup-mutation02 passed in 62.868 s.
+All six scored mutants killed directly, including both disposals,
+initial state and three argument guards. In both runs the selected
+file had 25 compile errors and 153 ignored outside scoring. No
+threshold change or whole-class claim.
+
+startup-green02 overlapped the Stryker rebuild and failed to compile
+in 3.235 s. CS0006 named the missing Release Domain and Application
+assemblies, followed by unresolved types. Check the rebuilt files and
+timestamps, then run the diagnostic after Stryker. startup-green03
+passed 64/64 in 4.934 s. Formatting passed in 9.444 s. Inspect
+passed in 33.980 s with zero findings and 16,221 unresolved invocations.
+Retain both inspection results. Early tail probes for startup and
+test logs sometimes preceded creation. Use completed JSON receipts.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileClipboardPort.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileClipboardPortTests.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): STA起動失敗時に待機ハンドルを直ちに解放する (#561)"
+~~~
+
+Run02 remains the pre-fix analysis. Raw open 6, reviewed nondefect 3,
+fixed awaiting reanalysis 3, unresolved beyond those 0. Keep all active
+D checkouts and evidence pending completion. No activation, persistence,
+external application, physical input, shutdown integration or release claim.
+
+## December 25 — reanalysis of the startup fix
+
+Commit e5b08dc5e5b2362ab2882f9a69f3ae56b7666e71 passed the normal
+112-rule, 24-case and message checks in 25.488 s. The ten appended
+PowerShell blocks parsed without errors. Git reported LF normalization
+on the Markdown. Verify HEAD~2 against the remote and Draft head before
+pushing both commits. Read back the exact ref and updated Draft body.
+
+~~~powershell
+git fetch origin feat/561-file-clipboard
+git rev-parse FETCH_HEAD
+git rev-parse HEAD~2
+git push -u origin HEAD:refs/heads/feat/561-file-clipboard
+git ls-remote origin refs/heads/feat/561-file-clipboard
+gh pr edit 633 --repo $repo --body-file -
+gh pr view 633 --repo $repo --json isDraft,state,headRefOid,body
+$rev='e5b08dc5e5b2362ab2882f9a69f3ae56b7666e71'
+Set-Location -LiteralPath $root
+git status --porcelain
+git rev-parse HEAD
+git branch --show-current
+$refs=Get-Content -Raw "$d/codeql-references-02.json" | ConvertFrom-Json
+foreach($f in $refs){
+    if ((Get-FileHash -LiteralPath (Join-Path 'artifacts/codeql-existing-references' (Split-Path $f.file -Leaf))).Hash -ne $f.sha256){throw 'pinned input mismatch'}
+}
+git switch --detach $rev
+git diff --name-only 0e78fce HEAD -- '*.cs'
+$n='03'
+~~~
+
+Use the same dedicated detached checkout after confirming its previous
+clean state at 0e78fce. Fourteen generated C# files were in obj following
+the normal Release builds. Reuse the creation, analysis, locked restore,
+source comparison, hash-checked upload and paginated API commands above,
+using 03 for the result and receipt suffixes. No source exclusion.
+All three commands exited 0 in 297.698, 266.459 and 3.162 s respectively.
+Exactly 1,635 tracked sources in the SARIF, no mismatch, no inline contents.
+SHA-256 10B74F0F95284E2B06DFEA031F0499F0978FAC8BB84FCB1243BD6832010D89BD.
+Six internal restore errors. The extractor now found 337 references,
+zero unresolved references at indexing and 76 resolved conflicts.
+It could not inspect some native coverage DLLs. Retain 195 compilation
+diagnostics, 33 summaries and 366 extraction messages. The location
+comparison first attempted to index summaries with no location. Repeat
+with a locations guard. All 33 are summary records. The 68 C# files in
+the branch diff have the same 129 diagnostics by category as run02.
+The nine C# files changed since run02 have 41 of those, 21 compilation
+and 20 extraction messages. Only WindowsFileClipboardPort.cs line 14
+(IAsyncDisposable ambiguity) and its test file from line 93 onward.
+No locations in the added startup code or the new tests. The definition
+ambiguity remains relevant to disposal analysis. Rely also on the
+actual Release execution and direct resource tests above.
+
+Receipt 8b1d09f4-000b-11f2-8b44-c04b8863a1b0 complete.
+GitHub analysis 2484035930, /language:csharp, 164 rules, no service
+warning or error. All open instances match the candidate and branch.
+GitHub reports #173, #174 and #175 fixed. The two field suggestions
+are reported again under new numbers. Review their actual behavior.
+
+- #176 and #177, cs/missed-using-statement, WindowsFileClipboardPort.cs
+  lines 17 and 18. Revisit the independent review's construction objection.
+  The constructor now releases a partially or fully allocated pair before
+  rethrowing synchronous failure. The permanent test and 64-iteration
+  experiment observe each resource directly. Both disposal deletion
+  mutants fail. After successful launch, Admit, Next and Retain need
+  the event. Publisher and acquisition need the source's token through
+  shutdown. The held-pump proof checks the handle during close, after
+  release of the final wait and after completion. The earlier delivered
+  lease and duplicate shutdown tests still pass. A using ending at
+  construction or before the apartment is joined would break those
+  consumers. Keep explicit cleanup in the startup catch and the existing
+  serialized DisposeAsync finally. Both remaining style suggestions are
+  reviewed nondefects at this revision.
+- The run02 #162 and #163 reentrant replacement guards at lines 95
+  and 135 of AsyncWorkOwner.cs are unchanged. Recheck the ordinary and
+  interrupt disposal callbacks in AsyncWorkOwnerStartingCleanupTests.
+  This change does not affect that synchronous Stop path. The #171
+  fixed path inputs and root.Resolve requirement at line 70 of
+  WindowsTransferPathObservationLongTests.cs also remain unchanged.
+  Retain the three run02 dispositions.
+
+Raw open 5, reviewed nondefect 5, fixed awaiting reanalysis 0, unresolved
+0. No dismissal. No Explorer, persistence, activation or release claim.
+Keep both active D worktrees and their evidence while the Draft is open.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(clipboard): 起動失敗の修正後に解析結果と資源の寿命を再確認する (#561)"
+~~~
+
+## December 25 — preserve ownership between posted pane operations
+
+The 8dda743 record passed the Commit checks in 26.456 s. Remote SHA,
+Draft #633 and body were verified. No change to the two untracked
+December 12 records. Keep work and evidence in the same D locations.
+
+Read the selection, port, apartment, gateway and retirement code against
+ADR-0104. The port snapshots bounded input before admission. The actual
+pane caller captures the pane selection, marks the operation pending
+before handoff and passes its captured list. The port never calls a
+user list under the lock or on its STA. Admission still linearizes under
+the lock. No reason to introduce another lock around the snapshot.
+The final sequence check follows ResolveCut, and cancellation prevents
+arming a Cut in the pane owner. No new native ownership assumption.
+
+A different problem was reproducible. Two synchronization contexts can
+post to one serialized queue. When a continuation posts instead of
+running inline, the session could briefly display a completed or rejected
+operation while its offer was retained. The normal progress display
+could also outlive its cancellation target. Drive one owner turn at a
+time with the existing CapabilityOwnerContext. The test-only PostingView
+posts to that same owner. No concurrent session access or timed sleeps.
+
+- dispatch-red failed 3/3 in 14.353 s. After both Copy and invalid input
+  the active side changed to Right before release. Escape after the
+  verified transfer still produced one advisory instead of zero.
+- Return the operation activity privately from execution and continuation.
+  Keep the original PasteAttempt in charge across transfer, notification,
+  refresh and release. Only the final release publishes a terminal result.
+  The first build failed IDE0046 in 2.928 s. Simplify the confirmation
+  expression. dispatch-green2 passed 35/35 in 9.940 s.
+- dispatch-conflict01 failed two of three new rows in 7.846 s. Escape
+  after one or two additional turns left the conflict awaiting a decision.
+  Publish the decision and hand it cancellation in one turn. The old phase
+  may no longer reset its successor's callback. dispatch-impact passed
+  114/114 in 11.146 s. Whitespace passed in 10.620 s, Inspect reported
+  zero findings with 16,238 unresolved invocations in 57.580 s.
+- Read-only independent review (git diff, Get-Content and rg on the
+  owner, dispatch tests, gateway and intent routes) found an extra
+  posting opportunity for ordinary requests. Extended the existing
+  scripted inspection queue with one deliberately delayed task.
+  Renamed FilePasteDispatchTests to PaneOperationDispatchTests as
+  the tests now cover both paths. dispatch-ordinary01 failed 3/3 in
+  9.233 s. An Escape on turn two for Copy and Move and on turn zero
+  for Delete still resulted in a prompt. No real deletion or move.
+- Keep the ordinary cancellation target until the result is ready for
+  publication. Abandon a cancelled delete confirmation as Escape would.
+  Retire a cancelled conflict through its exact gateway continuation.
+  Preserve real completed effects. Both execution and resumption use
+  the same typed result from FileOperationOutcome. Its TransferConflictPause
+  already requires both a conflict set and a continuation together.
+  The scripted tests deliver Escape at every queued turn through the
+  first exposed decision, including the visible prompt. Two existing
+  advisory tests also check the exact pending state.
+- dispatch-ordinary02 passed 118/118 in 12.841 s. The scope includes the
+  direct ordinary operation, naming, confirmation, refresh, conflict,
+  focus, filter, pointer and navigation boundaries of this shared owner.
+  Formatting passed in 8.573 s. CS-013 passed in 30.759 s, 2,307 types,
+  15,452 members, 16,245 unresolved invocations. No finding.
+  dispatch2.cobertura.xml covers every changed line and branch. The
+  empty cancellation action and the defensive check for a mismatched
+  continuation remain gaps in that sample. The later direct cancellation
+  test executes the no-op action. No forged continuation or waiver.
+
+### Owner checks and mutation evidence
+
+Use the filters in order against the corresponding attempts. Reuse the
+first 35-case command after correcting IDE0046. The earlier file and class
+names below predate the test rename. Inspect used the script's own result
+and D copies dispatch-inspect-result.json and dispatch-inspect02-result.json.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoff'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteDispatchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenEscapeBeforeDecision'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~ScriptedFileOperationPortTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch2.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedFileOperationPort.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CancelWhenGatewayHasRetired' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch-late.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{3668..5213}' --mutate '**/Panes/PaneOperationSession.cs{7867..11087}' --mutate '**/Panes/PaneOperationSession.cs{13395..13900}' --mutate '**/Panes/PaneOperationSession.cs{14577..18200}' --test-case-filter 'FullyQualifiedName~FilePasteDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --break-at 95 --output "$d/dispatch-mut01" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{2623..4425}' --mutate '**/Panes/PaneOperationSession.cs{7079..10337}' --mutate '**/Panes/PaneOperationSession.cs{12644..13170}' --mutate '**/Panes/PaneOperationSession.cs{13826..17445}' --test-case-filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FileClipboardPublicationTests|FullyQualifiedName~FileCutIdentityTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests|FullyQualifiedName~ScriptedFileOperationPortTests' --break-at 95 --output "$d/dispatch-mut02" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{10030..10123}' --mutate '**/Panes/PaneOperationSession.cs{15718..15775}' --test-case-filter 'FullyQualifiedName~CancelWhenGatewayHasRetiredDoesNotTargetDisposedAttemptAsync|FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoffRetiresOnceAsync' --break-at 95 --output "$d/dispatch-mut03" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{10024..10130}' --mutate '**/Panes/PaneOperationSession.cs{15708..15797}' --test-case-filter 'FullyQualifiedName~CancelWhenGatewayHasRetiredDoesNotTargetDisposedAttemptAsync|FullyQualifiedName~PasteAsyncWhenEscapeAtConflictHandoffRetiresOnceAsync' --break-at 95 --output "$d/dispatch-mut04" --skip-version-check
+Pop-Location
+~~~
+
+- dispatch-mut01 failed at 89.66% in 80.524 s. 25 direct kills,
+  one timeout, two survivors (cancellation target reset and pending
+  status), one uncovered diagnostic literal for an impossible unpaired
+  pause. The initial attempt to read the report used the search output
+  path. Read the correct clipboard JSON before deciding what to change.
+- dispatch-mut02 passed at 96.77% in 92.191 s. 29 direct kills, one
+  timeout, one survivor, 69 compiler rejections and 84 ignored in the
+  file. The pending status now has explicit proof. Eliminate duplicate
+  mapping of the same typed pause for first and continued requests.
+- Add a direct check of PaneOperationSession.Cancel after a gateway
+  attempt retires. It cannot call a disposed source and must leave the
+  pending confirmation unchanged. dispatch-late passed in 12.313 s.
+  Whitespace passed in 8.220 s. dispatch-mut03 exited zero after
+  45.180 s but selected no complete mutation. Do not count that as
+  evidence. Compare actual report spans to CRLF source, extend both
+  ranges through the ends of the expressions. dispatch-mut04 killed
+  #3493 (missing reset) and #3535 (negated TryKeepConflict) directly
+  in 57.050 s, zero timeouts or survivors. Keep this focused result
+  separate from the previous 31 and the protected 95% threshold.
+
+### Private COM and local NTFS with posted completions
+
+~~~powershell
+$trial="$d/dispatch-ntfs"
+$env:TEMP="$trial/temp"
+$env:TMP=$env:TEMP
+dotnet run --project "$trial/src/Dispatch.csproj" -c Release
+~~~
+
+dispatch-preparation.txt preserves the exact D-only setup. Copy the
+earlier Retirement.csproj and Program.cs without binaries and copy
+the test-only owner queue into the new project. Each posted callback
+runs under a distinct view of that single queue. Use the real STA, COM
+wrapper and WindowsLocalFileOperationAdapter with a private transport,
+scripted sequences, no user clipboard, Explorer, real format registration
+or user files. Keep unique owned directories under dispatch-ntfs.
+The harness checks all ancestors, NTFS, exclusive creation, file IDs,
+contents, exact effects, call counts and final state.
+
+dispatch-ntfs01 passed 5/5 in 6.908 s including build. The four copies
+each allowed six observations between final progress and advisory.
+Switching panes was denied each time. Escape after verified copy (21
+turns) left two distinct IDs, identical content, one Copied and one
+Verified effect, one refresh read and zero notification attempts.
+The three tests with refresh faults retained Uncertain, Refused and
+both independent faults respectively (25, 25 and 22 turns). The changed
+sequence on a reused Cut exporter still refused without a file transfer,
+notification or refresh (7 turns). All acquired once. Preserve the five
+directory names in dispatch-ntfs01.log. No activation or persistence proof.
+
+### Match the returned decision to its publication
+
+Read-only review of the revised owner and queue (git diff, Get-Content
+and rg on the two affected files) confirmed cancellation and found a
+second observable boundary. The original caller could still receive
+an obsolete prompt if Escape dismissed it before StartAsync resumed.
+Check the result of a still-incomplete call against the actual session.
+A caller that finished before Escape retains its historical snapshot.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenEscapeBeforeDecision'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/dispatch-return.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{7079..7753}' --test-case-filter 'FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDeletionSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~PaneFilterOperationTests|FullyQualifiedName~PanePointerOperationTests|FullyQualifiedName~OtherPaneNavigationOperationTests' --break-at 95 --output "$d/dispatch-mut05" --skip-version-check
+Pop-Location
+~~~
+
+dispatch-return01 failed 3/3 in 10.076 s on turn five. Copy and Move
+returned a conflict after the session had cancelled it, and Delete
+returned confirmation after the session was idle. Forward the ordinary
+owner task directly. A rejection still returns a completed task.
+dispatch-return02 passed 62/62 in 12.754 s. StartAsync executed both
+branches and all lines. Formatting passed in 8.770 s. Inspect passed
+in 29.921 s with 2,307 types, 15,456 members, no findings and 16,249
+unresolved invocations. This last change affects ordinary entry only.
+Paste calls ExecuteAsync directly. Reuse its unchanged evidence.
+dispatch-mut05 killed the single scored StartAsync change in 52.453 s.
+The unchanged ordinary owner and shared gateway results above remain
+applicable. The two open integration trials retain all previous limits.
+No shortcuts enabled or new production dependencies.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs tests/NeNeCommander.Application.Tests/ScriptedFileOperationPort.cs docs/PROJECT_STATE.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 結果公開前のペイン操作とEscの取りこぼしを防ぐ (#561)"
+~~~
+
+## December 25 — local analysis of the posted-operation change
+
+Commit 1ed024c5512d78a8421b1501fe48a65a86e6468c passed the 112 rules,
+24 registered adversarial cases and commit message check in 30.710 s.
+Fast-forward push and Draft #633 ref/body readback matched. Preserve the
+two earlier untracked records. Reuse the isolated run03 procedure through
+local comparison only. Verify the previous detached HEAD e5b08dc, the
+clean checkout and hashes of the five reference inputs before switching.
+
+~~~powershell
+$rev='1ed024c5512d78a8421b1501fe48a65a86e6468c'
+git switch --detach $rev
+git diff --name-only e5b08dc HEAD -- '*.cs'
+git diff --name-only origin/main...HEAD -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-04.sarif"
+~~~
+
+The same buildless configuration, security-and-quality suite and
+locked restore commands as run03 used run04 names. Times 263.087,
+233.458 and 2.838 s, exit 0. Six extractor-internal restore errors,
+337 resolved references and zero unresolved in its reference count.
+All 1,636 tracked C# sources match case-sensitively. No inline artifacts.
+Local SHA-256
+4CD15F0719BE1C4EDFDF878791041444BFD656EEBF4CD00D1E2530132BD154AC.
+
+No delta in diagnostic type, path and message with multiplicity.
+195 compilation diagnostics, 33 summaries and 366 extraction messages.
+The 70 branch paths have 129 of those. Of the four changed paths since
+run03, only PaneOperationSession.cs line 442 has diagnostics. The
+extractor sees IAsyncDisposable in Microsoft.Bcl.AsyncInterfaces and
+System.Runtime at IFilePasteOffer, then fails to bind DisposeAsync at
+the unchanged offer release (one compiler and three extraction messages).
+Keep this limitation. The actual Release compiler and direct tests of
+release, terminal-drain failure and real STA cleanup cover that call.
+
+The five findings match run03 by rule, location and message. Retain the
+individual ADR-0102 dispositions above. Neither callback reentry guard
+(#162/#163) nor the bounded long-path fixture (#171) changed. The
+apartment startup and teardown ownership of the signals (#176/#177)
+is unchanged. The new trial still joins the STA before teardown.
+Raw local 5, reviewed nondefects 5, unresolved locally 0. No service
+upload attempted. Automatic approval review had blocked the corresponding
+search submission for lack of established external review authorization.
+Keep SEC-013 service readback pending, without reusing an old receipt as
+current approval. Explorer and the isolated shutdown proof remain open.
+
+~~~powershell
+git diff --check
+git add -- docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "docs(clipboard): 操作の引き渡しを修正した後のローカル解析を記録する (#561)"
+~~~
+
+## December 25 — reconcile actual paste effects after Escape
+
+The local run04 evidence commit a44857c passed normal conformance, security
+and message checks in 24.364 s. Its feature ref and open draft 633 body
+matched on readback. Keep subsequent work local following the automatic
+approval refusal on the search branch. No service submission.
+
+ADR-0018 separates a transfer's Escape cancellation from caller lifetime
+during pane reconciliation. ADR-0104 uses the existing refresh path.
+The paste attempt was passing the cancelled transfer token into that path.
+A scripted listing that returns success regardless of cancellation hid
+the effect. Check the tokens actually received by the directory port.
+Keep original and decision callers linked for the lifetime of each turn.
+Cancel the child during acquisition, transfer or advisory. On entry to
+refresh, hand the current Escape action to the caller-linked refresh
+source. A new Escape can therefore still stop a pending refresh.
+The current attempt still owns the offer and the freeze through release.
+Stale conflicting targets and shutdown retirement still skip this step.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeBetweenTransferAndAdvisory|FullyQualifiedName~PasteAsyncWhenCancelledAtLastProgress'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenEscapeDuringInspection|FullyQualifiedName~PasteAsyncWhenCancelledInsideNotification|FullyQualifiedName~PasteAsyncWhenEscapeDuringRefresh'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteDestinationTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/refresh.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/PaneOperationSession.cs{15351..15584}' --mutate '**/Panes/PaneOperationSession.cs{16976..17115}' --test-case-filter 'FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteConflictLifetimeTests' --break-at 95 --output "$d/refresh-mut" --skip-version-check
+Pop-Location
+~~~
+
+- refresh-red failed 1/2 in 16.968 s. Escape between verified Copy
+  and the queued advisory also cancelled the read. Actual caller
+  cancellation at the last progress notification propagated correctly.
+- refresh-red02 failed 2/3 in 8.810 s. Escape during inspection and
+  inside notification had the same leak into the read. The separate
+  Escape during a held read worked. Preserve that behavior.
+- refresh-green passed 49/49 in 16.077 s including conflicts, admission,
+  dispatch, retirement and shutdown. Formatting passed in 10.862 s.
+  Inspect passed in 50.887 s, 2,307 types, 15,457 members, zero findings
+  and 16,265 unresolved invocations.
+
+### Real NTFS contents and both visible listings
+
+The D-only refresh-preparation.txt contains the exact setup, source
+edits, binary verification and launch commands. Reuse the private
+dispatch-ntfs COM fixture above with the real WindowsLocalDirectoryReader
+on both panes. No Explorer, native keyboard, real clipboard or system
+format registration. Use a fresh empty directory on NTFS for each run.
+Load the source in the right pane and the empty target on the left.
+Add fresh.txt on the right after listing to detect stale content there.
+Check the source identity and text, the copy's distinct ID and exact text,
+one Copied and one Verified effect and one acquisition. On the first
+completed progress turn send Escape before any advisory. Hold normal
+input through the posted callbacks. Require zero advisory attempts,
+normal stop and both updated visible-entry collections.
+
+Build the clean 1ed024c Application in the existing detached checkout
+after confirming no src difference from a44857c. Before build 5.332 s,
+probe build 3.343 s. Same harness SHA256
+5EFFB0BA89DB2F91D09EE39EB2FB4D477D09BF76D05A8BBF125B81310D940C94.
+Each trial took 31 callbacks, six final progress observations, one
+Escape, three left reads and two right reads including setup.
+
+| Binary | Trial result | Visible destination/source | Both final read tokens |
+| --- | --- | --- | --- |
+| E2DC863E before | 3/3 stale, exit 3 in 0.645 s | 0/1, neither new file | Cancelled |
+| C3EF3D71 after | 3/3 current, exit 0 in 0.507 s | 1/2, both new files | Live |
+
+Both variants copied successfully on disk. Keep all six fixture IDs
+in refresh-ntfs-before.log and refresh-ntfs-after.log. The observation
+covers the pane model and actual local filesystem. Visual composition,
+live clipboard, input and isolated Explorer evidence remain open.
+
+The changed cancellation links and refresh callback ran in the coverage
+slice. refresh-mut killed its only scored change (#3549 at line 381)
+in 47.829 s, 69 compiler rejections and 116 ignored in that file.
+The selected mutations do not model passing the wrong token. The
+explicit red tests and controlled file reproduction address that gap.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/PaneOperationDispatchTests.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/FilePasteSessionTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 貼り付け中の取消を完了後の一覧更新に持ち越さない (#561)"
+~~~
+
+## December 25 — attempt both pane refreshes after a transfer
+
+Local 1a62fd5 passed conformance (112 rules), security (24 registered
+cases) and message checks in 44.018 s. Preserve the two pre-existing
+untracked December 12 records. No remote updates.
+
+The first provider task could throw before the second refresh in
+DualPaneSession.RefreshBothAsync. Typed failed reads already continued.
+Cover the defect path as well. Maintain sequential calls on the pane
+owner and retain the exact terminal transfer result. Reuse the existing
+CompletePhaseAsync in PaneOperationSession for both ordered reads.
+Capture which pane goes first before awaiting it. On successful creation
+or rename, refresh the original active pane with the preferred path.
+Otherwise keep the left-then-right order and preserve the earlier focus.
+Synchronous provider errors enter the same two-task observation path.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-close-20261225'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PasteAsyncWhenFirstRefreshFaults|FullyQualifiedName~PasteAsyncWhenBothRefreshesFault'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteConflictLifetimeTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~DualPaneCopySessionTests|FullyQualifiedName~DualPaneConflictSessionTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneCreateTextFileTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneMoveFocusTests|FullyQualifiedName~DualPaneOperationLifetimeTests|FullyQualifiedName~DualPaneDelete' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/pair.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenSideChangesDuringRefreshStillReadsBothPanesOnce|FullyQualifiedName~DualPaneDeletionSessionTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/DualPaneSession.cs{16460..17409}' --mutate '**/Panes/PaneOperationSession.cs{10527..11369}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests' --break-at 95 --output "$d/pair-mut" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenRightCreateConflicts'
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Panes/DualPaneSession.cs{16460..17409}' --mutate '**/Panes/PaneOperationSession.cs{10527..11369}' --test-case-filter 'FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneCreateDirectoryTests|FullyQualifiedName~DualPaneRenameSessionTests|FullyQualifiedName~DualPaneMoveSessionTests|FullyQualifiedName~DualPaneCreateTextFileTests' --break-at 95 --output "$d/pair-mut02" --skip-version-check
+Pop-Location
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+- pair-red failed all three cases in 10.468 s. Only one right read
+  (setup) after a first refresh defect. Ensure original notification
+  facts and the successful operation survive, the healthy pane gains
+  its updated listing and shared faults are reported only once.
+  Independent advisory, left, right and release exceptions retain order.
+- pair-green passed 81/81 in 11.928 s. Coverage hit both primary
+  RefreshBothAsync conditions. Format 8.185 s, Inspect 26.477 s with
+  zero findings. The original deletion substring did not select
+  DualPaneDeletionSessionTests. Use the exact class with a right-side
+  successful creation whose active side changes during a pending
+  read. pair-focus passed 6/6 in 7.109 s, format 7.727 s.
+- pair-mut scored 15/17 (88.24%, exit 2, 49.565 s). #3231 allowed
+  success focus on failure. #3235 always read the active pane first.
+  Add a conflict on the right where the rejected name does appear in
+  the fresh listing but the original selected file also remains. Hold
+  the left read to assert order. Verify the right retains the original
+  identity from the new listing. pair-conflict passed in 8.790 s.
+  pair-mut02 killed all 17 in 51.484 s, 122 compiler rejections and
+  196 ignored in the two files. Same ranges, filters and threshold.
+  Format 7.630 s. Final Inspect 25.838 s, 2,307 types, 15,466 members,
+  no findings, 16,299 unresolved invocations.
+
+### Independent second-pane observation on real NTFS
+
+Reuse the previous private COM copy with real Windows enumeration.
+Inject a known exception only after the left reader obtains its third
+result and before returning it to the pane. No OS or user clipboard.
+Check the same exact error reaches the caller, the copy and verification
+effects, identities, data, shutdown and suppression of advisory remain
+correct, and Escape recovers the failed left read. Keep the old left
+view on failure. Right should still list the new marker. Exact commands
+in pair-preparation.txt and six private IDs in pair-ntfs-{before,after}.log.
+Probe build 2.926 s. The earlier assembly C3EF3D71 failed 3/3
+(exit 3 in 0.461 s, 27 turns each), one right read and stale marker
+in every case. Current 53095275 passed 3/3 (exit 0 in 0.454 s,
+33 turns each), two right reads and the new marker visible each time.
+The injected left failure remains visible and is not a successful read.
+
+The common base of the two local features is 28bd793. Comparing
+git diff --name-only from that base found four shared documents and
+two shared source files (DualPaneSession.cs and CommanderSession.cs).
+A combined source check is a separate integration probe. No branch
+combination, service acceptance or merge is implied by this commit.
+
+~~~powershell
+git diff --check
+git add -- src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Application/Panes/PaneOperationSession.cs tests/NeNeCommander.Application.Tests/FilePasteRetirementTests.cs tests/NeNeCommander.Application.Tests/DualPaneCreateDirectoryTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 片側の更新で例外が出ても反対側の一覧を更新する (#561)"
+~~~
+
+### Local CodeQL of the pane refresh at a8cdf91
+
+The pair commit passed conformance (112 rules), security (24 registered
+cases) and message checks in 21.048 s. Keep local proof distinct from
+the last remote head. The prior detached local CodeQL tree was clean at
+1ed024c. Verify the original reference hashes, advance only the detached
+checkout to a8cdf91 and repeat run04 local create, analyze and locked
+restore with suffix 05 and analysis05. All exited zero in 279.563,
+235.384 and 3.174 s. No remote submission or service receipt.
+
+~~~powershell
+git diff --name-only 1ed024c a8cdf91 -- '*.cs'
+git diff --name-only origin/main...a8cdf91 -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-05.sarif"
+~~~
+
+SHA256 58A78237DF48DA3541E0A7556164E7D0BB31DCECAF39AE9AB572CBB2339D2776.
+All 1,636 tracked paths match. No inline artifacts. Same five raw
+findings by rule, path, line and message. Same reviewed nondefects
+and dispositions as run04. No additional unresolved local finding.
+Same 195 compilation, 33 summary and 366 extraction messages by
+type, path and text. Six extractor-side restore errors. 129 diagnostics
+on 71 branch C# paths. Among the six changed since run04, only
+PaneOperationSession.cs has diagnostics at line 448 (one compiler
+and three extraction messages at the same offer.DisposeAsync).
+An exploratory location filter encountered notifications without a
+location. Restrict to located records in these three categories.
+
+~~~powershell
+dotnet run --project "$d/offer-binding/Binding.csproj" -c Release -- "$d/pair-ntfs/after/NeNeCommander.Application.dll" "src/NeNeCommander.Application/bin/Release/net10.0/NeNeCommander.Application.dll"
+~~~
+
+offer-binding01 passed in 5.276 s. Use PEReader on the private NTFS
+probe DLL (53095275) and the local input change below (8D743B33).
+Read metadata and decode instruction boundaries without loading either
+as executable code. Both IFilePasteOffer definitions inherit
+System.Runtime's IAsyncDisposable. Both PasteAttempt.ReleaseAsync state
+machines contain one callvirt to its DisposeAsync at IL_0038, one
+ValueTask.GetAwaiter at IL_0040 and ValueTaskAwaiter.GetResult at
+IL_008D. The actual compiler resolved the interface. Preserve the
+extractor limitation and the separate dynamic release tests.
+
+## December 25 — keep pending clipboard work in control of Escape
+
+Use the dual pane owner's IsFrozen test for settings, color scheme and
+address entry. Keep the existing read check for address editing.
+PaneInputOwnership now consumes the same CanInteractWithPanes as the
+session. Retain the independent editor and transient checks. The
+removed concrete OperationRunning checks missed the pending clipboard
+variant. No new key, native adapter wiring, visible style or host command.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscape'
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommanderSessionTests|FullyQualifiedName~CommanderSessionAddress|FullyQualifiedName~CommanderSessionBookmarkOwnershipTests|FullyQualifiedName~CommanderSessionLocationsTests|FullyQualifiedName~CommanderPointerAdmissionTests|FullyQualifiedName~PaneOperationDispatchTests|FullyQualifiedName~FilePasteShutdownTests|FullyQualifiedName~FilePasteSessionTests|FullyQualifiedName~FilePasteRetirementTests|FullyQualifiedName~DualPaneOperationLifetimeTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/owner.cobertura.xml"
+dotnet restore tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -p:Configuration=Release --locked-mode -nr:false
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommandEntryPresentationTests|FullyQualifiedName~PanePointerMappingTests|FullyQualifiedName~PanePointerReceiptTests|FullyQualifiedName~PanePointerFocusTests|FullyQualifiedName~PaneFilterPresenterTests|FullyQualifiedName~PaneFilterProjectionTests|FullyQualifiedName~PaneFilterFocusTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/owner-pres.cobertura.xml"
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Application.Tests/CommanderSessionTests.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Presentation.WinUI/Input/PaneInputOwnership.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Application.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/CommanderSession.cs{9517..9536}' --mutate '**/Sessions/CommanderSession.cs{9663..9682}' --mutate '**/Sessions/CommanderSession.cs{21423..21476}' --test-case-filter 'FullyQualifiedName~CommanderSessionTests|FullyQualifiedName~CommanderSessionAddressNavigationTests|FullyQualifiedName~CommanderSessionLocationsTests|FullyQualifiedName~CommanderSessionBookmarkOwnershipTests' --break-at 95 --output "$d/owner-mut" --skip-version-check
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Application.csproj --mutate '**/Sessions/CommanderSession.cs{9517..9536}' --test-case-filter 'FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscapeAsync' --break-at 95 --output "$d/owner-mut02" --skip-version-check
+Pop-Location
+~~~
+
+- owner-red failed 6/6 in 16.941 s. During both publication and
+  acquisition the commander opened each of settings, colors and the
+  address editor. These could take the next Escape. After the change
+  each stays closed, the operation receives cancellation, retires and
+  permits normal settings entry. owner-green passed 106/106 in 16.483 s.
+- owner-pres exited 1 in 1.505 s with NETSDK1004, missing test assets.
+  Targeted locked restore 3.824 s, owner-pres02 passed 39/39 in
+  19.357 s. Application coverage hit all lines and branches of
+  IsFrozen, OpenSettingsEditor, OpenColorSchemePicker and AddressOwnership.
+  Presentation coverage hit all of PaneInputOwnership.IsAvailable.
+  Its narrower view has 2/4 AddressOwnership and 5/8 IsFrozen branches
+  exercised by the application slice above. Format passed in 14.481 s,
+  Inspect in 57.242 s, 2,307 types, 15,466 members, zero findings,
+  16,305 unresolved invocations.
+- owner-mut passed with two direct kills and one timeout (#4335,
+  the settings check at line 208), 43 compiler rejections and 163
+  ignored in that file, 70.296 s. owner-mut02 selected just that
+  guard and the six discriminating tests. One direct kill in
+  47.121 s, no timeout. Keep both reports.
+
+### Isolated source overlay and command ownership
+
+Use D:/NeNeCommander/outputs/issue-536-561-joint-20261225. Exact
+PowerShell including probe source in reproduction.txt. Compare the
+local heads from 28bd793, archive the search build inputs at a975908
+and overlay the 70 clipboard src/tests paths through a8cdf91 with
+git diff --binary and git apply outside Git. Check both forward and
+reverse applicability without reversing the patch. No working branch
+merge or simulated resolution of the four shared documents.
+
+| Input | SHA256 |
+| --- | --- |
+| search.zip | 64816861C49CAEF818589044F4A05226794BA040C666A7008E2C837F27CE6256 |
+| clipboard.patch | 101FB8EF2C41B82A24EF91B57F7005D58C8AC675DCBA12F0E11B8AC07C75E5AC |
+| owner.patch (this follow-up) | 3500CE4128E400E1152254E28494B3E6FB86592363F74811255A91E459EBE8DE |
+
+- Locked restore 3.674 s. joint-app passed 134/134 in 14.430 s
+  including selection, reveal, read reentry, cancellation, paste,
+  shutdown and dual-pane owners. This is a local combined-source
+  probe, separate from both PRs.
+- joint-admission failed 6/8 in 9.273 s. Holding the clipboard first
+  denied new selection and preview. A direct internal DualPaneSession
+  call while the picker was open, pending or cancelling reached the
+  inert port once in each direction. The pane layer cannot observe
+  those transient owners. No actual clipboard content or valid transfer
+  was supplied. Do not bind a future shortcut directly to this layer.
+- joint-display-before failed both checks in 10.504 s. The real
+  CommandEntryPresenter still offered commands while the operation
+  blocked selection and preview. Apply owner.patch and check reverse
+  applicability. joint-display-after passed both in 9.187 s. Commands
+  are enabled before and after the pending phase and disabled during
+  it and inside the picker. joint-owner passed 8/8 in 8.680 s.
+- In the D-only caller trial, check the file-list ownership condition
+  used by PanePreviewContextAvailable immediately before touching the
+  transport. joint-guard stopped on IDE0046 after 5.658 s. Use a
+  conditional expression. joint-guard02 passed 18/18 in 8.350 s
+  including settings, colors, bookmarks, help, locations, address,
+  filter, window adjustment, palette and stopped selection. This is
+  a feasibility check. Leave that experimental caller outside production.
+  Under ADR-0104 the eventual CommanderSession route must enforce
+  ownership before publication or acquisition and before consuming a
+  key. A preview predicate alone cannot establish actual file-list
+  focus or IME state. The direct internal calls still bypass that
+  higher layer. Keep actual binding, composition, localization and
+  design handoff together after isolated proof.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Application.Tests/CommanderSessionTests.cs src/NeNeCommander.Application/Sessions/CommanderSession.cs src/NeNeCommander.Application/Panes/DualPaneSession.cs src/NeNeCommander.Presentation.WinUI/Input/PaneInputOwnership.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 応答待ちの入力権限を設定とコマンド表示にも適用する (#561)"
+~~~
+
+### December 25 — local CodeQL for input ownership at 840c482
+
+The pending-owner commit passed 112 conformance rules, 24 registered
+threat cases and the message check in 32.765 s. Reuse the original
+pinned references. Require clean detached a8cdf91 and matching
+clipboard branch at 840c482. Advance only the detached tree.
+Run the same local create, analyze and locked restore commands with
+suffix 06 and analysis06. Exits zero in 283.172, 229.402 and 2.765 s.
+Exact invocations and comparison are in `codeql-06-commands.txt`
+under the existing issue-561-close-20261225 output directory.
+
+~~~powershell
+git diff --name-only a8cdf91 840c482 -- '*.cs'
+git diff --name-only origin/main...840c482 -- '*.cs'
+git ls-files -- '*.cs'
+Get-FileHash "$d/codeql-results-06.sarif"
+~~~
+
+SHA256 04873D529876D90FFBD11781A66B5373546CF5C2C5F4085087DBEB41E197606F.
+All 1,636 tracked paths match with no inline sources. Same five
+reviewed findings as 05 by rule, location, line and full message.
+No new local finding. The extractor has the same 195 compilation,
+33 summary and 366 extraction messages by type, path and text.
+Six extractor restore failures. 129 located diagnostics on the
+73 branch C# paths, zero on the four paths changed since 05.
+The separate interface binding check above still applies.
+No upload or service receipt.
+
+### December 25 — compare the two local tips without integrating
+
+Compare 64e6d46 (#536) and 840c482 (#561) against 28bd793.
+`D:/NeNeCommander/outputs/issue-536-561-joint-20261225` retains
+overlap-cmd.txt, the seven sets of files under overlap, boundary.patch
+and boundary-cmd.txt plus logs. A pre-commit read at b3cc4c1 and
+a8cdf91 had only two shared code files. After the 840c482 change
+PaneInputOwnership also overlaps. Recheck all seven with git merge-file
+in stdout mode using the exact blobs. No Git ref, index or checkout
+change. All three C# outputs agree with the D trial ignoring line
+endings. COMMAND_MODEL and the ADR index also reconcile as text.
+The PROJECT_STATE header and active work block must describe both
+drafts against the then-current baseline. In SECURITY_MODEL retain
+the ADV-011 snapshot paragraph with its continuation and the full
+clipboard section separately. Recheck the live diff when integrating.
+These are three text conflicts, no resolution in either draft.
+
+~~~powershell
+git merge-tree --trivial-merge 28bd793 docs/536-search-design feat/561-file-clipboard
+git diff --name-only a975908 64e6d46 -- src tests
+dotnet test --project tests/NeNeCommander.Application.Tests/NeNeCommander.Application.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~JointAdmissionTests|FullyQualifiedName~HandleAsyncWhenClipboardPendingPreservesEscape'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~CommandEntryPresentationTests|FullyQualifiedName~PanePointerMappingTests|FullyQualifiedName~PanePointerReceiptTests|FullyQualifiedName~PanePointerFocusTests|FullyQualifiedName~PaneFilterPresenterTests|FullyQualifiedName~PaneFilterProjectionTests|FullyQualifiedName~PaneFilterFocusTests|FullyQualifiedName~SelectionPublicationBoundaryTests|FullyQualifiedName~SelectionSourceConnectionTests|FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionSourcePresenterTests|FullyQualifiedName~SelectionWorkLaneTests|FullyQualifiedName~SelectionCancellationPublicationTests|FullyQualifiedName~DescendantPickerTests|FullyQualifiedName~CommanderSelectionHostTests'
+~~~
+
+Apply the four-file search delta only in the D overlay, verifying the
+patch before application and in reverse afterward. Under the same
+inert transport, Application 29/29 (11.228 s), Presentation 113/113
+(27.188 s). This exercises combined suppression and result publication,
+not a real shortcut or isolated desktop. Direct pane bypass remains
+outside the supported input boundary as recorded above.
+
+## December 25 — distinguish refusal from release on private COM imports
+
+Recheck ADV-016 after the combined probe. SelectSources uses the
+existing pane snapshot or focused item. The path parser checks the
+canonical form as well as input length. The advisory already passes
+FALSE to SetData and keeps ownership. Acquire already has its own
+finally block. Leave those paths unchanged. The two import calls
+below treated every nonzero status as if nothing had been returned.
+
+Microsoft documents the general HRESULT distinction in
+[COM error handling](https://learn.microsoft.com/en-us/windows/win32/learnwin32/error-handling-in-com).
+The [GetData](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-getdata) and
+[EnumFormatEtc](https://learn.microsoft.com/en-us/windows/win32/api/objidl/nf-objidl-idataobject-enumformatetc) contracts describe S_OK and the caller's
+release obligations. The [medium release rules](https://learn.microsoft.com/en-us/windows/win32/api/ole2/nf-ole2-releasestgmedium) include a
+provider-supplied release owner. The positive noncanonical responses
+below are controlled robustness cases. They do not establish that
+Explorer normally produces them.
+
+Separate ownership from admission. Only S_OK can admit data or
+start enumeration as before. A nonnegative result with an output
+must still pass through ReleaseStgMedium or release its returned
+enumerator reference. A failure transfers no ownership even if an
+output slot was written. No data retry, fallback copy or notification
+change. No change to the shared clipboard, activation or persistence.
+
+### Private COM evidence
+
+Use only test-owned media and references on an STA. Commands and
+intermediate edits including failed setups are in codeql-06-commands.txt
+and loan-failure-commands.txt in the existing D folder. Four Microsoft
+references were inspected directly. The first display helper expected
+a structured result, then read the returned text instead.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~ReadWhenProviderOwnsMediumReturnsReferenceToProvider|FullyQualifiedName~ReadWhenEnumerationReportsOtherSuccessReleasesWithoutReading'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~WindowsFileClipboardPortTests|FullyQualifiedName~WindowsClipboardSequenceTests|FullyQualifiedName~WindowsClipboardDataTests|FullyQualifiedName~WindowsPasteAdvisoryTests|FullyQualifiedName~WindowsClipboardMoveAdmissionTests|FullyQualifiedName~WindowsPasteRaceTests|FullyQualifiedName~WindowsClipboardPublicationTests|FullyQualifiedName~WindowsClipboardCloseTests|FullyQualifiedName~WindowsCutOriginTests' --coverage --coverage-settings eng/coverage.settings --coverage-output-format cobertura --coverage-output "$d/loan.cobertura.xml"
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDropMedium.cs{2936..3546}' --mutate '**/FileOperations/WindowsFileDropReader.cs{2964..3449}' --test-case-filter 'FullyQualifiedName~WindowsFileDropReaderTests' --break-at 90 --output "$d/loan-mutation" --skip-version-check
+Pop-Location
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FailedFileDropOwnershipTests'
+dotnet test --project tests/NeNeCommander.Infrastructure.Windows.Tests/NeNeCommander.Infrastructure.Windows.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~FailedFileDropOwnershipTests|FullyQualifiedName~WindowsFileDropReaderTests'
+dotnet format whitespace NeNeCommander.slnx --no-restore --verify-no-changes --include tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IFailedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/FailedFileDropOwnershipTests.cs
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+Push-Location tests/NeNeCommander.Infrastructure.Windows.Tests
+dotnet stryker --config-file ../../stryker-config.json --project NeNeCommander.Infrastructure.Windows.csproj --mutate '**/FileOperations/WindowsFileDropMedium.cs{2936..3546}' --mutate '**/FileOperations/WindowsFileDropReader.cs{2964..3449}' --test-case-filter 'FullyQualifiedName~WindowsFileDropReaderTests|FullyQualifiedName~FailedFileDropOwnershipTests' --break-at 90 --output "$d/loan-mutation02" --skip-version-check
+Pop-Location
+~~~
+
+- loan-red 3/5 failed in 20.123 s. The provider reference count
+  observation rose from 2 to 3 for one preference medium (status 1)
+  and two returned enumeration pointers (1 and 262144). Both S_OK
+  controls passed. The three failures had one unreturned reference
+  each in the test process.
+- loan-green passed 138/138 in 12.127 s. ReadMedium and
+  ConfirmsAbsence reached all lines and branches. Both containing
+  types reached all lines and 33/34 branches. No whole-layer claim.
+- loan-mut detected 15/17 in 69.316 s, below 90%. Removing the
+  negative-status exit and changing the enumeration guard from OR
+  to AND survived. Empty failure outputs masked an incorrect release.
+  loan-borrow failed at build in 5.698 s on SYSLIB1097 and six IDE0022
+  diagnostics. Keep the test project settings unchanged. Use a classic
+  test-only COM prefix with raw output slots plus the existing generated
+  consumer and one ReadNative helper. Hold a second test reference
+  while observing failed calls so one incorrect Release can be counted.
+  loan-borrow02 passed 29/29 including both failed-output cases in
+  10.856 s. No new production dependency or unsafe test build.
+- Whitespace passed in 11.518 s. CS-013 Inspect returned zero findings
+  over 2,310 types and 15,484 members with 16,313 unresolved calls.
+  loan-mut02 killed 8 medium and 9 reader variants in 57.143 s.
+  Same 17 variants, 100% with no timeout. No suppression or threshold
+  change. The last test finished at 13:52:18 JST. Results collected at
+  resumption around 23:21 JST. No intervening work is claimed.
+
+~~~powershell
+git diff --check
+git add -- tests/NeNeCommander.Infrastructure.Windows.Tests/IOwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/OwnedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/WindowsFileDropReaderTests.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropMedium.cs src/NeNeCommander.Infrastructure.Windows/FileOperations/WindowsFileDropReader.cs tests/NeNeCommander.Infrastructure.Windows.Tests/IFailedFileDropOffer.cs tests/NeNeCommander.Infrastructure.Windows.Tests/FailedFileDropOwnershipTests.cs docs/PROJECT_STATE.md docs/SECURITY_MODEL.md docs/quality/2026-11-30-file-clipboard.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m "fix(clipboard): 読み取りを拒否した成功応答の参照を解放する (#561)"
+~~~
+
+## December 26 — compiled release paths and joint copy
+
+The latest change from 840c482 to 6c0fc1b touched the COM reader,
+medium and five test files. Verify the existing Release binaries before
+reusing the focused results above. Compare the CodeView GUID and portable
+PDB ID for each assembly and the PDB source hashes for all seven files.
+Read the two method bodies and exception regions with PEReader. Earlier
+inline attempts stopped on namespace placement and unhandled operand
+types. The completed inspection (18:21:49–18:21:50 JST, 0.542 s) matched
+all seven files. The output directory retains the exact scripts, logs
+and timing. Each trial uses a fresh output directory.
+
+~~~powershell
+$r='D:/NeNeCommander/outputs/issue-561-com-20261226'
+& "$r/inspect-release.ps1"
+& "$r/pair.ps1"
+~~~
+
+- ReadMedium branches at IL_002A. Negative status skips the release of
+  the provider medium. Nonnegative status enters the try at IL_0035.
+  Only zero reaches CopyBytes. ReleaseStgMedium at IL_004D runs in
+  finally before the separate storage cleanup at IL_0054.
+- ConfirmsAbsence returns early for a negative status or null pointer.
+  Only zero calls InspectFormats at IL_001F. The finally at IL_002A
+  releases the non-null successful output even on an early refusal.
+  This check covers the compiled branches and complements the private
+  reference counts. The earlier CodeQL run 06 covers only 840c482.
+  Current candidate analysis and service acceptance remain pending.
+
+The joint trial (18:23:15–18:23:35 JST, 19.728 s including builds)
+used git archive at afb003d, applied the clipboard delta 28bd793..6c0fc1b
+to the selected Domain, Application, Windows and test paths, and verified
+reverse applicability. Rebuild the Windows project and the existing
+pair-ntfs probe against that combination. Both Release builds produced
+zero warnings and errors. In 3/3 fresh NTFS fixtures the private COM
+copy preserved original content and identity, created a distinct verified
+copy, suppressed the advisory after Escape and retained the injected
+left read error. The right listing showed both entries, including
+fresh.txt. Escape recovered the left pane. No OS clipboard or Explorer
+input. The prior combined input and presentation tests used 840c482.
+Their inert port does not call the changed Windows reader or medium.
+The three shared C# files are unchanged since that comparison.
+Document reconciliation, isolated native input and exit persistence
+remain open. hide authorized the two ordinary pushes and Draft body
+updates on December 26. No analysis upload or integration was authorized
+by that instruction.
+
+## December 26 — first read of an Explorer copy request
+
+Read561-06 at `c3685ff` on Windows build 26300 passed on attempt 1
+at 19:12:52 JST. Explorer copied the single fixture `Sample/NeNe561.txt`
+to the clipboard. The reader returned a copy request for exactly that
+path with acquisition HRESULT 0. The sequence changed from baseline 414
+to 429 before reading. All three samples and the final check were 429.
+The Explorer owner matched at the checkpoints. No retry was needed.
+
+The local receipt check matched the kit revision and both recorded
+file hashes, then checked the header and the only observation.
+
+~~~powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/issue-561-read06-20261226/verify.ps1
+~~~
+
+This observation does not rule out intermittent clipboard contention.
+It covers neither a paste nor a file transfer. Bidirectional Explorer
+transfers, cut, replacement, shutdown persistence, notifications and
+product input remain open. File-list shortcuts stay disabled.

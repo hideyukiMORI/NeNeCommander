@@ -77,6 +77,77 @@ public sealed class DualPaneCreateDirectoryTests
             Assert.IsInstanceOfType<OperationRunning>(observer.Snapshots[0].Operation).Progress);
     }
 
+    /// <summary>Freeze refresh order when a successful create must focus the original right pane.</summary>
+    [TestMethod]
+    public async Task HandleAsyncWhenSideChangesDuringRefreshStillReadsBothPanesOnceAsync()
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        DirectoryListing right = DualPaneSessionTestContext.Listing("C:\\right", ("aaa", DirectoryEntryKind.Directory));
+        await fixture.ListBothAsync(DualPaneSessionTestContext.Listing("C:\\left"), right);
+        RecordingDualPaneObserver observer = RecordingDualPaneObserver.Create();
+        _ = await fixture.Panes.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
+        _ = await fixture.Panes.HandleAsync(UserIntent.CreateDirectory, observer, CancellationToken.None);
+        fixture.Port.EnqueueInspection(DualPaneSessionTestContext.Inspection(right.Location));
+        fixture.Port.EnqueueDirectoryCreation(ProviderStepOutcome.Create(ProviderStepCompletion.Succeeded, ProviderStepReceipt.Empty));
+        DirectoryListing created = DualPaneSessionTestContext.Listing("C:\\right",
+            ("aaa", DirectoryEntryKind.Directory), ("new", DirectoryEntryKind.Directory));
+        DirectoryListing left = DualPaneSessionTestContext.Listing("C:\\left", ("changed", DirectoryEntryKind.File));
+        TaskCompletionSource<DirectoryReadOutcome> pending = fixture.Right.EnqueuePending();
+        fixture.Left.Enqueue(DirectoryReadOutcome.Succeeded(left, null));
+
+        Task<DualPaneSnapshot> work = fixture.Panes.HandleAsync(UserIntent.SubmitName("new"), observer, CancellationToken.None);
+        try
+        {
+            Assert.HasCount(2, fixture.Right.Requests);
+            Assert.HasCount(1, fixture.Left.Requests);
+            _ = await fixture.Panes.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
+        }
+        finally
+        {
+            pending.SetResult(DirectoryReadOutcome.Succeeded(created, null));
+        }
+
+        DualPaneSnapshot result = await work;
+        Assert.AreSame(PaneSide.Left, result.ActiveSide);
+        Assert.HasCount(2, fixture.Left.Requests);
+        Assert.HasCount(2, fixture.Right.Requests);
+        Assert.AreEqual("C:\\right\\new", DualPaneSessionTestContext.Focus(result.Right)?.CanonicalText);
+        Assert.AreSame(left, Assert.IsInstanceOfType<PaneContentListed>(result.Left.Content).Listing);
+    }
+
+    /// <summary>Failure preserves focus even when the requested directory appeared concurrently on the right.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-015")]
+    public async Task HandleAsyncWhenRightCreateConflictsKeepsFocusAfterLeftRefreshAsync()
+    {
+        using DualPaneSessionTestContext fixture = DualPaneSessionTestContext.Create();
+        DirectoryListing left = DualPaneSessionTestContext.Listing("C:\\left");
+        DirectoryListing right = DualPaneSessionTestContext.Listing("C:\\right", ("old.txt", DirectoryEntryKind.File));
+        await fixture.ListBothAsync(left, right);
+        RecordingDualPaneObserver observer = RecordingDualPaneObserver.Create();
+        _ = await fixture.Panes.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
+        _ = await fixture.Panes.HandleAsync(UserIntent.CreateDirectory, observer, CancellationToken.None);
+        fixture.Port.EnqueueInspection(DualPaneSessionTestContext.Inspection(right.Location));
+        fixture.Port.EnqueueDirectoryCreation(ProviderStepOutcome.Create(ProviderStepCompletion.Failed(FileOperationFailureKind.Conflict), ProviderStepReceipt.Empty));
+        DirectoryListing changed = DualPaneSessionTestContext.Listing("C:\\right",
+            ("new", DirectoryEntryKind.Directory), ("old.txt", DirectoryEntryKind.File));
+        TaskCompletionSource<DirectoryReadOutcome> pending = fixture.Left.EnqueuePending();
+        fixture.Right.Enqueue(DirectoryReadOutcome.Succeeded(changed, null));
+
+        Task<DualPaneSnapshot> work = fixture.Panes.HandleAsync(UserIntent.SubmitName("new"), observer, CancellationToken.None);
+        int rightReads = fixture.Right.Requests.Count;
+        pending.SetResult(DirectoryReadOutcome.Succeeded(left, null));
+
+        DualPaneSnapshot result = await work;
+        Assert.AreSame(FileOperationFailureKind.Conflict, Assert.IsInstanceOfType<OperationCompleted>(result.Operation).Outcome.Failure);
+        Assert.AreSame(PaneSide.Right, result.ActiveSide);
+        Assert.AreSame(changed.Entries[1].Path, DualPaneSessionTestContext.Focus(result.Right));
+        Assert.AreEqual(1, rightReads);
+        Assert.HasCount(2, fixture.Left.Requests);
+        Assert.HasCount(2, fixture.Right.Requests);
+    }
+
     /// <summary>Proves an invalid name is rejected before the gateway and a provider rejection refreshes without moving focus.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

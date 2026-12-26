@@ -205,7 +205,7 @@ public sealed class CommanderSession
 
     private void OpenSettingsEditor()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _ = _settings.Open();
         }
@@ -213,7 +213,7 @@ public sealed class CommanderSession
 
     private void OpenColorSchemePicker()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _settings.OpenColorSchemes();
         }
@@ -292,12 +292,24 @@ public sealed class CommanderSession
         return _scopes.KeyboardHelp.Close(expected);
     }
 
-    /// <summary>Queues a changed final placement and always drains the existing settings queue.</summary>
+    /// <summary>After pane work drains, retire any suspended paste and always drain final settings.</summary>
     /// <param name="placement">Last normal placement, or absence when none could be captured.</param>
     /// <param name="observer">Receives the existing typed persistence outcome.</param>
     public async Task StopAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
+        try
+        {
+            await _panes.StopClipboardAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            await StopSettingsAsync(placement, observer).ConfigureAwait(false);
+        }
+    }
+
+    private async Task StopSettingsAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
+    {
         try
         {
             await _settings.SaveWindowPlacementAsync(placement, observer, CancellationToken.None).ConfigureAwait(false);
@@ -332,13 +344,6 @@ public sealed class CommanderSession
             return Current;
         }
         return Current;
-    }
-
-    private bool PaneInteractionIsFrozen()
-    {
-        return _panes.Current.Operation is
-            OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or
-            OperationAwaitingConflict;
     }
 
     private CommanderSnapshot OpenContextMenu(UserIntent intent)
@@ -488,7 +493,7 @@ public sealed class CommanderSession
 
     private InteractionOwnership AddressOwnership()
     {
-        return PaneInteractionIsFrozen() || _panes.Current.HasReadInProgress
+        return _panes.IsFrozen || _panes.Current.HasReadInProgress
             ? InteractionOwnership.AnotherScopeOwnsInput
             : InteractionOwnership.ScopeOwnsInput;
     }

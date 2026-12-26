@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-12, Issue #635. This is the current checkpoint and navigation map.
+Updated: 2026-12-26, Issues #635 and #561. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -14,6 +14,41 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
 ## Current checkpoint
+
+hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
+December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
+owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md).
+On December 25 the private submission and close checks were tightened to
+reject unstable or unavailable sequence samples around a positive ownership
+answer. An uncertain submission retains no Cut origin. A changed sequence
+at acquisition also retires the origin, even for the same exporter.
+Neither check authorizes persistence. Repeated close requests now share the same release
+even during a synchronous paste callback. Paste retains the observed advisory
+when refresh fails and reports independent retirement defects together.
+Each operation state now declares whether Escape requests cancellation.
+Paste keeps ordinary input frozen across posted continuations until release.
+The owner hands Escape to a visible conflict without an intervening turn.
+An earlier Escape no longer pre-cancels the post-paste reads. A private
+NTFS trial verified both listings after a completed copy. This change
+was verified with the search branch in a private NTFS copy trial on
+December 26. The joint check used an injected left read failure and
+confirmed the right listing still updated. Failure of one
+post-operation read no longer skips the other pane. The original
+exception still reaches the caller. Pending publication and acquisition
+also prevent settings, color and address entry. The combined source
+probe with #536 confirmed that a file-list owner check must precede
+the internal pane call when shortcuts are eventually connected.
+Ordinary Copy, Move and Delete also honor Escape before a queued decision
+and return the same decision they publish.
+Synchronous STA startup failure releases the allocated signals before
+returning the original fault. Successful startup retains them through drain.
+On December 25 the private import trial also corrected one retained COM
+reference per rejected noncanonical success. The same reader refuses
+failed outputs without acquiring their borrowed references.
+On December 26 the isolated Read561-06 probe read one Explorer copy
+request on its first attempt. It did not paste or transfer the file.
+File-list shortcuts and native integration remain inactive pending isolated
+Explorer, replacement, shutdown and input proof.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
