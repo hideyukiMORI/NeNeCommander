@@ -64,6 +64,10 @@ Notification was refused on the non-advisory transport as expected.
 Paste561-12 passed same-name Explorer Copy conflicts with scripted
 Skip and Escape. Both preserved the source and existing target without
 file effects or completion notifications. Physical input remains open.
+A private same-session Cut trial rejected replacement, rewrite and
+disappearance before Paste and on Keep Both after a conflict. All
+seven cases including the unchanged control refused a second Paste.
+Explorer Cut and successful Move remain unverified.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 

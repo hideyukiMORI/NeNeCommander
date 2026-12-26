@@ -4214,3 +4214,44 @@ matched after extraction. Private COM and NTFS tests passed both choices
 and refused a foreign path and Move. HERO refused live execution.
 Logs remain local. No product code changed for this record. Keep
 shortcut activation, Cut, Move and remaining Explorer cases open.
+
+## December 26 — local Cut source changes before and during a conflict
+
+With the Release DLLs checked against Paste561-12, HERO exercised the
+same-session Cut binding at `c36add7` on private NTFS fixtures. Each
+trial used a fresh directory, real pane navigation, gateway and Windows
+adapter. Only an in-process COM transport could publish or acquire.
+The trial omitted the global clipboard implementation. The first
+build included that unused class and failed CA1812. Removing it from
+the local project resolved the failure without suppressing a rule.
+
+| Source at the original path | Before Paste | After a Move conflict, then Keep Both |
+| --- | --- | --- |
+| Unchanged | Conflict, then Escape cancelled | Control only |
+| New object, same bytes and last write time | IdentityChanged | IdentityChanged |
+| Same object with appended bytes | IdentityChanged | IdentityChanged |
+| Original parked outside the source folder | NotFound | NotFound |
+
+All seven first attempts acquired once. Each resumed decision kept
+that acquisition. The three late refusals reported zero provider
+steps. All seven reported zero file effects and no notification.
+A second Paste on the same offer returned InvalidOffer in every case.
+The fixtures retained their expected identities and bytes, including
+the parked originals. The pre-existing target and any source present
+at decision time were held against writes. This proves the observed
+refusals under those conditions. It does not establish successful
+Move, unlocked races, Explorer Cut or another process's behavior.
+
+~~~powershell
+Set-Location 'D:/NeNeCommander/outputs/issue-561-cut-replacement-20261226'
+$env:TEMP="$PWD/temp"
+$env:TMP=$env:TEMP
+dotnet build ./src/Cut.csproj -c Release -nr:false
+dotnet ./src/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Application.Tests.dll
+dotnet build ./late/Late.csproj -c Release -nr:false
+dotnet ./late/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Application.Tests.dll
+Get-Content result.log,late-result.log
+~~~
+
+Both builds passed with zero warnings. Local fixtures and logs remain
+outside Git while #561 is open. No production or shortcut change.
