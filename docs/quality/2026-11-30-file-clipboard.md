@@ -3892,3 +3892,24 @@ Document reconciliation, isolated native input and exit persistence
 remain open. hide authorized the two ordinary pushes and Draft body
 updates on December 26. No analysis upload or integration was authorized
 by that instruction.
+
+## December 26 — first read of an Explorer copy request
+
+Read561-06 at `c3685ff` on Windows build 26300 passed on attempt 1
+at 19:12:52 JST. Explorer copied the single fixture `Sample/NeNe561.txt`
+to the clipboard. The reader returned a copy request for exactly that
+path with acquisition HRESULT 0. The sequence changed from baseline 414
+to 429 before reading. All three samples and the final check were 429.
+The Explorer owner matched at the checkpoints. No retry was needed.
+
+The local receipt check matched the kit revision and both recorded
+file hashes, then checked the header and the only observation.
+
+~~~powershell
+pwsh -NoProfile -File D:/NeNeCommander/evidence/issue-561-read06-20261226/verify.ps1
+~~~
+
+This observation does not rule out intermittent clipboard contention.
+It covers neither a paste nor a file transfer. Bidirectional Explorer
+transfers, cut, replacement, shutdown persistence, notifications and
+product input remain open. File-list shortcuts stay disabled.

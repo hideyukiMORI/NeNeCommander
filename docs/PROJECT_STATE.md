@@ -45,6 +45,8 @@ returning the original fault. Successful startup retains them through drain.
 On December 25 the private import trial also corrected one retained COM
 reference per rejected noncanonical success. The same reader refuses
 failed outputs without acquiring their borrowed references.
+On December 26 the isolated Read561-06 probe read one Explorer copy
+request on its first attempt. It did not paste or transfer the file.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 
