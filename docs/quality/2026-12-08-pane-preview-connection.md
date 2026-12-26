@@ -5313,3 +5313,41 @@ unchanged selection and display results above. Keyboard, IME, final
 design and service acceptance remain open. hide authorized ordinary
 branch pushes and updates to both Draft descriptions on December 26.
 The authorization excludes analysis file submission and integration.
+
+## December 26 — keep the same selection past the old probe deadline
+
+The December 8 timeout remains unexplained. Unlike the December 25
+cancellation trials, this case keeps beta.png selected while withholding
+the completed PNG from the caller for more than the old 12 s probe limit.
+The earlier timeout still counts as a failure. No product timeout or
+existing test changed.
+
+Use the December 25 late-source offscreen harness and the same two
+hash-checked fixtures. No App, Presentation or Windows source changes
+since 5b3e6ba. Preparation stopped before building because the old Domain
+DLL differed. Replace both Application and Domain DLL/PDB pairs from
+the #536 Release output at 7247d74 and match both DLLs to the current
+publication-boundary inputs. The local preparation record includes the
+initial stop and correction. Locked restore and Release build succeeded
+with zero warnings or errors. The dedicated runner uses a 65 s process
+guard and the original 12 s waits before and after the explicit hold.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-536-deadline-20261226'
+Get-Content "$d/preparation.txt", "$d/launch.txt"
+Get-Content "$d/hold.json" -Raw | ConvertFrom-Json
+~~~
+
+One process completed in 15.990 s with 38/38 conditions and four reads.
+The UI sampled the pending selection 196 times over 12,261 ms, at most
+64.19 ms apart. At the deadline the pane was idle while the preview
+was still waiting. No old text, premature image or cancellation. The
+image attached once by the observation 31.27 ms after the last held
+sample. Selecting alpha.txt restored the 65,536-unit text in 61.56 ms.
+Escape detached the view and the held pixels could no longer be copied.
+No launch or worker failure. See hold.json, hold.json.trace, hold.json.run
+and inputs.csv in the same directory.
+
+This demonstrates recovery from a delayed result with a responsive UI.
+It does not measure a composited frame or reproduce a dispatcher stall.
+The old idle flag alone cannot distinguish these cases.
