@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-26, Issues #635 and #561. This is the current checkpoint and navigation map.
+Updated: 2026-12-27, Issues #635 and #561. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -69,8 +69,10 @@ disappearance before Paste and on Keep Both after a conflict. All
 seven cases including the unchanged control refused a second Paste.
 Seven further private trials covered single and batch moves, Keep
 Both, Skip, cancellation and partial completion. Both listings matched
-disk and replay left recreated files intact. Explorer Cut and external
-Move remain unverified. After both private completion notifications
+disk and replay left recreated files intact. ReadCut561-13 on
+December 27 reached the Move policy check and refused Explorer Cut.
+The following Copy offered exactly the sample. No paste was attempted.
+External Move remains disabled. After both private completion notifications
 and release, a second session rejected all four attempts to reuse
 a path naming a recreated file. The isolated reader could still
 decode that path. Do not rely on notification to revoke it.

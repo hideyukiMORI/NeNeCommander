@@ -4366,3 +4366,37 @@ type checks fixed it. Negative cases now reject simulation, wrong order,
 wrong policy counts, inconsistent sequences, changed flags and truncation.
 No live ReadCut561-13 result yet. Logs and trial code stay on D for open
 #561. The product and default Move refusal are unchanged.
+
+## December 27 — Explorer Cut refusal followed by exact Copy
+
+ReadCut561-13 at `32ebf8d` on Windows build 26300 completed on
+FAMICOM at 00:04:21 JST. Each step acquired one Explorer object with
+S_OK. The first sequence changed from 606 to 621. The port sampled
+621 twice, reached the Move-only policy check once and returned
+InvalidOffer. The final guard still read 621. This distinguishes
+deliberate refusal from acquisition failure or conversion to Copy.
+The refused request did not expose its source path to the probe.
+
+After Ctrl+C the sequence changed from 621 to 636. Three port samples
+and the final guard read 636. No Move policy query occurred. The Copy
+request contained exactly the expected sample and destination. The
+sample remained intact. This exercise acquired and released objects
+only. It did not paste, transfer files, notify Explorer or exercise
+product shortcuts. External Move remains unverified and disabled.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-explorer-cut-read-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-readcut13-20261227'
+pwsh -NoProfile -File "$kit/verify.ps1" -Log "$e/first-readcut.jsonl"
+foreach($file in (Import-Csv "$kit/assemblies.csv")+(Import-Csv "$kit/inputs.csv")){
+    if((Get-FileHash -LiteralPath $file.Path).Hash -cne $file.Hash){throw 'input mismatch'}
+}
+git diff --check
+git diff --cached --check
+~~~
+
+Both the 666-byte download and its retained copy passed all four
+rows and matched by SHA-256. The kit archive, three assemblies and
+five local probe inputs matched their records. Reuse the preceding
+private cases and validator checks. Only the evidence record changed.
+No log or binary was uploaded.
