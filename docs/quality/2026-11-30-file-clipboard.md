@@ -3956,3 +3956,41 @@ pwsh -NoProfile -File "$e/inspect.ps1"
 The strict validator rejects the receipt. The separate inspection
 checks the local digest, all eight rows and both observed outcomes.
 The original receipt and kit remain local.
+
+## December 26 — independent controller requests both formats before exit
+
+Exit561-08 at `57284c0`, Windows build 26300, 20:54:59–20:55:00 JST.
+The same barrier allowed B to replace A after A's final ownership
+sample. The new diagnostic asked Windows for the two format handles
+under one clipboard lock. It checked the owner after opening and never
+dereferenced, freed, cleared, restored, republished or flushed the data.
+The requests ran in the **controller**, outside the publishing STA.
+
+| Stage | Sequence | First observation |
+| --- | --- | --- |
+| Baseline, A, then B | 466 → 471 → 476 | A's last sample was 471. The stale guard skipped both requests at 476 and closed the clipboard. |
+| A exited | 476 | B retained ownership. The independent OLE read matched the exact file list and Copy DWORD. |
+| Before B exit | 476 | Both handles were available. The owner stayed B and the clipboard closed successfully. |
+| B exited | 476 | No owner window. The first independent OLE acquisition succeeded and both formats still matched B exactly. |
+
+**Pass for this order.** The initial live OLE read and the explicit
+format requests both preceded B's exit. Exit561-07 failed after the live
+read alone. Keep that failure. One successful run neither establishes
+causality nor proves that the publisher can do this alone. The next
+boundary is one publishing STA, no prior consumer read and no controller
+request for either format. A changed owner must prevent any such request.
+No shortcut activation, Cut, file transfer or product change.
+
+~~~powershell
+$d='D:/NeNeCommander/outputs/issue-561-render-20261226'
+$e='D:/NeNeCommander/evidence/issue-561-exit08-20261226'
+Get-Content "$d/preparation.txt"
+pwsh -NoProfile -File "$d/verify.ps1" -SelfTest
+pwsh -NoProfile -File "$d/verify.ps1" -Log "$e/first-exit.jsonl"
+~~~
+
+Seven private request guards, 128 admission combinations, private COM
+checks and simulated child ordering passed. The extracted 199 files
+matched. HERO refused live execution. The validator rejected simulated
+and incomplete evidence and accepted all ten real records. The retained
+1,412 bytes matched the received file. No raw log was uploaded.
