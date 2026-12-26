@@ -4311,3 +4311,58 @@ Local logs and fixtures remain outside Git for open #561. No product
 changes. This covers interruption between items only. Explorer Cut,
 competing processes, cross-volume moves, interruption within one
 file, external notifications and physical input remain open.
+
+## December 26 — second consumer after both Move notifications
+
+HERO, `32ebf8d`, private COM only. The first isolated reader passed one
+Move to the gateway on fresh NTFS data. After the atomic move, the
+publisher received PerformedDropEffect 0 then PasteSucceeded 2. Both
+calls returned and the first lease was released before recreating the
+same path with identical bytes and last-write time but a different ID.
+The publisher remained alive and the simulated sequence stayed fixed.
+
+| Second acquisition | Default policy | Isolated opt-in |
+| --- | --- | --- |
+| Before the first Move, retained until after recreation | InvalidOffer | Move decoded without Cut origin |
+| After both notifications, release and recreation | InvalidOffer | Move decoded without Cut origin |
+
+A fresh pane session received the second result exactly once after
+recreation. It rejected all four attempts with InvalidOffer. No extra
+callback arrived. The moved file, replacement and second target were
+held against writes and retained their IDs and contents. The winner
+was driven directly by the isolated gateway trial. This establishes
+the session refusal and shows why a completed advisory cannot revoke
+a path already read by another consumer. It does not demonstrate how
+Explorer or another process treats such a path.
+
+~~~powershell
+Set-Location 'D:/NeNeCommander/outputs/issue-561-post-advisory-20261226'
+$env:TEMP="$PWD/temp"
+$env:TMP=$env:TEMP
+dotnet build ./src/Post.csproj -c Release -nr:false
+dotnet ./src/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Application.Tests.dll
+Get-Content result.log
+~~~
+
+ReadCut561-13 uses the same revision. A read-only probe counts entry
+into the Move policy check and returns false. Require successful COM
+acquisition, a stable Explorer owner and sequence, one policy query
+and InvalidOffer for Cut. An arbitrary read failure cannot pass. Require
+a separate new Copy from Explorer for exactly the sample. Only Copy
+exposes the path to the probe. No gateway, paste, advisory or Move
+execution is requested by the live probe.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-explorer-cut-read-20261226'
+Get-Content "$kit/preparation.txt"
+Get-Content "$kit/unpacked.log","$kit/guard.log"
+pwsh -NoProfile -File "$kit/verify.ps1" -SelfTest
+~~~
+
+Seven private probe cases passed before and after extraction, all 198
+files matched, and live mode refused HERO. The receipt self-test caught
+a simulated record accepted by mixed boolean expressions. Grouping the
+type checks fixed it. Negative cases now reject simulation, wrong order,
+wrong policy counts, inconsistent sequences, changed flags and truncation.
+No live ReadCut561-13 result yet. Logs and trial code stay on D for open
+#561. The product and default Move refusal are unchanged.

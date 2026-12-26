@@ -70,7 +70,10 @@ seven cases including the unchanged control refused a second Paste.
 Seven further private trials covered single and batch moves, Keep
 Both, Skip, cancellation and partial completion. Both listings matched
 disk and replay left recreated files intact. Explorer Cut and external
-Move remain unverified.
+Move remain unverified. After both private completion notifications
+and release, a second session rejected all four attempts to reuse
+a path naming a recreated file. The isolated reader could still
+decode that path. Do not rely on notification to revoke it.
 File-list shortcuts and native integration remain inactive pending isolated
 Explorer, replacement, shutdown and input proof.
 
