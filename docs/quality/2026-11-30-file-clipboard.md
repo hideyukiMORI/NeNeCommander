@@ -5110,3 +5110,46 @@ $root='D:/NeNeCommander'
 pwsh -NoProfile -File "$root/outputs/issue-561-interrupt21-20261227/verify.ps1" -Log "$root/evidence/issue-561-interrupt21-20261227/first-interrupt.jsonl"
 pwsh -NoProfile -File "$root/outputs/issue-561-close22-20261227/verify.ps1" -Log "$root/evidence/issue-561-close22-20261227/first-close.jsonl"
 ~~~
+
+## December 27 — preserve gg until clipboard admission
+
+An initial Ctrl+C/X/V character can map while the pane work slot is
+occupied. Mapping used to discard the first g even if the owner then
+refused the action. The new busy-owner regression failed on 13a52a4
+with KeyboardAwaitingChord instead of FocusFirst. FileClipboardInput
+now clears the originating mapper's prefix inside the admitted work,
+before any port call. An admitted Paste still clears it when the offer
+turns out to be invalid. Mapping alone and refusal leave it intact.
+
+The Release app built with zero warnings and errors. All 27 clipboard
+input, binding and chord tests passed. Cobertura covered the changed
+executable lines and branches. The empty derivation guard and unrelated
+mapper paths remain outside this proof. Stryker killed all eight runnable
+mutants selected for the mapper's clipboard block. Its report separately
+records ignored and noncompiling mutations, including a compile warning
+in WindowAdjustmentKeyHintPresenter. The first draft hit IDE0046 and
+then the 300-line type limit by one line. The final conditional and
+inline callback passed CS-013 inspection with zero findings. Whitespace
+verification exited 0 with a workspace load warning.
+
+A separate D copy applied these five file changes to the existing
+#536 joint fixture. A single mapper received g and all three clipboard
+candidates before search acquired input. Open, pending and draining
+search each refused all three, preserved the prefix and made no port
+call. Those cases and the busy-owner regression passed 4/4. This was
+an isolated composition, with no integration branch change.
+
+Private COM trials on 13a52a4 also injected CLIPBRD_E_CANT_OPEN at
+acquisition, file-list read, preference query and preference read.
+All four refused once without transfer. Only the next explicit Paste
+copied and verified the replacement. See the local recovery TRIAL.md.
+The unchanged transport and gateway evidence does not establish the
+cause of intermittent contention. No live clipboard or keyboard was
+used. Product bindings, Explorer across volumes and host proof remain open.
+
+~~~powershell
+$root='D:/NeNeCommander/outputs'
+$chord="$root/issue-561-chord-20261227"
+Get-Content "$chord/commands.txt","$root/issue-561-recovery-20261227/TRIAL.md"
+Get-Content "$chord/final.log","$chord/joint-test.log","$chord/final-complexity.log"
+~~~

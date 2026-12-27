@@ -133,9 +133,9 @@ public sealed class FileClipboardKeyboardTests
         }
     }
 
-    /// <summary>Only an admitted clipboard chord cancels a pending gg prefix.</summary>
+    /// <summary>Translating a character alone must not consume a pending gg prefix.</summary>
     [TestMethod]
-    public async Task MapWhenChordIsPendingDistinguishesAdmissionFromPassThroughAsync()
+    public async Task MapWhenClipboardActionHasNotStartedPreservesPendingChordAsync()
     {
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
@@ -146,8 +146,9 @@ public sealed class FileClipboardKeyboardTests
         _ = mapper.Map(copy);
         KeyboardMappingTestContext.AssertMaps(mapper, prefix, UserIntent.FocusFirst);
         _ = mapper.Map(prefix);
-        _ = mapper.Map(copy, fixture.Session, PaneListingTestContext.Present(fixture.Session.Current.Panes.Left));
-        _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(prefix));
+        _ = Assert.IsInstanceOfType<MappedFileClipboardAction>(
+            mapper.Map(copy, fixture.Session, PaneListingTestContext.Present(fixture.Session.Current.Panes.Left)));
+        KeyboardMappingTestContext.AssertMaps(mapper, prefix, UserIntent.FocusFirst);
     }
 
     /// <summary>Every clipboard key has a unique declaration outside ordinary file-list bindings.</summary>

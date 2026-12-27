@@ -57,6 +57,8 @@ internal sealed class FileClipboardInput
 
     private async Task<CommanderSnapshot> ExecuteAsync(MappedFileClipboardAction action, CancellationToken cancellationToken)
     {
+        // The owner has reserved the slot. Cancel the prefix before the port can reenter input.
+        action.OnAdmitted();
         if (action.Binding == FileClipboardBinding.Paste)
         {
             _ = await _session.PasteFilesAsync(action.Expected, _port, _observer, cancellationToken);

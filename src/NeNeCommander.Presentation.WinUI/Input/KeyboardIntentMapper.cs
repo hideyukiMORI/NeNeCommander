@@ -228,13 +228,10 @@ public sealed class KeyboardIntentMapper
         ArgumentNullException.ThrowIfNull(input);
         if (FileClipboardBindingFor(input) is FileClipboardBinding binding)
         {
-            if (input.RepeatState != KeyRepeatState.Initial || focusedList?.SourceFrame != PaneFrame.Active ||
-                session?.CanUseFileClipboard(focusedList.SourceSnapshot) != true)
-            {
-                return new KeyboardPassThrough();
-            }
-            _pendingChordStartedAt = null;
-            return new MappedFileClipboardAction(binding, focusedList.SourceSnapshot);
+            return input.RepeatState == KeyRepeatState.Initial && focusedList?.SourceFrame == PaneFrame.Active &&
+                session?.CanUseFileClipboard(focusedList.SourceSnapshot) == true
+                ? new MappedFileClipboardAction(binding, focusedList.SourceSnapshot, () => _pendingChordStartedAt = null)
+                : new KeyboardPassThrough();
         }
         if (_repeatGuard.Consumes(input))
         {

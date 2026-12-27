@@ -98,7 +98,9 @@ file list. These are inactive in the product. KeyboardIntentMapper alone
 consults its FileClipboardBindings table. Require one initial produced
 character (lowercase, uppercase or the corresponding control character)
 with Control alone. The raw virtual key never dispatches. Repeats and
-unqualified events pass through. Only admission cancels a pending gg.
+unqualified events pass through. Mapping and a refused start preserve
+a pending gg. Clear it only after the pane work owner reserves the slot,
+before calling the clipboard port.
 
 The host must exclude composition, native editing, other input owners
 and shutdown before supplying the session and the focused projection.

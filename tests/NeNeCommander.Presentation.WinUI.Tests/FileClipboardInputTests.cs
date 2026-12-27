@@ -127,6 +127,41 @@ public sealed class FileClipboardInputTests
         Assert.IsNull(probe.Rendered);
     }
 
+    /// <summary>Only the owner starting the paste can cancel the pending file-list prefix.</summary>
+    [TestMethod]
+    public async Task TryStartWhenPasteCompetesWithPaneWorkPreservesChordUntilAdmissionAsync()
+    {
+        using PanePointerTestContext fixture = new();
+        await fixture.LoadAsync();
+        await using Probe probe = new(fixture.Session);
+        KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
+        KeyboardInput prefix = KeyboardMappingTestContext.Input(KeyboardKey.LowerG);
+        TaskCompletionSource pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.IsTrue(probe.Owner.TryStart(_ => pending.Task));
+        _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(prefix));
+
+        Assert.IsFalse(probe.Start(MapPaste()));
+        Assert.AreEqual(0, probe.Acquisitions);
+        KeyboardMappingTestContext.AssertMaps(mapper, prefix, UserIntent.FocusFirst);
+        pending.SetResult();
+        _ = await probe.Owner.StopAsync();
+
+        await using Probe available = new(fixture.Session);
+        _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(prefix));
+        Assert.IsTrue(available.Start(MapPaste()));
+        _ = await available.Owner.StopAsync();
+        Assert.AreEqual(1, available.Acquisitions);
+        _ = Assert.IsInstanceOfType<KeyboardAwaitingChord>(mapper.Map(prefix));
+
+        MappedFileClipboardAction MapPaste()
+        {
+            PanePresentation left = PaneListingTestContext.Present(fixture.Session.Current.Panes.Left);
+            KeyboardInput paste = KeyboardInputTranslator.TranslateCharacterData('v', KeyRepeatState.Initial,
+                KeyboardContext.FileList, KeyboardModifier.Control);
+            return Assert.IsInstanceOfType<MappedFileClipboardAction>(mapper.Map(paste, fixture.Session, left));
+        }
+    }
+
     /// <summary>A late publication holds the window drain and preserves an uncertain outcome.</summary>
     [TestMethod]
     public async Task TryStartWhenClosingDrainsPublicationBeforeReportingAsync()
