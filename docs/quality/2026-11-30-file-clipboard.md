@@ -4982,3 +4982,26 @@ pwsh -NoProfile -File "$out/verify.ps1" -Log "$ev19/first-batch.jsonl"
 git diff --check
 git diff --cached --check
 ~~~
+
+## December 27 — Explorer561-20 outgoing Copy after publisher exit
+
+The first FAMICOM run at 69eeb9d passed at 21:45:39 JST on Windows
+build 26300. Publication changed sequence 831 to 836. Both formats
+were available before exit. After the publisher exited, an independent
+reader matched the ordered three-path list and Copy preference at 836.
+The operator confirmed the Explorer paste. Alpha20.txt and Beta20.txt
+matched the replacement contents, Gamma20.txt was new, no extra names
+appeared and all three sources were unchanged. The launcher recorded
+exit 0. The verifier accepted all six rows. The retained 930 bytes
+matched the download by SHA-256.
+
+This dedicated trial covers the reverse direction from Paste561-19.
+It relies on operator confirmation for the Explorer interaction. It
+does not identify the writing process or capture the conflict dialog.
+Product shortcuts, host shutdown and interruption remain unverified.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-explorer20-20261227'
+$ev='D:/NeNeCommander/evidence/issue-561-explorer20-20261227'
+pwsh -NoProfile -File "$out/verify.ps1" -Log "$ev/first-explorer.jsonl"
+~~~
