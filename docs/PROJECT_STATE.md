@@ -103,9 +103,12 @@ Private trials also interrupted single-file transfers. Escape stopped
 after the native copy and before verification or source removal.
 The publication callback now distinguishes a usable local Cut from
 a marker confirmed after cancellation. Product keys and native
-composition stay inactive. Cross-volume, Explorer conflict and
-interruption, shutdown and connected host input checks and
-presentation review remain open.
+composition stay inactive. Paste561-19 and Explorer561-20 confirmed
+multi-file Copy conflicts in both directions with dedicated fixtures.
+Five private D/E trials covered cross-volume Copy and session-local Cut
+both ways, including one interrupted move. Explorer interruption, source
+replacement, other shutdown orders, connected input and presentation
+remain open. See the linked clipboard record for trial limits.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

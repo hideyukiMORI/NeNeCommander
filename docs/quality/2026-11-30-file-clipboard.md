@@ -5005,3 +5005,69 @@ $out='D:/NeNeCommander/outputs/issue-561-explorer20-20261227'
 $ev='D:/NeNeCommander/evidence/issue-561-explorer20-20261227'
 pwsh -NoProfile -File "$out/verify.ps1" -Log "$ev/first-explorer.jsonl"
 ~~~
+
+## December 27 — private file clipboard between distinct NTFS volumes
+
+HERO, 22:12:39–22:12:56 JST. Product inputs at c881627 (unchanged
+since 69eeb9d). hide authorized only newly generated fixtures under
+E:/NeNeCommander/issue-561-volume-test. Work and evidence stayed on D.
+Get-Volume confirmed different volume IDs, both fixed NTFS. An initial
+build failed with CS1503 because the earlier probe used the previous
+publication callback type. The revised probe checks the actual localized
+status key. Release built with zero warnings and errors. No product
+changes. All five cases passed via synthetic key data, FileClipboardInput,
+CommanderSession, the private COM source and the Windows gateway.
+
+- One 1 MiB Copy in each direction retained the original identity, produced
+  a distinct copy, verified the bytes and reported no removal.
+- One session-local Cut in each direction resolved a same-name conflict
+  with Keep Both. The recorded effects were Copied, Verified, SourceDeleted
+  in order. Both pane listings, the existing target identity and contents
+  and the new target bytes matched. A second Paste was refused after
+  recreating the source name. The replacement and both targets survived.
+- D to E, 128 MiB local Cut with Keep Both. After Escape the target was
+  still locked and the operation pending. It ended Cancelled with one
+  Copied effect and no verification or source deletion. Both complete
+  byte sequences, the existing target, identities and listings matched.
+  Replay was refused.
+
+This covers actual cross-volume transfers with private clipboard data.
+No Explorer, shared desktop, physical keyboard or product host was used.
+The dedicated FAMICOM trials below use a different transport boundary.
+
+~~~powershell
+$vol='D:/NeNeCommander/outputs/issue-561-volume-20261227'
+Get-Content "$vol/initial-build.log","$vol/build.log","$vol/volume.log","$vol/private.log","$vol/commands.txt"
+# Original commands from $vol, with fresh fixture roots only
+dotnet build ./probe/KeyTransfer.csproj -c Release -nr:false
+dotnet ./probe/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.App.dll
+~~~
+
+## December 27 — isolated trial preparation for Explorer and shutdown
+
+Kits 21 and 22 use the 69eeb9d product inputs. Live results require
+the first FAMICOM receipts. Neither offline success counts as live proof.
+
+Paste561-21 requires one exact Explorer Copy. It requests Escape during
+a 128 MiB copy, then replaces the generated source during a second
+attempt's conflict. The private first harness shut down admission between
+attempts and failed before the second acquisition. Moving shutdown to the
+end fixed the harness. Private COM and NTFS confirmed cancellation with
+one Copied effect, refusal after replacement with no effects, and four
+negative cases. All 198 extracted files matched.
+
+Close561-22 reverses the Exit561-10 shutdown order. The newer publisher
+exits first. A reader holds its three-file Copy across the displaced
+publisher's exit, refuses advisory calls before and during close, and
+releases the offer before shutdown finishes. Private COM and simulated
+owners passed. All 197 extracted files matched. Both kits refused live
+operation on HERO, exited 0 in offline mode and rejected offline receipts
+in their validators. See each local TRIAL.md and commands.txt.
+
+~~~powershell
+$root='D:/NeNeCommander/outputs'
+foreach ($name in 'issue-561-interrupt21-20261227','issue-561-close22-20261227') {
+    Get-Content "$root/$name/TRIAL.md","$root/$name/commands.txt","$root/$name/exit.log"
+    pwsh -NoProfile -File "$root/$name/verify.ps1" -SelfTest
+}
+~~~
