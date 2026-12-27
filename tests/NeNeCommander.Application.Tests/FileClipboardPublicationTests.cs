@@ -65,6 +65,54 @@ public sealed class FileClipboardPublicationTests
         Assert.IsEmpty(context.Port.Calls);
     }
 
+    /// <summary>A confirmed marker after Escape cannot make the cancelled Cut available for Paste.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task PublishAsyncWhenEscapePrecedesCutConfirmationRequiresNewCutAsync()
+    {
+        using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
+        DirectoryListing left = await ListAsync(context);
+        context.Port.EnqueueInspection(FileCutTestContext.Inspect(left.Entries[0].Path));
+        ScriptedPasteOffer port = new();
+        Task<FileClipboardPublication> pending = context.Panes.PublishAsync(port, OperationKind.Move, CancellationToken.None);
+        Assert.IsNotNull(port.Origin);
+        await HandleAsync(context, UserIntent.Escape);
+        Assert.IsTrue(port.PublicationToken.IsCancellationRequested);
+        port.CompletePublication(FileClipboardPublication.Published);
+        FileClipboardPublication publication = await pending;
+        await HandleAsync(context, UserIntent.ActivateOtherPane);
+        port.Supply(MoveRequest.Create(port.Sources, GatewayTestContext.ParsePath(@"C:\right")));
+        port.Release();
+
+        DualPaneSnapshot result = await context.Panes.PasteAsync(port, RecordingDualPaneObserver.Create(), CancellationToken.None);
+
+        OperationRequestRejected rejected = Assert.IsInstanceOfType<OperationRequestRejected>(result.Operation);
+        Assert.AreSame(FileOperationRequestFailureKind.InvalidOffer, rejected.Failure);
+        Assert.HasCount(1, context.Port.Calls);
+        Assert.AreEqual(1, port.Publications);
+        Assert.AreEqual(1, port.Disposals);
+        Assert.AreEqual(0, port.Notifications);
+        Assert.AreSame(FileClipboardPublication.CutNotRetained, publication);
+    }
+
+    /// <summary>Copy has no session-local Cut binding to lose when the port confirms after Escape.</summary>
+    [TestMethod]
+    public async Task PublishAsyncWhenEscapePrecedesCopyConfirmationKeepsPublishedResultAsync()
+    {
+        using DualPaneSessionTestContext context = DualPaneSessionTestContext.Create();
+        _ = await ListAsync(context);
+        ScriptedPasteOffer port = new();
+        Task<FileClipboardPublication> pending = context.Panes.PublishAsync(port, OperationKind.Copy, CancellationToken.None);
+        await HandleAsync(context, UserIntent.Escape);
+        Assert.IsTrue(port.PublicationToken.IsCancellationRequested);
+        port.CompletePublication(FileClipboardPublication.Published);
+
+        Assert.AreSame(FileClipboardPublication.Published, await pending);
+        Assert.AreEqual(1, port.Publications);
+        Assert.IsEmpty(context.Port.Calls);
+    }
+
     /// <summary>Late cancellation does not turn a superseded publication into a new attempt.</summary>
     [TestMethod]
     public async Task PublishAsyncWhenReplacedKeepsPortResultAfterCancellationAsync()

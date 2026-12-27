@@ -43,6 +43,10 @@ FileClipboardPublicationTests and WindowsClipboardPublicationTests extend
 ADV-005 and ADV-016 to the same admission slot for Copy and Cut. Freeze the
 complete list before calling OLE. After submission, cancellation, replacement
 or a failed ownership check never permits replay, clearing or restoration.
+If the port confirms the marker after cancellation, the session returns
+CutNotRetained and retains no origin. FileClipboardPublicationTests
+checks that the matching offer still cannot trigger a second inspection
+or source removal. A late Copy confirmation needs no private binding.
 Only after a successful write, require the same stable nonzero sequence
 around positive ownership confirmation as at close. An uncertain write or
 observation cannot retain a local Cut origin, even if a later acquisition

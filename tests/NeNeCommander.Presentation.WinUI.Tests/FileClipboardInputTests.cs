@@ -77,7 +77,8 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual(source, probe.Source);
         Assert.AreSame(character == 'c' ? OperationKind.Copy : OperationKind.Move, probe.Preference);
         Assert.AreEqual(character == 'x', probe.Origin is not null);
-        Assert.AreSame(FileClipboardPublication.Published, probe.ReportedPublication);
+        Assert.AreEqual(character == 'c' ? "OperationStatusClipboardCopyPublished" : "OperationStatusClipboardCutPublished",
+            probe.ReportedPublication?.ResourceKey);
         Assert.IsNotNull(probe.Rendered);
         Assert.IsTrue(probe.Rendered.Panes.CanInteractWithPanes);
     }
@@ -145,8 +146,54 @@ public sealed class FileClipboardInputTests
         await drain;
         Assert.AreEqual(1, probe.Publications);
         Assert.AreSame(OperationKind.Copy, probe.Preference);
-        Assert.AreSame(FileClipboardPublication.Uncertain, probe.ReportedPublication);
+        Assert.AreEqual("OperationStatusClipboardUncertain", probe.ReportedPublication?.ResourceKey);
         Assert.AreEqual("OperationStatusClipboardPending", pending);
+    }
+
+    /// <summary>Escape while confirming a Cut must never tell the user it can be pasted.</summary>
+    [TestMethod]
+    public async Task TryStartWhenCutConfirmationIsLateReportsLostCutAsync()
+    {
+        using PanePointerTestContext fixture = new();
+        await fixture.LoadAsync();
+        await using Probe probe = new(fixture.Session);
+        MappedFileClipboardAction action = Map(fixture, probe, 'x', VirtualKey.X);
+        _ = QueueSource(fixture);
+        Assert.IsTrue(probe.Start(action));
+        _ = await fixture.HandleAsync(UserIntent.Escape);
+        Assert.IsTrue(probe.Token.IsCancellationRequested);
+        probe.Publication.SetResult(FileClipboardPublication.Published);
+        _ = await probe.Owner.StopAsync();
+
+        Assert.AreEqual("OperationStatusClipboardCutNotRetained", probe.ReportedPublication?.ResourceKey);
+        Assert.AreEqual(1, probe.Publications);
+        Assert.AreEqual(0, probe.Acquisitions);
+    }
+
+    /// <summary>Each locale distinguishes confirmation, cancellation, refusal, replacement and uncertainty.</summary>
+    [TestMethod]
+    [DataRow("en-US")]
+    [DataRow("ja-JP")]
+    [DataRow("zh-Hans")]
+    public void ForPublicationWhenReadingLocaleDistinguishesPublicationOutcomes(string locale)
+    {
+        PresentationResourceCatalog catalog = new(locale);
+        HashSet<string> messages = [];
+        Check(OperationKind.Copy, FileClipboardPublication.Published, "OperationStatusClipboardCopyPublished");
+        Check(OperationKind.Move, FileClipboardPublication.Published, "OperationStatusClipboardCutPublished");
+        Check(OperationKind.Move, FileClipboardPublication.CutNotRetained, "OperationStatusClipboardCutNotRetained");
+        Check(OperationKind.Move, FileClipboardPublication.Refused, "OperationStatusClipboardRefused");
+        Check(OperationKind.Copy, FileClipboardPublication.Replaced, "OperationStatusClipboardReplaced");
+        Check(OperationKind.Move, FileClipboardPublication.Uncertain, "OperationStatusClipboardUncertain");
+
+        void Check(OperationKind kind, FileClipboardPublication publication, string expected)
+        {
+            string key = OperationStatus.ForPublication(kind, publication).ResourceKey;
+            Assert.AreEqual(expected, key);
+            string text = catalog.Get(key);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(text));
+            Assert.IsTrue(messages.Add(text));
+        }
     }
 
     private static FileSystemPath QueueSource(PanePointerTestContext fixture)
@@ -194,7 +241,7 @@ public sealed class FileClipboardInputTests
         internal FileSystemPath? Destination { get; private set; }
         internal OperationKind? Preference { get; private set; }
         internal FileCutOrigin? Origin { get; private set; }
-        internal FileClipboardPublication? ReportedPublication { get; private set; }
+        internal OperationStatus? ReportedPublication { get; private set; }
         internal CommanderSnapshot? Rendered { get; private set; }
         internal CancellationToken Token { get; private set; }
         public FileOperationRequestCreation Creation => FilePasteRequest.InvalidOffer;

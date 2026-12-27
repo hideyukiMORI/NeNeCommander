@@ -1,3 +1,5 @@
+using NeNeCommander.Application.Panes;
+
 namespace NeNeCommander.Presentation.WinUI.Panes;
 
 /// <summary>
@@ -135,6 +137,26 @@ public sealed record OperationStatus
 
     /// <summary>Gets the status when the delete request itself was invalid and never reached the gateway.</summary>
     public static OperationStatus DeleteRequestRejected { get; } = new("OperationStatusDeleteRequestRejected");
+
+    private static OperationStatus ClipboardCopyPublished { get; } = new("OperationStatusClipboardCopyPublished");
+    private static OperationStatus ClipboardCutPublished { get; } = new("OperationStatusClipboardCutPublished");
+    private static OperationStatus ClipboardCutNotRetained { get; } = new("OperationStatusClipboardCutNotRetained");
+    private static OperationStatus ClipboardRefused { get; } = new("OperationStatusClipboardRefused");
+    private static OperationStatus ClipboardReplaced { get; } = new("OperationStatusClipboardReplaced");
+    private static OperationStatus ClipboardUncertain { get; } = new("OperationStatusClipboardUncertain");
+
+    internal static OperationStatus ForPublication(OperationKind preference, FileClipboardPublication result)
+    {
+        return result switch
+        {
+            FileClipboardPublication value when value == FileClipboardPublication.Published =>
+                preference == OperationKind.Move ? ClipboardCutPublished : ClipboardCopyPublished,
+            FileClipboardPublication value when value == FileClipboardPublication.CutNotRetained => ClipboardCutNotRetained,
+            FileClipboardPublication value when value == FileClipboardPublication.Refused => ClipboardRefused,
+            FileClipboardPublication value when value == FileClipboardPublication.Replaced => ClipboardReplaced,
+            _ => ClipboardUncertain,
+        };
+    }
 
     private OperationStatus(string resourceKey)
     {

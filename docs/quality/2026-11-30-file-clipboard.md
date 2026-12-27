@@ -4778,3 +4778,56 @@ git diff --cached --check
 The local command record includes the failed attempts. Keep all trial
 files local. Product shortcuts, native activation and release remain
 blocked under ADR-0104 and ADR-0107.
+
+## December 27 — Escape during one file and during publication
+
+On dc7f7ce a private console trial copied a 96 MiB file, then used
+a separate 96 MiB source for local Cut with Keep Both. The trial
+waited for destination creation and dispatched mapped Escape through
+the pane owner. In both cases the task was pending and the new target
+still denied a shared read immediately after Escape. Its apparent
+length already equalled the source length. This proves an in-flight
+request, not a particular byte offset. Under ADR-0018 the native copy
+finishes before cancellation is observed. Each result was Cancelled
+with one Copied effect, no verification and no source removal.
+Independent byte comparisons and file IDs confirmed both originals
+and the new targets. Both listings matched disk, the earlier target
+stayed intact and a second Paste of the Cut was refused.
+
+A separate regression test reproduced a late confirmation after Escape.
+The port correctly reported Published for the marker. The session
+declined Paste but had reported a usable Cut. The session now returns
+CutNotRetained for this case. It still preserves Copy confirmation,
+replacement and uncertainty. No extra clipboard call or file action.
+The input callback selects one of six status keys in three locales.
+Rendering the key in a connected product window remains open.
+
+Release session tests passed 39/39 and focused presentation tests
+22/22. The initial CS-013 reading of 11 exceeded the cognitive limit
+of 10. After extracting CompletePublication, 39 session and 10 input
+cases passed again. Release App built with zero warnings and errors.
+Both changed decisions have full measured line and branch coverage.
+The first session span killed five mutations with two compile errors.
+The final method killed six with two ignored. The independent status
+span killed seven. Stryker also logged a compile rollback outside the
+target in WindowAdjustmentKeyHintPresenter. Final whitespace on six
+C# files and CS-013 passed.
+
+An additional private STA trial held the publication call until the
+pane owner delivered Escape. Copy remained usable. The cancelled Cut
+reported CutNotRetained and Paste left the source unchanged. A new
+explicit Cut then moved the original exactly once. This exercised
+neither Explorer nor the system clipboard. No cross-volume claim.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-interrupt-20261227'
+Get-Content "$out/commands.txt"
+Get-Content "$out/private.log","$out/late.log","$out/complexity-final.log"
+Get-Content "$out/session-final.log","$out/view-final.log","$out/app-final.log" -Tail 7
+Get-Content "$out/app-mut-final.log","$out/status-mut.log" -Tail 2
+git diff --check
+git diff --cached --check
+~~~
+
+Keep the two probe sources, trial files and logs local. The command
+record includes the initial failures and is not a replay script.

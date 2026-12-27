@@ -114,6 +114,10 @@ and only for that same projection. Clear it on focus loss, composition
 or deactivation. Recheck the active listing before reserving pane work
 and again in CommanderSession. Only a successful start handles the
 character. Report publication separately from a transfer result.
+The publication callback supplies the localized status key. A confirmed
+Cut permits one Paste attempt in this window. A marker confirmed after
+Escape cannot restore the Cut. Tell the user to cut again. Preserve a
+confirmed Copy and distinguish refusal, replacement and uncertainty.
 
 ## File commands
 

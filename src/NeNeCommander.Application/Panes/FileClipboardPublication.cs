@@ -22,6 +22,16 @@ public abstract record FileClipboardPublication
     /// <summary>Submission may have taken effect. Do not retry or compensate.</summary>
     public static FileClipboardPublication Uncertain { get; } = new UncertainCase();
 
+    /// <summary>The marker was confirmed, but cancellation prevented the session from retaining the Cut.</summary>
+    public static FileClipboardPublication CutNotRetained { get; } = new CutNotRetainedCase();
+
+    private sealed record CutNotRetainedCase : FileClipboardPublication
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record RefusedCase : FileClipboardPublication
     {
         private protected override void RestrictDerivation()

@@ -14,11 +14,11 @@ internal sealed class FileClipboardInput
     private readonly CommanderSession _session;
     private readonly IFileClipboardPort _port;
     private readonly ICommanderProgressObserver _observer;
-    private readonly Action<FileClipboardPublication> _report;
+    private readonly Action<OperationStatus> _report;
     private PanePresentation? _pressed;
 
     internal FileClipboardInput(CommanderSession session, IFileClipboardPort port,
-        ICommanderProgressObserver observer, Action<FileClipboardPublication> report)
+        ICommanderProgressObserver observer, Action<OperationStatus> report)
     {
         _session = session;
         _port = port;
@@ -65,7 +65,7 @@ internal sealed class FileClipboardInput
         {
             OperationKind preference = action.Binding == FileClipboardBinding.Cut ? OperationKind.Move : OperationKind.Copy;
             FileClipboardPublication result = await _session.PublishFilesAsync(action.Expected, _port, preference, cancellationToken);
-            _report(result);
+            _report(OperationStatus.ForPublication(preference, result));
         }
         return _session.Current;
     }

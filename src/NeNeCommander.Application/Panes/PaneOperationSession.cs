@@ -131,11 +131,7 @@ internal sealed class PaneOperationSession
             }
             PublishedCut? pending = snapshotAtCut.IsEmpty ? null : new PublishedCut(port, snapshotAtCut);
             FileClipboardPublication result = await port.PublishAsync(offer.Sources, offer.Preference, owned.Token, pending?.Origin);
-            if (result == FileClipboardPublication.Published && !owned.IsCancellationRequested)
-            {
-                _cut = pending;
-            }
-            return result;
+            return CompletePublication(pending, result, owned.Token);
         }
         catch (OperationCanceledException) when (owned.IsCancellationRequested)
         {
@@ -147,6 +143,20 @@ internal sealed class PaneOperationSession
             _cancelRunningOperation = CancelNothingAction;
             _publish(snapshot.Operation);
         }
+    }
+
+    private FileClipboardPublication CompletePublication(
+        PublishedCut? pending, FileClipboardPublication result, CancellationToken cancellationToken)
+    {
+        if (pending is not null && result == FileClipboardPublication.Published)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return FileClipboardPublication.CutNotRetained;
+            }
+            _cut = pending;
+        }
+        return result;
     }
 
     internal Task<DualPaneSnapshot> PasteAsync(

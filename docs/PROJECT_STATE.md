@@ -99,9 +99,13 @@ recreation. Pending clipboard access and a refused Paste now have
 distinct status text. The operation bar identifies skipped items for
 Copy and Move. Private trials checked conflict decisions, changes
 while awaiting overwrite, Escape between files and partial completion.
-Product keys and native composition stay inactive. Cross-volume,
-Explorer conflict, mid-file cancellation, shutdown and connected
-host input checks and presentation review remain open.
+Private trials also interrupted single-file transfers. Escape stopped
+after the native copy and before verification or source removal.
+The publication callback now distinguishes a usable local Cut from
+a marker confirmed after cancellation. Product keys and native
+composition stay inactive. Cross-volume, Explorer conflict and
+interruption, shutdown and connected host input checks and
+presentation review remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
