@@ -4912,14 +4912,52 @@ entry. The initial receipt check used a retired field. The corrected
 check rejected offline output, flag changes, missing rows, an
 incomplete conflict count, sequence drift and a nonzero exit. All
 200 extracted files matched the distribution. Only launcher line
-endings changed after the offline run. Explorer input on FAMICOM
-remains pending. This trial scripts decisions and does not exercise
-the product window or activate shortcuts.
+endings changed after the offline run. This trial scripts decisions
+and does not exercise the product window or activate shortcuts.
 
 ~~~powershell
 $out='D:/NeNeCommander/outputs/issue-561-batch-20261227'
 Get-Content "$out/TRIAL.md","$out/commands.txt"
 Get-Content "$out/unpacked.log","$out/guard.log","$out/exit.log","$out/drift.log"
+pwsh -NoProfile -File "$out/verify.ps1" -SelfTest
+git diff --check
+git diff --cached --check
+~~~
+
+## December 27 — first Explorer batch stopped before the first decision
+
+Paste561-18 returned HOLD on FAMICOM. Explorer supplied exactly the
+expected two paths as Copy. The sequence changed from 765 to 780.
+One acquisition returned S_OK with all three samples at 780. The
+first attempt recorded zero decisions, InvalidDataException 80131501
+and exit 3. The kit had prepared its targets but had not submitted
+Skip or Overwrite Contents. The second attempt never started. The
+validator rejected the incomplete result. The retained 569-byte
+receipt matches the original.
+
+A private run of the original distribution reproduced that pattern
+with an extra NTFS stream on the first generated test input. A
+separate diagnostic build reported StreamsUnconfirmedReason and
+refused before any decision. The FAMICOM receipt lacks the failing
+check, so this is one possible cause. No metadata was removed and
+the overwrite requirements are unchanged.
+
+Paste561-19 at ac89d2a creates both source files in a new folder
+after consent and records the stage and failed check on HOLD.
+The first build reported CS0273. Removing a redundant setter modifier
+fixed it. All 198 packaged files matched after extraction. Private COM
+passed both orders and five negative cases. The offline child exited
+with code 0. The validator rejected the stopped diagnostic run.
+HERO refused live admission. Dedicated Explorer decisions are pending.
+
+~~~powershell
+$prev='D:/NeNeCommander/outputs/issue-561-batch-20261227'
+$ev='D:/NeNeCommander/evidence/issue-561-batch18-20261227'
+# Expected HOLD for the incomplete receipt
+pwsh -NoProfile -File "$prev/verify.ps1" -Log "$ev/first-batch.jsonl"
+$out='D:/NeNeCommander/outputs/issue-561-batch19-20261227'
+Get-Content "$out/TRIAL.md","$out/commands.txt","$out/repro18.jsonl"
+Get-Content "$out/diagnostic-bin/Offline-*.jsonl","$out/unpacked.log","$out/exit.log"
 pwsh -NoProfile -File "$out/verify.ps1" -SelfTest
 git diff --check
 git diff --cached --check
