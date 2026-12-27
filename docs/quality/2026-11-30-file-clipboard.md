@@ -5071,3 +5071,42 @@ foreach ($name in 'issue-561-interrupt21-20261227','issue-561-close22-20261227')
     pwsh -NoProfile -File "$root/$name/verify.ps1" -SelfTest
 }
 ~~~
+
+## December 27 — FAMICOM interruption, replacement and shutdown
+
+Both first receipts passed on Windows build 26300 at kit revision
+69eeb9d. Both launchers recorded exit 0. The retained 1,089 and 1,160
+bytes respectively matched the downloads byte for byte and by SHA-256.
+
+**Paste561-21, 22:23:39 JST, eight rows.** The Explorer Copy changed the
+sequence from 868 to 883. Both paste attempts independently read the
+exact one-file Copy once with S_OK and three stable samples at 883.
+
+- After Escape during the 128 MiB transfer, the target was still locked
+  and the operation pending. Cancellation retained one Copied effect.
+  The complete source and destination bytes matched. No verification
+  effect or source deletion followed.
+- At the next conflict the fixture saved the original under another
+  name and recreated its former path with different contents. Keep Both
+  was rejected with zero effects. The saved original, replacement and
+  destination survived. Both attempts checked identities, contents,
+  listings and absence of a notification.
+
+**Close561-22, 22:24:33 JST, seven rows.** Publication changed the sequence
+from 888 to 893 and then 898. The newer publisher rendered both formats
+and exited first. A reader held its three-file Copy while the older
+publisher exited as Replaced without requesting either format. The
+reader refused advisory calls before and during close. Shutdown waited
+for release. A final independent read matched the ordered list and
+Copy preference at 898.
+
+These are dedicated trials. The first uses scripted Escape and conflict
+resolution. The second proves refusal on the non-advisory transport,
+not notification delivery. Explorer across volumes, intermittent read
+failures and connected product input and shutdown remain separate.
+
+~~~powershell
+$root='D:/NeNeCommander'
+pwsh -NoProfile -File "$root/outputs/issue-561-interrupt21-20261227/verify.ps1" -Log "$root/evidence/issue-561-interrupt21-20261227/first-interrupt.jsonl"
+pwsh -NoProfile -File "$root/outputs/issue-561-close22-20261227/verify.ps1" -Log "$root/evidence/issue-561-close22-20261227/first-close.jsonl"
+~~~

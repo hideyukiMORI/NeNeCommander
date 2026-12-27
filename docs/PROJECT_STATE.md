@@ -106,8 +106,11 @@ a marker confirmed after cancellation. Product keys and native
 composition stay inactive. Paste561-19 and Explorer561-20 confirmed
 multi-file Copy conflicts in both directions with dedicated fixtures.
 Five private D/E trials covered cross-volume Copy and session-local Cut
-both ways, including one interrupted move. Explorer interruption, source
-replacement, other shutdown orders, connected input and presentation
+both ways, including one interrupted move. Paste561-21 confirmed Explorer
+Copy cancellation during a 128 MiB write and rejection after source
+recreation. Close561-22 retained the newer Copy when its publisher exited
+first and the reader waited for release. Cross-volume Explorer use,
+intermittent acquisition, connected input, host shutdown and presentation
 remain open. See the linked clipboard record for trial limits.
 
 The product baseline before this documentation audit is main `f63f2fc`.
