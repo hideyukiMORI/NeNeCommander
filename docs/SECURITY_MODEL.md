@@ -121,7 +121,11 @@ clipboard admission also retires the session's Cut evidence.
 CommanderClipboardTests covers ADV-014 before clipboard admission.
 A competing input scope, unavailable pane or stale active listing
 must prevent publication, Cut source inspection and Paste acquisition.
-The host still has to establish native list focus and IME ownership.
+FileClipboardKeyboardTests covers ADV-014 at translation and mapping.
+A fallback context without a matching focused projection and session
+must pass through. Reject a stale or passive projection, repetition and
+other modifiers. The host still has to connect and prove native list
+focus and IME ownership before activation.
 CommanderSessionTests covers ADV-014 during pending clipboard publication
 and acquisition. Settings, color and address entry cannot intercept
 Escape. Command entry observes the existing pane interaction rule.

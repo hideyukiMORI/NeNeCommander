@@ -91,6 +91,23 @@ roots, incompatible WSL names and excessive UNC/WSL lengths are refused before t
 
 The `gg` chord expires after 750 ms, measured through the injected monotonic clock. Whether a second key cancels the pending chord is decided by whether the current context declares that key with that modifier state: a declared second key cancels the pending chord and is then processed normally. A key the current context does not declare passes through without touching the chord; that includes the raw virtual-key event that precedes a produced character and keys that only another context declares, such as the window adjustment mode's `m`, `+`, and `-` in the file list. Auto-repeat is accepted for single-key movement and ignored for chord prefixes and destructive commands. When an initial Enter executes a palette candidate, the mapper consumes every repeated Enter from that physical press across later file-list, address-entry, and modal contexts. Other keys and context changes do not release that guard. The next initial Enter releases it and is mapped normally; an ordinary file-list Enter repeat remains unchanged when no palette guard is active.
 
+## File clipboard admission in Draft #633
+
+ADR-0104 and ADR-0107 reserve Ctrl+C, Ctrl+X and Ctrl+V for the focused
+file list. These are inactive in the product. KeyboardIntentMapper alone
+consults its FileClipboardBindings table. Require one initial produced
+character (lowercase, uppercase or the corresponding control character)
+with Control alone. The raw virtual key never dispatches. Repeats and
+unqualified events pass through. Only admission cancels a pending gg.
+
+The host must exclude composition, native editing, other input owners
+and shutdown before supplying the session and the focused projection.
+Never infer focus from the fallback FileList context. Require the loaded,
+enabled list or its exact focused row container, the rendered items and
+selection, and the current active listing. Recheck the captured snapshot
+at publication or acquisition. A translated action alone neither consumes
+a key nor authorizes a transfer. F5/F6 keep their passive destination.
+
 ## File commands
 
 | Input | Intent |

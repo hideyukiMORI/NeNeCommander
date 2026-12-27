@@ -345,6 +345,9 @@
   <data name="KeyboardHelpName" xml:space="preserve"><value>キー操作の一覧</value></data>
   <data name="KeyboardHelpGroupSettings" xml:space="preserve"><value>設定（Ctrl+,）</value></data>
   <data name="KeyLabelA" xml:space="preserve"><value>a</value></data>
+  <data name="KeyLabelC" xml:space="preserve"><value>c</value></data>
+  <data name="KeyLabelX" xml:space="preserve"><value>x</value></data>
+  <data name="KeyLabelV" xml:space="preserve"><value>v</value></data>
   <data name="KeyLabelE" xml:space="preserve"><value>e</value></data>
   <data name="KeyLabelSlash" xml:space="preserve"><value>/</value></data>
   <data name="BookmarkManagerRegion.AutomationProperties.Name" xml:space="preserve"><value>ブックマーク</value></data>

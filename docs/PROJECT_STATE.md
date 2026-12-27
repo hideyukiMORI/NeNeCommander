@@ -90,6 +90,10 @@ External Move remains disabled. After both private completion notifications
 and release, a second session rejected all four attempts to reuse
 a path naming a recreated file. The isolated reader could still
 decode that path. Do not rely on notification to revoke it.
+Draft #633 now checks Control character aliases, the displayed active
+list and the current session in KeyboardIntentMapper. The WinUI focus
+probe checks the list and its exact row. The product does not supply
+the mapper with this focus evidence or dispatch clipboard actions.
 File-list shortcuts and native host integration remain inactive.
 Cross-volume, additional conflict and shutdown cases, real focus,
 keyboard and IME proof remain open.

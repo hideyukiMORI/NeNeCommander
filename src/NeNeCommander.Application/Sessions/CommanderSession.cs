@@ -59,9 +59,12 @@ public sealed class CommanderSession
             _scopes.NameFilter.Current is not PaneFilterClosed;
     }
 
-    // The caller must separately establish file-list focus and native text/IME ownership.
-    internal bool CanUseFileClipboard(PaneSnapshot expected)
+    /// <summary>Checks session ownership before mapping. Native list focus and IME ownership remain with the host.</summary>
+    /// <param name="expected">The exact snapshot rendered by the focused file list.</param>
+    /// <returns>Whether this list currently owns input. Publication and acquisition recheck it on entry.</returns>
+    public bool CanUseFileClipboard(PaneSnapshot expected)
     {
+        ArgumentNullException.ThrowIfNull(expected);
         DualPaneSnapshot panes = _panes.Current;
         return !AnotherScopeOwnsInput() && panes.CanInteractWithPanes &&
             ReferenceEquals(panes.Of(panes.ActiveSide), expected) && expected.Content is PaneContentListed;

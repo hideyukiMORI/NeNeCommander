@@ -4598,3 +4598,60 @@ Whitespace verification passed and CS-013 inspection found no findings.
 This tests session ownership with an inert port. Physical key routing,
 focus, IME, host lifetime, other volumes and remaining Explorer races
 still require proof. No result file is part of the change.
+
+## December 27 — Focus-qualified keyboard mapping in Draft #633
+
+Based on d84a99a. ADV-014 requires the rendered active list and
+CommanderSession.CanUseFileClipboard before returning a typed clipboard
+action. Retain its exact snapshot for revalidation. F5/F6 still use
+the passive pane. The Map signature adds optional session and focused
+projection arguments. Existing source calls remain inert for file
+clipboard input. Rebuild consumers with Presentation because the CLR
+signature changed. No keyboard event handler supplies the two arguments
+yet. The native probe rejects an unloaded, disabled or rendering list,
+row source or selection drift, and focus outside the list or its exact
+current container. It has build proof only.
+
+Release App first lacked its assets file. Locked restore succeeded.
+After simplifying the focus guard for IDE0046 the build passed with
+zero warnings. The first test build reported IDE0072 and CA1062 in
+the fixture. After correction, 95 mapper, translation, chord, modal
+and binding cases passed, including eight new cases. The changed
+clipboard decision branches, aliases and Shift check ran both ways.
+The uncovered repeat-guard paths belong to nonclipboard keys and the
+unreached Control-E alias is unchanged. A ninth clipboard test then
+supplied recognized keys in the wrong context or with the wrong
+modifier. All nine passed the Stryker initial run. Both mapper spans
+together killed 15/15 tested mutants. Within those spans three failed
+to compile and one redundant block was filtered. Stryker also reported
+a compile rollback in unrelated WindowAdjustmentKeyHintPresenter.
+These are focused results only.
+
+The isolated source combination with #536 at 54b177e reused the
+previous joint CommanderSession resolution (non-closed Selection
+blocks input) and applied the current diff. Its 12 cases passed,
+including eight overlapping mapper tests and four joint tests for
+open, pending and cancelling selection and a preview keyboard context.
+This does not exercise a physical key, focus change, IME or window.
+The source branches and two documentation conflicts remain separate.
+The existing publication, Cut and Paste paths and provider proof
+remain unchanged. No live clipboard, host lifetime or release claim.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-focus-20261227'
+Get-Content "$out/commands.txt"
+Get-Content "$out/app-fixed.log","$out/keys2.log","$out/joint-test.log"
+Get-Content "$out/mut.log" -Tail 2
+Get-Content "$out/format-source.log" -Tail 3
+Get-Content "$out/complexity-final.log"
+git diff --check
+git diff --cached --check
+~~~
+
+The command record contains the original attempts and local inputs,
+not a replay script. Solution whitespace verification reported a
+workspace load warning. Folder verification checked all nine changed
+C# files against .editorconfig. CS-013 reported zero findings.
+Keep product activation blocked pending dedicated focus, key and IME
+proof, native lifecycle and interoperation checks, presentation and
+design acceptance under ADR-0104 and ADR-0107.

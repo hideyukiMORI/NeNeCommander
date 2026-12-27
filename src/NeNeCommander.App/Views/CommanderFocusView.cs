@@ -18,6 +18,15 @@ internal static class CommanderFocusView
                     ? KeyboardContext.CommandEntry : KeyboardContext.FileList;
     }
 
+    internal static bool OwnsListFocus(ListView fileList, object? focusRow)
+    {
+        object? focused = FocusManager.GetFocusedElement(fileList.XamlRoot);
+        return ReferenceEquals(focused, fileList) ||
+            (focusRow is not null && focused is ListViewItem row &&
+                ReferenceEquals(row, fileList.ContainerFromItem(focusRow)) &&
+                ReferenceEquals(row.Content, focusRow));
+    }
+
     internal static void FocusFileList(ListView fileList)
     {
         Control target = fileList.SelectedItem is object selected && fileList.ContainerFromItem(selected) is ListViewItem row
