@@ -4948,7 +4948,25 @@ The first build reported CS0273. Removing a redundant setter modifier
 fixed it. All 198 packaged files matched after extraction. Private COM
 passed both orders and five negative cases. The offline child exited
 with code 0. The validator rejected the stopped diagnostic run.
-HERO refused live admission. Dedicated Explorer decisions are pending.
+HERO refused live admission.
+
+The first FAMICOM run of Paste561-19 passed on Windows build 26300
+at 20:42:16 JST. One Explorer Copy changed sequence 798 to 813.
+Each of two paste attempts acquired the exact pair once with S_OK
+and all three samples at 813. Each reached two conflict decisions.
+
+- Skip then Overwrite Contents skipped the first source and copied
+  and verified only the second. Only its destination contents changed.
+- Overwrite Contents then Escape cancelled before execution. Neither
+  target changed and the operation recorded no transfer effects.
+
+Both attempts preserved all four file identities and the source
+contents. The listings, active pane and absence of a completion
+notification matched expectations. The launcher and console both
+reported exit 0. The verifier accepted all eight rows, and the retained
+1,191 bytes matched the download. This covers scripted decisions for
+an incoming same-volume Explorer Copy. It does not establish the cause
+of the earlier HOLD, the reverse direction or product conflict UI.
 
 ~~~powershell
 $prev='D:/NeNeCommander/outputs/issue-561-batch-20261227'
@@ -4959,6 +4977,8 @@ $out='D:/NeNeCommander/outputs/issue-561-batch19-20261227'
 Get-Content "$out/TRIAL.md","$out/commands.txt","$out/repro18.jsonl"
 Get-Content "$out/diagnostic-bin/Offline-*.jsonl","$out/unpacked.log","$out/exit.log"
 pwsh -NoProfile -File "$out/verify.ps1" -SelfTest
+$ev19='D:/NeNeCommander/evidence/issue-561-batch19-20261227'
+pwsh -NoProfile -File "$out/verify.ps1" -Log "$ev19/first-batch.jsonl"
 git diff --check
 git diff --cached --check
 ~~~
