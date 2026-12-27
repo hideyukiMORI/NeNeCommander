@@ -9,6 +9,12 @@ public sealed record OperationStatus
     /// <summary>Gets the status when no operation is running and none has been reported.</summary>
     public static OperationStatus Idle { get; } = new("OperationStatusIdle");
 
+    /// <summary>Gets the status while the clipboard owns the current operation.</summary>
+    public static OperationStatus ClipboardPending { get; } = new("OperationStatusClipboardPending");
+
+    /// <summary>Gets the status when a file paste request was refused before transfer.</summary>
+    public static OperationStatus PasteRequestRejected { get; } = new("OperationStatusPasteRequestRejected");
+
     /// <summary>Gets the status while a move runs.</summary>
     public static OperationStatus Moving { get; } = new("OperationStatusMoving");
 

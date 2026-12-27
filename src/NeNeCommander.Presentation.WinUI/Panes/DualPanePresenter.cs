@@ -126,6 +126,7 @@ public static class DualPanePresenter
     {
         return activity switch
         {
+            OperationActivity pending when pending == OperationActivity.ClipboardPending => OperationStatus.ClipboardPending,
             OperationRunning running => TranslateRunning(running.Kind),
             OperationAwaitingConfirmation => OperationStatus.DeleteAwaitingConfirmation,
             OperationAwaitingConflict awaitingConflict => awaitingConflict.Kind == OperationKind.Copy
@@ -179,6 +180,7 @@ public static class DualPanePresenter
         {
             OperationKind value when value == OperationKind.Move => OperationStatus.MoveRequestRejected,
             OperationKind value when value == OperationKind.Copy => OperationStatus.CopyRequestRejected,
+            OperationKind value when value == OperationKind.Paste => OperationStatus.PasteRequestRejected,
             OperationKind value when value == OperationKind.Delete => OperationStatus.DeleteRequestRejected,
             OperationKind value when value == OperationKind.CreateDirectory => OperationStatus.CreateDirectoryRequestRejected,
             OperationKind value when value == OperationKind.CreateTextFile => OperationStatus.CreateTextFileRequestRejected,

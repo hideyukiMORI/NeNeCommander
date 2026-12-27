@@ -90,13 +90,15 @@ External Move remains disabled. After both private completion notifications
 and release, a second session rejected all four attempts to reuse
 a path naming a recreated file. The isolated reader could still
 decode that path. Do not rely on notification to revoke it.
-Draft #633 now checks Control character aliases, the displayed active
-list and the current session in KeyboardIntentMapper. The WinUI focus
-probe checks the list and its exact row. The product does not supply
-the mapper with this focus evidence or dispatch clipboard actions.
-File-list shortcuts and native host integration remain inactive.
-Cross-volume, additional conflict and shutdown cases, real focus,
-keyboard and IME proof remain open.
+Focus561-16 verified list shortcuts at mapping time, native address
+editing, IME composition and return to the list in a dedicated window.
+Draft #633 now passes mapped actions through the pane work owner to
+CommanderSession. A separate private probe verified same-volume NTFS
+Copy, local Cut and Paste, both listings and refusal after source
+recreation. Pending clipboard access and a refused Paste now have
+distinct status text. Product keys and native composition stay inactive.
+Cross-volume, conflict, cancellation, shutdown and connected host
+input checks and presentation review remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing

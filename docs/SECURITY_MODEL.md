@@ -124,8 +124,13 @@ must prevent publication, Cut source inspection and Paste acquisition.
 FileClipboardKeyboardTests covers ADV-014 at translation and mapping.
 A fallback context without a matching focused projection and session
 must pass through. Reject a stale or passive projection, repetition and
-other modifiers. The host still has to connect and prove native list
-focus and IME ownership before activation.
+other modifiers. FileClipboardInputTests covers ADV-014 between preview
+and dispatch. A lost or changed projection invalidates the preview.
+A displaced listing or a busy or stopped owner must not touch the port.
+Drain an admitted publication before closing and preserve uncertainty.
+The dedicated focus trial and private transfer probe are separate.
+Prove native list focus and IME ownership together with the connected
+host before activation.
 CommanderSessionTests covers ADV-014 during pending clipboard publication
 and acquisition. Settings, color and address entry cannot intercept
 Escape. Command entry observes the existing pane interaction rule.

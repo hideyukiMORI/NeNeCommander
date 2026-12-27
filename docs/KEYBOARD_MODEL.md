@@ -108,6 +108,13 @@ selection, and the current active listing. Recheck the captured snapshot
 at publication or acquisition. A translated action alone neither consumes
 a key nor authorizes a transfer. F5/F6 keep their passive destination.
 
+FileClipboardInput records the focused projection at preview before
+focus restoration. Consume this evidence once at character delivery
+and only for that same projection. Clear it on focus loss, composition
+or deactivation. Recheck the active listing before reserving pane work
+and again in CommanderSession. Only a successful start handles the
+character. Report publication separately from a transfer result.
+
 ## File commands
 
 | Input | Intent |

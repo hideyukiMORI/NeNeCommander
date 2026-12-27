@@ -50,6 +50,8 @@
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>コピーは途中で停止しました</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>コピーは変更前に拒否されました</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>コピーの要求が無効です</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>クリップボードを処理中…</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>貼り付けできません。再度コピーするか、このウィンドウで切り取り直してください。</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>コピーには同名衝突の判断が必要です</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>同じ名前の転送先が既にあります</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>この操作のすべての衝突に適用</value></data>

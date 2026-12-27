@@ -50,6 +50,8 @@
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>Copy stopped after partial completion</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>Copy was rejected before any change</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>Copy request is not valid</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>Accessing the clipboard…</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>Cannot paste these files. Copy them again or cut them in this window.</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>Copy needs a conflict decision</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>A target with this name already exists</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>Apply to all conflicts in this operation</value></data>

@@ -50,6 +50,8 @@
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>复制已停止，部分操作已完成</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>复制被拒绝，未作任何更改</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>复制请求无效</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>正在处理剪贴板…</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>无法粘贴这些文件。请重新复制，或在此窗口中重新剪切。</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>请先处理复制时的冲突</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>目标位置已存在同名项目</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>应用于本次操作的所有冲突</value></data>

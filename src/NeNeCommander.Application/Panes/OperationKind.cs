@@ -33,7 +33,8 @@ public abstract record OperationKind
     /// <summary>Gets the kind for renaming the active pane's focus item inside its own parent.</summary>
     public static OperationKind Rename { get; } = new RenameKind();
 
-    internal static OperationKind Paste { get; } = new PasteKind();
+    /// <summary>Identifies a rejected paste before a Copy or Move request was admitted.</summary>
+    public static OperationKind Paste { get; } = new PasteKind();
 
     private sealed record PasteKind : OperationKind
     {

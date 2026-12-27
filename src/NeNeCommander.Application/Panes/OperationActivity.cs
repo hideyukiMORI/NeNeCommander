@@ -16,7 +16,8 @@ public abstract record OperationActivity
     /// <summary>Gets whether Escape requests cancellation while all other input is frozen.</summary>
     internal abstract bool IsRunning { get; }
 
-    internal static OperationActivity ClipboardPending { get; } = new PendingClipboard();
+    /// <summary>Gets the busy activity while publishing, acquiring or releasing a file offer.</summary>
+    public static OperationActivity ClipboardPending { get; } = new PendingClipboard();
 
     private sealed record PendingClipboard : OperationActivity
     {

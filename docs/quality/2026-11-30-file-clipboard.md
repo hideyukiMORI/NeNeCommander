@@ -4655,3 +4655,68 @@ C# files against .editorconfig. CS-013 reported zero findings.
 Keep product activation blocked pending dedicated focus, key and IME
 proof, native lifecycle and interoperation checks, presentation and
 design acceptance under ADR-0104 and ADR-0107.
+
+## December 27 — from the focused list to a real transfer
+
+Focus561-16 at 8bc9470 reached COMPLETE with the expected 21 lines
+on the dedicated desktop. The left list mapped Copy and Cut, the empty
+right list mapped Paste, the address editor kept native cut and paste,
+composition started and ended with the expected text, then the left
+list mapped Copy again. No separate exit result was supplied. This
+was a mapping trial only. It did not test chords during composition.
+
+The next step joins that input contract to existing pane work.
+FileClipboardInput retains one preview projection, rechecks the action
+at dispatch and uses AsyncWorkOwner and CommanderSession. The session
+keeps the final admission check. No new file provider, clipboard
+transport, transfer authority or product event handler is introduced.
+The first test build found an unused import. After its removal two of
+six cases failed. Pending access displayed Idle and a rejected Paste
+displayed a rename error. Both now have status keys in all three
+resource sets. Wording and layout still need product review.
+
+The Release App build passed with no warnings or errors. The focused
+presentation, resource and work-owner run passed 121/121 and the
+session run passed 13/13. Initial mutation testing of FileClipboardInput
+killed 22 and timed out twice on the Copy/Cut choice. The closing test
+now supplies an inspection for the unexpected Cut path and explicitly
+checks Copy after drain. The refused Paste test also answers an
+unexpected publication. All six affected cases passed again. The new
+input class including closures and async code had full measured line
+and branch coverage. Stryker killed 24/24 with no timeouts and filtered
+five redundant mutations. It also reported a compile rollback outside
+the target in WindowAdjustmentKeyHintPresenter. Whitespace passed for
+eight changed C# files. CS-013 found no violations. The first commit
+check matched the test probe's Result property under CS-016. Renamed
+it to ReportedPublication and rechecked the six cases. No task was
+being synchronously awaited. No policy or mutation input behavior
+changed.
+
+A separate local console probe supplied virtual keys and control
+characters, a private COM source and two fresh same-volume NTFS
+directories. It used the mapper, input adapter, pane owner, render
+work, session and real FileOperationGateway. Copy retained the source
+and produced a different file ID with the same bytes. Local Cut left
+the source in place until Paste, then moved it atomically with the
+same ID. Both listings matched disk after each transfer. After source
+recreation, Paste failed as InvalidOffer and displayed the Paste
+rejection. All four identities and contents were preserved. This
+probe neither used the desktop clipboard nor drove a WinUI window.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-key-transfer-20261227'
+Get-Content "$out/commands.txt"
+Get-Content "$out/private.log","$out/complexity.log"
+Get-Content "$out/mut-final.log" -Tail 2
+Get-Content D:/NeNeCommander/outputs/issue-561-focus-kit-20261227/TRIAL.md -Tail 18
+git diff --check
+git diff --cached --check
+~~~
+
+The local command record includes attempts and test filters. Retain
+raw logs and the temporary probe locally. This evidence does not
+combine physical input with native transfer. Keep product activation
+blocked under ADR-0104 and ADR-0107. The remaining cases include
+cross-volume transfer, conflicts, cancellation, shutdown races,
+editor and composition isolation in the connected host, publication
+feedback, localization and design acceptance.
