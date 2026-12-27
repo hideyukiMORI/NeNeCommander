@@ -1,8 +1,8 @@
 # File clipboard investigation — November 30, 2026
 
-Status: Draft #633, Issue #561. The December 25 local session and
-combined-source sections own the current checkpoint. Earlier sections
-retain their dated scope.
+Status: Draft #633, Issue #561. The December 27 sections cover the
+initial release scope under [ADR-0107](../adr/0107-session-local-cut.md).
+Earlier sections retain their dated scope.
 Production clipboard activation remains blocked.
 
 ## Scope and current facts
@@ -4882,6 +4882,45 @@ Get-Content "$out/standalone.log","$out/joint-shared.log" -Tail 7
 $ev='D:/NeNeCommander/outputs/issue-561-keys17-20261227'
 $receipt=Get-ChildItem -LiteralPath $ev -Filter 'Keys561-17-*.txt' -File
 pwsh -NoProfile -File "$out/verify.ps1" -Log $receipt.FullName
+git diff --check
+git diff --cached --check
+~~~
+
+## December 27 — two Copy conflicts before execution
+
+Paste561-18 at 83852db uses the real paste session and gateway with
+two generated NTFS files. The private COM run admitted both orders.
+One acquisition served both prompts, each with Cancel initially
+focused. Skip then Overwrite Contents changed only the second file
+and reported the first as skipped. Overwrite Contents then Escape
+changed neither file. Both listings, the active side, bytes and all
+four file identities matched. A wrong path, too few or too many
+items, Move and loss of admission all stopped before any decision.
+
+A separate private run moved one fixture aside while the second
+decision was pending, after choosing overwrite for the first item.
+Each source and target disappeared in turn. Four more cases recreated
+the missing name with different bytes. The second overwrite decision
+was rejected in all eight cases with no transfer effects. The moved
+files, untouched files and replacements retained their data. The
+initial build flagged CA1812. Removing the unused native clipboard
+source from this private probe resolved it.
+
+The Release references match the diagnostic project inputs. The
+launcher measured exit 0 for the offline child. HERO refused the live
+entry. The initial receipt check used a retired field. The corrected
+check rejected offline output, flag changes, missing rows, an
+incomplete conflict count, sequence drift and a nonzero exit. All
+200 extracted files matched the distribution. Only launcher line
+endings changed after the offline run. Explorer input on FAMICOM
+remains pending. This trial scripts decisions and does not exercise
+the product window or activate shortcuts.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-batch-20261227'
+Get-Content "$out/TRIAL.md","$out/commands.txt"
+Get-Content "$out/unpacked.log","$out/guard.log","$out/exit.log","$out/drift.log"
+pwsh -NoProfile -File "$out/verify.ps1" -SelfTest
 git diff --check
 git diff --cached --check
 ~~~
