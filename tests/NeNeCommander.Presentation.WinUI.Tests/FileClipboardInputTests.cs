@@ -137,7 +137,6 @@ public sealed class FileClipboardInputTests
         MappedFileClipboardAction action = Map(fixture, probe, 'c', VirtualKey.C);
         _ = QueueSource(fixture);
         Assert.IsTrue(probe.Start(action));
-        string pending = Present(fixture.Session.Current).OperationStatus.ResourceKey;
         Assert.IsFalse(probe.Start(action));
         Task drain = probe.Owner.StopAsync();
         Assert.IsTrue(probe.Token.IsCancellationRequested);
@@ -147,7 +146,9 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual(1, probe.Publications);
         Assert.AreSame(OperationKind.Copy, probe.Preference);
         Assert.AreEqual("OperationStatusClipboardUncertain", probe.ReportedPublication?.ResourceKey);
-        Assert.AreEqual("OperationStatusClipboardPending", pending);
+        Assert.AreEqual("OperationStatusClipboardPending", probe.InitialStatus?.ResourceKey);
+        Assert.IsNotNull(probe.Rendered);
+        Assert.IsTrue(probe.Rendered.Panes.CanInteractWithPanes);
     }
 
     /// <summary>Escape while confirming a Cut must never tell the user it can be pasted.</summary>
@@ -226,8 +227,11 @@ public sealed class FileClipboardInputTests
 
     private sealed class Probe : IFileClipboardPort, IFilePasteOffer, ICommanderProgressObserver
     {
+        private readonly CommanderSession _session;
+
         internal Probe(CommanderSession session)
         {
+            _session = session;
             Route = new FileClipboardInput(session, this, this, result => ReportedPublication = result);
         }
 
@@ -242,6 +246,7 @@ public sealed class FileClipboardInputTests
         internal OperationKind? Preference { get; private set; }
         internal FileCutOrigin? Origin { get; private set; }
         internal OperationStatus? ReportedPublication { get; private set; }
+        internal OperationStatus? InitialStatus { get; private set; }
         internal CommanderSnapshot? Rendered { get; private set; }
         internal CancellationToken Token { get; private set; }
         public FileOperationRequestCreation Creation => FilePasteRequest.InvalidOffer;
@@ -254,7 +259,8 @@ public sealed class FileClipboardInputTests
 
         private async Task RenderAsync(Task<CommanderSnapshot> work)
         {
-            Rendered = await CommanderRenderWork.AwaitAsync(work, static () => { });
+            InitialStatus = Present(_session.Current).OperationStatus;
+            Rendered = await work;
         }
 
         public Task<FileClipboardPublication> PublishAsync(IReadOnlyList<FileSystemPath> sources, OperationKind preference,

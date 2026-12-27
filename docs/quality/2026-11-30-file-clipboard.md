@@ -4831,3 +4831,44 @@ git diff --cached --check
 
 Keep the two probe sources, trial files and logs local. The command
 record includes the initial failures and is not a replay script.
+
+## December 27 — Keys561-17 and joint dispatch proof
+
+Keys561-17 is a dedicated WinUI trial based on e280e77. The diagnostic
+composition accepts generated samples only, a private COM source and
+a five-action sequence. It never activates product shortcuts. The
+published libraries passed a headless check for verified Copy, atomic
+local Move, refusal of a repeated Paste and exclusion of an unexpected
+source. All 523 packaged files matched after extraction. The receipt
+validator rejected 21 malformed sequences. Physical keys in the
+connected window and a separate exit result are still pending.
+
+A D-only diagnostic port reported atomic move unavailable while real
+Windows file operations handled all other calls. Five cases passed.
+Only an unchanged, verified transfer removed its source. Escape after
+copy or after verification left both files in place. An edit to either
+file after verification prevented removal and reported partial
+completion. All five refused a second Paste. This does not exercise
+two physical volumes or Explorer.
+
+A temporary combined tree with #536 at 54b177e retained the non-closed
+selection guard. The first probe used inferred types (IDE0008).
+Explicit types exposed CS1643 in #561's synchronous test callback
+against the other branch's asynchronous renderer. A diagnostic
+adaptation and a missing XML summary fix (CS1591) allowed 27 input
+and renderer tests to pass. The shared input test now observes the
+pending status and awaits the actual work at its render callback.
+It passed 10/10 on #561 and 13/13 on the combined source. The three
+additional cases acquire search ownership after mapping and before
+dispatch. Open, pending and draining search each blocked Copy, Cut
+and Paste without calling the port. No changes to the product or
+#536. The same three merge conflicts remain.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-key-kit-20261227'
+Get-Content "$out/TRIAL.md","$out/commands.txt"
+Get-Content "$out/offline.log","$out/fallback.log","$out/unpack.log"
+Get-Content "$out/standalone.log","$out/joint-shared.log" -Tail 7
+git diff --check
+git diff --cached --check
+~~~
