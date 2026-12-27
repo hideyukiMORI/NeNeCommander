@@ -134,7 +134,7 @@ public static class DualPanePresenter
                 : OperationStatus.MoveAwaitingConflict,
             OperationAwaitingName awaiting => TranslateAwaitingName(awaiting.Kind),
             OperationRequestRejected rejected => TranslateRequestRejection(rejected.Kind),
-            OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome.Completion),
+            OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome),
             _ => OperationStatus.Idle,
         };
     }
@@ -188,12 +188,16 @@ public static class DualPanePresenter
         };
     }
 
-    private static OperationStatus TranslateCompletion(OperationKind kind, FileOperationCompletionKind completion)
+    internal static OperationStatus TranslateCompletion(OperationKind kind, FileOperationOutcome outcome)
     {
+        FileOperationCompletionKind completion = outcome.Completion;
+        bool withSkips = completion == FileOperationCompletionKind.Succeeded && outcome.NotTransferred.Count > 0;
         return kind switch
         {
-            OperationKind value when value == OperationKind.Move => TranslateMoveCompletion(completion),
-            OperationKind value when value == OperationKind.Copy => TranslateCopyCompletion(completion),
+            OperationKind value when value == OperationKind.Move =>
+                withSkips ? OperationStatus.MoveWithSkips : TranslateMoveCompletion(completion),
+            OperationKind value when value == OperationKind.Copy =>
+                withSkips ? OperationStatus.CopyWithSkips : TranslateCopyCompletion(completion),
             OperationKind value when value == OperationKind.Delete => TranslateDeleteCompletion(completion),
             OperationKind value when value == OperationKind.CreateDirectory => TranslateCreateDirectoryCompletion(completion),
             OperationKind value when value == OperationKind.CreateTextFile => TranslateCreateTextFileCompletion(completion),

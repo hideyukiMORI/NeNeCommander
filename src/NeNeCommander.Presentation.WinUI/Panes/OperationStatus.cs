@@ -21,6 +21,8 @@ public sealed record OperationStatus
     /// <summary>Gets the status when every requested move effect completed.</summary>
     public static OperationStatus MoveSucceeded { get; } = new("OperationStatusMoveSucceeded");
 
+    internal static OperationStatus MoveWithSkips { get; } = new("OperationStatusMoveWithSkips");
+
     /// <summary>Gets the status when cancellation stopped new move work.</summary>
     public static OperationStatus MoveCancelled { get; } = new("OperationStatusMoveCancelled");
 
@@ -41,6 +43,8 @@ public sealed record OperationStatus
 
     /// <summary>Gets the status when every requested copy effect completed.</summary>
     public static OperationStatus CopySucceeded { get; } = new("OperationStatusCopySucceeded");
+
+    internal static OperationStatus CopyWithSkips { get; } = new("OperationStatusCopyWithSkips");
 
     /// <summary>Gets the status when cancellation stopped new copy work.</summary>
     public static OperationStatus CopyCancelled { get; } = new("OperationStatusCopyCancelled");

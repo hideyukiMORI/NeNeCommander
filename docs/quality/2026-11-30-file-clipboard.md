@@ -4720,3 +4720,61 @@ blocked under ADR-0104 and ADR-0107. The remaining cases include
 cross-volume transfer, conflicts, cancellation, shutdown races,
 editor and composition isolation in the connected host, publication
 feedback, localization and design acceptance.
+
+## December 27 — conflict decisions and interrupted batches
+
+Using the same private COM and same-volume NTFS setup as the preceding
+trial, the mapper and pane owner submitted Copy or local Cut followed
+by Paste. A scripted decision used the exact displayed conflict.
+Each mode covered Skip, Cancel, Escape, Keep Both, Overwrite Contents
+and target modification while awaiting overwrite consent. The first
+seven cases passed. The eighth stopped on the probe's incorrect
+expectation that Keep Both would preserve the Cut source ID.
+TransferExecution excludes a conflict choice from atomic moves.
+The remaining five cases passed with the corrected check for copy,
+verification and source removal. The existing target kept its ID
+on overwrite. Both stale overwrite decisions were rejected and
+preserved the changed target. Replaying the decision did no work.
+The consumed Cut could not be pasted a second time.
+
+Skip left the source and target intact, yet the operation bar said
+Copy or Move completed. Both new assertions reproduced this. The
+shared presenter now names skipped items in all three locales when
+a successful outcome has untransferred entries. Cancellation and
+partial failure keep their own status even after skips. The gateway,
+F5/F6 targets, effect counts and idle tone for a deliberate skip
+are unchanged. The first build flagged IDE0046. The revised switch
+passed 94 focused presentation and resource cases, including selective
+directory Move. The Release App built without warnings or errors.
+
+Six further private cases passed. For each mode the probe checked
+the corrected Skip status, sent Escape through the pane owner after
+the first of two files completed, or created the second target at
+that boundary. Escape retained the first effect and stopped the
+second. Late creation produced partial completion and preserved
+the new target. Both listings matched disk. No second Cut paste
+was admitted. These checks cover the boundary between files, not
+an interrupt within a file or the interactive Explorer or WinUI path.
+
+The focused Stryker span killed nine of nine tested mutations. Two
+did not compile in that span. A compile rollback also occurred in
+unrelated WindowAdjustmentKeyHintPresenter. CS-013 initially counted
+47 logical lines in the expanded conflict test. Extracting the Skip
+assertions left production and test behavior unchanged. Both affected
+cases passed again. The first commit check rejected a Boolean
+test mode under CS-002. The Copy and Move tests now supply their
+respective typed intents and expected statuses directly.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-conflict-20261227'
+Get-Content "$out/commands.txt"
+Get-Content "$out/private.log","$out/private2.log","$out/batch.log"
+Get-Content "$out/fixed.log","$out/skip.log","$out/complexity-final.log"
+Get-Content "$out/mut.log" -Tail 2
+git diff --check
+git diff --cached --check
+~~~
+
+The local command record includes the failed attempts. Keep all trial
+files local. Product shortcuts, native activation and release remain
+blocked under ADR-0104 and ADR-0107.

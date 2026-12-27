@@ -14,12 +14,12 @@ public sealed class TransferDirectoryResultFactsTests
 {
     /// <summary>Success, failure and cancellation preserve the same confirmed removal exactly once, with the skipped source retained.</summary>
     [TestMethod]
-    [DataRow("success")]
-    [DataRow("delete-failure")]
-    [DataRow("delete-cancelled")]
+    [DataRow("success", "OperationStatusMoveWithSkips")]
+    [DataRow("delete-failure", "OperationStatusMovePartiallyCompleted")]
+    [DataRow("delete-cancelled", "OperationStatusMoveCancelled")]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-005")]
-    public async Task ComposeAsyncWhenSelectiveRemovalCompletesPreservesExactChildAndSkipFacts(string completion)
+    public async Task ComposeAsyncWhenSelectiveRemovalCompletesPreservesExactChildAndSkipFacts(string completion, string expectedStatus)
     {
         TransferResultDetail detail = await TransferDirectoryResultFixture.RunAsync(completion);
 
@@ -30,6 +30,7 @@ public sealed class TransferDirectoryResultFactsTests
         Assert.AreEqual(1, detail.Copied);
         Assert.AreEqual(1, detail.Verified);
         Assert.AreEqual(1, detail.NotTransferred);
+        Assert.AreEqual(expectedStatus, DualPanePresenter.TranslateCompletion(detail.Kind, detail.Outcome).ResourceKey);
         Assert.AreEqual(0, detail.SourceDeleted);
         Assert.AreEqual(1, detail.SourcePartiallyDeleted);
         Assert.AreEqual(1, rows.Count(row => row == "The copied entry was verified. Recorded destination path: D:\\right\\source\\copied"));

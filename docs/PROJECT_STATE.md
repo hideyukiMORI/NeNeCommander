@@ -96,9 +96,12 @@ Draft #633 now passes mapped actions through the pane work owner to
 CommanderSession. A separate private probe verified same-volume NTFS
 Copy, local Cut and Paste, both listings and refusal after source
 recreation. Pending clipboard access and a refused Paste now have
-distinct status text. Product keys and native composition stay inactive.
-Cross-volume, conflict, cancellation, shutdown and connected host
-input checks and presentation review remain open.
+distinct status text. The operation bar identifies skipped items for
+Copy and Move. Private trials checked conflict decisions, changes
+while awaiting overwrite, Escape between files and partial completion.
+Product keys and native composition stay inactive. Cross-volume,
+Explorer conflict, mid-file cancellation, shutdown and connected
+host input checks and presentation review remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
