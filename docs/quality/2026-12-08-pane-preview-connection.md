@@ -5351,3 +5351,40 @@ and inputs.csv in the same directory.
 This demonstrates recovery from a delayed result with a responsive UI.
 It does not measure a composited frame or reproduce a dispatcher stall.
 The old idle flag alone cannot distinguish these cases.
+
+## December 27 — PNG read completed while the UI thread was blocked
+
+The December 26 trial delayed delivery with a responsive dispatcher.
+The complementary question is whether a completed read loses the selected
+image when the UI thread cannot process its continuation past the old
+12 s observation deadline. Only the private probe changed. It releases
+the completed PNG, blocks its own offscreen UI thread for 12,250 ms
+and samples before returning to the dispatcher. The normal wait for
+recovery starts after this deliberate pause. The original 03 failure
+and watchdog remain unchanged.
+
+At 54b177e the product and test inputs are unchanged from 7247d74.
+The copied probe reused the December 26 dependencies and fixtures after
+checking inputs.csv. Locked restore and Release build passed without
+warnings or errors. The one nonactivating process ran at 22:17:15–36 JST,
+exited 0 after 21.533 s and passed 39/39 conditions. Four reads, no
+launch, no reported worker faults.
+
+- Read 3 finished in 37.37 ms. At the next sample after a 12,265.69 ms
+  UI gap the task had completed, beta.png remained selected, the pane
+  was idle and the preview still showed Waiting with no image attached.
+- The image attached exactly once by the observation 65.36 ms later.
+  Selecting alpha.txt restored the 65,536-unit text in 65.09 ms.
+  Escape detached the view and released the image lease.
+
+An idle pane and waiting preview can coincide with either an outstanding
+read or an already completed one. The old trace lacks the read state
+and dispatcher intervals needed to distinguish these conditions. Neither
+controlled delay lost the selection. This does not establish the original
+cause, rendered frame timing, real keyboard, focus, IME or design acceptance.
+
+~~~powershell
+$stall='D:/NeNeCommander/outputs/issue-536-dispatch-20261227'
+Get-Content "$stall/preparation.txt","$stall/launch.txt","$stall/dispatch.json.run"
+Get-Content "$stall/dispatch.json" -Raw | ConvertFrom-Json
+~~~
