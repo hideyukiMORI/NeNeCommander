@@ -4840,8 +4840,18 @@ a five-action sequence. It never activates product shortcuts. The
 published libraries passed a headless check for verified Copy, atomic
 local Move, refusal of a repeated Paste and exclusion of an unexpected
 source. All 523 packaged files matched after extraction. The receipt
-validator rejected 21 malformed sequences. Physical keys in the
-connected window and a separate exit result are still pending.
+validator rejected 21 malformed sequences.
+
+The December 27 FAMICOM run returned all seven expected lines. The
+operator's transcript and the saved receipt agreed. The verifier
+checked the pinned ZIP and the exact build, host and event order.
+The connected trial window reported copy-offer, copy-verified,
+local-cut, atomic-move and replay-refused. COMPLETE followed private
+clipboard disposal and the final environment check. It precedes the
+end of process cleanup. The launcher exit code was not included in
+the transcript. This proves the five steps with generated files in
+the isolated trial. System clipboard exchange, Explorer, IME during
+transfer and product shortcut activation remain outside this run.
 
 A D-only diagnostic port reported atomic move unavailable while real
 Windows file operations handled all other calls. Five cases passed.
@@ -4869,6 +4879,9 @@ $out='D:/NeNeCommander/outputs/issue-561-key-kit-20261227'
 Get-Content "$out/TRIAL.md","$out/commands.txt"
 Get-Content "$out/offline.log","$out/fallback.log","$out/unpack.log"
 Get-Content "$out/standalone.log","$out/joint-shared.log" -Tail 7
+$ev='D:/NeNeCommander/outputs/issue-561-keys17-20261227'
+$receipt=Get-ChildItem -LiteralPath $ev -Filter 'Keys561-17-*.txt' -File
+pwsh -NoProfile -File "$out/verify.ps1" -Log $receipt.FullName
 git diff --check
 git diff --cached --check
 ~~~
