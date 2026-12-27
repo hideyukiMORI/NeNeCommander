@@ -5388,3 +5388,36 @@ $stall='D:/NeNeCommander/outputs/issue-536-dispatch-20261227'
 Get-Content "$stall/preparation.txt","$stall/launch.txt","$stall/dispatch.json.run"
 Get-Content "$stall/dispatch.json" -Raw | ConvertFrom-Json
 ~~~
+
+## December 27 — Preview536-01 input trial prepared
+
+The separate D build uses the #536 preview composition from 044808b
+(no product or test changes since 7247d74) and verified the earlier
+fixture and assembly hashes. Listings, settings, launches and file
+operations are scripted. The production preview reader reads only
+the two generated samples during the prescribed steps. The window
+observes the expected initial key on its existing PreviewKeyDown
+route and separately waits for the control state. No input strings,
+paths or file contents go into the receipt.
+
+The locked restore and self-contained Release publish succeeded.
+On HERO the nonactivating run mapped F4, scrolled long text via
+ChangeView, dismissed the dock, mapped F3, switched to PNG and back
+and dismissed the picker. It checked four reads, cleared controls,
+a disposed image lease, no file launch and unchanged sample bytes.
+It exited 0 with 27 offline rows. The validator rejected this offline
+receipt, a nonzero exit, short and extended sequences and a wrong
+stage at every position. All 523 archived files matched staging.
+
+Preview536-01.zip is 98,254,236 bytes. SHA-256
+`CF0A028A6924B3BC8105519E7C3A805CD78F67F6211236B2F18AD2B954C14158`.
+The dedicated manual run requires initial key events, native scrolling,
+query focus and focus return to the left list on both dismissals.
+Its first receipt and process exit remain outstanding. This trial does
+not cover IME, accessibility, other DPI settings or design acceptance.
+
+~~~powershell
+$pk='D:/NeNeCommander/outputs/issue-536-keys-20261227'
+Get-Content "$pk/commands.txt","$pk/archive.json","$pk/Offline-*.run"
+pwsh -NoProfile -File "$pk/verify.ps1" -SelfTest
+~~~
