@@ -28,12 +28,12 @@ individual disposition; query/source scope and release freshness are unchanged.
 
 ## Reserved identifiers
 
+ADR-0103 belongs to the descendant search decision on Draft PR #613.
+
 ADR-0097 is reserved by unfinished search/preview [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613).
 It remains proposed on that branch and is not accepted by this index. Number allocation
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
-
-ADR-0103 belongs to the descendant search decision on Draft PR #613.
 
 ## Accepted decisions
 
