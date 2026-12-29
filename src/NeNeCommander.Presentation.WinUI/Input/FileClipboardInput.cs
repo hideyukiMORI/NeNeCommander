@@ -52,23 +52,30 @@ internal sealed class FileClipboardInput
         Func<Task<CommanderSnapshot>, Task> renderAfter)
     {
         return _session.CanUseFileClipboard(action.Expected) &&
-            owner.TryStart(token => renderAfter(ExecuteAsync(action, token)));
+            owner.TryStart(token => ExecuteAsync(action, renderAfter, token));
     }
 
-    private async Task<CommanderSnapshot> ExecuteAsync(MappedFileClipboardAction action, CancellationToken cancellationToken)
+    private async Task ExecuteAsync(MappedFileClipboardAction action, Func<Task<CommanderSnapshot>, Task> renderAfter,
+        CancellationToken cancellationToken)
     {
         // The owner has reserved the slot. Cancel the prefix before the port can reenter input.
         action.OnAdmitted();
         if (action.Binding == FileClipboardBinding.Paste)
         {
-            _ = await _session.PasteFilesAsync(action.Expected, _port, _observer, cancellationToken);
+            await renderAfter(SnapshotAfterAsync(_session.PasteFilesAsync(action.Expected, _port, _observer, cancellationToken)));
+            return;
         }
-        else
-        {
-            OperationKind preference = action.Binding == FileClipboardBinding.Cut ? OperationKind.Move : OperationKind.Copy;
-            FileClipboardPublication result = await _session.PublishFilesAsync(action.Expected, _port, preference, cancellationToken);
-            _report(OperationStatus.ForPublication(preference, result));
-        }
+
+        OperationKind preference = action.Binding == FileClipboardBinding.Cut ? OperationKind.Move : OperationKind.Copy;
+        Task<FileClipboardPublication> publication = _session.PublishFilesAsync(action.Expected, _port, preference, cancellationToken);
+        // Publication restores the earlier pane activity. Render that snapshot before reporting the new result.
+        await renderAfter(SnapshotAfterAsync(publication));
+        _report(OperationStatus.ForPublication(preference, await publication));
+    }
+
+    private async Task<CommanderSnapshot> SnapshotAfterAsync(Task work)
+    {
+        await work;
         return _session.Current;
     }
 }

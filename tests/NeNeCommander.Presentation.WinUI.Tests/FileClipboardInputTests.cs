@@ -78,7 +78,7 @@ public sealed class FileClipboardInputTests
         Assert.AreSame(character == 'c' ? OperationKind.Copy : OperationKind.Move, probe.Preference);
         Assert.AreEqual(character == 'x', probe.Origin is not null);
         Assert.AreEqual(character == 'c' ? "OperationStatusClipboardCopyPublished" : "OperationStatusClipboardCutPublished",
-            probe.ReportedPublication?.ResourceKey);
+            probe.DisplayedStatus?.ResourceKey);
         Assert.IsNotNull(probe.Rendered);
         Assert.IsTrue(probe.Rendered.Panes.CanInteractWithPanes);
     }
@@ -98,6 +98,7 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual(0, probe.Publications);
         Assert.AreEqual(1, probe.Releases);
         Assert.IsNull(probe.ReportedPublication);
+        Assert.AreSame(OperationStatus.PasteRequestRejected, probe.DisplayedStatus);
         Assert.AreEqual(@"C:\pointer", probe.Destination?.CanonicalText);
         Assert.IsNotNull(probe.Rendered);
         DualPanePresentation view = Present(probe.Rendered);
@@ -180,7 +181,7 @@ public sealed class FileClipboardInputTests
         await drain;
         Assert.AreEqual(1, probe.Publications);
         Assert.AreSame(OperationKind.Copy, probe.Preference);
-        Assert.AreEqual("OperationStatusClipboardUncertain", probe.ReportedPublication?.ResourceKey);
+        Assert.AreEqual("OperationStatusClipboardUncertain", probe.DisplayedStatus?.ResourceKey);
         Assert.AreEqual("OperationStatusClipboardPending", probe.InitialStatus?.ResourceKey);
         Assert.IsNotNull(probe.Rendered);
         Assert.IsTrue(probe.Rendered.Panes.CanInteractWithPanes);
@@ -201,7 +202,7 @@ public sealed class FileClipboardInputTests
         probe.Publication.SetResult(FileClipboardPublication.Published);
         _ = await probe.Owner.StopAsync();
 
-        Assert.AreEqual("OperationStatusClipboardCutNotRetained", probe.ReportedPublication?.ResourceKey);
+        Assert.AreEqual("OperationStatusClipboardCutNotRetained", probe.DisplayedStatus?.ResourceKey);
         Assert.AreEqual(1, probe.Publications);
         Assert.AreEqual(0, probe.Acquisitions);
     }
@@ -267,7 +268,7 @@ public sealed class FileClipboardInputTests
         internal Probe(CommanderSession session)
         {
             _session = session;
-            Route = new FileClipboardInput(session, this, this, result => ReportedPublication = result);
+            Route = new FileClipboardInput(session, this, this, result => DisplayedStatus = ReportedPublication = result);
         }
 
         internal FileClipboardInput Route { get; }
@@ -281,6 +282,7 @@ public sealed class FileClipboardInputTests
         internal OperationKind? Preference { get; private set; }
         internal FileCutOrigin? Origin { get; private set; }
         internal OperationStatus? ReportedPublication { get; private set; }
+        internal OperationStatus? DisplayedStatus { get; private set; }
         internal OperationStatus? InitialStatus { get; private set; }
         internal CommanderSnapshot? Rendered { get; private set; }
         internal CancellationToken Token { get; private set; }
@@ -296,6 +298,7 @@ public sealed class FileClipboardInputTests
         {
             InitialStatus = Present(_session.Current).OperationStatus;
             Rendered = await work;
+            DisplayedStatus = Present(Rendered).OperationStatus;
         }
 
         public Task<FileClipboardPublication> PublishAsync(IReadOnlyList<FileSystemPath> sources, OperationKind preference,

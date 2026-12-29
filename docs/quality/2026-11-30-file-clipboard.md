@@ -5193,3 +5193,29 @@ Get-Content "$r/standalone.log","$r/joint-app.log","$r/joint-ui.log"
 git merge-tree --write-tree 682ebde HEAD
 git merge-tree --write-tree HEAD 682ebde
 ~~~
+
+## December 29 — show the publication result after pane rendering
+
+The session restores the earlier operation when publication ends. A test
+host writing the rendered status to the same field as the publication
+callback exposed four failures on 866a3ee. Idle overwrote confirmed Copy,
+local Cut, uncertain delivery and a cancelled Cut that was not retained.
+The existing pane owner now awaits rendering before reporting the result
+of the same publication task. Paste renders its own status as before.
+No second publication or additional clipboard acquisition occurs.
+
+FileClipboardInputTests and CommanderRenderWorkTests passed 25/25 in
+Release. Cobertura reported full line and branch coverage for
+FileClipboardInput. The Release app built with no warnings or errors.
+The first Stryker range used line numbers and selected nothing. With
+character offsets 2168..3451 the tests killed 10/10 runnable mutations.
+Three redundant blocks were ignored. The separate compile warning in
+WindowAdjustmentKeyHintPresenter remains outside this scope.
+Admission, keyboard mapping, the native transport and gateway did not
+change. Reuse their earlier evidence. This is a presentation fixture,
+not verification of a live window, activation or a release package.
+
+~~~powershell
+$r='D:/NeNeCommander/outputs/issue-561-status-20261229'
+Get-Content "$r/commands.txt","$r/red.log","$r/green.log","$r/app.log","$r/targeted.log"
+~~~
