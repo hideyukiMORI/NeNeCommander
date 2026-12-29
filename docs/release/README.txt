@@ -48,6 +48,13 @@ not supported. WSL/UNC launch rejects incompatible names and paths of 260 or mor
 UTF-16 code units. Provider capabilities and failures are reported by the app.
 There is no embedded editor, terminal, archive tool, FTP client or cloud protocol.
 
+Folder conflicts
+For eligible folders on local NTFS drives, you can choose to merge contents
+during Copy or Move. Files found only at the destination stay there. When
+moving, skipped items and the folders needed to contain them stay at the
+source. Check the reported results before retrying an interrupted transfer.
+Folder merging is unavailable on UNC shares and WSL paths.
+
 Changes in beta.6
 Ctrl+A selects all visible entries, * inverts their selection, and Shift with
 Up/Down, PageUp/PageDown, Home/End extends a range. Escape clears file-list marks.
@@ -58,7 +65,7 @@ the filter editor clears it. This is not recursive or fuzzy search.
 Copy and move conflicts can explicitly overwrite an eligible existing file's
 contents on a supported local NTFS drive. The confirmation shows the original
 source and destination details and any other eligible files included by the
-all-conflicts choice. Folder merging is not available.
+all-conflicts choice.
 Before destination writes, the app prepares retained files and a recovery record.
 An interrupted operation may have changed destination contents. Read the result's
 separate source, destination and retained-file observations before retrying or

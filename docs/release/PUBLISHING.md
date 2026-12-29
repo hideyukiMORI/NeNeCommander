@@ -31,7 +31,7 @@ Release ReadyToRun. `EnableMsixTooling=true` enables the pinned SDK's existing P
 publish target; `WindowsPackageType=None` still disables MSIX generation. The
 SDK-generated `NeNeCommander.App.pri` includes the compiled XAML resources and is
 published by the standard .NET item pipeline. No separate resource-copy target is
-added. No installer, MSIX, single-file extraction, new package,
+added. By default no installer, MSIX, single-file extraction, new package,
 certificate or signature is added. Publish uses at most four MSBuild workers.
 
 The package contains the full publish folder, the distribution README, build
@@ -84,7 +84,60 @@ The published ZIP must be downloaded again and checked against its recorded hash
 The shipping candidate is generated from the accepted source, never copied from
 the ordinary development application's existing `bin` directory.
 
-Official deployment references:
+## Microsoft Store local trial
+
+[Issue #640](https://github.com/hideyukiMORI/NeNeCommander/issues/640) and
+[proposed ADR-0106](../adr/0106-store-package-trial.md) cover an opt-in,
+unsigned **local trial** using the same clean checkout, locked restore,
+publish, notices and ZIP as above. The option requires the Windows SDK
+10.0.26100.0 x64 packaging tools. It adds no solution project, CI
+trigger, signing, installation, upload or release permission.
+
+Use a separate fixed local directory with four ordinary files. Keep
+Partner Center input and artwork outside the checkout. Save identity.json
+as UTF-8 without BOM with these four unique string fields. Copy Name,
+Publisher (the CN with GUID) and PublisherDisplayName from Product identity
+and DisplayName from the reserved name. Do not include a SID, credential
+or certificate. Example values are fixtures only.
+
+~~~json
+{
+  "Name": "Example.Trial",
+  "Publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "PublisherDisplayName": "Example",
+  "DisplayName": "Example Trial"
+}
+~~~
+
+Supply StoreLogo.png (50×50), Square44x44Logo.png (44×44) and
+Square150x150Logo.png (150×150). This local tool accepts up to 1 MiB
+per file. These unscaled package assets are separate from Store listing
+artwork. Trial artwork is not approved branding.
+
+~~~powershell
+pwsh -NoProfile -File ./eng/prove-store-trial.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/proof
+pwsh -NoProfile -File ./eng/publish-release.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/candidate -StoreTrialDirectory D:/NeNeCommander/outputs/<task-id>/inputs
+~~~
+
+The trial maps every published file except the ZIP extraction README,
+adds AppxManifest.xml and the three assets, and uses MakeAppx pack and
+unpack without overwriting. It compares each expected path and SHA-256,
+apart from SDK package metadata. Check storeTrial in release-manifest.json,
+the additional checksum, and store-trial/pack.log and unpack.log. Ignore
+partial outputs on failure and keep them for diagnosis. Without the
+option, the ZIP manifest and checksum format are unchanged.
+
+The trial package always uses 1.0.0.0 for SDK validation. This value
+does not change the application version or reserve a production version.
+Never distribute, install or submit this unsigned trial. In particular,
+the package can use the real identity while containing a prerelease
+executable and test artwork. Before release, verify the exact reserved
+identity and family name, derive a valid increasing four-part version
+from the accepted App version with revision zero, and review the actual
+brand assets and languages. See the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
+and [package rules](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements).
+
+## Deployment references
 
 - [Unpackaged WinUI distribution](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app)
 - [Windows App SDK self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
