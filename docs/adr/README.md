@@ -33,6 +33,11 @@ It remains proposed on that branch and is not accepted by this index. Number all
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
 
+## Store candidate proposal
+
+[ADR-0109](0109-store-release-candidate.md) proposes Store candidate
+requirements for Issue #644. It does not activate release packaging.
+
 ## Accepted decisions
 
 - [ADR-0001: Strictness is mechanically enforced](0001-strictness-is-mechanically-enforced.md)
