@@ -26,15 +26,17 @@ CodeQL acceptance wording with successful applicable analysis, complete readback
 zero unresolved/actionable owned findings. All raw findings remain visible and need
 individual disposition; query/source scope and release freshness are unchanged.
 
+## Proposed decisions
+
+[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
+Only local packaging trials are in scope.
+
 ## Reserved identifiers
 
 ADR-0097 is reserved by unfinished search/preview [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613).
 It remains proposed on that branch and is not accepted by this index. Number allocation
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
-
-[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
-Only local packaging trials are in scope. #536 and #561 use 0103–0105.
 
 ## Accepted decisions
 

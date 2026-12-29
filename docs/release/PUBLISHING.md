@@ -31,7 +31,7 @@ Release ReadyToRun. `EnableMsixTooling=true` enables the pinned SDK's existing P
 publish target; `WindowsPackageType=None` still disables MSIX generation. The
 SDK-generated `NeNeCommander.App.pri` includes the compiled XAML resources and is
 published by the standard .NET item pipeline. No separate resource-copy target is
-added. No installer, MSIX, single-file extraction, new package,
+added. By default no installer, MSIX, single-file extraction, new package,
 certificate or signature is added. Publish uses at most four MSBuild workers.
 
 The package contains the full publish folder, the distribution README, build
@@ -83,12 +83,6 @@ accepted-source binding, freshness or public-download verification requirements.
 The published ZIP must be downloaded again and checked against its recorded hash.
 The shipping candidate is generated from the accepted source, never copied from
 the ordinary development application's existing `bin` directory.
-
-Official deployment references:
-
-- [Unpackaged WinUI distribution](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app)
-- [Windows App SDK self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
-- [.NET runtime-specific publishing defaults](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/8.0/runtimespecific-app-default)
 
 ## Microsoft Store local trial
 
@@ -142,3 +136,9 @@ identity and family name, derive a valid increasing four-part version
 from the accepted App version with revision zero, and review the actual
 brand assets and languages. See the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
 and [package rules](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements).
+
+## Deployment references
+
+- [Unpackaged WinUI distribution](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app)
+- [Windows App SDK self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
+- [.NET runtime-specific publishing defaults](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/8.0/runtimespecific-app-default)
