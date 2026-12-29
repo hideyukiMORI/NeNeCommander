@@ -29,6 +29,13 @@ are added. The pane's drive-kind report is descriptive, never permission to muta
 - Enforcement: `eng/adversarial-cases.json`, security scan, and adversarial tests.
 
 Every material threat has a stable ID, owner, expected defense, and test mapping. A security-relevant behavior change updates the threat model and its test in the same change.
+ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
+EntryOrdering and PaneState retain their existing validation, ordering and visibility
+owners; one internal DirectoryEntrySnapshot owns each published sequence without
+exposing mutable storage through public collection APIs. This keeps listing-based
+file handoff and visible focus consistent after publication. It is an in-process
+ownership guarantee, not a filesystem identity lock or a new provider admission rule.
+
 Under [ADR-0104](adr/0104-file-clipboard-lifetime.md), ADV-005 also covers
 late clipboard acquisition, replayed conflict decisions and cancellation
 after a verified move. PaneOperationSession freezes input before acquisition,
@@ -125,6 +132,7 @@ clipboard admission also retires the session's Cut evidence.
 CommanderClipboardTests covers ADV-014 before clipboard admission.
 A competing input scope, unavailable pane or stale active listing
 must prevent publication, Cut source inspection and Paste acquisition.
+The same competing scope must prevent direct navigation before a directory read.
 FileClipboardKeyboardTests covers ADV-014 at translation and mapping.
 A fallback context without a matching focused projection and session
 must pass through. Reject a stale or passive projection, repetition and
@@ -158,12 +166,6 @@ round cannot retire or advance the current one.
 Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
-ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
-EntryOrdering and PaneState retain their existing validation, ordering and visibility
-owners; one internal DirectoryEntrySnapshot owns each published sequence without
-exposing mutable storage through public collection APIs. This keeps listing-based
-file handoff and visible focus consistent after publication. It is an in-process
-ownership guarantee, not a filesystem identity lock or a new provider admission rule.
 
 ADV-016 covers the bounded in-memory DROPFILES import in #561.
 WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,

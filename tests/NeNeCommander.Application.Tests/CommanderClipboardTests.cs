@@ -14,7 +14,7 @@ namespace NeNeCommander.Application.Tests;
 [TestProperty("ThreatId", "ADV-014")]
 public sealed class CommanderClipboardTests
 {
-    /// <summary>An editor or modal owner cannot publish, inspect a Cut source or acquire a file offer.</summary>
+    /// <summary>A competing input owner blocks file clipboard actions and navigation before any port call.</summary>
     [TestMethod]
     [DataRow("address")]
     [DataRow("filter")]
@@ -26,7 +26,7 @@ public sealed class CommanderClipboardTests
     [DataRow("window")]
     [DataRow("palette")]
     [DataRow("context")]
-    public async Task PublishFilesAsyncWhenAnotherScopeOwnsInputDeniesAllFileClipboardActionsAsync(string phase)
+    public async Task NavigateAsyncWhenAnotherScopeOwnsInputDeniesNavigationAndFileClipboardActionsAsync(string phase)
     {
         using CommanderContextTestContext context = CommanderContextTestContext.Create();
         await context.ListBothAsync();
@@ -44,7 +44,13 @@ public sealed class CommanderClipboardTests
             _ => UserIntent.OpenCommandPalette,
         };
         _ = await context.HandleAsync(intent);
-        await AssertDeniedAsync(context, context.Session.Current.Panes.Left);
+        PaneSnapshot expected = context.Session.Current.Panes.Left;
+        await AssertDeniedAsync(context, expected);
+
+        CommanderSnapshot after = await context.Session.NavigateAsync(PaneSide.Left,
+            CommanderContextTestContext.StateOf(context.Session.Current.Panes.Right).Location, CancellationToken.None);
+        Assert.AreSame(expected, after.Panes.Left);
+        Assert.HasCount(1, context.Panes.Left.Requests);
     }
 
     /// <summary>Changing the active pane or replacing the listing at the same path invalidates the displayed owner.</summary>

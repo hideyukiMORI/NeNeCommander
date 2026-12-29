@@ -5153,3 +5153,43 @@ $chord="$root/issue-561-chord-20261227"
 Get-Content "$chord/commands.txt","$root/issue-561-recovery-20261227/TRIAL.md"
 Get-Content "$chord/final.log","$chord/joint-test.log","$chord/final-complexity.log"
 ~~~
+
+## December 29 — preserve input ownership when combining the Drafts
+
+At efed89c and search 682ebde, Git reported conflicts in CommanderSession,
+PROJECT_STATE and SECURITY_MODEL. Navigation and clipboard admission still
+use one AnotherScopeOwnsInput predicate. Moving its unchanged definition
+next to NavigateAsync lets Git carry the search branch's guard into that
+predicate. Keep the separate clipboard checkpoint and directory snapshot
+threat mapping. Neither Draft imports the other branch's implementation.
+
+Both merge orders produced the same tree (6d5ce3bf before this record and
+the checkpoint link). The combined predicate requires SelectionClosed.
+The first inspection script indexed the single output line as a string
+and tried to read object 6. Wrapping the output in an array fixed the
+inspection. No source repair or manual merge was needed.
+
+CommanderClipboardTests passed 13/13 on the clipboard Draft (19:22:13–39
+JST, 26 s including build) and 13/13 on the exported combination
+(19:24:00–15, 15 s). Ten competing owners prevented clipboard calls and
+direct navigation. The left listing stayed identical with one initial read.
+The combined UI fixture passed 4/4 (19:24:15–27, 12 s). It extends the
+December 27 fixture only in the exported test copy. After mapping Copy,
+Cut and Paste, an open picker, pending action, cancelling picker or stopped
+selection rejected dispatch and direct session calls. No publication,
+acquisition or additional directory read occurred. The second g still
+mapped to FocusFirst. Completing cancellation restored list admission.
+
+The declaration moved without changing the expression or call sites.
+Reuse the December 27 mapper mutation and binding evidence for unchanged
+inputs. Focused Release tests cover the merged ownership boundary.
+No native keyboard, clipboard, IME, packaging or activation claim.
+Recheck the combined predicate if either Draft changes.
+
+~~~powershell
+$r = 'D:/NeNeCommander/outputs/issue-561-admission-20261229'
+Get-Content "$r/commands.txt","$r/merge.txt","$r/extra.cs.txt"
+Get-Content "$r/standalone.log","$r/joint-app.log","$r/joint-ui.log"
+git merge-tree --write-tree 682ebde HEAD
+git merge-tree --write-tree HEAD 682ebde
+~~~

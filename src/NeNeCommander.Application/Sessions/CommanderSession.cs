@@ -47,18 +47,6 @@ public sealed class CommanderSession
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());
 
-    private bool AnotherScopeOwnsInput()
-    {
-        return _bookmarks.IsNavigating ||
-            _settings.Current.Editor != SettingsEditorState.Closed ||
-            _scopes.AddressEditor.Current is not AddressEditorClosed ||
-            _scopes.CommandPalette.Current is CommandPaletteOpen ||
-            _scopes.WindowAdjustment.Current is WindowAdjustmentOpen ||
-            _scopes.KeyboardHelp.Current is KeyboardHelpOpen ||
-            _scopes.Locations.Current is not LocationsClosed ||
-            _scopes.NameFilter.Current is not PaneFilterClosed;
-    }
-
     /// <summary>Checks session ownership before mapping. Native list focus and IME ownership remain with the host.</summary>
     /// <param name="expected">The exact snapshot rendered by the focused file list.</param>
     /// <returns>Whether this list currently owns input. Publication and acquisition recheck it on entry.</returns>
@@ -116,6 +104,18 @@ public sealed class CommanderSession
         }
         _ = await _panes.NavigateAsync(side, location, cancellationToken).ConfigureAwait(false);
         return Current;
+    }
+
+    private bool AnotherScopeOwnsInput()
+    {
+        return _bookmarks.IsNavigating ||
+            _settings.Current.Editor != SettingsEditorState.Closed ||
+            _scopes.AddressEditor.Current is not AddressEditorClosed ||
+            _scopes.CommandPalette.Current is CommandPaletteOpen ||
+            _scopes.WindowAdjustment.Current is WindowAdjustmentOpen ||
+            _scopes.KeyboardHelp.Current is KeyboardHelpOpen ||
+            _scopes.Locations.Current is not LocationsClosed ||
+            _scopes.NameFilter.Current is not PaneFilterClosed;
     }
 
     /// <summary>Routes one typed intent to the single interaction owner in effect.</summary>

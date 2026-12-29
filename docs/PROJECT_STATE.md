@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-27, Issues #635 and #561. This is the current checkpoint and navigation map.
+Updated: 2026-12-12, Issue #635. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -13,7 +13,81 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Project codename: `NeNe Commander`
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
+Draft #633 has a separate [file clipboard checkpoint](#file-clipboard-trial-issue-561-updated-2026-12-29) dated December 29.
+
 ## Current checkpoint
+
+The product baseline before this documentation audit is main `f63f2fc`.
+Issue #620's terminal-drain contract is integrated through PR #621; its closing
+records are integrated through PR #622. The completed #620 worktree was removed
+at 16:57 JST on December 7; permanent evidence and branches/commits remain. The
+[terminal-drain record](quality/2026-12-07-terminal-drain-state.md) and
+[handoff](handoffs/2026-12-07-terminal-drain-handoff.md) retain selected proof and
+native limits. Final cleanup is confirmed by the existing task's cleanup receipt,
+superseding that handoff's earlier pending-closing-document sentence.
+
+The rule audit completed through PR #624, main `75bb180`. Its
+[audit record](quality/2026-12-07-rules-audit.md) owns that completed scope.
+hide resumed milestone development on December 8. Search/shared preview #536 is
+connected for a bounded trial in Draft #613, including F3 and ordinary-pane F4;
+this does not make it a feature on main or change the published package.
+
+hide then requested the Canvas consultation procedure in Issue #625. The
+[design handoff](DESIGN_HANDOFF.md#claude-canvas-consultation) owns the interactive,
+skill-enabled route and links the actual proposed Canvas. A successful design
+consultation is separate from final design acceptance and feature integration.
+
+Issue #627 aligns the Git lifecycle with the NeNe family through
+[ADR-0100](adr/0100-guarded-git-lifecycle.md) and the workflow's
+[standard sequence](DEVELOPMENT_WORKFLOW.md#standard-git-lifecycle). Normal integration
+uses the guarded expected-head squash entry. Verification scope/reuse and retained
+branches/commits remain unchanged; search/preview #536 stays unfinished in Draft #613.
+
+Issue #629 changes coverage acceptance under
+[ADR-0101](adr/0101-responsibility-based-coverage-review.md): the existing tool validates
+and preserves measurements/gaps; the existing PR review accepts behavior from its
+actual risk and required proof. Package percentage cutoffs are removed. Mutation
+thresholds, exclusions, critical boundaries and manual-only full/deep cadence remain.
+The [task record](quality/2026-12-08-coverage-policy.md) owns implementation evidence.
+The original #536 89.80% failure is retained and this policy does not accept that
+unfinished feature or its native/design limits.
+
+Issue #631 adopts [ADR-0102](adr/0102-evidence-based-codeql-disposition.md) after
+hide's explicit approval of PR #632. Selected CodeQL acceptance requires successful
+applicable analysis, complete readback and zero unresolved/actionable owned findings.
+Raw alerts remain visible; a nondefect needs exact behavioral evidence and review.
+The [task record](quality/2026-12-08-codeql-policy.md) preserves authorization and
+verification. This adopts no #536 finding or feature, waives no failed mutation/native/
+design proof, and changes no query, source exclusion, scanner setting or alert state.
+
+## Product and release boundary
+
+The latest published Preview is
+[v0.1.0-beta.6](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6),
+from main `e251867` on November 28. Its [release record](quality/2026-11-28-preview-beta6.md)
+owns package, startup, CodeQL and public-download proof. Later main changes are not
+silently included in that package, and old deep-review timestamps do not satisfy a
+future release's 96-hour freshness requirement.
+
+Main includes the charter's dual-pane/file-operation MVP, bookmarks/settings,
+pointer/context-menu entry, display transfer, visible-name filtering and qualified
+Windows-local NTFS file overwrite. Qualified directory merge is integrated through
+PR #598 (Issue #560 closed), followed by the accepted ownership/lifecycle corrections.
+Provider-specific restrictions remain in [filesystem boundaries](FILESYSTEM_BOUNDARIES.md).
+UNC mutations, recursive filesystem search and content preview are not accepted
+features on main. A source file, prototype or draft PR is not a usable or released feature.
+
+The one-time #94 screen confirmation was reported by hide on November 19. Its
+[manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
+including the unrecorded exact scale and absence of independent captures. It is not
+an unperformed mandatory matrix; later affected native/UI proof is selected by impact.
+
+The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on December 12
+through Issue #635, after the installed SDK on the development machine was replaced.
+[ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
+thresholds and package versions are unchanged.
+
+## File clipboard trial (Issue #561, updated 2026-12-29)
 
 On December 27 hide selected bidirectional Explorer Copy and Cut only
 within the originating NeNe Commander session for the initial Store
@@ -112,76 +186,6 @@ recreation. Close561-22 retained the newer Copy when its publisher exited
 first and the reader waited for release. Cross-volume Explorer use,
 intermittent acquisition, connected input, host shutdown and presentation
 remain open. See the linked clipboard record for trial limits.
-
-The product baseline before this documentation audit is main `f63f2fc`.
-Issue #620's terminal-drain contract is integrated through PR #621; its closing
-records are integrated through PR #622. The completed #620 worktree was removed
-at 16:57 JST on December 7; permanent evidence and branches/commits remain. The
-[terminal-drain record](quality/2026-12-07-terminal-drain-state.md) and
-[handoff](handoffs/2026-12-07-terminal-drain-handoff.md) retain selected proof and
-native limits. Final cleanup is confirmed by the existing task's cleanup receipt,
-superseding that handoff's earlier pending-closing-document sentence.
-
-The rule audit completed through PR #624, main `75bb180`. Its
-[audit record](quality/2026-12-07-rules-audit.md) owns that completed scope.
-hide resumed milestone development on December 8. Search/shared preview #536 is
-connected for a bounded trial in Draft #613, including F3 and ordinary-pane F4;
-this does not make it a feature on main or change the published package.
-
-hide then requested the Canvas consultation procedure in Issue #625. The
-[design handoff](DESIGN_HANDOFF.md#claude-canvas-consultation) owns the interactive,
-skill-enabled route and links the actual proposed Canvas. A successful design
-consultation is separate from final design acceptance and feature integration.
-
-Issue #627 aligns the Git lifecycle with the NeNe family through
-[ADR-0100](adr/0100-guarded-git-lifecycle.md) and the workflow's
-[standard sequence](DEVELOPMENT_WORKFLOW.md#standard-git-lifecycle). Normal integration
-uses the guarded expected-head squash entry. Verification scope/reuse and retained
-branches/commits remain unchanged; search/preview #536 stays unfinished in Draft #613.
-
-Issue #629 changes coverage acceptance under
-[ADR-0101](adr/0101-responsibility-based-coverage-review.md): the existing tool validates
-and preserves measurements/gaps; the existing PR review accepts behavior from its
-actual risk and required proof. Package percentage cutoffs are removed. Mutation
-thresholds, exclusions, critical boundaries and manual-only full/deep cadence remain.
-The [task record](quality/2026-12-08-coverage-policy.md) owns implementation evidence.
-The original #536 89.80% failure is retained and this policy does not accept that
-unfinished feature or its native/design limits.
-
-Issue #631 adopts [ADR-0102](adr/0102-evidence-based-codeql-disposition.md) after
-hide's explicit approval of PR #632. Selected CodeQL acceptance requires successful
-applicable analysis, complete readback and zero unresolved/actionable owned findings.
-Raw alerts remain visible; a nondefect needs exact behavioral evidence and review.
-The [task record](quality/2026-12-08-codeql-policy.md) preserves authorization and
-verification. This adopts no #536 finding or feature, waives no failed mutation/native/
-design proof, and changes no query, source exclusion, scanner setting or alert state.
-
-## Product and release boundary
-
-The latest published Preview is
-[v0.1.0-beta.6](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6),
-from main `e251867` on November 28. Its [release record](quality/2026-11-28-preview-beta6.md)
-owns package, startup, CodeQL and public-download proof. Later main changes are not
-silently included in that package, and old deep-review timestamps do not satisfy a
-future release's 96-hour freshness requirement.
-
-Main includes the charter's dual-pane/file-operation MVP, bookmarks/settings,
-pointer/context-menu entry, display transfer, visible-name filtering and qualified
-Windows-local NTFS file overwrite. Qualified directory merge is integrated through
-PR #598 (Issue #560 closed), followed by the accepted ownership/lifecycle corrections.
-Provider-specific restrictions remain in [filesystem boundaries](FILESYSTEM_BOUNDARIES.md).
-UNC mutations, recursive filesystem search and content preview are not accepted
-features on main. A source file, prototype or draft PR is not a usable or released feature.
-
-The one-time #94 screen confirmation was reported by hide on November 19. Its
-[manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
-including the unrecorded exact scale and absence of independent captures. It is not
-an unperformed mandatory matrix; later affected native/UI proof is selected by impact.
-
-The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on December 12
-through Issue #635, after the installed SDK on the development machine was replaced.
-[ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
-thresholds and package versions are unchanged.
 
 ## Unfinished work and retained context
 
