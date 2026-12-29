@@ -1,11 +1,12 @@
 # Microsoft Store preparation — Issue #640
 
-Updated 2026-12-27. This is the current release preparation record.
+Updated 2026-12-30. This is the current release preparation record.
 **Submission blocked.** hide confirmed the product reservation and supplied
 the Partner Center identity on December 26. Store ID 9NVCD1269MQR.
 Both [search and preview](https://github.com/hideyukiMORI/NeNeCommander/pull/613)
 and [file clipboard](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
-are required in the first Store release. Neither is in this trial. The
+are required in the first Store release. The original trial included neither feature. See the later
+[connected rehearsal](#december-29--connected-packaging-rehearsal). The
 [product checklist](https://github.com/hideyukiMORI/NeNeCommander/issues/564)
 has six other items integrated within their documented scope. NAS writes
 are conditional. A packaging test does not accept either feature.
@@ -233,4 +234,37 @@ above and the listing's current decision table for final acceptance.
 $r = 'D:/NeNeCommander/outputs/issue-640-combined-20261229'
 Get-Content "$r/commands.txt","$r/publish-01.log","$r/icon-proof.log"
 Get-Content "$r/candidate-01/SHA256SUMS.txt","$r/listing-review/fields.json"
+~~~
+
+## December 29 — connected packaging rehearsal
+
+The later local combination cc7fab4 included the list shortcuts from
+4ed1281, the search window and the approved icon. This supersedes the
+earlier rehearsal only for packaging the connected code. The two feature
+Drafts still require acceptance and integration. The twelve changed
+product files matched the joint test sources after newline normalization.
+
+The existing publisher ran from 22:57:33 to 22:59:45 JST. At 23:00:03
+readback confirmed the source, three checksums, package identity and
+family, three logos and file inventory. Both formats shared 587 files.
+The ZIP also contained extraction instructions (588 files). The MSIX
+included its own manifest and three logos (591 checked files excluding
+SDK metadata). The 113,578,273-byte package had SHA-256
+f75cc14afc5b2c1b3efde92cd1c965b76ac581520b09534643671a3ccec62098.
+
+The executable was 0.1.0-beta.6 and the unsigned trial manifest was
+1.0.0.0. Never install, distribute or submit this trial. Keep the
+[Store candidate proposal](https://github.com/hideyukiMORI/NeNeCommander/pull/645)
+separate from this opt-in tool. No release version is approved here.
+
+[Connected561-23](https://github.com/hideyukiMORI/NeNeCommander/blob/1441deab978fb8c8fc14f8c8d9c8a25d9b67ceb7/docs/quality/2026-11-30-file-clipboard.md#december-29--connected561-23-first-manual-receipt)
+and [Host561-24](https://github.com/hideyukiMORI/NeNeCommander/blob/1441deab978fb8c8fc14f8c8d9c8a25d9b67ceb7/docs/quality/2026-11-30-file-clipboard.md#december-30--host561-24-first-manual-receipt)
+passed in separate test windows. Their keyboard, IME, cancellation and
+real clipboard close results do not establish packaged activation.
+The [submission requirements](#remaining-work-before-submission) remain open.
+
+~~~powershell
+$r = 'D:/NeNeCommander/outputs/issue-640-connected-20261229'
+Get-Content "$r/commands.txt","$r/publish-01.log","$r/TRIAL.md"
+Get-Content "$r/candidate-01/SHA256SUMS.txt"
 ~~~

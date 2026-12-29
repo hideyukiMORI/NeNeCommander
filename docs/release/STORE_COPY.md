@@ -3,7 +3,7 @@
 Review material for [#640](../quality/2026-12-26-store-trial.md).
 The three listings describe the intended **first release**. Hold all fields
 until #536 and #561 are accepted and verified in the installable build.
-The December 29 trial has no live file clipboard shortcuts.
+The [connected rehearsal](../quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal) included the shortcuts. Installed behavior is still unverified.
 
 ## Partner Center preparation
 

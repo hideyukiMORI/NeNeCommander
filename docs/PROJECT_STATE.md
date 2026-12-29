@@ -103,7 +103,7 @@ thresholds and package versions are unchanged.
 - No new cleanup approval hold exists for completed #620 or this audit checkpoint.
   Retain any unfinished/active work; the workflow defines bounded completed-task cleanup.
 
-## Microsoft Store trial (Issue #640, updated 2026-12-29)
+## Microsoft Store trial (Issue #640, updated 2026-12-30)
 
 On December 26 hide made both search/preview #536 (Draft #613) and
 file clipboard #561 (Draft #633) required for the first Microsoft Store
@@ -116,8 +116,10 @@ required feature and is not authorized for installation or submission.
 [Store copy](release/STORE_COPY.md) is a review draft. No public release,
 production package activation or certification occurred.
 The December 29 [four-Draft rehearsal](quality/2026-12-26-store-trial.md#december-29--four-draft-packaging-rehearsal)
-packaged the combined code and approved icon. File clipboard shortcuts
-remain inactive. The unsigned package is for inspection only.
+packaged the combined code and approved icon without list clipboard keys.
+The later [connected rehearsal](quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal)
+included those keys. Both unsigned packages are for inspection only.
+The two feature Drafts still need acceptance and integration.
 
 ## Rules to apply now
 
