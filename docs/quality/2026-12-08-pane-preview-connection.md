@@ -5459,3 +5459,38 @@ for ($i=0; $i -lt 27; $i++) {
 }
 git diff --name-only 044808b 682ebde -- src tests
 ~~~
+
+## December 29 — SearchIme536-02 first manual receipt
+
+On FAMICOM hide observed PASS and exit code 0. The validator matched
+all 18 manual stages and the launcher row recording process exit 0.
+The 1,158-byte local evidence copy matched the original byte for byte
+and by SHA-256. Do not repeat this run. This independent trial does
+not recover the missing external exit code of Preview536-01.
+
+F3 focused the search query. During Japanese composition the window
+reported the start and end of composition with the same query focused.
+Committing あ retained the picker with one matching text preview and
+no launch request. Clearing the query restored two rows. Escape closed
+the picker, cleared preview text and restored left-list focus. Sample
+bytes were unchanged. The probe observes composition and its result,
+not the physical key used to commit. Listings and launch recording
+were scripted. This does not establish other IME paths, DPI scaling,
+screen reader behavior, design acceptance or installed package behavior.
+
+The D-only harness reused the previous input, picker and preview sources.
+There was no product or test delta from 044808b to 3baf30a. Locked restore,
+self-contained Release publish and the offscreen text-setting check passed.
+All 523 archived files matched staging. Synthetic launcher checks recorded
+0, 1 and -42 correctly. The verifier accepted only 0. Reuse that preparation
+and the first physical result for this documentation-only update.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-536-ime-20261229'
+$ev='D:/NeNeCommander/evidence/issue-536-ime-20261229'
+$log=Get-ChildItem -LiteralPath $ev -File -Filter 'SearchIme536-02-*.jsonl'
+if (@($log).Count -ne 1) { throw 'Expected one first receipt' }
+pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
+Get-Content "$kit/commands.txt","$kit/archive.json","$kit/TRIAL.md"
+git diff --name-only 044808b 3baf30a -- src tests
+~~~

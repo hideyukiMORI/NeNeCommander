@@ -53,8 +53,12 @@ Search menu, alongside the F3 visible list. See the [task record](quality/2026-1
 The [first manual receipt](quality/2026-12-08-pane-preview-connection.md#december-29--preview536-01-first-manual-receipt)
 matched 27/27 stages, including F4, native scrolling, F3 query focus,
 PNG/text switching and both focus returns. The launcher's process exit
-was not recorded. Do not repeat Preview536-01. IME, DPI, screen reader,
-design and packaged behavior remain open.
+was not recorded. Do not repeat Preview536-01. The separate
+[Japanese IME trial](quality/2026-12-08-pane-preview-connection.md#december-29--searchime536-02-first-manual-receipt)
+passed all 18 manual stages and recorded process exit 0. Committing
+the query kept the picker open without launching a file. Clearing it
+restored both rows and Escape returned focus to the list. DPI, screen
+reader, design and packaged behavior remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
