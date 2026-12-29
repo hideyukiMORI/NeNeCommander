@@ -5307,3 +5307,31 @@ $log=Get-ChildItem -LiteralPath $ev -File -Filter 'Connected561-23-*.jsonl'
 if (@($log).Count -ne 1) { throw 'Expected one first receipt' }
 pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
 ~~~
+
+## December 30 — Host561-24 first manual receipt
+
+On FAMICOM hide observed PASS and launcher exit 0. The first receipt
+matched all 13 manual stages and a separate process exit of 0. The private
+763-byte copy matched the original byte for byte and by SHA-256. Keep
+the first receipt local and do not repeat this trial.
+
+The connected trial window used the real Windows clipboard adapter with
+a guard allowing one Copy of the generated sample. After Ctrl+C confirmed
+publication, Alt+F4 initiated system close. The application drained once,
+the window stopped and the gateway was released. The adapter reported
+Published after drain. Both samples remained intact.
+
+The trial used controlled listing, inspection, settings and launch services.
+It did not read back the clipboard after exit, paste through Explorer,
+transfer files, induce a stalled foreign owner or exercise an installed
+package. Pending cancellation is covered separately by Connected561-23.
+This receipt changes documentation only. Reuse the connected build and
+focused tests above.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-host24-20261229'
+$ev='D:/NeNeCommander/evidence/issue-561-host24-20261229'
+$log=Get-ChildItem -LiteralPath $ev -File -Filter 'Host561-24-*.jsonl'
+if (@($log).Count -ne 1) { throw 'Expected one first receipt' }
+pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
+~~~

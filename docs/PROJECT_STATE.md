@@ -13,7 +13,7 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Project codename: `NeNe Commander`
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
-Draft #633 has a separate [file clipboard checkpoint](#file-clipboard-trial-issue-561-updated-2026-12-29) dated December 29.
+Draft #633 has a separate [file clipboard checkpoint](#file-clipboard-trial-issue-561-updated-2026-12-30) dated December 30.
 
 ## Current checkpoint
 
@@ -87,7 +87,7 @@ through Issue #635, after the installed SDK on the development machine was repla
 [ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
 thresholds and package versions are unchanged.
 
-## File clipboard trial (Issue #561, updated 2026-12-29)
+## File clipboard trial (Issue #561, updated 2026-12-30)
 
 On December 27 hide selected bidirectional Explorer Copy and Cut only
 within the originating NeNe Commander session for the initial Store
@@ -196,7 +196,10 @@ See the [host checks](quality/2026-11-30-file-clipboard.md#december-29--connect-
 The [Connected561-23 first receipt](quality/2026-11-30-file-clipboard.md#december-29--connected561-23-first-manual-receipt)
 passed all 27 manual stages and recorded process exit 0. It covers
 connected list keys, Japanese composition and pending window drain with
-a scripted port. Real OLE shutdown in the connected application,
+a scripted port. The [Host561-24 first receipt](quality/2026-11-30-file-clipboard.md#december-30--host561-24-first-manual-receipt)
+passed all 13 manual stages and recorded process exit 0. One real OLE
+Copy followed by Alt+F4 drained the connected trial application with
+publication still reported as successful. Installed activation,
 intermittent acquisition, design, security review and release proof remain open.
 
 ## Unfinished work and retained context
