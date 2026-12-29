@@ -115,6 +115,9 @@ acceptance. The ZIP remains the default. The December 26 trial contains neither
 required feature and is not authorized for installation or submission.
 [Store copy](release/STORE_COPY.md) is a review draft. No public release,
 production package activation or certification occurred.
+The December 29 [four-Draft rehearsal](quality/2026-12-26-store-trial.md#december-29--four-draft-packaging-rehearsal)
+packaged the combined code and approved icon. File clipboard shortcuts
+remain inactive. The unsigned package is for inspection only.
 
 ## Rules to apply now
 

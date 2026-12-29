@@ -9,7 +9,10 @@ date, applicable version and private contact channel are pending confirmation.
 NeNe Commander processes names, paths, attributes, identifiers and the file
 contents needed to list folders, search, preview, copy or move files.
 Searching subfolders by name also reads the names and paths of items beneath
-the folder you choose. Preview reads file contents for display.
+the folder you choose. Pressing F4 in the file list or selecting a result in the F3 search window
+can read a supported file for preview. Moving between results can change
+the preview without opening a file. Subfolder name search does not preview
+file contents.
 You do not need an app account to work with local files.
 
 ## Settings and recovery
@@ -49,6 +52,12 @@ an item is no longer needed, you can delete it if your permissions allow.
   you proceed to avoid unintended sharing.
 
 ## Support and inquiries
+
+Use [GitHub Issues](https://github.com/hideyukiMORI/NeNeCommander/issues)
+for general questions and bug reports. Posts are public. See the
+[GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+for how GitHub handles posts. The [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement)
+applies to downloads and updates through Microsoft Store.
 
 Keep personal information, real paths, file contents and credentials out of
 public bug reports. Check screenshots for file names and bookmarks before

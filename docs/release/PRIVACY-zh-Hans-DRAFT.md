@@ -8,7 +8,9 @@
 NeNe Commander 在列出文件夹内容、搜索、预览、复制和移动文件时，
 会处理相关文件的名称、路径、属性、标识信息及所需的文件内容。
 按名称搜索子文件夹时，还会读取所选文件夹下各项的名称和路径。
-打开预览时，应用会读取文件内容以供显示。操作本地文件无需注册应用账号。
+在文件列表中按 F4 或在 F3 搜索窗口中选择结果时，应用可能读取支持的文件内容以供预览。
+切换搜索结果时，无需打开文件即可更换预览。搜索子文件夹中的名称时不会预览文件内容。
+操作本地文件无需注册应用账号。
 
 ## 设置与恢复信息
 
@@ -38,6 +40,10 @@ NeNe Commander 在列出文件夹内容、搜索、预览、复制和移动文�
   为避免意外共享，请在操作前检查连接的服务器、目标位置和文件关联。
 
 ## 支持与联系
+
+如有一般问题或需要报告故障，请使用 [GitHub Issues](https://github.com/hideyukiMORI/NeNeCommander/issues)。
+帖子会公开显示。有关 GitHub 如何处理帖子，请参阅 [GitHub 隐私声明](https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement)。
+通过 Microsoft Store 下载和更新应用时，适用 [Microsoft 隐私声明](https://privacy.microsoft.com/zh-cn/privacystatement)。
 
 请勿在公开的问题报告中提供个人信息、实际路径、文件内容或凭据。
 截图中可能包含文件名或书签，发送前请先检查。

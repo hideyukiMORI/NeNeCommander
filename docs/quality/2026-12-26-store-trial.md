@@ -173,3 +173,64 @@ Copy paths from the path-free marker that replaces the clipboard
 on Cut. Review the drafts against the final build before publication.
 No package inputs changed. Review local links, terminology and
 `git diff --check` for this documentation update.
+
+## December 29 — four-Draft packaging rehearsal
+
+Submission remains blocked. The December 26 baseline above is historical.
+The local detached worktree at D:/NeNeCommander/worktrees/issue-640-combined-20261229
+contains 9576849, with parents 90f136e (#640), 682ebde (#536), 866a3ee
+(#561) and 9afc50e (#642). Keep it with the corresponding D output for
+the unfinished installation and packaging investigation. No integration
+branch or published product was changed by the rehearsal.
+
+The original three conflicts were limited to the checkpoint, ADR index
+and publishing guide. Separating the proposed Store decision from the
+reserved identifiers resolved the last overlap with search. Both shared
+input checks retain the non-closed selection guard. The ZIP guide now
+covers qualified local NTFS folder merging and skipped items on Move.
+Reuse the unchanged December 26 packer rejection cases and December 29
+input proof. New packaging evidence is needed because this is the first
+joint payload with the approved artwork.
+
+- 19:33:14–19:34:50 JST (96 seconds). The existing publisher restored
+  locked dependencies, published Release x64 and checked all 591 MSIX
+  entries. Unsigned trial only, 113,573,814 bytes, SHA-256
+  523621847452f549846b8bdcbcadd2c1f0d7f1417b598d38cf6443747297cf17.
+- 19:35:19–19:35:26 JST (7 seconds). All three checksums and all 588 ZIP
+  entries matched. The unpacked name, publisher, publisher display name
+  and SDK-derived family matched hide's December 29 identity. Both app
+  display names say NeNe Commander. Confirm this spelling on the reservation
+  page. The three package logos matched the joint build. Windows extracted
+  ten matching sizes each from its EXE and DLL. Four invalid SVG tests passed.
+- Static inspection of 281 top-level binaries showed no direct VC runtime
+  matches for the listed import names. This cannot establish activation,
+  dynamically loaded dependencies or a clean-machine launch.
+  The first PRI query counted only 709 top-level keys. Including nested
+  XAML properties resolved all 78 differences per language. The app PRI
+  matches all 787 source values in each of en-US, ja-JP and zh-Hans.
+  The ZIP-style NeNeCommander.App.pri name and zh-CN manifest language
+  require an installed check. Verify the default ResourceManager, XAML,
+  theme load and live language switch before accepting packaging.
+  See [MRT Core](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/mrtcore/mrtcore-overview).
+
+The file clipboard implementation is compiled but its product bindings and
+host remain inactive. Preview536-01 has not been run on FAMICOM, per hide.
+The earlier 16–22 results retain their original limits. Use dedicated
+input and clipboard environments. No signature, installation, account
+change, WACK run, upload, release workflow or publication took place.
+The test version and prerelease executable cannot serve as the submission.
+
+[Listing review](../release/STORE_COPY.md) follows the family approach.
+All nine plain-text fields matched on export. Description / feature count /
+short description lengths were 720 / 8 / 71 (Japanese), 1237 / 8 / 126
+(English) and 552 / 8 / 52 (Simplified Chinese). The three policy drafts
+explain automatic preview and public support. Confirm the remaining
+publisher practices and actual packaged storage before making them public
+as an approved policy. Use the [remaining work](#remaining-work-before-submission)
+above and the listing's current decision table for final acceptance.
+
+~~~powershell
+$r = 'D:/NeNeCommander/outputs/issue-640-combined-20261229'
+Get-Content "$r/commands.txt","$r/publish-01.log","$r/icon-proof.log"
+Get-Content "$r/candidate-01/SHA256SUMS.txt","$r/listing-review/fields.json"
+~~~
