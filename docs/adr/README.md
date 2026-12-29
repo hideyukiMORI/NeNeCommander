@@ -147,6 +147,8 @@ ADR-0103 belongs to the descendant search decision on Draft PR #613.
 
 - [ADR-0107: Limit file Cut to one NeNe Commander session](0107-session-local-cut.md)
 
+- [ADR-0108: Separate Explorer interoperability from volume transfer proof](0108-explorer-volume-proof.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

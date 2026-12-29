@@ -5,7 +5,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using NeNeCommander.App.Input;
 using NeNeCommander.App.Windowing;
 using NeNeCommander.Application.Commands;
 using NeNeCommander.Application.Input;
@@ -29,6 +28,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private readonly FileSystemPath _initialLeftLocation;
     private readonly FileSystemPath _initialRightLocation;
     private readonly KeyboardIntentMapper _keyboardIntentMapper;
+    private readonly FileClipboardInput _clipboardInput;
     private readonly PanePointerMapper _pointerMapper = new();
     private readonly CommanderSession _session;
     private readonly ViewTextResources _resources;
@@ -55,14 +55,18 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private ColorScheme? _renderedScheme;
     private bool _stopping;
 
+    private CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible);
+
     /// <summary>Initializes the shell with the sole keyboard mapping and pane coordination mechanisms.</summary>
     /// <param name="dependencies">Complete host dependencies supplied by the composition root.</param>
     /// <param name="initialLeftLocation">Validated location read into the left pane when the shell loads.</param>
     /// <param name="initialRightLocation">Validated location read into the right pane when the shell loads.</param>
+    /// <param name="getClipboard">Resolves the application-owned clipboard only after input admission.</param>
     public CommanderWindow(
         CommanderWindowDependencies dependencies,
         FileSystemPath initialLeftLocation,
-        FileSystemPath initialRightLocation)
+        FileSystemPath initialRightLocation,
+        Func<IFileClipboardPort> getClipboard)
     {
         ArgumentNullException.ThrowIfNull(dependencies);
         ArgumentNullException.ThrowIfNull(initialLeftLocation);
@@ -78,11 +82,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _bookmarkView = new BookmarkManagerView(BookmarkOverlay, _resources, ForwardIntent,
             () => FocusFileList(_session.Current.Panes.ActiveSide));
         _placementAdapter = new AppWindowPlacementAdapter(AppWindow, InputSurface);
-        _windowAdjustmentView = new WindowAdjustmentView(
-            WindowAdjustmentOverlay,
-            _resources,
-            new WindowAdjustmentRoute(dependencies.Session, _placementAdapter, dependencies.DefectObserver),
-            FocusFileList);
+        _windowAdjustmentView = CreateWindowAdjustmentView(dependencies.DefectObserver);
         _locationsView = new LocationsView(LocationsOverlay, _resources, ForwardIntent, FocusFileList);
         _keyboardHelpView = new KeyboardHelpView(KeyboardHelpOverlay, _resources, dependencies.Session, FocusFileList);
         _settingsView = new SettingsEditorView(InputSurface, _resources, ForwardIntent,
@@ -94,6 +94,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _addressView = new AddressEditorView(AddressEditorOverlay, _resources, ForwardIntent, FocusFileList);
         _filterView = new PaneFilterView(InputSurface, _resources, ForwardIntent, ReturnFilterFocus);
         _operationView = new OperationBarView(WindowFrame, _resources, ForwardIntent);
+        _clipboardInput = CreateClipboardInput(getClipboard);
         _contextView = new CommandMenuView(InputSurface, _resources, ForwardIntent, ReturnPointerFocus);
         PanePointerBindings pointer = new(_pointerMapper, ForwardIntent, _contextView.Request);
         _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, pointer);
@@ -108,6 +109,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         resources.ApplyLanguage(_session.Current.Settings.Settings.Display.InterfaceLanguage);
         WindowFrame.Language = resources.LanguageTag;
         return resources;
+    }
+
+    private WindowAdjustmentView CreateWindowAdjustmentView(Action<Exception> defectObserver)
+    {
+        return new WindowAdjustmentView(WindowAdjustmentOverlay, _resources,
+            new WindowAdjustmentRoute(_session, _placementAdapter, defectObserver), FocusFileList);
     }
 
     private CaptionBarView CreateCaptionBar(Action<Exception> defectObserver)
@@ -153,6 +160,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private void OnActivated(object _, WindowActivatedEventArgs args)
     {
         _pointerMapper.Reset();
+        _clipboardInput.Reset();
         _captionBarView.RenderActivation(args.WindowActivationState);
         if (args.WindowActivationState != WindowActivationState.Deactivated)
         {
@@ -163,56 +171,41 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private void OnKeyDown(object _, KeyRoutedEventArgs args)
     {
         _pointerMapper.Reset();
-        if (_stopping)
-        {
-            args.Handled = true;
-            return;
-        }
-        KeyboardContext context = GetKeyboardContext();
-        // Blank-area clicks can leave the framework scroll host owning character delivery.
-        if (FocusManager.GetFocusedElement(Content.XamlRoot) is ScrollViewer)
+        PanePresentation? focused = _stopping ? null : FocusedFileList();
+        if (!_stopping && FocusManager.GetFocusedElement(Content.XamlRoot) is ScrollViewer)
         {
             FocusActiveFileListWhenIdle();
         }
-        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, context);
-        bool consumesPendingFocus = _bookmarkView.ObserveInput(input);
-        if (IsTextComposing || _bookmarkView.HasOpenSelector)
-        {
-            _keyboardIntentMapper.ObserveNativeInput(input);
-            _bookmarkView.ObserveNativeInput(input);
-            return;
-        }
-        KeyboardMappingOutcome outcome = _keyboardIntentMapper.Map(input);
-        if (ConflictModal.Visibility == Visibility.Visible ||
-            BookmarkOverlay.Visibility == Visibility.Visible)
-        {
-            outcome = KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome);
-        }
-        args.Handled = consumesPendingFocus || ForwardOutcome(outcome);
-        if (!args.Handled &&
-            (input.RepeatState == KeyRepeatState.Initial || input.Key != KeyboardKey.Other))
-        {
-            _bookmarkView.ObserveNativeInput(input);
-        }
+        KeyboardRoute.KeyDown(args, _clipboardInput, focused);
     }
 
     private void OnCharacterReceived(object _, CharacterReceivedRoutedEventArgs args)
     {
         _pointerMapper.Reset();
-        if (_stopping)
-        {
-            args.Handled = true;
-            return;
-        }
-        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, GetKeyboardContext());
-        args.Handled = !IsTextComposing && ForwardOutcome(_keyboardIntentMapper.Map(input));
-        if (!args.Handled)
-        {
-            _bookmarkView.ObserveNativeInput(input);
-        }
+        KeyboardRoute.CharacterReceived(args, _clipboardInput, _stopping ? null : FocusedFileList());
     }
 
     private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing;
+
+    private PanePresentation? FocusedFileList()
+    {
+        return _leftPaneView.FocusedFileList() ?? _rightPaneView.FocusedFileList();
+    }
+
+    private FileClipboardInput CreateClipboardInput(Func<IFileClipboardPort> getClipboard)
+    {
+        FileClipboardInput input = new(_session, getClipboard, this, ReportPublication);
+        WindowFrame.LostFocus += (_, _) => input.Reset();
+        return input;
+    }
+
+    private void ReportPublication(OperationStatus status)
+    {
+        if (!_stopping)
+        {
+            _operationView.RenderPublication(status);
+        }
+    }
 
     private async Task<CommanderSnapshot> LoadInitialLocationsAsync(CancellationToken cancellationToken)
     {
@@ -367,6 +360,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             MappedCommandPaletteAction paletteAction => _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
+            MappedFileClipboardAction clipboard => _clipboardInput.TryStart(clipboard, _paneWork, RenderAfterAsync),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
             _ => outcome is KeyboardAwaitingChord or KeyboardConsumed,
         };
@@ -476,6 +470,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     public async Task<WorkDrainState> StopAsync()
     {
         _stopping = true;
+        _clipboardInput.Reset();
         _windowAdjustmentView.Stop();
         _contextView.Stop();
         _filterView.Stop();

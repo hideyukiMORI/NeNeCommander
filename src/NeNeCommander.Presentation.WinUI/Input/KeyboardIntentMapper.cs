@@ -226,10 +226,10 @@ public sealed class KeyboardIntentMapper
     public KeyboardMappingOutcome Map(KeyboardInput input, CommanderSession? session = null, PanePresentation? focusedList = null)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (FileClipboardBindingFor(input) is FileClipboardBinding binding)
+        if (FileClipboardBinding.For(input) is FileClipboardBinding binding)
         {
             return input.RepeatState == KeyRepeatState.Initial && focusedList?.SourceFrame == PaneFrame.Active &&
-                session?.CanUseFileClipboard(focusedList.SourceSnapshot) == true
+                session?.Clipboard.CanUseFileClipboard(focusedList.SourceSnapshot) == true
                 ? new MappedFileClipboardAction(binding, focusedList.SourceSnapshot, () => _pendingChordStartedAt = null)
                 : new KeyboardPassThrough();
         }
@@ -246,16 +246,6 @@ public sealed class KeyboardIntentMapper
             : MapContextKey(input);
         _repeatGuard.Observe(input, outcome);
         return outcome;
-    }
-
-    internal static IReadOnlyList<FileClipboardBinding> FileClipboardBindings { get; } =
-        Array.AsReadOnly<FileClipboardBinding>([FileClipboardBinding.Copy, FileClipboardBinding.Cut, FileClipboardBinding.Paste]);
-
-    private static FileClipboardBinding? FileClipboardBindingFor(KeyboardInput input)
-    {
-        return input.Context == KeyboardContext.FileList && input.Modifier == KeyboardModifier.Control
-            ? FileClipboardBindings.FirstOrDefault(binding => binding.Key == input.Key)
-            : null;
     }
 
     private KeyboardMappingOutcome MapContextKey(KeyboardInput input)

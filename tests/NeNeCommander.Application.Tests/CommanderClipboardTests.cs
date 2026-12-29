@@ -61,15 +61,15 @@ public sealed class CommanderClipboardTests
         await AssertDeniedAsync(context, context.Session.Current.Panes.Left);
         await context.ListBothAsync();
         PaneSnapshot expected = context.Session.Current.Panes.Left;
-        Assert.IsTrue(context.Session.CanUseFileClipboard(expected));
+        Assert.IsTrue(context.Session.Clipboard.CanUseFileClipboard(expected));
         _ = await context.HandleAsync(UserIntent.ActivateOtherPane);
         await AssertDeniedAsync(context, expected);
-        Assert.IsTrue(context.Session.CanUseFileClipboard(context.Session.Current.Panes.Right));
+        Assert.IsTrue(context.Session.Clipboard.CanUseFileClipboard(context.Session.Current.Panes.Right));
         _ = await context.HandleAsync(UserIntent.ActivateOtherPane);
         await context.ListBothAsync();
         Assert.AreNotSame(expected, context.Session.Current.Panes.Left);
         await AssertDeniedAsync(context, expected);
-        Assert.IsTrue(context.Session.CanUseFileClipboard(context.Session.Current.Panes.Left));
+        Assert.IsTrue(context.Session.Clipboard.CanUseFileClipboard(context.Session.Current.Panes.Left));
     }
 
     /// <summary>The active listing can still publish a bound Cut through the ordinary pane operation.</summary>
@@ -84,7 +84,7 @@ public sealed class CommanderClipboardTests
         ScriptedPasteOffer writer = new();
         writer.CompletePublication(FileClipboardPublication.Published);
         Assert.AreSame(FileClipboardPublication.Published,
-            await context.Session.PublishFilesAsync(expected, writer, OperationKind.Move, CancellationToken.None));
+            await context.Session.Clipboard.PublishFilesAsync(expected, writer, OperationKind.Move, CancellationToken.None));
         Assert.AreEqual(1, writer.Publications);
         Assert.AreSame(OperationKind.Move, writer.Preference);
         Assert.IsNotNull(writer.Origin);
@@ -100,7 +100,7 @@ public sealed class CommanderClipboardTests
         await context.ListBothAsync();
         PaneSnapshot expected = context.Session.Current.Panes.Left;
         ScriptedPasteOffer writer = new();
-        Task<FileClipboardPublication> pending = context.Session.PublishFilesAsync(expected, writer, OperationKind.Copy, CancellationToken.None);
+        Task<FileClipboardPublication> pending = context.Session.Clipboard.PublishFilesAsync(expected, writer, OperationKind.Copy, CancellationToken.None);
         try
         {
             Assert.AreEqual(1, writer.Publications);
@@ -112,7 +112,7 @@ public sealed class CommanderClipboardTests
         }
         Assert.AreSame(FileClipboardPublication.Published, await pending);
         ScriptedPasteOffer reader = RefusingPort();
-        _ = await context.Session.PasteFilesAsync(context.Session.Current.Panes.Left, reader, new RecordingCommanderObserver(), CancellationToken.None);
+        _ = await context.Session.Clipboard.PasteFilesAsync(context.Session.Current.Panes.Left, reader, new RecordingCommanderObserver(), CancellationToken.None);
         Assert.AreEqual(1, reader.Acquisitions);
         Assert.AreEqual(1, reader.Disposals);
     }
@@ -120,14 +120,14 @@ public sealed class CommanderClipboardTests
     private static async Task AssertDeniedAsync(CommanderContextTestContext context, PaneSnapshot expected)
     {
         CommanderSession session = context.Session;
-        Assert.IsFalse(session.CanUseFileClipboard(expected));
+        Assert.IsFalse(session.Clipboard.CanUseFileClipboard(expected));
         ScriptedPasteOffer port = RefusingPort();
         foreach (OperationKind kind in new[] { OperationKind.Copy, OperationKind.Move })
         {
             Assert.AreSame(FileClipboardPublication.Refused,
-                await session.PublishFilesAsync(expected, port, kind, CancellationToken.None));
+                await session.Clipboard.PublishFilesAsync(expected, port, kind, CancellationToken.None));
         }
-        _ = await session.PasteFilesAsync(expected, port, new RecordingCommanderObserver(), CancellationToken.None);
+        _ = await session.Clipboard.PasteFilesAsync(expected, port, new RecordingCommanderObserver(), CancellationToken.None);
         Assert.AreEqual(0, port.Publications + port.Acquisitions);
         Assert.IsEmpty(context.Panes.Port.Calls);
     }

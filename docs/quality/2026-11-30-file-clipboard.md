@@ -5219,3 +5219,62 @@ not verification of a live window, activation or a release package.
 $r='D:/NeNeCommander/outputs/issue-561-status-20261229'
 Get-Content "$r/commands.txt","$r/red.log","$r/green.log","$r/app.log","$r/targeted.log"
 ~~~
+
+## December 29 — connect the window clipboard route
+
+hide accepted [ADR-0108](../adr/0108-explorer-volume-proof.md) for the
+first release. The separate Explorer and D/E evidence has the limits
+described there. The native adapter now exposes its production constructor
+using WindowsClipboardSource. Its codec, transfer policy, worker, release
+and persistence logic did not change. The session checks the same active
+listing and scope through its bound CommanderClipboardCommands. The
+window samples focus before scroll restoration, consumes the preview once
+and invalidates it on focus loss, composition, activation or stop. Only
+admitted work resolves the single application-owned port. The operation
+bar clears old transfer detail and uses the existing localized publication
+status and semantic tone. Window and startup work drain before the port.
+Gateway disposal remains in a finally block.
+
+The #561 Release build and the private composition with #536 at 363622a
+passed with zero warnings and errors. Standalone session tests passed
+13/13, input and mapping 21/21, window composition 36/36 and port,
+external Move refusal and close 35/35. The first attempts exposed missing
+public documentation, a test return-type diagnostic and missing restored
+architecture assets. Restored with locked dependencies. Both final CS-013
+inspections reported zero findings after separating scope ownership and
+the binding lookup. An intermediate expression body failed IDE0022.
+No live clipboard or global keyboard input was used on HERO.
+
+For the private joint build, retain one CommanderKeyboardRoute from #561,
+one window route property and the #561 input methods. Preserve search
+composition, its IME guard and _selection.Pane as the only pane work owner.
+In TransientScopeOwners.OwnsInput use Selection.Current is not SelectionClosed
+in place of the old palette check. The shared gate must also control
+direct navigation. Joint session tests passed 13/13. The additional four
+input cases refused all three actions while search was open, pending,
+draining or stopped. No port resolution, transfer or navigation occurred.
+The exported copy is evidence only. Resolve both Drafts at integration
+and verify the actual merged tree.
+
+Connected561-23 uses that joint window with a scripted port, settings,
+listings, file inspections and launcher. The nonactivating local run
+set the query and dispatched translated control characters. All 27
+stages passed with exit 0. The final Copy held the window drain until
+cancellation and late completion. The simulated Paste was deliberately
+refused. The first build had a duplicate using in the fixture. After
+correction all 523 archived files matched staging. The verifier rejected
+offline data, missing or nonzero exit, extra input and 28 changed rows.
+The launcher records the process exit. Keep the first receipt private
+and do not repeat. Native keys and IME require that receipt. This probe
+does not exercise live OLE, Explorer or real disk transfers. No installed
+package, final visual, deep-review or release claim.
+
+~~~powershell
+$r='D:/NeNeCommander/outputs/issue-561-host-20261229'
+$k='D:/NeNeCommander/outputs/issue-561-connected23-20261229'
+Get-Content "$r/commands.txt","$r/build-final.log","$r/complexity-final.log"
+Get-Content "$r/session.log","$r/ui-final.log","$r/composition.log","$r/port.log"
+Get-Content "$r/joint-build4.log","$r/joint-cs4.log","$r/joint-session.log","$r/joint-input.log"
+Get-Content "$k/commands.txt","$k/archive.json","$k/Offline-*.run"
+pwsh -NoProfile -File "$k/verify.ps1" -SelfTest
+~~~

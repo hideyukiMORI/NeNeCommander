@@ -125,7 +125,7 @@ post-operation read no longer skips the other pane. The original
 exception still reaches the caller. Pending publication and acquisition
 also prevent settings, color and address entry. The combined source
 probe with #536 confirmed that a file-list owner check must precede
-the internal pane call when shortcuts are eventually connected.
+the internal pane call when handling shortcuts.
 Ordinary Copy, Move and Delete also honor Escape before a queued decision
 and return the same decision they publish.
 Synchronous STA startup failure releases the allocated signals before
@@ -176,16 +176,25 @@ while awaiting overwrite, Escape between files and partial completion.
 Private trials also interrupted single-file transfers. Escape stopped
 after the native copy and before verification or source removal.
 The publication callback now distinguishes a usable local Cut from
-a marker confirmed after cancellation. Product keys and native
-composition stay inactive. Paste561-19 and Explorer561-20 confirmed
+a marker confirmed after cancellation. Paste561-19 and Explorer561-20 confirmed
 multi-file Copy conflicts in both directions with dedicated fixtures.
 Five private D/E trials covered cross-volume Copy and session-local Cut
 both ways, including one interrupted move. Paste561-21 confirmed Explorer
 Copy cancellation during a 128 MiB write and rejection after source
 recreation. Close561-22 retained the newer Copy when its publisher exited
-first and the reader waited for release. Cross-volume Explorer use,
-intermittent acquisition, connected input, host shutdown and presentation
-remain open. See the linked clipboard record for trial limits.
+first and the reader waited for release.
+
+On December 29 hide accepted [ADR-0108](adr/0108-explorer-volume-proof.md)
+for the first release. The real same-volume Explorer exchange and private
+D/E tests are separate evidence. Direct cross-volume Explorer use remains
+unmeasured. Draft #633 connects list Ctrl+C/X/V to the existing work owner,
+resolves one Windows port on demand and awaits its shutdown before final
+close. This is a Draft connection, not release acceptance. The combined
+test copy with #536 uses the selection pane owner and refuses clipboard
+work unless selection is closed. The branches still need merge resolution.
+See the [host checks](quality/2026-11-30-file-clipboard.md#december-29--connect-the-window-clipboard-route).
+Connected native input, real OLE shutdown, intermittent acquisition,
+design, security review and release proof remain open.
 
 ## Unfinished work and retained context
 

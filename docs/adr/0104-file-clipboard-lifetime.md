@@ -7,6 +7,9 @@ Date: 2026-12-12
 [ADR-0107](0107-session-local-cut.md) narrows the initial Store scope
 to session-local Cut and bidirectional Explorer Copy. External Cut and
 its full interoperability proof remain follow-up work.
+[ADR-0108](0108-explorer-volume-proof.md) supersedes the combined
+cross-volume Explorer prerequisite for the initial release. It retains the
+separate live Explorer and distinct-volume checks and boundary review.
 
 Issue [#561](https://github.com/hideyukiMORI/NeNeCommander/issues/561), Draft [#633](https://github.com/hideyukiMORI/NeNeCommander/pull/633).
 Acceptance covers the architecture and implementation. Keep shortcuts and native

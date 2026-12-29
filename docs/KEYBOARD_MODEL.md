@@ -94,8 +94,9 @@ The `gg` chord expires after 750 ms, measured through the injected monotonic clo
 ## File clipboard admission in Draft #633
 
 ADR-0104 and ADR-0107 reserve Ctrl+C, Ctrl+X and Ctrl+V for the focused
-file list. These are inactive in the product. KeyboardIntentMapper alone
-consults its FileClipboardBindings table. Require one initial produced
+file list. The Draft connects these through the existing window route.
+KeyboardIntentMapper alone resolves the FileClipboardBinding table.
+Require one initial produced
 character (lowercase, uppercase or the corresponding control character)
 with Control alone. The raw virtual key never dispatches. Repeats and
 unqualified events pass through. Mapping and a refused start preserve
@@ -110,11 +111,11 @@ selection, and the current active listing. Recheck the captured snapshot
 at publication or acquisition. A translated action alone neither consumes
 a key nor authorizes a transfer. F5/F6 keep their passive destination.
 
-FileClipboardInput records the focused projection at preview before
-focus restoration. Consume this evidence once at character delivery
+The window captures the focused projection at key preview before
+focus restoration. FileClipboardInput consumes it once at character delivery
 and only for that same projection. Clear it on focus loss, composition
 or deactivation. Recheck the active listing before reserving pane work
-and again in CommanderSession. Only a successful start handles the
+and again in CommanderSession.Clipboard. Only a successful start handles the
 character. Report publication separately from a transfer result.
 The publication callback supplies the localized status key. A confirmed
 Cut permits one Paste attempt in this window. A marker confirmed after

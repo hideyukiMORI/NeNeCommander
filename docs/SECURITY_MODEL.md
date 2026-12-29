@@ -139,6 +139,13 @@ must pass through. Reject a stale or passive projection, repetition and
 other modifiers. FileClipboardInputTests covers ADV-014 between preview
 and dispatch. A lost or changed projection invalidates the preview.
 A displaced listing or a busy or stopped owner must not touch the port.
+CommanderKeyboardRoute discards preview ownership on composition.
+The window resets it on lost focus, activation changes and stop. The
+composition root creates the single native port only on admitted work.
+CommanderSession.Clipboard rechecks the active snapshot and the same
+scope guard as direct navigation. In the combined search host every
+non-closed selection must own input. Cancellation and close never
+authorize a transfer or dispose an offer still in use.
 Drain an admitted publication before closing and preserve uncertainty.
 The dedicated focus trial and private transfer probe are separate.
 Prove native list focus and IME ownership together with the connected

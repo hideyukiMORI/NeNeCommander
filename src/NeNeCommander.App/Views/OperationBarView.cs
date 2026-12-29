@@ -89,6 +89,14 @@ internal sealed class OperationBarView
         _conflict.Render(presentation.ConflictModal);
     }
 
+    internal void RenderPublication(OperationStatus status)
+    {
+        _operationStatus.Text = _resources.GetString(status.ResourceKey);
+        RenderTone(status.PublicationTone);
+        RenderDetail(OperationDetail.None);
+        RenderInformationVisibility();
+    }
+
     private void RenderInformationVisibility()
     {
         _statusGroup.Visibility = _operationStatus.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;

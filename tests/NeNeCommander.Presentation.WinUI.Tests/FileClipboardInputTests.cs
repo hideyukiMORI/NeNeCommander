@@ -58,6 +58,27 @@ public sealed class FileClipboardInputTests
         Assert.IsNull(probe.Route.TakeFocus(left));
     }
 
+    /// <summary>A displaced preview cannot qualify a later Cut, even after list focus returns.</summary>
+    [TestMethod]
+    public async Task MapCharacterWhenFocusLeavesAndReturnsRequiresFreshPreviewAsync()
+    {
+        using PanePointerTestContext fixture = new();
+        await fixture.LoadAsync();
+        await using Probe probe = new(fixture.Session);
+        PanePresentation left = PaneListingTestContext.Present(fixture.Session.Current.Panes.Left);
+        KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
+        KeyboardInput cut = KeyboardInputTranslator.TranslateCharacterData('x', KeyRepeatState.Initial,
+            KeyboardContext.FileList, KeyboardModifier.Control);
+
+        probe.Route.ObservePreview(Preview(VirtualKey.X), left);
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(probe.Route.MapCharacter(mapper, cut, null));
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(probe.Route.MapCharacter(mapper, cut, left));
+        probe.Route.ObservePreview(Preview(VirtualKey.X), left);
+        _ = Assert.IsInstanceOfType<MappedFileClipboardAction>(probe.Route.MapCharacter(mapper, cut, left));
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(probe.Route.MapCharacter(mapper, cut, left));
+        Assert.AreEqual(0, probe.PortRequests);
+    }
+
     /// <summary>Copy and Cut publish the focused source once. Only Cut binds a verified origin.</summary>
     [TestMethod]
     [DataRow('c', VirtualKey.C)]
@@ -74,6 +95,7 @@ public sealed class FileClipboardInputTests
         _ = await probe.Owner.StopAsync();
         Assert.AreEqual(1, probe.Publications);
         Assert.AreEqual(0, probe.Acquisitions);
+        Assert.AreEqual(1, probe.PortRequests);
         Assert.AreEqual(source, probe.Source);
         Assert.AreSame(character == 'c' ? OperationKind.Copy : OperationKind.Move, probe.Preference);
         Assert.AreEqual(character == 'x', probe.Origin is not null);
@@ -97,6 +119,7 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual(1, probe.Acquisitions);
         Assert.AreEqual(0, probe.Publications);
         Assert.AreEqual(1, probe.Releases);
+        Assert.AreEqual(1, probe.PortRequests);
         Assert.IsNull(probe.ReportedPublication);
         Assert.AreSame(OperationStatus.PasteRequestRejected, probe.DisplayedStatus);
         Assert.AreEqual(@"C:\pointer", probe.Destination?.CanonicalText);
@@ -126,6 +149,7 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual(0, probe.Acquisitions);
         Assert.AreEqual(0, probe.Publications);
         Assert.IsNull(probe.Rendered);
+        Assert.AreEqual(0, probe.PortRequests);
     }
 
     /// <summary>Only the owner starting the paste can cancel the pending file-list prefix.</summary>
@@ -225,7 +249,10 @@ public sealed class FileClipboardInputTests
 
         void Check(OperationKind kind, FileClipboardPublication publication, string expected)
         {
-            string key = OperationStatus.ForPublication(kind, publication).ResourceKey;
+            OperationStatus status = OperationStatus.ForPublication(kind, publication);
+            Assert.AreSame(publication == FileClipboardPublication.Published ? OperationBarTone.Idle : OperationBarTone.Failure,
+                status.PublicationTone);
+            string key = status.ResourceKey;
             Assert.AreEqual(expected, key);
             string text = catalog.Get(key);
             Assert.IsFalse(string.IsNullOrWhiteSpace(text));
@@ -258,7 +285,7 @@ public sealed class FileClipboardInputTests
         probe.Route.ObservePreview(Preview(key), left);
         KeyboardInput input = KeyboardInputTranslator.TranslateCharacterData(character, KeyRepeatState.Initial, KeyboardContext.FileList, KeyboardModifier.Control);
         return Assert.IsInstanceOfType<MappedFileClipboardAction>(
-            KeyboardMappingTestContext.CreateMapper().Map(input, fixture.Session, probe.Route.TakeFocus(left)));
+            probe.Route.MapCharacter(KeyboardMappingTestContext.CreateMapper(), input, left));
     }
 
     private sealed class Probe : IFileClipboardPort, IFilePasteOffer, ICommanderProgressObserver
@@ -268,9 +295,16 @@ public sealed class FileClipboardInputTests
         internal Probe(CommanderSession session)
         {
             _session = session;
-            Route = new FileClipboardInput(session, this, this, result => DisplayedStatus = ReportedPublication = result);
+            Route = new FileClipboardInput(session, GetPort, this, result => DisplayedStatus = ReportedPublication = result);
         }
 
+        private Probe GetPort()
+        {
+            PortRequests++;
+            return this;
+        }
+
+        internal int PortRequests { get; private set; }
         internal FileClipboardInput Route { get; }
         internal AsyncWorkOwner Owner { get; } = new(_ => Assert.Fail("Unexpected clipboard failure."));
         internal TaskCompletionSource<FileClipboardPublication> Publication { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -124,7 +124,7 @@ public sealed class FileClipboardKeyboardTests
         await fixture.LoadAsync();
         PanePresentation list = PaneListingTestContext.Present(fixture.Session.Current.Panes.Left);
         KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
-        foreach (FileClipboardBinding binding in KeyboardIntentMapper.FileClipboardBindings)
+        foreach (FileClipboardBinding binding in FileClipboardBinding.All)
         {
             KeyboardInput native = KeyboardMappingTestContext.Input(binding.Key, KeyboardModifier.Control, KeyboardContext.TextEntry);
             KeyboardInput shifted = KeyboardMappingTestContext.Input(binding.Key, KeyboardModifier.Other);
@@ -157,8 +157,8 @@ public sealed class FileClipboardKeyboardTests
     {
         HashSet<KeyboardKey> keys = [.. KeyboardIntentMapper.BindingsFor(KeyboardContext.FileList)
             .Where(binding => binding.Modifier == KeyboardModifier.Control).Select(binding => binding.Key)];
-        Assert.HasCount(3, KeyboardIntentMapper.FileClipboardBindings);
-        foreach (FileClipboardBinding binding in KeyboardIntentMapper.FileClipboardBindings)
+        Assert.HasCount(3, FileClipboardBinding.All);
+        foreach (FileClipboardBinding binding in FileClipboardBinding.All)
         {
             Assert.IsTrue(keys.Add(binding.Key));
         }

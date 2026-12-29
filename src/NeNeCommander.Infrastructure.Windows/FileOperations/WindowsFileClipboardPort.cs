@@ -11,7 +11,7 @@ using NeNeCommander.Domain.Paths;
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
 /// <summary>One OLE apartment and one admitted clipboard operation. Never queue a competing clipboard operation.</summary>
-internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposable
+public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposable
 {
     private readonly Lock _gate = new();
     private readonly AutoResetEvent _wake;
@@ -22,6 +22,12 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
     private readonly Task _lifetime;
     private Attempt? _active;
     private bool _closing;
+
+    /// <summary>Starts the owning OLE apartment for the application's first admitted file clipboard command.</summary>
+    public WindowsFileClipboardPort()
+        : this(new WindowsClipboardSource())
+    {
+    }
 
     internal WindowsFileClipboardPort(IWindowsClipboardSource source)
         : this(source, WindowsClipboardApartment.PumpOnce)
@@ -65,6 +71,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         private set;
     } = FileClipboardPublication.Uncertain;
 
+    /// <inheritdoc />
     public Task<FileClipboardPublication> PublishAsync(
         IReadOnlyList<FileSystemPath> sources, OperationKind preference, CancellationToken cancellationToken, FileCutOrigin? cutOrigin = null)
     {
@@ -87,6 +94,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         return Admit(current) ? current.Ready.Task : Task.FromResult(FileClipboardPublication.Refused);
     }
 
+    /// <inheritdoc />
     public Task<IFilePasteOffer> AcquireAsync(FileSystemPath destination, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(destination);
@@ -117,6 +125,7 @@ internal sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDispo
         return new WindowsFilePasteOffer(creation, current.CutOrigin, token => NotifyAsync(current, token), () => ReleaseAsync(current));
     }
 
+    /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
         lock (_gate)

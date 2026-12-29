@@ -145,6 +145,9 @@ public sealed record OperationStatus
     private static OperationStatus ClipboardReplaced { get; } = new("OperationStatusClipboardReplaced");
     private static OperationStatus ClipboardUncertain { get; } = new("OperationStatusClipboardUncertain");
 
+    internal OperationBarTone PublicationTone => this == ClipboardCopyPublished || this == ClipboardCutPublished
+        ? OperationBarTone.Idle : OperationBarTone.Failure;
+
     internal static OperationStatus ForPublication(OperationKind preference, FileClipboardPublication result)
     {
         return result switch

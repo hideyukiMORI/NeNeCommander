@@ -24,6 +24,14 @@ public sealed record TransientScopeOwners
         KeyboardHelp = keyboardHelp;
     }
 
+    internal bool OwnsInput =>
+        AddressEditor.Current is not AddressEditorClosed ||
+        CommandPalette.Current is CommandPaletteOpen ||
+        WindowAdjustment.Current is WindowAdjustmentOpen ||
+        KeyboardHelp.Current is KeyboardHelpOpen ||
+        Locations.Current is not LocationsClosed ||
+        NameFilter.Current is not PaneFilterClosed;
+
     /// <summary>Captures exactly one current state from each composed owner.</summary>
     internal TransientScopeSnapshot Capture()
     {
