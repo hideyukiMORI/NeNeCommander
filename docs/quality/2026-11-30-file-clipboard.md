@@ -5278,3 +5278,32 @@ Get-Content "$r/joint-build4.log","$r/joint-cs4.log","$r/joint-session.log","$r/
 Get-Content "$k/commands.txt","$k/archive.json","$k/Offline-*.run"
 pwsh -NoProfile -File "$k/verify.ps1" -SelfTest
 ~~~
+
+## December 29 — Connected561-23 first manual receipt
+
+hide observed PASS on FAMICOM and launcher exit 0. The first JSONL matched
+all 27 manual stages and the separate process exit row. Its private
+1,725-byte evidence copy matched the original byte for byte and by SHA-256.
+Keep this receipt local. Do not repeat this trial.
+
+The connected joint window published Copy for the focused sample. F3
+focused the search query. Japanese composition and commitment preserved
+one result without launching a file. Clearing the query restored both
+rows. Escape returned list focus. Local Cut carried an origin and the
+intentionally invalid Paste offer was refused and released once. The
+last Copy was still pending when window stop cancelled it. Stop waited
+for the late result. The samples were intact and the final checks passed.
+
+This trial used the scripted clipboard, inspection, listing and launcher.
+It did not test Windows OLE, Explorer, actual file transfers or a system
+close through the application shutdown owner. It does not certify an
+installed build. No code changes or additional product test runs were
+needed for the receipt. Reuse the connected host evidence above.
+
+~~~powershell
+$kit='D:/NeNeCommander/outputs/issue-561-connected23-20261229'
+$ev='D:/NeNeCommander/evidence/issue-561-connected23-20261229'
+$log=Get-ChildItem -LiteralPath $ev -File -Filter 'Connected561-23-*.jsonl'
+if (@($log).Count -ne 1) { throw 'Expected one first receipt' }
+pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
+~~~

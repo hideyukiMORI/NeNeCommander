@@ -193,8 +193,11 @@ close. This is a Draft connection, not release acceptance. The combined
 test copy with #536 uses the selection pane owner and refuses clipboard
 work unless selection is closed. The branches still need merge resolution.
 See the [host checks](quality/2026-11-30-file-clipboard.md#december-29--connect-the-window-clipboard-route).
-Connected native input, real OLE shutdown, intermittent acquisition,
-design, security review and release proof remain open.
+The [Connected561-23 first receipt](quality/2026-11-30-file-clipboard.md#december-29--connected561-23-first-manual-receipt)
+passed all 27 manual stages and recorded process exit 0. It covers
+connected list keys, Japanese composition and pending window drain with
+a scripted port. Real OLE shutdown in the connected application,
+intermittent acquisition, design, security review and release proof remain open.
 
 ## Unfinished work and retained context
 
