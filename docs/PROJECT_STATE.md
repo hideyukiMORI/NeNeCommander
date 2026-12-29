@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-26, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
+Updated: 2026-12-29, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -50,8 +50,11 @@ Main and beta.6 are unchanged.
 On December 12 hide accepted [ADR-0103](adr/0103-descendant-name-source.md).
 Draft #613 now includes a bounded fixed-local-NTFS descendant source in the
 Search menu, alongside the F3 visible list. See the [task record](quality/2026-12-08-pane-preview-connection.md).
-This is an unmerged trial. hide confirmed there is no dedicated input environment
-at present. Physical keyboard, IME, focus and Explorer are not automated here.
+The [first manual receipt](quality/2026-12-08-pane-preview-connection.md#december-29--preview536-01-first-manual-receipt)
+matched 27/27 stages, including F4, native scrolling, F3 query focus,
+PNG/text switching and both focus returns. The launcher's process exit
+was not recorded. Do not repeat Preview536-01. IME, DPI, screen reader,
+design and packaged behavior remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.
 Issue #620's terminal-drain contract is integrated through PR #621; its closing
@@ -102,7 +105,7 @@ hide requested a stop on December 12. The [current handoff](handoffs/2026-12-12-
 [current task record](quality/2026-12-08-pane-preview-connection.md) owns F4's exact
 receipt, shared content-view connection and selected proof. It now also owns the
 actual six-board Canvas, the original native long-path failure and its corrected
-45-condition geometry/tooltip/peer result. Accepted main is `28bd793`; F3/F4 trial
+45-condition geometry/tooltip/peer result. Main now includes the app icon at `25b6e8b`; F3/F4 trial
 behavior remains on Draft #613 and the beta.6 package is unchanged.
 
 The preceding F3/source-entry and threat mapping results remain in the

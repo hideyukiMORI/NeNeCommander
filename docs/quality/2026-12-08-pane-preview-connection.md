@@ -5413,11 +5413,49 @@ Preview536-01.zip is 98,254,236 bytes. SHA-256
 `CF0A028A6924B3BC8105519E7C3A805CD78F67F6211236B2F18AD2B954C14158`.
 The dedicated manual run requires initial key events, native scrolling,
 query focus and focus return to the left list on both dismissals.
-Its first receipt and process exit remain outstanding. This trial does
+At preparation time the manual run was pending. This trial does
 not cover IME, accessibility, other DPI settings or design acceptance.
 
 ~~~powershell
 $pk='D:/NeNeCommander/outputs/issue-536-keys-20261227'
 Get-Content "$pk/commands.txt","$pk/archive.json","$pk/Offline-*.run"
 pwsh -NoProfile -File "$pk/verify.ps1" -SelfTest
+~~~
+
+## December 29 — Preview536-01 first manual receipt
+
+hide supplied the first manual JSONL. All 27 rows matched the expected
+kit, mode, order and exact stage text. The 1,647-byte evidence copy matched
+the original byte for byte and by SHA-256. Keep the receipt local.
+The source and tests at 682ebde are unchanged from the kit input 044808b.
+
+F4 displayed the read-only 65,536-unit text. Its vertical offset increased.
+Escape dismissed it and returned focus to the list. F3 focused the query
+with the text selected for preview. Down selected the PNG and cleared the
+text. Up restored the text and detached the image. Escape returned focus
+to the list again. The final checks observed four preview requests, a
+disposed image lease, zero launch requests and unchanged sample bytes.
+
+The last two stages were checks-ok and exit-ok. CompositionAppEntry wrote
+exit-ok after Application.Start returned with Environment.ExitCode set to
+zero. The launcher observed the process separately. Its window was already
+closed and hide could not confirm the displayed code. The JSONL does not
+contain that external observation. No TrialExit was supplied to verify.ps1
+and no overall validator PASS is claimed. Do not rerun the first trial.
+For the next distinct trial, retain the launcher result automatically.
+IME, DPI, screen reader, design and installed-build checks remain separate.
+
+~~~powershell
+$pk='D:/NeNeCommander/outputs/issue-536-keys-20261227'
+$ev='D:/NeNeCommander/evidence/issue-536-keys-20261227'
+$receipt=Get-ChildItem -LiteralPath $ev -File -Filter 'Preview536-01-*.jsonl'
+if (@($receipt).Count -ne 1) { throw 'Expected the first receipt only' }
+$script=Get-Content -LiteralPath "$pk/verify.ps1" -Raw
+$sequence=($script.Split("`n") | Where-Object { $_.StartsWith('$steps=') }).Split("'")[1].Split(',')
+$rows=[IO.File]::ReadAllLines($receipt.FullName)
+if ($rows.Count -ne 27 -or $sequence.Count -ne 27) { throw 'Count' }
+for ($i=0; $i -lt 27; $i++) {
+    if ($rows[$i] -cne ('{"kit":"Preview536-01","mode":"manual","stage":"'+$sequence[$i]+'"}')) { throw "Stage $i" }
+}
+git diff --name-only 044808b 682ebde -- src tests
 ~~~
