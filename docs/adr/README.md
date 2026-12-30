@@ -26,6 +26,12 @@ CodeQL acceptance wording with successful applicable analysis, complete readback
 zero unresolved/actionable owned findings. All raw findings remain visible and need
 individual disposition; query/source scope and release freshness are unchanged.
 
+## Proposed decisions
+
+[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
+The historical trial is superseded for candidate packaging by ADR-0109.
+Store distribution remains undecided.
+
 ## Reserved identifiers
 
 ADR-0103 belongs to the descendant search decision on Draft PR #613.
@@ -148,6 +154,8 @@ no longer have pending reservations.
 - [ADR-0107: Limit file Cut to one NeNe Commander session](0107-session-local-cut.md)
 
 - [ADR-0108: Separate Explorer interoperability from volume transfer proof](0108-explorer-volume-proof.md)
+
+- [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
 
 ## Superseded decisions
 

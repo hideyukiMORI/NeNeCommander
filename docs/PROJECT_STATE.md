@@ -220,6 +220,30 @@ intermittent acquisition, design, security review and release proof remain open.
 - No new cleanup approval hold exists for completed #620 or this audit checkpoint.
   Retain any unfinished/active work; the workflow defines bounded completed-task cleanup.
 
+## Microsoft Store candidate tooling (Issue #646, updated 2026-12-30)
+
+On December 30 hide accepted [ADR-0109](adr/0109-store-release-candidate.md).
+The [publisher](release/PUBLISHING.md#store-candidate) replaces the fixed-version
+trial option with opt-in checks for reviewed source, stable version, package
+history, identity and artwork. The current beta remains ZIP-only. No version,
+installation or submission was approved. Prior trial evidence remains historical.
+
+On December 26 hide made both search/preview #536 (Draft #613) and
+file clipboard #561 (Draft #633) required for the first Microsoft Store
+release. On December 27 hide limited Cut to the originating session.
+Explorer Copy in both directions remains required. The listing and
+privacy drafts reflect that scope. [Issue #640](quality/2026-12-26-store-trial.md) records the
+optional local MSIX packaging trial from main 28bd793 and remaining
+acceptance. The ZIP remains the default. The December 26 trial contains neither
+required feature and is not authorized for installation or submission.
+[Store copy](release/STORE_COPY.md) is a review draft. No public release,
+production package activation or certification occurred.
+The December 29 [four-Draft rehearsal](quality/2026-12-26-store-trial.md#december-29--four-draft-packaging-rehearsal)
+packaged the combined code and approved icon without list clipboard keys.
+The later [connected rehearsal](quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal)
+included those keys. Both unsigned packages are for inspection only.
+The two feature Drafts still need acceptance and integration.
+
 ## Rules to apply now
 
 Use [AGENTS.md](../AGENTS.md), the [development workflow](DEVELOPMENT_WORKFLOW.md)
