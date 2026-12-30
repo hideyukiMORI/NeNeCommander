@@ -108,14 +108,15 @@ thresholds and package versions are unchanged.
 On December 30 hide accepted [ADR-0109](adr/0109-store-release-candidate.md).
 The [publisher](release/PUBLISHING.md#store-candidate) replaces the fixed-version
 trial option with opt-in checks for reviewed source, stable version, package
-history, identity and artwork. The current beta remains ZIP-only. No version,
-installation or submission was approved. Prior trial evidence remains historical.
+history, identity and artwork. The current beta remains ZIP-only.
+The intended first stable version is 1.0.0, subject to submission history. No
+installation or submission has occurred. Prior trial evidence remains historical.
 
 On December 26 hide made both search/preview #536 (Draft #613) and
 file clipboard #561 (Draft #633) required for the first Microsoft Store
 release. On December 27 hide limited Cut to the originating session.
 Explorer Copy in both directions remains required. The listing and
-privacy drafts reflect that scope. [Issue #640](quality/2026-12-26-store-trial.md) records the
+[privacy policy](../PRIVACY.md) reflect that scope. [Issue #640](quality/2026-12-26-store-trial.md) records the
 optional local MSIX packaging trial from main 28bd793 and remaining
 acceptance. The ZIP remains the default. The December 26 trial contains neither
 required feature and is not authorized for installation or submission.
