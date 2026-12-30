@@ -6,7 +6,10 @@ param(
     [string] $WindowsSdkLicensePath,
     [Parameter()]
     [ValidateNotNullOrEmpty()]
-    [string] $StoreTrialDirectory
+    [string] $StoreCandidateDirectory,
+    [Parameter()]
+    [ValidateNotNullOrEmpty()]
+    [string] $StoreApprovalSha256
 )
 
 Set-StrictMode -Version Latest
@@ -50,10 +53,10 @@ function Assert-ReleaseDestination {
 
 $root = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $destination = Assert-ReleaseDestination -Path $OutputDirectory -RepositoryRoot $root
-$trial = $null
-if ($PSBoundParameters.ContainsKey('StoreTrialDirectory')) {
-    . (Join-Path $PSScriptRoot 'store-trial.ps1')
-    $trial = Read-StoreTrialInputs -Directory $StoreTrialDirectory
+$candidate = $null
+$storeRequested = $PSBoundParameters.ContainsKey('StoreCandidateDirectory')
+if ($storeRequested -ne $PSBoundParameters.ContainsKey('StoreApprovalSha256')) {
+    throw 'Supply StoreCandidateDirectory and StoreApprovalSha256 together.'
 }
 $project = 'src/NeNeCommander.App/NeNeCommander.App.csproj'
 [xml] $projectXml = Get-Content -LiteralPath (Join-Path $root $project) -Raw
@@ -70,6 +73,10 @@ try {
     if ($LASTEXITCODE -ne 0 -or $status.Length -ne 0) { throw 'Publish requires a clean, committed source checkout.' }
     $commit = (& git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'Cannot identify the release source commit.' }
+    if ($storeRequested) {
+        . (Join-Path $PSScriptRoot 'store-candidate.ps1')
+        $candidate = Read-StoreCandidateInputs $StoreCandidateDirectory $version $commit $StoreApprovalSha256
+    }
     $sdk = (& dotnet --version).Trim()
     $pinnedSdk = (Get-Content -LiteralPath 'global.json' -Raw | ConvertFrom-Json).sdk.version
     if ($LASTEXITCODE -ne 0 -or $sdk -cne $pinnedSdk) { throw 'The pinned .NET SDK is not active.' }
@@ -165,16 +172,18 @@ try {
         launchCheck = 'not-run'
         releaseApproval = 'not-evaluated; packaging alone does not establish release readiness'
     }
-    $trialChecksum = ''
-    if ($null -ne $trial) {
-        $package = New-StoreTrialPackage -Trial $trial -Destination $destination -Payload $payload -Files $files -Name $name
-        $manifest['storeTrial'] = $package
-        $trialChecksum = "$($package.sha256)  $($package.path)`n"
+    $candidateChecksum = ''
+    if ($null -ne $candidate) {
+        if ((& git rev-parse HEAD) -cne $commit -or $LASTEXITCODE -ne 0) { throw 'Store source changed during publish.' }
+        $icons = Join-Path $root "src/NeNeCommander.App/obj/Release/$($projectXml.Project.PropertyGroup.TargetFramework)/$runtime/app-icon"
+        $package = New-StoreCandidatePackage -Candidate $candidate -Destination $destination -Payload $payload -Files $files -Name $name -IconDirectory $icons
+        $manifest['storeCandidate'] = $package
+        $candidateChecksum = "$($package.sha256)  $($package.path)`n"
     }
     $manifestPath = Join-Path $destination 'release-manifest.json'
     [System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 12) + "`n")
     $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    [System.IO.File]::WriteAllText((Join-Path $destination 'SHA256SUMS.txt'), "$archiveHash  $name.zip`n$manifestHash  release-manifest.json`n$trialChecksum")
+    [System.IO.File]::WriteAllText((Join-Path $destination 'SHA256SUMS.txt'), "$archiveHash  $name.zip`n$manifestHash  release-manifest.json`n$candidateChecksum")
     Write-Host "Packaged $archive. Launch and release evidence remain separate."
 }
 finally {
