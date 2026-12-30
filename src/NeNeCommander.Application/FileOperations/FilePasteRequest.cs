@@ -17,6 +17,9 @@ public static class FilePasteRequest
     /// <summary>Gets the refusal when clipboard access failed before the offer was fully read.</summary>
     public static FileOperationRequestRejected ClipboardOpenFailed { get; } = new(FileOperationRequestFailureKind.ClipboardOpenFailed);
 
+    /// <summary>Gets the refusal for a clipboard sequence change while reading the offer.</summary>
+    public static FileOperationRequestRejected ClipboardChanged { get; } = new(FileOperationRequestFailureKind.ClipboardChanged);
+
     /// <summary>Parses every offered path once and uses the existing validated transfer factories.</summary>
     /// <param name="names">Complete ordered file names from one bounded offer.</param>
     /// <param name="preference">Only copy or move is permitted.</param>

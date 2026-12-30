@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -24,39 +25,60 @@ public sealed class WindowsClipboardSequenceTests
     public async Task AcquireAsyncWhenSequenceChangesDiscardsBothFormatsAndReleasesAsync(string phase)
     {
         uint sequence = uint.MaxValue;
+        int samples = 0;
         OwnedFileDropOffer data = new()
         {
             Effect = 1,
             QueryStatus = phase == "absence" ? OwnedFileDropOffer.Unavailable : 0,
-            AfterFiles = () => Replace("files"),
-            AfterQuery = () => Replace("query"),
-            AfterPreference = () => Replace("effect"),
-            AfterNext = () => Replace("absence"),
+            AfterFiles = ChangeAt("files"),
+            AfterQuery = ChangeAt("query"),
+            AfterPreference = ChangeAt("effect"),
+            AfterNext = ChangeAt("absence"),
         };
         int baseline = TestClipboardSource.ReferenceCount(data);
-        TestClipboardSource source = new() { Data = data, Sequence = () => sequence, DuringAcquire = () => Replace("acquire") };
+        TestClipboardSource source = new()
+        {
+            Data = data,
+            Sequence = () =>
+            {
+                samples++;
+                return sequence;
+            },
+            DuringAcquire = ChangeAt("acquire"),
+        };
         FileSystemPath target = WindowsLocalOperationTestContext.ParsePath(@"D:\target");
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer rejected = await port.AcquireAsync(target, CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, rejected.Creation);
-        Assert.AreSame(PasteNotification.Refused, await rejected.NotifyAsync(CancellationToken.None));
+        await AssertDiscardedAsync(rejected, source, baseline);
         Assert.AreEqual(phase == "acquire" ? 0 : 1, data.FileReads);
-        Assert.AreEqual(1, source.Calls);
-        Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(data));
         Assert.AreEqual(1u, sequence);
-        source.Data = new OwnedFileDropOffer { Effect = 1 };
+        Assert.AreEqual(phase == "acquire" ? 2 : 3, samples);
+        await AssertFreshCopyAsync(source, port, target);
+
+        Action? ChangeAt(string point)
+        {
+            return phase == point ? () => sequence = 1 : null;
+        }
+    }
+
+    private static async Task AssertDiscardedAsync(IFilePasteOffer rejected, TestClipboardSource source, int baseline)
+    {
+        Assert.AreSame(FilePasteRequest.ClipboardChanged, rejected.Creation);
+        Assert.AreSame(PasteNotification.Refused, await rejected.NotifyAsync(CancellationToken.None));
+        Assert.AreEqual(1, source.Calls);
+        Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(source.Data));
+    }
+
+    private static async Task AssertFreshCopyAsync(TestClipboardSource source, WindowsFileClipboardPort port, FileSystemPath target)
+    {
+        source.Data = new OwnedFileDropOffer { Effect = 1, ItemPath = @"C:\fresh.txt" };
         await using IFilePasteOffer fresh = await port.AcquireAsync(target, CancellationToken.None);
         FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(fresh.Creation);
-        _ = Assert.IsInstanceOfType<CopyRequest>(accepted.Request);
+        CopyRequest copy = Assert.IsInstanceOfType<CopyRequest>(accepted.Request);
+        Assert.HasCount(1, copy.Sources);
+        Assert.AreEqual(source.Data.ItemPath, copy.Sources[0].CanonicalText);
+        Assert.AreEqual(1, source.Data.FileReads);
         Assert.AreEqual(2, source.Calls);
-
-        void Replace(string point)
-        {
-            if (phase == point)
-            {
-                sequence = 1;
-            }
-        }
     }
 
     /// <summary>Missing sequence information at each sample is a veto even if every other sample matches.</summary>

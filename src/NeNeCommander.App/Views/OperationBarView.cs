@@ -101,7 +101,8 @@ internal sealed class OperationBarView
         {
             _clipboardStatus.Render(text);
         }
-        else if (status == OperationStatus.PasteRequestRejected || status == OperationStatus.ClipboardOpenFailed)
+        else if (status == OperationStatus.PasteRequestRejected || status == OperationStatus.ClipboardOpenFailed ||
+            status == OperationStatus.ClipboardChanged)
         {
             // Each failed Paste creates a rejection. A redraw or a restored snapshot reuses it.
             if (activity is OperationRequestRejected rejection && !ReferenceEquals(rejection, _lastPasteRejection))

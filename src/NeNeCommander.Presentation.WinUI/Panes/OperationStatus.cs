@@ -17,6 +17,9 @@ public sealed record OperationStatus
     /// <summary>Gets the refusal when the clipboard could not be opened during Paste.</summary>
     public static OperationStatus ClipboardOpenFailed { get; } = new("OperationStatusClipboardOpenFailed");
 
+    /// <summary>Gets the status when the clipboard changed while Paste was reading the offer.</summary>
+    public static OperationStatus ClipboardChanged { get; } = new("OperationStatusClipboardChanged");
+
     /// <summary>Gets the status when a file paste request was refused before transfer.</summary>
     public static OperationStatus PasteRequestRejected { get; } = new("OperationStatusPasteRequestRejected");
 

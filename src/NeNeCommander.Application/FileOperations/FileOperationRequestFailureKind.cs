@@ -35,6 +35,16 @@ public abstract record FileOperationRequestFailureKind
     /// <summary>Gets the refusal when the clipboard could not be opened during Paste.</summary>
     public static FileOperationRequestFailureKind ClipboardOpenFailed { get; } = new ClipboardOpenFailure();
 
+    /// <summary>Gets the refusal when two available clipboard sequence samples differ during Paste.</summary>
+    public static FileOperationRequestFailureKind ClipboardChanged { get; } = new ClipboardChangedFailure();
+
+    private sealed record ClipboardChangedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record ClipboardOpenFailure : FileOperationRequestFailureKind
     {
         private protected override void RestrictDerivation()

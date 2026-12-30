@@ -133,9 +133,7 @@ public static class DualPanePresenter
                 ? OperationStatus.CopyAwaitingConflict
                 : OperationStatus.MoveAwaitingConflict,
             OperationAwaitingName awaiting => TranslateAwaitingName(awaiting.Kind),
-            OperationRequestRejected rejected when rejected.Kind == OperationKind.Paste &&
-                rejected.Failure == FileOperationRequestFailureKind.ClipboardOpenFailed => OperationStatus.ClipboardOpenFailed,
-            OperationRequestRejected rejected => TranslateRequestRejection(rejected.Kind),
+            OperationRequestRejected rejected => TranslateRequestRejection(rejected),
             OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome),
             _ => OperationStatus.Idle,
         };
@@ -176,13 +174,23 @@ public static class DualPanePresenter
         };
     }
 
-    private static OperationStatus TranslateRequestRejection(OperationKind kind)
+    private static OperationStatus TranslatePasteRejection(FileOperationRequestFailureKind failure)
     {
-        return kind switch
+        return failure switch
+        {
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardOpenFailed => OperationStatus.ClipboardOpenFailed,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardChanged => OperationStatus.ClipboardChanged,
+            _ => OperationStatus.PasteRequestRejected,
+        };
+    }
+
+    private static OperationStatus TranslateRequestRejection(OperationRequestRejected rejected)
+    {
+        return rejected.Kind switch
         {
             OperationKind value when value == OperationKind.Move => OperationStatus.MoveRequestRejected,
             OperationKind value when value == OperationKind.Copy => OperationStatus.CopyRequestRejected,
-            OperationKind value when value == OperationKind.Paste => OperationStatus.PasteRequestRejected,
+            OperationKind value when value == OperationKind.Paste => TranslatePasteRejection(rejected.Failure),
             OperationKind value when value == OperationKind.Delete => OperationStatus.DeleteRequestRejected,
             OperationKind value when value == OperationKind.CreateDirectory => OperationStatus.CreateDirectoryRequestRejected,
             OperationKind value when value == OperationKind.CreateTextFile => OperationStatus.CreateTextFileRequestRejected,

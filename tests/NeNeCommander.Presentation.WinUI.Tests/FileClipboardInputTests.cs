@@ -136,9 +136,27 @@ public sealed class FileClipboardInputTests
     [DataRow("zh-Hans")]
     public async Task TryStartWhenClipboardCannotOpenReportsAccessFailureOnceAsync(string locale)
     {
+        await AssertPasteFailureAsync(locale, FilePasteRequest.ClipboardOpenFailed, OperationStatus.ClipboardOpenFailed,
+            "OperationStatusClipboardOpenFailed");
+    }
+
+    /// <summary>A changed sequence stops Paste with its own localized status and no publication.</summary>
+    [TestMethod]
+    [DataRow("en-US")]
+    [DataRow("ja-JP")]
+    [DataRow("zh-Hans")]
+    public async Task TryStartWhenClipboardChangesReportsChangeOnceAsync(string locale)
+    {
+        await AssertPasteFailureAsync(locale, FilePasteRequest.ClipboardChanged, OperationStatus.ClipboardChanged,
+            "OperationStatusClipboardChanged");
+    }
+
+    private static async Task AssertPasteFailureAsync(string locale, FileOperationRequestRejected refusal,
+        OperationStatus expected, string resourceKey)
+    {
         using PanePointerTestContext fixture = new();
         await fixture.LoadAsync();
-        await using Probe probe = new(fixture.Session) { Creation = FilePasteRequest.ClipboardOpenFailed };
+        await using Probe probe = new(fixture.Session) { Creation = refusal };
         MappedFileClipboardAction action = Map(fixture, probe, 'v', VirtualKey.V);
         Assert.IsTrue(probe.Start(action));
         _ = await probe.Owner.StopAsync();
@@ -149,9 +167,10 @@ public sealed class FileClipboardInputTests
         Assert.IsNotNull(probe.Rendered);
         DualPanePresentation view = Present(probe.Rendered);
         Assert.AreSame(OperationBarTone.Failure, view.Tone);
-        Assert.AreSame(OperationStatus.ClipboardOpenFailed, probe.DisplayedStatus);
-        Assert.AreEqual("OperationStatusClipboardOpenFailed", view.OperationStatus.ResourceKey);
+        Assert.AreSame(expected, probe.DisplayedStatus);
+        Assert.AreEqual(resourceKey, view.OperationStatus.ResourceKey);
         PresentationResourceCatalog catalog = new(locale);
+        Assert.AreNotEqual(catalog.Get(OperationStatus.ClipboardOpenFailed.ResourceKey), catalog.Get(OperationStatus.ClipboardChanged.ResourceKey));
         string message = catalog.Get(view.OperationStatus.ResourceKey);
         Assert.IsFalse(string.IsNullOrWhiteSpace(message));
         Assert.AreNotEqual(catalog.Get(OperationStatus.PasteRequestRejected.ResourceKey), message);

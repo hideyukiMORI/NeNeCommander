@@ -59,6 +59,7 @@
   <data name="OperationStatusClipboardRefused" xml:space="preserve"><value>ファイルをクリップボードに登録できませんでした。</value></data>
   <data name="OperationStatusClipboardReplaced" xml:space="preserve"><value>クリップボードの内容が置き換わりました。</value></data>
   <data name="OperationStatusClipboardUncertain" xml:space="preserve"><value>クリップボードへの登録を確認できませんでした。貼り付け前に内容を確認してください。</value></data>
+  <data name="OperationStatusClipboardChanged" xml:space="preserve"><value>クリップボードに変更があったため、貼り付けを中止しました。内容を確認してください。</value></data>
   <data name="OperationStatusClipboardOpenFailed" xml:space="preserve"><value>クリップボードを開けませんでした。内容を確認してから、もう一度貼り付けてください。</value></data>
   <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>貼り付けできません。再度コピーするか、このウィンドウで切り取り直してください。</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>コピーには同名衝突の判断が必要です</value></data>

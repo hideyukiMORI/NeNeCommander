@@ -5514,3 +5514,49 @@ Get-Content "$trial/commands.txt","$trial/probe-run.log"
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Clipboard changes during Paste
+
+The two existing sequence comparisons now return ClipboardChanged when
+nonzero samples differ. The localized operation bar and its polite live
+region explain why Paste stopped and ask the user to check the contents.
+A changed sequence alone cannot identify the writer. An unavailable
+sample still refuses the offer without claiming a change. A failed open
+keeps its own status. No extra clipboard query, retry, transfer authority,
+publication, Cut policy or change to a retained conflict is introduced.
+
+- Windows acquisition, sequence checks and external Move admission passed
+  28/28. The five change cases covered acquisition, file list, preference
+  query, preference read and absent-format enumeration. Require two
+  samples for a change at acquisition and three for a later change.
+  Refuse notification, release the original wrapper and admit only the
+  fresh path on the next explicit Paste. Missing samples still fail closed.
+- Input and resource tests passed 19/19. The App and both affected test
+  projects built in Release with zero warnings and errors. Corrected
+  IDE0046 and IDE0061. CS-013 flagged the expanded sequence test at 46
+  and then 41 logical lines. Separate the discarded offer and fresh Copy
+  checks. The final five affected cases passed again with zero CS-013
+  findings. These five are included in the 28 above.
+- Inject a replacement in a private COM source at acquisition, file
+  list, preference query or preference read. All four mapped Paste
+  trials on isolated NTFS stopped with ClipboardChanged. No target
+  or early read of the replacement. The next explicit Paste copied and
+  verified only the new file. Both source identities and bytes remained.
+- At 800 × 600 a nonactivating offscreen WinUI fixture used an injected
+  port. Each of ja-JP, en-US and zh-Hans showed two changes, two failed
+  opens, pending, change and Copy success. All 21 captions and ordered
+  UI Automation events matched the shipped resources, including repeated
+  attempts and redraws. All three processes exited successfully.
+
+This scope checks the changed reason and presentation at existing veto
+points. No system clipboard, physical keys, Explorer or spoken output
+were tested. The intermittent live failure remains unexplained.
+Earlier analysis does not cover this revision.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-561-paste-change-20261230'
+Get-Content "$trial/commands.txt","$trial/probe-run.log"
+pwsh -NoProfile -File "$trial/verify-events.ps1"
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~

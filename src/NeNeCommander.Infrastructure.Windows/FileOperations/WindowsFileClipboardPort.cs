@@ -270,9 +270,13 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
         int status = _source.Acquire(out INativeWindowsFileOffer? data);
         try
         {
-            if (status != 0 || data is null || sequence != _source.ReadSequence())
+            if (status != 0 || data is null)
             {
                 return WindowsFileDropMedium.RejectRead(status);
+            }
+            if (CheckSequence(sequence) is { } acquisitionFailure)
+            {
+                return acquisitionFailure;
             }
             FileOperationRequestCreation creation = _reader.Read(data, format, current.Destination, cancellationToken);
             if (creation is not FileOperationRequestAccepted accepted)
@@ -285,9 +289,9 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
                 return FilePasteRequest.InvalidOffer;
             }
             current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data, sequence) : null;
-            if (sequence != _source.ReadSequence())
+            if (CheckSequence(sequence) is { } readFailure)
             {
-                return FilePasteRequest.InvalidOffer;
+                return readFailure;
             }
             Retain(current, accepted, new WindowsPasteAdvisory(data, format), cancellationToken);
             return creation;
@@ -300,6 +304,16 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
                 ((ComObject)native).FinalRelease();
             }
         }
+    }
+
+    private FileOperationRequestRejected? CheckSequence(uint expected)
+    {
+        return _source.ReadSequence() switch
+        {
+            0 => FilePasteRequest.InvalidOffer,
+            uint current when current == expected => null,
+            _ => FilePasteRequest.ClipboardChanged,
+        };
     }
 
     private void Retain(
