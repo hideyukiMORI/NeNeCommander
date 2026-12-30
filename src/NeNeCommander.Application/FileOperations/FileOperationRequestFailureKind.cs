@@ -32,6 +32,16 @@ public abstract record FileOperationRequestFailureKind
     /// <summary>Gets the failure for malformed or ambiguous clipboard input.</summary>
     public static FileOperationRequestFailureKind InvalidOffer { get; } = new InvalidOfferFailure();
 
+    /// <summary>Gets the refusal when the clipboard could not be opened during Paste.</summary>
+    public static FileOperationRequestFailureKind ClipboardOpenFailed { get; } = new ClipboardOpenFailure();
+
+    private sealed record ClipboardOpenFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record InvalidOfferFailure : FileOperationRequestFailureKind
     {
         private protected override void RestrictDerivation()

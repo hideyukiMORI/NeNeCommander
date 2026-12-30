@@ -27,25 +27,35 @@ internal sealed class WindowsFileDropReader
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         cancellationToken.ThrowIfCancellationRequested();
-        if (preferenceFormat < 0xC000 ||
-            _medium.Read(source, WindowsFileDropMedium.FileList, out ReadOnlyMemory<byte> files) is not null)
+        if (preferenceFormat < 0xC000)
         {
             return FilePasteRequest.InvalidOffer;
+        }
+        if (_medium.Read(source, WindowsFileDropMedium.FileList, out ReadOnlyMemory<byte> files) is { } fileFailure)
+        {
+            return fileFailure;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         int status = QueryPreference(source, preferenceFormat);
         cancellationToken.ThrowIfCancellationRequested();
-        if (status == FormatUnavailable && ConfirmsAbsence(source, preferenceFormat, cancellationToken))
+        if (status == FormatUnavailable)
         {
+            if (CheckAbsence(source, preferenceFormat, cancellationToken) is { } refusal)
+            {
+                return refusal;
+            }
             cancellationToken.ThrowIfCancellationRequested();
             return WindowsFileDrop.Decode(files.Span, null, destination);
         }
 
-        // In particular, CLIPBRD_E_CANT_OPEN between the two GetData calls must never become Copy.
-        if (status != 0 || _medium.Read(source, preferenceFormat, out ReadOnlyMemory<byte> preference) is not null)
+        if (status != 0)
         {
-            return FilePasteRequest.InvalidOffer;
+            return WindowsFileDropMedium.RejectRead(status);
+        }
+        if (_medium.Read(source, preferenceFormat, out ReadOnlyMemory<byte> preference) is { } preferenceFailure)
+        {
+            return preferenceFailure;
         }
         cancellationToken.ThrowIfCancellationRequested();
         return WindowsFileDrop.Decode(files.Span, preference, destination);
@@ -66,17 +76,17 @@ internal sealed class WindowsFileDropReader
 
     // A rejected FORMATETC can also mean an incompatible representation. Require a complete,
     // consistent DATADIR_GET enumeration before applying the absent-format default.
-    private static bool ConfirmsAbsence(INativeWindowsFileOffer source, ushort preferenceFormat, CancellationToken cancellationToken)
+    private static FileOperationRequestRejected? CheckAbsence(INativeWindowsFileOffer source, ushort preferenceFormat, CancellationToken cancellationToken)
     {
         int status = source.EnumFormatEtc(1, out IntPtr pointer);
         if (status < 0 || pointer == IntPtr.Zero)
         {
-            return false;
+            return WindowsFileDropMedium.RejectRead(status);
         }
         try
         {
             // A returned interface still needs Release when the status cannot establish absence.
-            return status == 0 && InspectFormats(pointer, preferenceFormat, cancellationToken);
+            return status == 0 ? InspectFormats(pointer, preferenceFormat, cancellationToken) : FilePasteRequest.InvalidOffer;
         }
         finally
         {
@@ -84,13 +94,15 @@ internal sealed class WindowsFileDropReader
         }
     }
 
-    private static bool InspectFormats(IntPtr pointer, ushort preferenceFormat, CancellationToken cancellationToken)
+    private static FileOperationRequestRejected? InspectFormats(IntPtr pointer, ushort preferenceFormat, CancellationToken cancellationToken)
     {
         StrategyBasedComWrappers wrappers = new();
         object native = wrappers.GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.UniqueInstance);
         try
         {
-            return native is INativeWindowsOfferFormats formats && ListsOnlyOtherFormats(formats, preferenceFormat, cancellationToken);
+            return native is INativeWindowsOfferFormats formats
+                ? CheckFormats(formats, preferenceFormat, cancellationToken)
+                : FilePasteRequest.InvalidOffer;
         }
         finally
         {
@@ -98,7 +110,7 @@ internal sealed class WindowsFileDropReader
         }
     }
 
-    private static bool ListsOnlyOtherFormats(INativeWindowsOfferFormats formats, ushort preferenceFormat, CancellationToken cancellationToken)
+    private static FileOperationRequestRejected? CheckFormats(INativeWindowsOfferFormats formats, ushort preferenceFormat, CancellationToken cancellationToken)
     {
         IntPtr descriptor = WindowsFileDropMedium.AllocateFormat(0);
         try
@@ -110,16 +122,16 @@ internal sealed class WindowsFileDropReader
                 int status = NextFormat(formats, descriptor, out uint fetched);
                 if (status == 1)
                 {
-                    return fetched == 0 && sawFiles;
+                    return fetched == 0 && sawFiles ? null : FilePasteRequest.InvalidOffer;
                 }
                 ushort id = unchecked((ushort)Marshal.ReadInt16(descriptor));
                 if (status != 0 || fetched != 1 || id == 0 || id == preferenceFormat)
                 {
-                    return false;
+                    return WindowsFileDropMedium.RejectRead(status);
                 }
                 sawFiles |= id == WindowsFileDropMedium.FileList;
             }
-            return false;
+            return FilePasteRequest.InvalidOffer;
         }
         finally
         {

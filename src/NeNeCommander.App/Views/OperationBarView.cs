@@ -79,7 +79,8 @@ internal sealed class OperationBarView
     {
         OperationStatus status = presentation.OperationStatus;
         string text = _resources.GetString(status.ResourceKey);
-        if (status == OperationStatus.ClipboardPending || status == OperationStatus.PasteRequestRejected)
+        if (status == OperationStatus.ClipboardPending || status == OperationStatus.PasteRequestRejected ||
+            status == OperationStatus.ClipboardOpenFailed)
         {
             _clipboardStatus.Render(text);
         }

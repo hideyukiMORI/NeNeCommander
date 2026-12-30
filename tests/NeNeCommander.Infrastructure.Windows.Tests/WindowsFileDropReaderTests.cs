@@ -104,7 +104,8 @@ public sealed class WindowsFileDropReaderTests
     public void ReadWhenAdvertisedPreferenceFailsRejectsWithoutRetry(int status)
     {
         OwnedFileDropOffer source = new() { PreferenceStatus = status };
-        Assert.AreSame(FilePasteRequest.InvalidOffer, Read(source));
+        Assert.AreSame(status == OwnedFileDropOffer.Busy ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer,
+            Read(source));
         Assert.AreEqual(1, source.FileReads);
         Assert.AreEqual(1, source.Queries);
         Assert.AreEqual(1, source.PreferenceReads);
@@ -119,7 +120,8 @@ public sealed class WindowsFileDropReaderTests
     public void ReadWhenFileMediumIsUnavailableStopsBeforePreference(int status, int size)
     {
         OwnedFileDropOffer source = new() { FileStatus = status, FileSize = size };
-        Assert.AreSame(FilePasteRequest.InvalidOffer, Read(source));
+        Assert.AreSame(status == OwnedFileDropOffer.Busy ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer,
+            Read(source));
         Assert.AreEqual(1, source.FileReads);
         Assert.AreEqual(0, source.Queries);
         Assert.AreEqual(0, source.PreferenceReads);
@@ -136,7 +138,8 @@ public sealed class WindowsFileDropReaderTests
     public void ReadWhenPreferenceIsUncertainRefusesOffer(int query, int size, int effect)
     {
         OwnedFileDropOffer source = new() { QueryStatus = query, PreferenceSize = size, Effect = effect };
-        Assert.AreSame(FilePasteRequest.InvalidOffer, Read(source));
+        Assert.AreSame(query == OwnedFileDropOffer.Busy ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer,
+            Read(source));
         Assert.AreEqual(query == 0 ? 1 : 0, source.PreferenceReads);
         Assert.AreEqual(0, source.Enumerations);
     }
@@ -163,11 +166,11 @@ public sealed class WindowsFileDropReaderTests
     public void ReadWhenEnumerationIsInconsistentRejectsOffer()
     {
         const int absent = OwnedFileDropOffer.Unavailable;
-        Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, EnumerationStatus = OwnedFileDropOffer.Busy }));
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, Read(new() { QueryStatus = absent, EnumerationStatus = OwnedFileDropOffer.Busy }));
         Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, Formats = [13] }));
         Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, Formats = [15, 0] }));
         Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, Formats = [15, OwnedFileDropOffer.Preference] }));
-        Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, EndStatus = OwnedFileDropOffer.Busy }));
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, Read(new() { QueryStatus = absent, EndStatus = OwnedFileDropOffer.Busy }));
         Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, EndStatus = 0 }));
         Assert.AreSame(FilePasteRequest.InvalidOffer, Read(new() { QueryStatus = absent, EndCount = 1 }));
         OwnedFileDropOffer excess = new() { QueryStatus = absent, Formats = [.. Enumerable.Repeat((ushort)15, 300)] };

@@ -250,9 +250,9 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
         {
             return FilePasteRequest.InvalidOffer;
         }
-        catch (COMException) when (!current.Ready.Task.IsCompleted)
+        catch (COMException error) when (!current.Ready.Task.IsCompleted)
         {
-            return FilePasteRequest.InvalidOffer;
+            return WindowsFileDropMedium.RejectRead(error.HResult);
         }
     }
 
@@ -272,7 +272,7 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
         {
             if (status != 0 || data is null || sequence != _source.ReadSequence())
             {
-                return FilePasteRequest.InvalidOffer;
+                return WindowsFileDropMedium.RejectRead(status);
             }
             FileOperationRequestCreation creation = _reader.Read(data, format, current.Destination, cancellationToken);
             if (creation is not FileOperationRequestAccepted accepted)

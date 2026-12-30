@@ -129,6 +129,35 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual("OperationStatusPasteRequestRejected", view.OperationStatus.ResourceKey);
     }
 
+    /// <summary>Clipboard access failure stays distinct from malformed data in every shipped language.</summary>
+    [TestMethod]
+    [DataRow("en-US")]
+    [DataRow("ja-JP")]
+    [DataRow("zh-Hans")]
+    public async Task TryStartWhenClipboardCannotOpenReportsAccessFailureOnceAsync(string locale)
+    {
+        using PanePointerTestContext fixture = new();
+        await fixture.LoadAsync();
+        await using Probe probe = new(fixture.Session) { Creation = FilePasteRequest.ClipboardOpenFailed };
+        MappedFileClipboardAction action = Map(fixture, probe, 'v', VirtualKey.V);
+        Assert.IsTrue(probe.Start(action));
+        _ = await probe.Owner.StopAsync();
+
+        Assert.AreEqual(1, probe.Acquisitions);
+        Assert.AreEqual(1, probe.Releases);
+        Assert.AreEqual(0, probe.Publications);
+        Assert.IsNotNull(probe.Rendered);
+        DualPanePresentation view = Present(probe.Rendered);
+        Assert.AreSame(OperationBarTone.Failure, view.Tone);
+        Assert.AreSame(OperationStatus.ClipboardOpenFailed, probe.DisplayedStatus);
+        Assert.AreEqual("OperationStatusClipboardOpenFailed", view.OperationStatus.ResourceKey);
+        PresentationResourceCatalog catalog = new(locale);
+        string message = catalog.Get(view.OperationStatus.ResourceKey);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(message));
+        Assert.AreNotEqual(catalog.Get(OperationStatus.PasteRequestRejected.ResourceKey), message);
+        Assert.AreNotEqual(catalog.Get(OperationStatus.ClipboardPending.ResourceKey), message);
+    }
+
     /// <summary>Changing owners between mapping and dispatch, busy work and stop all deny admission.</summary>
     [TestMethod]
     public async Task TryStartWhenOwnerUnavailableDoesNotTouchPortAsync()
@@ -320,7 +349,7 @@ public sealed class FileClipboardInputTests
         internal OperationStatus? InitialStatus { get; private set; }
         internal CommanderSnapshot? Rendered { get; private set; }
         internal CancellationToken Token { get; private set; }
-        public FileOperationRequestCreation Creation => FilePasteRequest.InvalidOffer;
+        public FileOperationRequestCreation Creation { get; init; } = FilePasteRequest.InvalidOffer;
         public FileCutOrigin? CutOrigin => null;
 
         internal bool Start(MappedFileClipboardAction action)

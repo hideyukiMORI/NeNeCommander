@@ -28,7 +28,7 @@ public sealed class FailedFileDropOwnershipTests
             FailedOffer offer = new(stage, pointer);
             IntPtr data = Marshal.GetComInterfaceForObject<FailedOffer, IFailedFileDropOffer>(offer);
 
-            Assert.AreSame(FilePasteRequest.InvalidOffer, WindowsFileDropReaderTests.ReadNative(data, OwnedFileDropOffer.Preference, null, default));
+            Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, WindowsFileDropReaderTests.ReadNative(data, OwnedFileDropOffer.Preference, null, default));
 
             int after = Marshal.AddRef(pointer);
             _ = Marshal.Release(pointer);

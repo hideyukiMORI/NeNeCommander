@@ -5378,3 +5378,49 @@ pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 Both Release builds had zero warnings and errors. FileClipboardInputTests
 passed 12/12 in 40.116 s. The unchanged port and gateway results above
 remain applicable. See 561-direct.log and commands.txt in the same folder.
+
+## December 30 — distinguish a failed clipboard open during Paste
+
+The port, bounded medium reader and preference enumeration preserve
+CLIPBRD_E_CANT_OPEN (800401D0) through the existing request refusal.
+Only Paste projects ClipboardOpenFailed. The localized operation bar
+and its existing live region ask for content confirmation before the
+next explicit Paste. This status cannot identify the competing process
+or promise success on retry. All other refusals keep their prior policy.
+No new read, automatic retry, fallback transfer, permission or retention
+is introduced. Successful noncanonical media still require release.
+Failed calls still leave borrowed outputs with the provider.
+
+Release builds of App and both affected test projects passed with no
+warnings or errors. CS-013 had zero findings. The selected Windows cases
+passed 59/59, covering read failure, cancellation, replacement, ownership,
+inconsistent formats and external Move refusal. Input and localization
+passed 15/15 including three languages for the new failure. No write path
+or transfer contract changed. Reuse prior gateway and publication evidence.
+
+The December 27 recovery fixture initially failed to compile because
+the port is now public (CS0122 and CS0436). In the private project only,
+link WindowsClipboardSource and alias the platform reference. Pass the
+private source explicitly, use the current port factory and assert the
+new typed failure. The corrected build passed. All four D-only NTFS
+trials passed using injected failures at acquisition, file list,
+preference query and preference read. No target on failure or replacement.
+Only a second explicit Paste copied and verified the new file once.
+Both source identities and bytes were intact. No source deletion.
+
+The display fixture applied the new PRI text to its existing visible
+status control for layout only. All nine locale and size combinations
+were untrimmed at scale 1.25. Input tests establish the mapping separately.
+No system clipboard, desktop input, actual speech or new Explorer
+observation. The original intermittent cause and installed behavior remain
+open. Earlier InvalidOffer observations describe the older revision.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-561-open-failure-20261230'
+Get-Content "$out/commands.txt","$out/probe-run.log"
+pwsh -NoProfile -File "$out/display/verify-width.ps1"
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+The local commands include the exact build, runner filters and probe
+preparation. The earlier security analysis does not cover this change.

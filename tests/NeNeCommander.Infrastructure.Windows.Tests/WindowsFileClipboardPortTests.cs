@@ -207,7 +207,8 @@ public sealed class WindowsFileClipboardPortTests
         TestClipboardSource source = new() { Preference = (uint)format, Status = status };
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer offer = await port.AcquireAsync(Destination(), CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, offer.Creation);
+        Assert.AreSame(status == OwnedFileDropOffer.Busy ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer,
+            offer.Creation);
         Assert.AreEqual(status == 0 ? 0 : 1, source.Calls);
         Assert.AreEqual(0, source.Data.FileReads);
     }
@@ -220,8 +221,8 @@ public sealed class WindowsFileClipboardPortTests
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer first = await port.AcquireAsync(Destination(), CancellationToken.None);
         await using IFilePasteOffer next = await port.AcquireAsync(Destination(), CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, first.Creation);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, next.Creation);
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, first.Creation);
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, next.Creation);
         Assert.AreEqual(2, source.Calls);
     }
 
@@ -233,9 +234,32 @@ public sealed class WindowsFileClipboardPortTests
         int baseline = TestClipboardSource.ReferenceCount(source.Data);
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer offer = await port.AcquireAsync(Destination(), CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, offer.Creation);
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, offer.Creation);
         Assert.AreEqual(1, source.Data.PreferenceReads);
         Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(source.Data));
+    }
+
+    /// <summary>A later explicit acquisition reads only the replacement after an interrupted preference read.</summary>
+    [TestMethod]
+    public async Task AcquireAsyncWhenOpenFailsDoesNotRetryOrReusePreviousFilesAsync()
+    {
+        OwnedFileDropOffer first = new() { PreferenceStatus = OwnedFileDropOffer.Busy };
+        TestClipboardSource source = new() { Data = first };
+        await using WindowsFileClipboardPort port = new(source);
+        await using IFilePasteOffer refused = await port.AcquireAsync(Destination(), CancellationToken.None);
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, refused.Creation);
+        source.Data = new OwnedFileDropOffer { Effect = 1, ItemPath = @"C:\fresh.txt" };
+        Assert.AreEqual(1, source.Calls);
+        Assert.AreEqual(0, source.Data.FileReads);
+
+        await using IFilePasteOffer next = await port.AcquireAsync(Destination(), CancellationToken.None);
+        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(next.Creation);
+        CopyRequest copy = Assert.IsInstanceOfType<CopyRequest>(accepted.Request);
+        Assert.HasCount(1, copy.Sources);
+        Assert.AreEqual(@"C:\fresh.txt", copy.Sources[0].CanonicalText);
+        Assert.AreEqual(2, source.Calls);
+        Assert.AreEqual(1, first.PreferenceReads);
+        Assert.AreEqual(1, source.Data.FileReads);
     }
 
     /// <summary>A nominally successful call without a data object is still a refusal.</summary>

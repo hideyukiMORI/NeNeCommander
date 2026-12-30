@@ -184,7 +184,12 @@ format enumeration and a failed second GetData. The reader accepts only
 S_OK but releases media and enumerators returned on other successful
 statuses. FailedFileDropOwnershipTests keeps borrowed failure outputs
 with the provider under ADV-016. Only a corroborated missing
-preference defaults to Copy. A decoded request is never proof of effects,
+preference defaults to Copy. A failed clipboard open at acquisition,
+GetData, preference query or enumeration remains a refusal. Preserve
+CLIPBRD_E_CANT_OPEN only for the localized status. Never reacquire
+or infer a transfer from that status. WindowsFileClipboardPortTests
+checks that only the next explicit Paste can acquire a replacement.
+A decoded request is never proof of effects,
 permission to overwrite, or authorization for an external delete callback.
 
 For outbound offers, WindowsClipboardDataTests covers ADV-016 and ADV-005.

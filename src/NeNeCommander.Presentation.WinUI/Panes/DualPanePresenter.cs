@@ -133,6 +133,8 @@ public static class DualPanePresenter
                 ? OperationStatus.CopyAwaitingConflict
                 : OperationStatus.MoveAwaitingConflict,
             OperationAwaitingName awaiting => TranslateAwaitingName(awaiting.Kind),
+            OperationRequestRejected rejected when rejected.Kind == OperationKind.Paste &&
+                rejected.Failure == FileOperationRequestFailureKind.ClipboardOpenFailed => OperationStatus.ClipboardOpenFailed,
             OperationRequestRejected rejected => TranslateRequestRejection(rejected.Kind),
             OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome),
             _ => OperationStatus.Idle,

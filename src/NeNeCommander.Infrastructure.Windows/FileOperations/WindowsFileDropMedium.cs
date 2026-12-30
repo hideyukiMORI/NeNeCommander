@@ -58,7 +58,13 @@ internal sealed partial class WindowsFileDropMedium
         }
     }
 
-    internal FileOperationRequestFailureKind? Read(INativeWindowsFileOffer source, ushort format, out ReadOnlyMemory<byte> bytes)
+    // CLIPBRD_E_CANT_OPEN describes access, not the format, the owner or the lifetime of the failure.
+    internal static FileOperationRequestRejected RejectRead(int status)
+    {
+        return status == unchecked((int)0x800401D0) ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer;
+    }
+
+    internal FileOperationRequestRejected? Read(INativeWindowsFileOffer source, ushort format, out ReadOnlyMemory<byte> bytes)
     {
         IntPtr descriptor = AllocateFormat(format);
         try
@@ -71,7 +77,7 @@ internal sealed partial class WindowsFileDropMedium
         }
     }
 
-    private FileOperationRequestFailureKind? ReadMedium(
+    private FileOperationRequestRejected? ReadMedium(
         INativeWindowsFileOffer source, IntPtr descriptor, ushort format, out ReadOnlyMemory<byte> bytes)
     {
         bytes = ReadOnlyMemory<byte>.Empty;
@@ -82,12 +88,12 @@ internal sealed partial class WindowsFileDropMedium
             int status = source.GetData(descriptor, medium);
             if (status < 0)
             {
-                return FileOperationRequestFailureKind.InvalidOffer;
+                return RejectRead(status);
             }
             try
             {
                 // A successful call can return a release obligation even when its status cannot authorize a read.
-                return status == 0 ? CopyBytes(medium, format, out bytes) : FileOperationRequestFailureKind.InvalidOffer;
+                return status == 0 && CopyBytes(medium, format, out bytes) is null ? null : FilePasteRequest.InvalidOffer;
             }
             finally
             {
