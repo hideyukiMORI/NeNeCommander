@@ -1,6 +1,6 @@
 # ADR-0109: Derive the Store candidate from the accepted x64 release
 
-Status: proposed
+Status: accepted by hide on 2026-12-30 for candidate tooling (#646)
 
 Date: 2026-12-30
 
@@ -82,18 +82,17 @@ Submission and availability remain publisher decisions.
 
 ## Migration and removal
 
-After acceptance, coordinate with #640 and replace its trial switch, fixed package
+Replace the #640 trial switch, fixed package
 version and trial metadata together in the existing publisher. Migrate
 the affected proof and instructions in that change. Retain historical
 records with their trial status. Keep ZIP-only publishing available
-if Store output is blocked. This proposal activates no production path.
+if Store output is blocked. Distribution and the release version require separate decisions.
 
 ## Executable proof
 
 Under [ADR-0061](0061-impact-scoped-verification.md) and
-[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) review this proposal by checking text, links
-and diff. No executable check or gate changes here. For implementation,
-reuse unchanged ZIP checks and exercise the affected publisher with real
+[ADR-0099](0099-complete-bounded-work-with-impact-scoped-evidence.md) use the [publisher proof](../release/PUBLISHING.md#store-candidate).
+Reuse unchanged ZIP checks and exercise the affected publisher with real
 SDK pack and unpack. Verify the version, provider rights, reserved family,
 logos, exact payload and file metadata. Reject prerelease, malformed or
 out-of-range versions, unknown history, equal and decreasing versions,

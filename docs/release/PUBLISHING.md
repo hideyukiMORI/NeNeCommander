@@ -84,58 +84,68 @@ The published ZIP must be downloaded again and checked against its recorded hash
 The shipping candidate is generated from the accepted source, never copied from
 the ordinary development application's existing `bin` directory.
 
-## Microsoft Store local trial
+## Store candidate
 
-[Issue #640](https://github.com/hideyukiMORI/NeNeCommander/issues/640) and
-[proposed ADR-0106](../adr/0106-store-package-trial.md) cover an opt-in,
-unsigned **local trial** using the same clean checkout, locked restore,
-publish, notices and ZIP as above. The option requires the Windows SDK
-10.0.26100.0 x64 packaging tools. It adds no solution project, CI
-trigger, signing, installation, upload or release permission.
+[ADR-0109](../adr/0109-store-release-candidate.md) replaces the #640 trial
+switch and fixed version. The default ZIP still supports prereleases. An
+explicit candidate uses the same publish and Windows SDK 10.0.26100.0 x64
+MakeAppx. The first release requires accepted and integrated #536 and #561.
+Keep the current beta on the ZIP path.
 
-Use a separate fixed local directory with four ordinary files. Keep
-Partner Center input and artwork outside the checkout. Save identity.json
-as UTF-8 without BOM with these four unique string fields. Copy Name,
-Publisher (the CN with GUID) and PublisherDisplayName from Product identity
-and DisplayName from the reserved name. Do not include a SID, credential
-or certificate. Example values are fixtures only.
+Prepare five ordinary files outside the checkout on a fixed local drive
+(up to 1 MiB each). Keep the inputs and resulting evidence private.
+Use UTF-8 without BOM for the JSON records. Each field occurs once with
+the exact spelling below and a string value.
 
-~~~json
-{
-  "Name": "Example.Trial",
-  "Publisher": "CN=00000000-0000-0000-0000-000000000000",
-  "PublisherDisplayName": "Example",
-  "DisplayName": "Example Trial"
-}
-~~~
+1. In `identity.json` copy `Name`, `Publisher` (CN with GUID) and
+   `PublisherDisplayName` from Partner Center Product identity. Set
+   `DisplayName` to the exact reserved name, including internal spaces.
+2. Include the approved StoreLogo.png (50), Square44x44Logo.png (44)
+   and Square150x150Logo.png (150) from the accepted icon render. The
+   publisher checks each against the corresponding build output.
+3. In `approval.json` record these eight fields after release review.
 
-Supply StoreLogo.png (50×50), Square44x44Logo.png (44×44) and
-Square150x150Logo.png (150×150). This local tool accepts up to 1 MiB
-per file. These unscaled package assets are separate from Store listing
-artwork. Trial artwork is not approved branding.
+| Field | Reviewed value |
+| --- | --- |
+| sourceCommit | Full lowercase Git commit of the accepted release |
+| approvedVersion | Approved stable App version, three decimal components |
+| highestPrevious | Highest verified four-part package version for this identity, or `verified-first` only after confirming no prior packages |
+| packageFamilyName | Exact reserved package family name from Product identity |
+| identity.json | SHA-256 of the reviewed identity file |
+| StoreLogo.png | SHA-256 of the 50 pixel asset |
+| Square44x44Logo.png | SHA-256 of the 44 pixel asset |
+| Square150x150Logo.png | SHA-256 of the 150 pixel asset |
+
+Record the SHA-256 of the reviewed approval file separately in release
+evidence. Supply that recorded value to the publisher. A digest binds
+bytes to the review. It cannot establish human approval or consult
+Partner Center. Missing history blocks candidate creation. No credential,
+certificate or signing key belongs in these files. The App project alone
+supplies the product version. The publisher appends revision zero and
+requires a numeric increase over the prior maximum.
+
+Run the offline proof with a new output directory. It uses an inert
+fixture and a fictitious identity, including a deliberately wrong family.
 
 ~~~powershell
-pwsh -NoProfile -File ./eng/prove-store-trial.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/proof
-pwsh -NoProfile -File ./eng/publish-release.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/candidate -StoreTrialDirectory D:/NeNeCommander/outputs/<task-id>/inputs
+pwsh -NoProfile -File ./eng/prove-store-candidate.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/proof
 ~~~
 
-The trial maps every published file except the ZIP extraction README,
-adds AppxManifest.xml and the three assets, and uses MakeAppx pack and
-unpack without overwriting. It compares each expected path and SHA-256,
-apart from SDK package metadata. Check storeTrial in release-manifest.json,
-the additional checksum, and store-trial/pack.log and unpack.log. Ignore
-partial outputs on failure and keep them for diagnosis. Without the
-option, the ZIP manifest and checksum format are unchanged.
+Only for an accepted release with a separately reviewed digest:
 
-The trial package always uses 1.0.0.0 for SDK validation. This value
-does not change the application version or reserve a production version.
-Never distribute, install or submit this unsigned trial. In particular,
-the package can use the real identity while containing a prerelease
-executable and test artwork. Before release, verify the exact reserved
-identity and family name, derive a valid increasing four-part version
-from the accepted App version with revision zero, and review the actual
-brand assets and languages. See the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
-and [package rules](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements).
+~~~powershell
+pwsh -NoProfile -File ./eng/publish-release.ps1 -OutputDirectory D:/NeNeCommander/outputs/<task-id>/candidate -StoreCandidateDirectory D:/NeNeCommander/outputs/<task-id>/inputs -StoreApprovalSha256 $reviewedDigest
+~~~
+
+The tool reads back the ZIP against the publish inventory. It excludes
+only its extraction README from the package and adds the manifest and
+three logos. MakeAppx unpack with /pfn supplies the full name used to
+verify family, version and x64. Each unpacked file must match the inventory
+apart from SDK metadata. Inspect `storeCandidate` in release-manifest.json,
+SHA256SUMS.txt and the store-candidate logs. The unsigned MSIX moves from
+staging to the output root after verification. Ignore incomplete output
+on any failure. No launch, installation, certification, signing or submission
+is performed. Retain the [remaining submission checks](../quality/2026-12-26-store-trial.md#remaining-work-before-submission).
 
 ## Deployment references
 
@@ -160,7 +170,7 @@ the application. The tool reads only this narrow SVG shape vocabulary.
 The compiler's ApplicationIcon input is an ICO with PNG frames at 16,
 20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. The same render produces
 Square44x44Logo.png, StoreLogo.png (50) and Square150x150Logo.png. Use
-these three outputs with the matching publish in the #640 trial. Keep
+these three outputs with the matching Store candidate publish. Keep
 all generated images under the App project's obj folder or in dedicated
 release outputs. Never commit them or edit individual sizes.
 

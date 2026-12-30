@@ -29,7 +29,8 @@ individual disposition; query/source scope and release freshness are unchanged.
 ## Proposed decisions
 
 [ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
-Only local packaging trials are in scope.
+The historical trial is superseded for candidate packaging by ADR-0109.
+Store distribution remains undecided.
 
 ## Reserved identifiers
 
@@ -37,11 +38,6 @@ ADR-0097 is reserved by unfinished search/preview [Draft PR #613](https://github
 It remains proposed on that branch and is not accepted by this index. Number allocation
 includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
 no longer have pending reservations.
-
-## Store candidate proposal
-
-[ADR-0109](0109-store-release-candidate.md) proposes Store candidate
-requirements for Issue #644. It does not activate release packaging.
 
 ## Accepted decisions
 
@@ -148,6 +144,8 @@ requirements for Issue #644. It does not activate release packaging.
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+
+- [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
 
 ## Superseded decisions
 

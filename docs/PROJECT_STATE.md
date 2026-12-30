@@ -103,7 +103,13 @@ thresholds and package versions are unchanged.
 - No new cleanup approval hold exists for completed #620 or this audit checkpoint.
   Retain any unfinished/active work; the workflow defines bounded completed-task cleanup.
 
-## Microsoft Store trial (Issue #640, updated 2026-12-30)
+## Microsoft Store candidate tooling (Issue #646, updated 2026-12-30)
+
+On December 30 hide accepted [ADR-0109](adr/0109-store-release-candidate.md).
+The [publisher](release/PUBLISHING.md#store-candidate) replaces the fixed-version
+trial option with opt-in checks for reviewed source, stable version, package
+history, identity and artwork. The current beta remains ZIP-only. No version,
+installation or submission was approved. Prior trial evidence remains historical.
 
 On December 26 hide made both search/preview #536 (Draft #613) and
 file clipboard #561 (Draft #633) required for the first Microsoft Store
