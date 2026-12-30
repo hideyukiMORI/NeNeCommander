@@ -1,19 +1,19 @@
 # NeNe Commander — Microsoft Store listing draft
 
 Review material for [#640](../quality/2026-12-26-store-trial.md).
-The three listings describe the intended **first release**. Hold all fields
-until #536 and #561 are accepted and verified in the installable build.
+The three listings describe the intended **first release**. Search and clipboard are
+integrated. Verify both in the installed build before submission.
 The [connected rehearsal](../quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal) included the shortcuts. Installed behavior is still unverified.
 
 ## Partner Center preparation
 
 | Field | Working value and required check |
 | --- | --- |
-| Product | NeNe Commander · Store ID 9NVCD1269MQR · Hideyuki Mori. Verify spacing against the reserved display name. Product identity alone does not confirm it. |
+| Product | NeNe Commander · Store ID 9NVCD1269MQR · Hideyuki Mori. hide confirmed the reserved name contains one space. |
 | Languages | Japanese, English and Simplified Chinese. Match each listing to the language offered by Partner Center. Verify the Chinese package language zh-CN against the app resources zh-Hans on the installed build. |
 | Price and distribution | Approved by hide on 2026-12-30. Free, all eligible markets, discoverable. Publish automatically after certification. Verify the actual settings before submitting. |
 | Category | Suggest Utilities & tools for a file manager. Check the offered categories. Complete the age questionnaire for this app. |
-| Version | hide selected 1.0.0 for the first stable release. Confirm the submission history and reserved identity before packaging. The trial manifest value 1.0.0.0 does not set the product version. |
+| Version | hide confirmed no prior package submissions. The first stable app version is 1.0.0 and the expected MSIX version is 1.0.0.0. |
 | Support | [Public issue tracker](https://github.com/hideyukiMORI/NeNeCommander/issues) for nonsensitive reports. Use the public issue tracker as for NeNe Nib. Do not ask users to post personal data. |
 | Privacy | Use the trilingual [privacy policy](../../PRIVACY.md). Check the public link while signed out before submission. |
 | First submission | Leave What's new empty. Use one plain-text field per block, one feature per line. Recheck every shortcut and platform claim. |

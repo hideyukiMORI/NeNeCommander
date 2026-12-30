@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2026-12-29, Issue #536 checkpoint after #635 and #637. This is the current checkpoint and navigation map.
+Updated: 2026-12-30, Issue #652. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -13,9 +13,28 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Project codename: `NeNe Commander`
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
-Draft #633 has a separate [file clipboard checkpoint](#file-clipboard-trial-issue-561-updated-2026-12-30) dated December 30.
-
 ## Current checkpoint
+
+The accepted first-release scope is integrated on main. Version 1.0.0 is a
+Store candidate. It has not been submitted, certified or published.
+
+- [PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613) integrates
+  the bounded F3 search and F4 read-only text and PNG preview. The
+  [descendant source](adr/0103-descendant-name-source.md) searches names
+  in eligible fixed local NTFS folders. It does not open or preview a result.
+- [PR #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633) integrates
+  two-way Explorer Copy and [single-session Cut](adr/0107-session-local-cut.md).
+  External Move is refused. Clipboard operations and search cannot claim
+  input together. The six joint cases cover admission in both directions.
+- The maintainer accepted the unpackaged UI on the dedicated desktop at
+  3840 × 2160, 100% and 150%. Keep installed behavior, package verification
+  and certification separate. See the [clipboard trial](#file-clipboard-trial-issue-561-updated-2026-12-30)
+  and the [release procedure](release/PUBLISHING.md#store-candidate).
+
+### Earlier search checkpoints
+
+Draft references and pending decisions below describe the named trials.
+Use the current checkpoint for integration status.
 
 On December 25, Draft #613 added a second identity check after a descendant's
 parent listing, before any pane or history change. The [task record](quality/2026-12-08-pane-preview-connection.md#december-25--recheck-a-descendant-after-the-parent-read)
@@ -140,8 +159,8 @@ pointer/context-menu entry, display transfer, visible-name filtering and qualifi
 Windows-local NTFS file overwrite. Qualified directory merge is integrated through
 PR #598 (Issue #560 closed), followed by the accepted ownership/lifecycle corrections.
 Provider-specific restrictions remain in [filesystem boundaries](FILESYSTEM_BOUNDARIES.md).
-UNC mutations, recursive filesystem search and content preview are not accepted
-features on main. A source file, prototype or draft PR is not a usable or released feature.
+UNC writes and full-text search remain outside the first release. The
+current checkpoint describes the integrated name search and preview scope.
 
 The one-time #94 screen confirmation was reported by hide on November 19. Its
 [manual record](quality/2026-11-19-manual-screen-and-f6-check.md) retains the limits,
@@ -267,21 +286,17 @@ passed all 13 manual stages and recorded process exit 0. One real OLE
 Copy followed by Alt+F4 drained the connected trial application with
 publication still reported as successful. The maintainer confirmed
 [spoken results, both Explorer Copy directions and normal close](quality/2026-11-30-file-clipboard.md#december-30--combined-desktop-acceptance)
-in the combined unpackaged build. Installed activation and shutdown, the cause
-of intermittent acquisition, security review and release proof remain open.
+in the combined unpackaged build. Installed behavior remains unverified.
 
 ## Unfinished work and retained context
 
-- Search/preview #536 with #533/#534 remains in
-  [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613), on
-  `docs/536-search-design`. Its ADR-0097 accepts bounded connection trials in the
-  Draft. Direct control/component proof does not establish physical keyboard/IME,
-  final design, complete feature acceptance or release. Continue from the current
-  Draft task record and reuse unchanged relevant proof under the current rules.
-- Retain `D:/NeNeCommander/worktrees/issue-536-search-design` and its unfinished
-  outputs. Other retained worktrees/older PRs are not an automatic development queue:
-  inspect their actual source/Issue/PR state before use or cleanup. Open PR metadata
-  alone does not mean an already integrated product behavior is absent from main.
+- On December 30 hide accepted the [clipboard refusal behavior](quality/2026-11-30-file-clipboard.md#december-30--distinguish-a-failed-clipboard-open-during-paste)
+  for the first release. If the clipboard cannot be opened, Paste reports
+  failure without starting a transfer or retrying. Check the contents before
+  an explicit new Paste. The intermittent cause remains open under #561.
+  Keep the cross-volume limitation in [ADR-0108](adr/0108-explorer-volume-proof.md).
+- Preserve original observations and user-owned files. Inspect retained
+  worktrees and their evidence before cleanup.
 - The manually launched beta.6 trial and its settings/output are user work. The audit
   neither stops that process nor changes the trial or its settings. Shared-desktop
   input restrictions in TEST_STRATEGY remain; no blue-frame computer operation.
@@ -293,9 +308,9 @@ of intermittent acquisition, security review and release proof remain open.
 On December 30 hide accepted [ADR-0109](adr/0109-store-release-candidate.md).
 The [publisher](release/PUBLISHING.md#store-candidate) replaces the fixed-version
 trial option with opt-in checks for reviewed source, stable version, package
-history, identity and artwork. The current beta remains ZIP-only.
-The intended first stable version is 1.0.0, subject to submission history. No
-installation or submission has occurred. Prior trial evidence remains historical.
+history, identity and artwork. The published beta remains ZIP-only.
+hide confirmed the reserved display name and zero previous package
+submissions. Version 1.0.0 maps to 1.0.0.0 for the first MSIX.
 
 On December 26 hide made both search/preview #536 (Draft #613) and
 file clipboard #561 (Draft #633) required for the first Microsoft Store
@@ -311,7 +326,7 @@ The December 29 [four-Draft rehearsal](quality/2026-12-26-store-trial.md#decembe
 packaged the combined code and approved icon without list clipboard keys.
 The later [connected rehearsal](quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal)
 included those keys. Both unsigned packages are for inspection only.
-The two feature Drafts still need acceptance and integration.
+Both features were subsequently integrated as described above.
 
 ## Rules to apply now
 
