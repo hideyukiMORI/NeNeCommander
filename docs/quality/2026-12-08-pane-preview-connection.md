@@ -5860,8 +5860,8 @@ speech and design check for this build.
 
 The returned form matched the empty template byte for byte. The evidence
 is the maintainer's separate explicit report for A2 through A4. The
-maintainer subsequently specified 3840 × 2160 at 150% scaling. No second
-scale value, Windows build, language configuration, reader settings,
-audio capture or process exit code was supplied. This
-does not recover the earlier launcher exit code or establish packaged
-behavior. Keep the first receipts unchanged. No product code changed.
+maintainer confirmed 3840 × 2160 at both 100% and 150% scaling. No
+Windows build, language configuration, reader settings, audio capture
+or process exit code was supplied. This does not recover the earlier
+launcher exit code or establish packaged behavior. Keep the first
+receipts unchanged. No product code changed.
