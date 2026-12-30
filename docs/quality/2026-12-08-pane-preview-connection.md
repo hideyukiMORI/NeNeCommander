@@ -5761,3 +5761,44 @@ Get-Content "$trial/commands.txt"
 pwsh -NoProfile -File "$trial/verify-turn.ps1"
 git diff --check
 ~~~
+
+## December 30 — Return to the original file row
+
+At 0355b87, the native F4 dock and F3 picker each returned focus to
+the selected ListViewItem in all 20 observations. The selected item
+object, both immutable pane snapshots and the active side stayed the
+same. The keyboard context was FileList after dismissal. The checks
+require the actual row container and its content, so merely returning
+to the list or restoring the same index in another pane would fail.
+
+Use the nonactivating Japanese WinUI fixture at 800x600, first at the
+normal 125% and then at a private 200% XAML scale. Both panes contain
+separate synthetic copies of alphaあ.txt and beta.png. Repeat each
+sequence on the left and after switching to the right with mapped Tab.
+
+- F4. Mark the text entry with Space. Open its preview and dismiss
+  separately with mapped Escape on Close, mapped Escape in the read-only
+  text and the Close automation peer. Move to the PNG and repeat the
+  two Close cases. Require the receipt to match both side and entry,
+  the correct content to appear and the dock and image to detach.
+- F3. Mark the text entry and move to the PNG. Before every open,
+  require the text entry to be the sole mark and the PNG to own focus.
+  Verify initial query focus. Set the query to alpha and wait for one
+  result and the 65,536-unit text. Dismiss separately with mapped
+  Escape in the query, result row, body and Cancel button, then with
+  the Cancel automation peer. Require the picker to detach.
+
+All four processes exited 0 with intact files and zero launches. The
+fixture used the branch Release assemblies and unchanged focus and
+preview view sources. It observed native XAML focus and used in-process
+key mapping, programmatic focus and button invocation. Physical keyboard
+routing, pointer gestures, IME and screen reader output remain separate.
+No product source changed. The private runs exercised existing behavior.
+Only the evidence record and diff need repository verification.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-536-preview-return-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-return.ps1"
+git diff --cached --check
+~~~
