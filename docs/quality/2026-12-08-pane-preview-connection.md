@@ -5494,3 +5494,63 @@ pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
 Get-Content "$kit/commands.txt","$kit/archive.json","$kit/TRIAL.md"
 git diff --name-only 044808b 3baf30a -- src tests
 ~~~
+
+## December 30 — search and preview live status
+
+F3 and the explicit picker sources use the existing SelectionQueryPresenter
+status. The shared F3/F4 preview announces only its localized title,
+including refusals. No live region was added to file contents, paths or
+the input editor. Retiring the picker or preview cancels the pending notice.
+
+The nonactivating HERO probe used a separate copy of the connected test
+composition with generated files and a scripted port. It did not run the
+first manual kits, touch the system clipboard or send desktop input. The
+observer checked the test process ID and subscribed to LiveRegionChanged
+only on that window's subtree. It cached the source ID and accessible name
+at delivery. The combined XAML includes both changes. The four edited C#
+files matched the Draft inputs, including identical LiveStatusText on both
+branches. Keep one copy at integration.
+
+The initial Japanese run delivered duplicate settled counts after a quick
+waiting state. The fix updates visible text immediately and restarts a
+one-shot 150 ms dispatcher timer for changed text. Repeated rendering
+does not restart it. Only the latest nonempty caption is eligible.
+Silent replacement retires pending work. The interval is a UI choice,
+not a timing guarantee or a change to command execution.
+
+The first locale override was overwritten by the session. Count only the
+Japanese result from that batch. After selecting English and Simplified
+Chinese in the fixture settings, all three traces matched the shipped
+catalogs in order, 11/11 each. A second Japanese probe added F4, PNG and
+an asynchronous Copy after refused Paste. The preliminary tally mapped
+two new preview stages to the wrong control (11/13). The exact comparison
+below verified all 15 received events against their proper sources. No
+stale refusal after Copy, duplicate count on redraw, late cancellation
+on close, path, query or file body in the traces. This is UI Automation
+delivery, not actual speech, DPI, design, packaged or integration acceptance.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-536-561-status-20261230'
+pwsh -NoProfile -File "$out/verify-events.ps1"
+Get-Content "$out/proof-ja/observer.received","$out/locale-en/observer.received","$out/locale-zh/observer.received","$out/extra-ja/observer.received"
+~~~
+
+The local observer, test inputs, earlier failures and commands stay under
+that output directory. The assertions are specific to these fixture states.
+The source and XAML changes are confined to the App views. Reuse the
+unchanged input, ranking, transfer and lifecycle proof above.
+
+Release build passed with no warnings or errors. The first dotnet test
+run with a 60 s timeout exited 3 with zero tests. It established no
+result. Direct execution of the same built runner with the same filter
+and a five-minute limit passed 25/25 in 3.009 s. The cause of the first
+runner failure is unknown. See 536-test.log and 536-direct.log.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+$tests='tests/NeNeCommander.Presentation.WinUI.Tests'
+$filter='FullyQualifiedName~SelectionQueryPresenterTests|FullyQualifiedName~SelectionPreviewPresenterTests'
+dotnet test --project "$tests/NeNeCommander.Presentation.WinUI.Tests.csproj" -c Release --no-restore -- --filter $filter --timeout 60s
+& "$tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Presentation.WinUI.Tests.exe" --filter $filter --timeout 5m --output Detailed
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~

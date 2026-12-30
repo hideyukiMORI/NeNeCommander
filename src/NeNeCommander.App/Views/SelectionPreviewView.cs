@@ -10,7 +10,7 @@ namespace NeNeCommander.App.Views;
 internal sealed class SelectionPreviewView
 {
     private readonly TextBox _text;
-    private readonly TextBlock _notice;
+    private readonly LiveStatusText _notice;
     private readonly TextBlock _readNotice;
     private readonly TextBlock _displayNotice;
     private readonly ContentControl _imageHost;
@@ -25,7 +25,7 @@ internal sealed class SelectionPreviewView
         _root = root;
         _attachment = attachment;
         _text = (TextBox)root.FindName("SelectionPreviewText");
-        _notice = (TextBlock)root.FindName("SelectionPreviewNotice");
+        _notice = new LiveStatusText((TextBlock)root.FindName("SelectionPreviewNotice"));
         _readNotice = (TextBlock)root.FindName("SelectionPreviewReadNotice");
         _displayNotice = (TextBlock)root.FindName("SelectionPreviewDisplayNotice");
         _imageHost = (ContentControl)root.FindName("SelectionPreviewImageHost");
@@ -49,7 +49,7 @@ internal sealed class SelectionPreviewView
     internal void Render(SelectionPreviewObservation observation)
     {
         SelectionPreviewCaption caption = SelectionPreviewPresenter.Present(observation, _resources.GetString);
-        _notice.Text = caption.Title;
+        _notice.Render(caption.Title);
         _readNotice.Text = caption.ReadNotice;
         _displayNotice.Text = caption.DisplayNotice;
         _readNotice.Visibility = caption.ReadNotice.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -67,6 +67,7 @@ internal sealed class SelectionPreviewView
 
     internal void Detach()
     {
+        _notice.RenderSilently(string.Empty);
         _attachment.Detach(_imageHost);
         _text.Text = string.Empty;
         _renderedText = string.Empty;

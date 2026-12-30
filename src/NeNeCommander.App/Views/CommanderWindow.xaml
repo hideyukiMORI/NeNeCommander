@@ -230,7 +230,7 @@
                 <Grid RowSpacing="{StaticResource SpacingPaneGap}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <StackPanel>
-                        <TextBlock x:Name="SelectionPreviewNotice" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SelectionPreviewNotice" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
                         <TextBlock x:Name="SelectionPreviewReadNotice" TextWrapping="Wrap" />
                         <TextBlock x:Name="SelectionPreviewDisplayNotice" TextWrapping="Wrap" />
                     </StackPanel>
@@ -2374,7 +2374,7 @@
                                     </Grid>
                                 </Grid>
                                 <StackPanel Grid.Row="3" Spacing="{StaticResource SpacingPaneGap}">
-                                    <TextBlock x:Name="SelectionPickerStatus" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="SelectionPickerStatus" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
                                     <ItemsControl x:Name="SelectionPickerHints" ItemTemplate="{StaticResource KeyHintTemplate}" IsTabStop="False">
                                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingKeyHintGap}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     </ItemsControl>

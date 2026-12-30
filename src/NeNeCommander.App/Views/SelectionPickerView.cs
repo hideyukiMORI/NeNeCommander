@@ -25,7 +25,7 @@ internal sealed class SelectionPickerView
     private readonly ListView _rows;
     private readonly Button _cancel;
     private readonly TextBlock _source;
-    private readonly TextBlock _status;
+    private readonly LiveStatusText _status;
     private readonly TextBlock _path;
     private readonly SelectionPreviewView _preview;
     private SelectionPickerRow? _previewed;
@@ -48,7 +48,7 @@ internal sealed class SelectionPickerView
         TextBlock scope = (TextBlock)root.FindName("SelectionPickerScope");
         scope.Text = binding.Projection.Scope;
         AutomationProperties.SetHelpText(_query, scope.Text);
-        _status = (TextBlock)root.FindName("SelectionPickerStatus");
+        _status = new LiveStatusText((TextBlock)root.FindName("SelectionPickerStatus"));
         _path = (TextBlock)root.FindName("SelectionPickerPath");
         _preview = content.CreatePreview((ContentControl)root.FindName("SelectionPreviewContent"));
         ((ItemsControl)root.FindName("SelectionPickerHints")).ItemsSource = CommandPaletteKeyHintPresenter.Present();
@@ -120,7 +120,7 @@ internal sealed class SelectionPickerView
         }
         _query.IsEnabled = observation.Scope is SelectionPickerOpen;
         _rows.IsEnabled = observation.Scope is SelectionPickerOpen;
-        _status.Text = SelectionQueryPresenter.Status(observation, _resources.GetString);
+        _status.Render(SelectionQueryPresenter.Status(observation, _resources.GetString));
         RenderRows();
         _preview.Render(observation.Preview);
         if (opening && _query.IsLoaded)
@@ -150,6 +150,7 @@ internal sealed class SelectionPickerView
         _root.Visibility = Visibility.Collapsed;
         IsComposing = false;
         _previewed = null;
+        _status.RenderSilently(string.Empty);
         _preview.Detach();
         if (ReferenceEquals(_overlay.Content, _root))
         {
