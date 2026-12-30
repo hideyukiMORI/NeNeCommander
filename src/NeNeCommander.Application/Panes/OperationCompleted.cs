@@ -8,16 +8,23 @@ public sealed record OperationCompleted : OperationActivity
 {
     internal override bool IsRunning => false;
 
-    internal OperationCompleted(OperationKind kind, FileOperationOutcome outcome, PasteNotification? notification = null)
+    internal OperationCompleted(OperationKind kind, FileOperationOutcome outcome)
     {
-        Notification = notification;
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(outcome);
         Kind = kind;
         Outcome = outcome;
     }
 
-    internal PasteNotification? Notification { get; }
+    internal PasteNotification? Notification { get; private init; }
+
+    /// <summary>Gets whether Paste produced this outcome, including when no source notification was attempted.</summary>
+    public bool IsPasteResult { get; private init; }
+
+    internal OperationCompleted AsPasteResult(PasteNotification? notification)
+    {
+        return this with { IsPasteResult = true, Notification = notification };
+    }
 
     /// <summary>Gets the kind of the completed operation.</summary>
     public OperationKind Kind { get; }

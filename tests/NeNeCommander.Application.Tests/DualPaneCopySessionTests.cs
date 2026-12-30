@@ -35,6 +35,7 @@ public sealed class DualPaneCopySessionTests
         Assert.AreEqual("Verify:C:\\left\\a.txt", fixture.Port.Calls[3]);
         OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(snapshot.Operation);
         Assert.AreSame(OperationKind.Copy, completed.Kind);
+        Assert.IsFalse(completed.IsPasteResult);
         Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
         Assert.AreSame(rightAfter, Assert.IsInstanceOfType<PaneContentListed>(snapshot.Right.Content).Listing);
         Assert.AreSame(leftListing.Entries[0].Path, DualPaneSessionTestContext.Focus(snapshot.Left));

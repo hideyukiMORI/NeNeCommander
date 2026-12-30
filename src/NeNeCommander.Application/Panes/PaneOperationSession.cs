@@ -416,7 +416,7 @@ internal sealed class PaneOperationSession
             async Task RecordAsync(OperationCompleted completed, FileOperationRequest request)
             {
                 PasteNotification? notification = await NotifyAsync(completed, request, owned.Token);
-                terminal = new OperationCompleted(completed.Kind, completed.Outcome, notification);
+                terminal = completed.AsPasteResult(notification);
             }
 
             async Task RetireAsync()

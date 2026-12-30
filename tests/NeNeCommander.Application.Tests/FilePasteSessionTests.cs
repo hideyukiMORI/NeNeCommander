@@ -93,6 +93,7 @@ public sealed class FilePasteSessionTests
 
         OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(snapshot.Operation);
         Assert.AreSame(kind, completed.Kind);
+        Assert.IsTrue(completed.IsPasteResult);
         Assert.AreSame(PasteNotification.Uncertain, completed.Notification);
         Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
         Assert.AreEqual(@"Preflight:D:\target", fixture.Port.Calls[kind == OperationKind.Copy ? 1 : 2]);
@@ -140,6 +141,7 @@ public sealed class FilePasteSessionTests
             UserIntent.ResolveConflict(pending, TransferConflictDecision.Skip, TransferConflictScope.Current));
 
         OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(result.Operation);
+        Assert.IsTrue(completed.IsPasteResult);
         Assert.HasCount(1, completed.Outcome.NotTransferred);
         Assert.AreEqual(1, offer.Acquisitions);
         Assert.AreEqual(1, offer.Disposals);
@@ -170,6 +172,7 @@ public sealed class FilePasteSessionTests
 
         OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(result.Operation);
         Assert.AreSame(FileOperationCompletionKind.Cancelled, completed.Outcome.Completion);
+        Assert.IsTrue(completed.IsPasteResult);
         Assert.IsEmpty(fixture.Port.DeletionModes);
         Assert.AreEqual(0, offer.Notifications);
         Assert.AreEqual(1, offer.Disposals);

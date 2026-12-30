@@ -5608,3 +5608,47 @@ pwsh -NoProfile -File "$trial/verify-events.ps1"
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Announce recorded Paste outcomes
+
+At e86c5a6 three mapped Paste copies displayed the localized completion
+caption but raised no OperationStatus live events for those completions.
+The subsequent clipboard publication did raise its event. The settled
+Paste result now carries its origin independently of the optional
+advisory. Render that result through the existing polite live region.
+Track the last result by weak reference so redraws do not keep a
+completed transfer's file list alive. Ordinary F5 and F6 operations
+keep their previous behavior.
+
+- App and Application test builds passed in Release with zero warnings
+  and errors. CS-013 reported zero findings. The 33 selected tests
+  covered Paste, conflict resolution, cancellation, advisory uncertainty,
+  retirement and the direct Copy and Move boundary. Check the origin
+  for uncertain Copy and Move, skipped conflict items and cancellation
+  before notification. Direct Copy and Move carry no Paste origin.
+- The private WinUI fixture uses mapped input, a scripted provider and
+  a test clipboard. Initially the fixture reconstructed the destination
+  path, which the session correctly declined, and then lacked a second
+  pane refresh. Use the original destination reference and queue both
+  pane refreshes. Exclude those setup failures from the comparison.
+- Observe only the nonactivating fixture window and process at 800 × 600.
+  For three successful copies, return Refused, Uncertain and Delivered
+  from the source advisory in turn. After each success redraw twice.
+  Before the fix the Japanese listener received one event for four
+  captions. After the fix add a denied inspection and follow it with
+  a clipboard publication. In ja-JP, en-US and zh-Hans all 15 events
+  matched the five captions per locale in order. Only three copies
+  and three advisories per run. No additional events on redraw.
+
+The scope follows result provenance and UI feedback. No transfer,
+ownership, advisory or retry policy changed. No physical input, live
+clipboard, Explorer or speech was tested. These observations do not
+establish a cause for intermittent clipboard access failures.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-561-paste-completion-20261230'
+Get-Content "$trial/commands.txt","$trial/test.log"
+pwsh -NoProfile -File "$trial/verify-events.ps1"
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~

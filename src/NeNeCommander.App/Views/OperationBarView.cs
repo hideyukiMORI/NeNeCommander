@@ -24,7 +24,8 @@ internal sealed class OperationBarView
     private readonly Path _operationNameEntryIcon;
     private readonly TextBlock _operationStatus;
     private readonly LiveStatusText _clipboardStatus;
-    private OperationRequestRejected? _lastPasteRejection;
+    // Redraws reuse the same result. Do not retain a completed transfer's file list.
+    private WeakReference<OperationActivity>? _lastPasteResult;
     private readonly Border _nameEntryFrame;
     private readonly TextBox _nameEntry;
     private readonly Panel _transferResultSegments;
@@ -101,16 +102,17 @@ internal sealed class OperationBarView
         {
             _clipboardStatus.Render(text);
         }
-        else if (activity is OperationRequestRejected rejection && rejection.Kind == OperationKind.Paste)
+        else if (activity is OperationCompleted { IsPasteResult: true } ||
+            (activity is OperationRequestRejected rejection && rejection.Kind == OperationKind.Paste))
         {
-            // Each failed Paste creates a rejection. A redraw or a restored snapshot reuses it.
-            if (!ReferenceEquals(rejection, _lastPasteRejection))
+            if (_lastPasteResult is not null && _lastPasteResult.TryGetTarget(out OperationActivity? previous) &&
+                ReferenceEquals(activity, previous))
             {
-                _lastPasteRejection = rejection;
-                _clipboardStatus.RenderNewResult(text);
+                _clipboardStatus.Render(text);
                 return;
             }
-            _clipboardStatus.Render(text);
+            _lastPasteResult = new WeakReference<OperationActivity>(activity);
+            _clipboardStatus.RenderNewResult(text);
         }
         else
         {
