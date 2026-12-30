@@ -8,8 +8,8 @@ Historical one-release exception: beta.1 was published, and hide reported the #9
 confirmation on 2026-11-19 with the limits in the
 [manual record](../quality/2026-11-19-manual-screen-and-f6-check.md). The pending
 statements below record the original decision; they do not reopen that confirmation.
-Current CodeQL acceptance follows [ADR-0102](0102-evidence-based-codeql-disposition.md);
-the original raw-zero wording below does not override it or alter release freshness.
+For selected CodeQL results see [ADR-0102](0102-evidence-based-codeql-disposition.md).
+[ADR-0110](0110-optional-review-evidence.md) governs optional release reports.
 
 ## Context
 
@@ -26,9 +26,9 @@ ADR-0054's ordinary release confirmation remains unperformed in Issue #94.
 - #94 stays open for hide's later check. No automation changes display or
   accessibility settings. The scoped permission does not approve PR #402's
   separate bookmark-screen change or waive its manual acceptance.
-- Accepted source, verified shipping artifacts, dependency audit, applicable
-  successful deep review within 96 hours, successful CodeQL analysis and zero
-  open owned alerts remain required. No executable gate or threshold changes.
+- Accepted source and verified shipping artifacts remain required.
+  ADR-0110 supersedes the additional report and expiry requirements.
+  No executable gate or threshold changes.
 - This supersedes only ADR-0054's timing for this first Preview. Later releases
   retain its confirmation requirement unless hide makes a new explicit decision.
 

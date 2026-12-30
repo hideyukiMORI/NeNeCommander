@@ -177,14 +177,14 @@ classify work by directory or by calling it small.
 
 Commits keep `pwsh -NoProfile -File ./eng/check.ps1 -Mode Commit`, a local policy/security/whitespace check. Draft/Ready controls review state, not full-test execution. Dependency-review CI runs at readiness only for dependency inputs. A relevant dependency change after readiness needs a fresh Draft-to-Ready transition; documentation-only updates do not. Keep work coherent and use squash PR integration; a daily integration branch is optional.
 
-When wider validation is necessary, include the intended base in the candidate and explicitly request one existing workflow:
+When wider validation is necessary, include the intended base in the candidate. Quality covers the canonical gate. The supplemental workflow is optional under ADR-0110.
 
 ```powershell
 gh workflow run quality.yml --ref <candidate-branch>
 gh workflow run security-deep-review.yml --ref <candidate-branch>
 ```
 
-Choose quality for full validation, or deep review when security/mutation proof is necessary. Deep review already executes `pwsh -NoProfile -File ./eng/check.ps1`; do not run both for the same inputs. Both workflows are manual-only, with no schedule. The full gate remains the single entry; mutation thresholds remain protected and coverage acceptance follows ADR-0101. Release/environmental proof remains separately applicable.
+Choose quality for full validation. [ADR-0110](adr/0110-optional-review-evidence.md) makes Deep Review, CodeQL and separate audit reports optional. Their absence alone does not block integration or release. Record unavailable evidence as such. Deep review already executes `pwsh -NoProfile -File ./eng/check.ps1`; do not run both for the same inputs. Both workflows are manual-only, with no schedule. The full gate remains the single entry; mutation thresholds remain protected and coverage acceptance follows ADR-0101. Release/environmental proof remains separately applicable.
 
 Before merge, inspect the final diff, the selected evidence and all applicable check failures. Main keeps PR/squash and force-push/deletion protections but does not require an always-present CI status, because documents intentionally have none. A relevant code, test, dependency or tooling input change invalidates the affected proof; a new commit hash, docs-only update, push or merge does not invalidate unchanged proof. Do not rerun a successful suite merely to reproduce it on another machine or at another workflow stage. Record unrelated existing failures separately instead of starting broad retries or unrelated fixes. Never claim skipped/unexecuted tiers passed.
 
@@ -230,7 +230,7 @@ solely to improve the aggregate figure.
 ## CodeQL finding review
 
 [ADR-0102](adr/0102-evidence-based-codeql-disposition.md) defines the single acceptance
-boundary for selected CodeQL proof. Preserve successful applicable analysis, complete
+boundary for evaluating a selected CodeQL result. ADR-0110 removes the requirement for a separate report. Preserve successful applicable analysis, complete
 analysis/ref API readback and every owned raw finding, including outside edited files.
 In the existing task/PR record, identify each retained finding's query, analysis/source
 inputs, exact behavior and consumers, counterexample or ownership evidence, and review
@@ -242,8 +242,7 @@ analysis upload or workflow success is not semantic acceptance. Preserve alerts 
 query/source scope without dismissal, suppression, baseline or a new exemption
 registry. Reuse a disposition only when its relevant source, tests, contracts and
 query semantics remain unchanged; contradictory evidence reopens it. Apply the
-existing impact/reuse procedure below, with candidate/default-branch evidence and
-release freshness kept distinct. Adoption does not accept an unfinished feature.
+existing impact/reuse procedure below, keeping candidate and default-branch evidence distinct. Adoption does not accept an unfinished feature.
 
 ## Verification units and reuse
 
@@ -281,9 +280,9 @@ behavior is unchanged. This normally needs a revision/diff and a short rationale
 not hashes of every repository file or PDB/source/binary correspondence reports.
 Use hashes or stronger provenance when a copied/native binary, external artifact,
 uncommitted input or a concrete stale-build concern makes that binding necessary.
-Release artifacts retain their separate manifest requirements. An old date alone
-does not invalidate ordinary proof; a relevant environment change does. Release
-freshness and current vulnerability/CodeQL checks retain their explicit requirements.
+Release artifacts retain their separate manifest requirements. Evidence has no fixed
+expiry at integration or release. Reassess it when a relevant environment
+or other applicable input changes.
 
 After a failure, fix and rerun the failed/affected unit first. Keep successful independent
 units. Do not repeat a full project, full gate, all-layer mutation or the same native
@@ -321,7 +320,7 @@ Keep these outcomes distinct:
 - Technical acceptance has all proof required for the selected change and no unresolved
   blocking review finding. User/design acceptance remains separate when required.
 - Main integration requires the normal reviewed squash PR. Release additionally follows
-  `docs/release/PUBLISHING.md`, including its freshness and artifact requirements.
+  `docs/release/PUBLISHING.md`, including its accepted-source, artifact and environment requirements.
 
 Do not postpone an authorized usable trial merely to finish unrelated measurements,
 but do not expose an unsafe or unproved destructive path as accepted. An environmental

@@ -71,8 +71,8 @@ neither resolved findings nor reviewed nondefects. Acceptance requires successfu
 analysis applicable to the accepted owned-source inputs and complete API readback
 for that analysis/ref. A persisting alert is assessed from that result. Unchanged
 evidence reuse remains governed by ADR-0061/0099. Candidate/default-branch observations
-stay distinct, and the release's existing 96-hour condition remains. This does not
-require new analysis for documents or unchanged applicable inputs.
+stay distinct. ADR-0110 removes any fixed expiry or blanket requirement for
+a report. This decision governs findings and the interpretation of selected results.
 
 Reuse only a disposition whose relevant code, tests, contracts and query semantics
 remain unchanged. Changed behavior or contradictory evidence reopens it. New findings
@@ -83,11 +83,11 @@ pinned-tool update path and affected proof; no ad hoc alternate scanner substitu
 for canonical analysis.
 
 This decision supersedes only ADR-0031's raw-zero interpretation for
-proved nondefects and the matching release wording. The resulting requirement is
+proved nondefects and the matching release wording. For a selected CodeQL result require
 successful applicable analysis plus zero unresolved/actionable owned findings,
 with every retained raw alert visible and specifically accounted for. Actual defects,
 vulnerability advisories, compiler/analyzer/nullable rules, destructive safety,
-mutation thresholds and release freshness requirements remain unchanged.
+and mutation thresholds remain unchanged. ADR-0110 governs release evidence.
 
 ## Rejected alternatives
 
