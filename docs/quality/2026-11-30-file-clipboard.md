@@ -5474,3 +5474,43 @@ dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-rest
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Interrupted format enumeration on Paste
+
+The earlier trial covered acquisition, file list, preference query and
+preference read. This extends ADV-016 through the same port when
+QueryGetData returns DV_E_FORMATETC. A provider can still fail while
+listing its formats. Only a complete, consistent enumeration establishes
+that Preferred DropEffect is absent and permits the default Copy.
+
+Inject CLIPBRD_E_CANT_OPEN during EnumFormatEtc or during Next after
+zero, one or 256 descriptors. The final case fails on the 257th call
+that would normally establish the end of the list. All four port cases
+returned ClipboardOpenFailed, released the COM wrapper before returning,
+made one acquisition and read no preference bytes. The next explicit
+Paste used a new offer and accepted only its source after a complete
+enumeration, even with the same sequence sample.
+
+The separate private COM and D-only NTFS trial used mapped Paste input
+and a replacement Copy with an explicit preference. In all four runs
+the first failure left the destination empty. Replacement alone caused
+no transfer. Only the next explicit Paste copied and verified the new
+file once. Both original files kept their identities and contents.
+The target had a distinct identity. No source was deleted.
+
+The Release test build and trial build had zero warnings or errors.
+The new port test passed 4/4, the private trial passed 4/4 and CS-013
+reported zero findings. Only tests and evidence changed. No desktop
+input or system clipboard access. Injecting the failure establishes
+how it is handled. The cause of intermittent live failures remains open.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-561-read-stage-20261230'
+$tests='tests/NeNeCommander.Infrastructure.Windows.Tests'
+$testName='NeNeCommander.Infrastructure.Windows.Tests'
+dotnet build "$tests/$testName.csproj" -c Release --no-restore -nr:false
+& "$tests/bin/Release/net10.0-windows10.0.26100.0/$testName.exe" --filter 'FullyQualifiedName~AcquireAsyncWhenEnumerationIsInterruptedReleasesBeforeFreshPasteAsync' --timeout 3m --output Detailed
+Get-Content "$trial/commands.txt","$trial/probe-run.log"
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -260,6 +261,48 @@ public sealed class WindowsFileClipboardPortTests
         Assert.AreEqual(2, source.Calls);
         Assert.AreEqual(1, first.PreferenceReads);
         Assert.AreEqual(1, source.Data.FileReads);
+    }
+
+    /// <summary>Only a complete new enumeration can establish the absent-preference Copy default.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-016")]
+    [DataRow(OwnedFileDropOffer.Busy, 0)]
+    [DataRow(0, 0)]
+    [DataRow(0, 1)]
+    [DataRow(0, 256)]
+    public async Task AcquireAsyncWhenEnumerationIsInterruptedReleasesBeforeFreshPasteAsync(int enumerationStatus, int count)
+    {
+        OwnedFileDropOffer interrupted = new()
+        {
+            QueryStatus = OwnedFileDropOffer.Unavailable,
+            EnumerationStatus = enumerationStatus,
+            Formats = [.. Enumerable.Range(15, count).Select(value => (ushort)value)],
+            EndStatus = OwnedFileDropOffer.Busy,
+        };
+        int baseline = TestClipboardSource.ReferenceCount(interrupted);
+        TestClipboardSource source = new() { Data = interrupted };
+        await using WindowsFileClipboardPort port = new(source);
+        await using IFilePasteOffer refused = await port.AcquireAsync(Destination(), CancellationToken.None);
+        Assert.AreSame(FilePasteRequest.ClipboardOpenFailed, refused.Creation);
+        Assert.AreEqual(1, source.Calls);
+        Assert.AreEqual(1, interrupted.FileReads);
+        Assert.AreEqual(1, interrupted.Queries);
+        Assert.AreEqual(1, interrupted.Enumerations);
+        Assert.AreEqual(enumerationStatus == 0 ? count + 1 : 0, interrupted.Steps);
+        Assert.AreEqual(0, interrupted.PreferenceReads);
+        Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(interrupted));
+
+        source.Data = new OwnedFileDropOffer { ItemPath = @"C:\fresh.txt", QueryStatus = OwnedFileDropOffer.Unavailable };
+        await using IFilePasteOffer next = await port.AcquireAsync(Destination(), CancellationToken.None);
+        FileOperationRequestAccepted accepted = Assert.IsInstanceOfType<FileOperationRequestAccepted>(next.Creation);
+        CopyRequest copy = Assert.IsInstanceOfType<CopyRequest>(accepted.Request);
+        Assert.HasCount(1, copy.Sources);
+        Assert.AreEqual(@"C:\fresh.txt", copy.Sources[0].CanonicalText);
+        Assert.AreEqual(2, source.Calls);
+        Assert.AreEqual(1, source.Data.Enumerations);
+        Assert.AreEqual(2, source.Data.Steps);
+        Assert.AreEqual(0, source.Data.PreferenceReads);
     }
 
     /// <summary>A nominally successful call without a data object is still a refusal.</summary>
