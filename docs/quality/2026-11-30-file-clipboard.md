@@ -5695,8 +5695,9 @@ Copy announcement and selection were correct. Both directions preserved
 the sample contents. The application closed normally after Copy.
 
 The returned form matched the empty template byte for byte. The evidence
-is the maintainer's separate explicit report for B2 through B4. No exact
-environment values, audio capture, independent byte inventory or process
-exit code were supplied for this run. The report covers the unpackaged
-window. It does not establish the cause of earlier intermittent failures,
-cross-volume Explorer behavior or installed shutdown. No product code changed.
+is the maintainer's separate explicit report for B2 through B4. The
+maintainer subsequently specified 3840 × 2160 at 150% scaling. No audio
+capture, independent byte inventory or process exit code was supplied.
+This check covers the unpackaged window. It does not establish the cause
+of earlier intermittent failures, cross-volume Explorer behavior or
+installed shutdown. No product code changed.
