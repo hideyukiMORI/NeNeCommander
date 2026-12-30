@@ -5802,3 +5802,47 @@ Get-Content "$trial/commands.txt"
 pwsh -NoProfile -File "$trial/verify-return.ps1"
 git diff --cached --check
 ~~~
+
+## December 30 — Accessible preview names
+
+On 2190d64 the F3 and F4 scroll viewers had empty UI Automation
+names, as did the image inside each named preview host. Give each
+viewer its existing localized title. Label the shared image through
+the active preview notice and clear that relation when its owner
+detaches. This reuses the displayed type and dimensions without
+putting a path or file contents in the name.
+
+The private WinUI fixture used synthetic files and a nonactivating
+offscreen window. The observer checked the fixture HWND and process
+and read only the relevant controls in that window. Compare the
+following states with the shipped ja-JP, en-US and zh-Hans resources.
+
+- F3 with UTF-8 text, then a 2 × 2 PNG, then no matches. Check the
+  search title, query and scope help, results, count and Cancel. No
+  preview content, read details or selected path may survive no matches.
+- F4 with text, then PNG. Check the pane title and Close. In both
+  views check the text limit and read notices, and the actual image
+  control's name against the localized image notice.
+- Close F4. No matching preview or picker controls may remain.
+
+All 18 states passed after the fix. All 15 scroll and six image
+observations changed from empty to the expected names. A separate
+native run confirmed the shared image label was absent initially,
+pointed at each active notice and cleared after each dismissal.
+These checks cover the changed XAML and attachment behavior. File
+reading, input routing and command contracts are unchanged. Actual
+screen reader speech remains unverified.
+
+Release build passed with zero warnings and errors. CS-013 Inspect
+reported zero findings. The local command record covers the private
+fixture publishes and observations. The verifier rechecks the saved
+snapshots and attachment trace without opening a window.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$trial='D:/NeNeCommander/outputs/issue-536-preview-access-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-access.ps1"
+git diff --cached --check
+~~~

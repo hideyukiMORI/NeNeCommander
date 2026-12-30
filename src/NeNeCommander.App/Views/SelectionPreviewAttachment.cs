@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -15,7 +16,7 @@ internal sealed class SelectionPreviewAttachment
         _image.Stretch = Stretch.Uniform;
     }
 
-    internal void Attach(ContentControl host)
+    internal void Attach(ContentControl host, TextBlock notice)
     {
         if (ReferenceEquals(_host, host))
         {
@@ -26,6 +27,7 @@ internal sealed class SelectionPreviewAttachment
             Detach(previous);
         }
         _host = host;
+        AutomationProperties.SetLabeledBy(_image, notice);
         host.Content = _image;
     }
 
@@ -34,6 +36,7 @@ internal sealed class SelectionPreviewAttachment
         if (ReferenceEquals(_host, expected))
         {
             _host = null;
+            _image.ClearValue(AutomationProperties.LabeledByProperty);
             if (ReferenceEquals(expected.Content, _image))
             {
                 expected.Content = null;

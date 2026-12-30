@@ -247,7 +247,8 @@
             </DataTemplate>
             <DataTemplate x:Key="PanePreviewTemplate">
                 <Grid Background="{StaticResource SurfacePaneBrush}" TabFocusNavigation="Cycle" AutomationProperties.AutomationId="PanePreview">
-                    <ScrollViewer x:Name="PanePreviewScroll" IsTabStop="False" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer x:Name="PanePreviewScroll" IsTabStop="False" VerticalScrollBarVisibility="Auto"
+                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="PanePreviewTitle">
                         <Grid Padding="{StaticResource SpacingPanePreviewInset}" RowSpacing="{StaticResource SpacingPreviewRowGap}"
                             ColumnSpacing="{StaticResource SpacingPaneGap}" Height="{Binding ViewportHeight, ElementName=PanePreviewScroll}"
                             MinHeight="{StaticResource DensityPanePreviewMinHeight}">
@@ -2329,7 +2330,8 @@
                         <Border Background="{StaticResource SurfacePaneBrush}" BorderBrush="{StaticResource FocusRingBrush}"
                             BorderThickness="{StaticResource BorderOperationBarThickness}" CornerRadius="{StaticResource RadiusPane}"
                             Padding="{StaticResource SpacingWindowOuter}" TabFocusNavigation="Cycle">
-                            <ScrollViewer x:Name="SelectionPickerScroll" IsTabStop="False" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="SelectionPickerScroll" IsTabStop="False" VerticalScrollBarVisibility="Auto"
+                                views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerTitle">
                                 <Grid RowSpacing="{StaticResource SpacingPreviewRowGap}" MinHeight="{StaticResource DensitySelectionPickerMinHeight}"
                                     Height="{Binding ViewportHeight, ElementName=SelectionPickerScroll}">
                                     <Grid.RowDefinitions>

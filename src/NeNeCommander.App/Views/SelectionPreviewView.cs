@@ -26,11 +26,12 @@ internal sealed class SelectionPreviewView
         _root = root;
         _attachment = attachment;
         _text = (TextBox)root.FindName("SelectionPreviewText");
-        _notice = new LiveStatusText((TextBlock)root.FindName("SelectionPreviewNotice"));
+        TextBlock notice = (TextBlock)root.FindName("SelectionPreviewNotice");
+        _notice = new LiveStatusText(notice);
         _readNotice = (TextBlock)root.FindName("SelectionPreviewReadNotice");
         _displayNotice = (TextBlock)root.FindName("SelectionPreviewDisplayNotice");
         _imageHost = (ContentControl)root.FindName("SelectionPreviewImageHost");
-        _attachment.Attach(_imageHost);
+        _attachment.Attach(_imageHost, notice);
     }
 
     // A short dock can scroll its notices. Keep the whole image within one viewport.
