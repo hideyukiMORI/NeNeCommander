@@ -42,7 +42,7 @@ internal static class CommandPaletteTestContext
                 new SuccessfulSettingsStore(),
                 SettingsReadOutcome.Absent(),
                 static _ => { });
-        CommanderSession session = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new PendingDriveCatalog(), new PendingWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
+        CommanderSession session = new(bookmarkPanes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new PendingDriveCatalog(), new PendingWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(bookmarkPanes, bookmarkSettings));
         _ = await session.NavigateAsync(PaneSide.Left, ParsePath("C:\\left"), CancellationToken.None);
         if (passiveListing is not null)
         {
@@ -52,7 +52,7 @@ internal static class CommandPaletteTestContext
             UserIntent.OpenCommandPalette,
             new SilentCommanderObserver(),
             CancellationToken.None);
-        return Assert.IsInstanceOfType<CommandPaletteOpen>(snapshot.Scopes.CommandPalette);
+        return Assert.IsInstanceOfType<CommandPaletteOpen>(snapshot.Scopes.Selection);
     }
 
     internal static DirectoryListing Listing(string location, string name)

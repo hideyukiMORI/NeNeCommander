@@ -50,7 +50,7 @@ public sealed class CommanderThemePickerTests
         await fixture.PrepareAsync(0);
         CommanderSnapshot before = await fixture.HandleAsync(UserIntent.OpenCommandPalette);
         CommanderSnapshot after = await fixture.HandleAsync(UserIntent.OpenColorSchemes);
-        Assert.AreSame(before.Scopes.CommandPalette, after.Scopes.CommandPalette);
+        Assert.AreSame(before.Scopes.Selection, after.Scopes.Selection);
         Assert.AreSame(SettingsEditorState.Closed, after.Settings.Editor);
         Assert.IsEmpty(fixture.Store.Writes);
     }
@@ -105,7 +105,7 @@ public sealed class CommanderThemePickerTests
             {
                 CommanderSnapshot palette = await HandleAsync(UserIntent.OpenCommandPalette);
                 _ = await HandleAsync(UserIntent.SubmitCommand(
-                    Assert.IsInstanceOfType<CommandPaletteOpen>(palette.Scopes.CommandPalette), UserIntent.OpenColorSchemes));
+                    Assert.IsInstanceOfType<CommandPaletteOpen>(palette.Scopes.Selection), UserIntent.OpenColorSchemes));
             }
             return Assert.IsInstanceOfType<ColorSchemePickerOpen>(Session.Current.Settings.Editor);
         }

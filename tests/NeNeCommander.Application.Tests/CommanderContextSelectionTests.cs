@@ -143,7 +143,7 @@ public sealed class CommanderContextSelectionTests
         Assert.AreSame(before.Panes.Left, after.Panes.Left);
         Assert.AreSame(before.Panes.Right, after.Panes.Right);
         Assert.AreSame(PaneSide.Left, after.Panes.ActiveSide);
-        Assert.AreSame(CommandPaletteState.Closed, after.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, after.Scopes.Selection);
         Assert.IsEmpty(fixture.Panes.Left.Requests);
         Assert.IsEmpty(fixture.Panes.Right.Requests);
     }

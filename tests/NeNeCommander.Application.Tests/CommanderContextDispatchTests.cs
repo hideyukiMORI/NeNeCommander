@@ -52,7 +52,7 @@ public sealed class CommanderContextDispatchTests
         Assert.AreEqual(@"Preflight:C:\right", fixture.Panes.Port.Calls[2]);
         Assert.AreEqual(command == "move" ? 9 : 7, fixture.Panes.Port.Calls.Count);
         Assert.AreEqual(@"C:\left\b.txt", original.FocusItem?.CanonicalText);
-        Assert.AreSame(CommandPaletteState.Closed, after.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, after.Scopes.Selection);
     }
 
     /// <summary>Proves menu deletion preserves the marked batch and requires existing permanent confirmation before effects.</summary>
@@ -81,7 +81,7 @@ public sealed class CommanderContextDispatchTests
 
         Assert.HasCount(2, fixture.Panes.Port.Calls);
         Assert.IsTrue(fixture.Panes.Port.Calls.All(call => call.StartsWith("Inspect:", System.StringComparison.Ordinal)));
-        Assert.AreSame(CommandPaletteState.Closed, fixture.Session.Current.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, fixture.Session.Current.Scopes.Selection);
     }
 
     /// <summary>Proves both New actions enter the sole name workflow over the context folder without an eager mutation.</summary>

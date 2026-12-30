@@ -15,7 +15,7 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class CommandEntryPresentationTests
 {
-    /// <summary>Proves the three buttons retain existing command identity, order and key-map labels.</summary>
+    /// <summary>Proves the buttons retain existing command identity, order and key-map labels.</summary>
     [TestMethod]
     public async Task PresentWhenIdleUsesExistingCommandAndShortcutCatalogsAsync()
     {
@@ -25,7 +25,7 @@ public sealed class CommandEntryPresentationTests
         CommandEntryPresentation presentation = CommandEntryPresenter.Present(fixture.Session.Current);
 
         Assert.IsTrue(presentation.IsEnabled);
-        CollectionAssert.AreEqual(new[] { UserIntent.OpenBookmarks, UserIntent.OpenSettings, UserIntent.OpenHelp },
+        CollectionAssert.AreEqual(new[] { UserIntent.OpenBookmarks, UserIntent.OpenSettings, UserIntent.OpenHelp, UserIntent.OpenSelectionPicker },
             presentation.Buttons.Select(button => button.Intent).ToArray());
         foreach (CommandEntryButton button in presentation.Buttons)
         {

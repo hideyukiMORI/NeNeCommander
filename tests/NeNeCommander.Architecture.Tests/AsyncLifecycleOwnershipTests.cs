@@ -19,13 +19,19 @@ public sealed class AsyncLifecycleOwnershipTests
         FieldInfo[] applicationFields = FieldsOf(typeof(CommanderApplication));
         FieldInfo[] windowFields = FieldsOf(typeof(CommanderWindow));
         FieldInfo[] shutdownFields = FieldsOf(typeof(WindowShutdownOwner));
+        Type compositionType = typeof(CommanderWindow).Assembly.GetType("NeNeCommander.App.Views.CommanderSelectionComposition") ??
+            throw new AssertFailedException("The selection composition was not found.");
+        FieldInfo[] compositionFields = FieldsOf(compositionType);
 
         Assert.IsFalse(applicationFields.Any(field => typeof(Task).IsAssignableFrom(field.FieldType)));
         Assert.IsFalse(windowFields.Any(field => typeof(Task).IsAssignableFrom(field.FieldType)));
         Assert.IsFalse(shutdownFields.Any(field => typeof(Task).IsAssignableFrom(field.FieldType)));
+        Assert.IsFalse(compositionFields.Any(field => typeof(Task).IsAssignableFrom(field.FieldType)));
         Assert.AreEqual(1, applicationFields.Count(field => field.FieldType == typeof(AsyncWorkOwner)));
         Assert.AreEqual(1, applicationFields.Count(field => field.FieldType == typeof(WindowShutdownOwner)));
-        Assert.AreEqual(1, windowFields.Count(field => field.FieldType == typeof(AsyncWorkOwner)));
+        Assert.AreEqual(0, windowFields.Count(field => field.FieldType == typeof(AsyncWorkOwner)));
+        Assert.AreEqual(1, windowFields.Count(field => field.FieldType == compositionType));
+        Assert.AreEqual(1, compositionFields.Count(field => field.FieldType == typeof(AsyncWorkOwner)));
         Assert.AreEqual(1, shutdownFields.Count(field => field.FieldType == typeof(AsyncWorkOwner)));
     }
 

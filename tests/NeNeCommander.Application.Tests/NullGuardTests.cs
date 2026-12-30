@@ -167,7 +167,7 @@ public sealed class NullGuardTests
             [path, null, DirectoryListingCompleteness.Complete, 0]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(DirectoryListing), nameof(DirectoryListing.Create),
             [path, new[] { entry }, null, 0]);
-        NullGuardAssertions.AssertStaticNullGuard(typeof(DirectoryReadRequest), nameof(DirectoryReadRequest.Create), [null, 1]);
+        // DirectoryReadRequestTests checks both Create overloads with typed arguments.
         NullGuardAssertions.AssertStaticNullGuard(typeof(DirectoryReadOutcome), nameof(DirectoryReadOutcome.Succeeded), [null, null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(DirectoryReadOutcome), nameof(DirectoryReadOutcome.Failed), [null]);
         NullGuardAssertions.AssertStaticNullGuard(typeof(FileLaunchOutcome), nameof(FileLaunchOutcome.Failed), [null]);

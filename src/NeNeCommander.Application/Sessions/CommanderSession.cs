@@ -22,6 +22,8 @@ public sealed class CommanderSession
     private readonly SettingsSession _settings;
     private readonly TransientScopeOwners _scopes;
     private readonly CommanderBookmarkCommands _bookmarks;
+    /// <summary>Gets the selection observation and transition coordinator; confirmed actions still dispatch through this session.</summary>
+    public CommanderSelectionCommands Selection { get; }
 
     /// <summary>Initializes the application session over its declared state owners.</summary>
     /// <param name="panes">Sole dual-pane coordinator.</param>
@@ -43,6 +45,7 @@ public sealed class CommanderSession
         _panes = panes;
         _settings = settings;
         _scopes = scopes;
+        Selection = new CommanderSelectionCommands(this, panes, settings, scopes);
     }
 
     /// <summary>Gets the current complete application-session snapshot.</summary>
@@ -82,7 +85,11 @@ public sealed class CommanderSession
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(observer);
-        if (CommandPaletteSession.IsContextRequest(intent))
+        if (Selection.HandleOwnedIntent(intent))
+        {
+            return Current;
+        }
+        if (SelectionSession.IsContextRequest(intent))
         {
             return OpenContextMenu(intent);
         }
@@ -95,7 +102,7 @@ public sealed class CommanderSession
         {
             return await HandleLocationsIntentAsync(intent, cancellationToken).ConfigureAwait(false);
         }
-        if (_scopes.CommandPalette.Current is CommandPaletteOpen)
+        if (_scopes.Selection.Current is CommandPaletteOpen)
         {
             return await HandlePaletteIntentAsync(intent, observer, cancellationToken)
                 .ConfigureAwait(false);
@@ -198,7 +205,7 @@ public sealed class CommanderSession
             _ when intent == UserIntent.OpenSettings => OpenSettingsEditor,
             _ when intent == UserIntent.OpenColorSchemes => OpenColorSchemePicker,
             _ when intent == UserIntent.OpenBookmarks => OpenBookmarkManager,
-            _ when intent == UserIntent.OpenCommandPalette => () => _scopes.CommandPalette.Open(panes, CommandSurface.Palette, ownership),
+            _ when intent == UserIntent.OpenCommandPalette => () => _scopes.Selection.Open(panes, CommandSurface.Palette, ownership),
             _ when intent == UserIntent.OpenWindowAdjustment => () => _scopes.WindowAdjustment.Open(panes.ActiveSide, ownership),
             _ when intent == UserIntent.OpenHelp => () => _scopes.KeyboardHelp.Open(panes.ActiveSide, ownership),
             _ => null,
@@ -360,7 +367,7 @@ public sealed class CommanderSession
         DualPaneSnapshot after = _panes.ApplyInteraction(request.Interaction);
         if (!ReferenceEquals(before.Of(request.Interaction.Side), after.Of(request.Interaction.Side)))
         {
-            _ = _scopes.CommandPalette.Open(after, request.Surface, InteractionOwnership.ScopeOwnsInput);
+            _ = _scopes.Selection.Open(after, request.Surface, InteractionOwnership.ScopeOwnsInput);
         }
         return Current;
     }
@@ -373,7 +380,7 @@ public sealed class CommanderSession
             _scopes.WindowAdjustment.Current is not WindowAdjustmentOpen &&
             _scopes.KeyboardHelp.Current is not KeyboardHelpOpen &&
             _scopes.Locations.Current is LocationsClosed &&
-            _scopes.CommandPalette.CanAcquireContext(panes, ownership);
+            _scopes.Selection.CanAcquireContext(panes, ownership);
     }
 
     /// <summary>
@@ -398,18 +405,14 @@ public sealed class CommanderSession
         ICommanderProgressObserver observer,
         CancellationToken cancellationToken)
     {
-        DualPaneSnapshot panes = _panes.Current;
-        CommandPaletteValidation validation = _scopes.CommandPalette.Validate(
-            intent,
-            panes,
-            PaletteOwnership(panes));
+        CommandPaletteValidation validation = Selection.ValidatePalette(intent);
         return validation is CommandPaletteIntentAccepted accepted
             ? await DispatchIdleIntentAsync(accepted.Intent, observer, cancellationToken)
                 .ConfigureAwait(false)
             : Current;
     }
 
-    private InteractionOwnership PaletteOwnership(DualPaneSnapshot panes)
+    internal InteractionOwnership PaletteOwnership(DualPaneSnapshot panes)
     {
         return _scopes.NameFilter.Current is PaneFilterClosed
             ? FilterOwnership(panes)
@@ -501,4 +504,40 @@ public sealed class CommanderSession
             ? InteractionOwnership.AnotherScopeOwnsInput
             : InteractionOwnership.ScopeOwnsInput;
     }
+
+    /// <summary>Consumes one exact pending action after host drain and immediately revalidates it before canonical dispatch; cancellation refuses the action.</summary>
+    public async Task<CommanderSnapshot> CompleteSelectionAsync(PendingSelectionAction expected,
+        ICommanderProgressObserver observer, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(observer);
+        PaneNavigationAction.Reveal? reveal = await Selection.ValidatePendingAsync(expected, cancellationToken);
+
+        DualPaneSnapshot panes = _panes.Current;
+        SelectionCandidate? candidate = _scopes.Selection.Consume(expected, Selection.CaptureContext(panes));
+        // No await or external callback separates consumption from the existing action's synchronous admission.
+        switch (candidate)
+        {
+            case CommandSelectionCandidate command:
+                return await DispatchIdleIntentAsync(command.Command.Intent, observer, cancellationToken).ConfigureAwait(false);
+            case PaneSelectionCandidate item:
+                return await DispatchPaneIntentAsync(new PaneRowInteraction(expected.Open.Source.Side,
+                    panes.Of(expected.Open.Source.Side), item.Entry, PaneEntryAction.Open), observer, cancellationToken).ConfigureAwait(false);
+            case DescendantSelectionCandidate when reveal is not null:
+                _ = await _panes.RevealAsync(expected.Source.Side, reveal, cancellationToken).ConfigureAwait(false);
+                break;
+            case HistorySelectionCandidate history:
+                _ = await _panes.NavigateAsync(expected.Open.Source.Side, history.Path, cancellationToken).ConfigureAwait(false);
+                break;
+            case BookmarkSelectionCandidate bookmark:
+                await _bookmarks.NavigateDirectAsync(bookmark.Entry, observer, cancellationToken).ConfigureAwait(false);
+                break;
+            default:
+                break;
+        }
+        return Current;
+    }
+
+
+
 }

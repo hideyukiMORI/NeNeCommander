@@ -56,14 +56,18 @@ public sealed class WindowsLocalDirectoryReader : IDirectoryReadPort
     public Task<DirectoryReadOutcome> ReadAsync(DirectoryReadRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return request.Location is WindowsLocalPath location
-            ? _executionBoundary.ExecuteAsync(
+        return request switch
+        {
+            DescendantParentReadRequest parent => _executionBoundary.ExecuteAsync(
+                () => WindowsDescendantParentListing.Read(parent, _driveBoundary, cancellationToken)),
+            { Location: WindowsLocalPath location } => _executionBoundary.ExecuteAsync(
                 () => new WindowsDirectoryReadOperation(
                     () => _enumerator.Enumerate(location.CanonicalText),
                     WindowsDirectoryReadOperation.ClassifyByAttributes,
                     () => WindowsDriveCatalog.Classify(_driveBoundary.ReadType(location)))
-                    .Read(request, cancellationToken))
-            : Task.FromResult(DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable));
+                    .Read(request, cancellationToken)),
+            _ => Task.FromResult(DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable)),
+        };
     }
 
     internal static DirectoryReadOutcome TranslateListingCreation(DirectoryListingCreation creation)

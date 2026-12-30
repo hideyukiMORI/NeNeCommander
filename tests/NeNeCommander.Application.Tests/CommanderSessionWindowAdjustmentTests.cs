@@ -77,7 +77,7 @@ public sealed class CommanderSessionWindowAdjustmentTests
         using CommanderWindowAdjustmentTestContext palette = await CommanderWindowAdjustmentTestContext.ListedAsync();
         AddressEditorState editor = (await address.HandleAsync(UserIntent.FocusAddress)).Scopes.AddressEditor;
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(
-            (await palette.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.CommandPalette);
+            (await palette.HandleAsync(UserIntent.OpenCommandPalette)).Scopes.Selection);
 
         CommanderSnapshot addressRefused = await address.HandleAsync(UserIntent.OpenWindowAdjustment);
         CommanderSnapshot paletteRefused = await palette.HandleAsync(UserIntent.OpenWindowAdjustment);
@@ -87,8 +87,8 @@ public sealed class CommanderSessionWindowAdjustmentTests
         _ = Assert.IsInstanceOfType<AddressEditing>(editor);
         Assert.AreSame(editor, addressRefused.Scopes.AddressEditor);
         Assert.AreSame(WindowAdjustmentState.Closed, addressRefused.Scopes.WindowAdjustment);
-        Assert.AreSame(open, paletteRefused.Scopes.CommandPalette);
-        Assert.AreSame(CommandPaletteState.Closed, submissionAccepted.Scopes.CommandPalette);
+        Assert.AreSame(open, paletteRefused.Scopes.Selection);
+        Assert.AreSame(SelectionState.Closed, submissionAccepted.Scopes.Selection);
         _ = Assert.IsInstanceOfType<WindowAdjustmentOpen>(submissionAccepted.Scopes.WindowAdjustment);
     }
 

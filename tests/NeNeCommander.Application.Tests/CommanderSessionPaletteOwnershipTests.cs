@@ -28,12 +28,12 @@ public sealed class CommanderSessionPaletteOwnershipTests
         CommandPaletteOpen old = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
         _ = await session.HandleAsync(UserIntent.CancelCommandPalette(old), observer, CancellationToken.None);
         CommandPaletteOpen current = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot staleCancel = await session.HandleAsync(
             UserIntent.CancelCommandPalette(old),
@@ -44,8 +44,8 @@ public sealed class CommanderSessionPaletteOwnershipTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(current, staleCancel.Scopes.CommandPalette);
-        Assert.AreSame(current, ignored.Scopes.CommandPalette);
+        Assert.AreSame(current, staleCancel.Scopes.Selection);
+        Assert.AreSame(current, ignored.Scopes.Selection);
         Assert.AreSame(OperationActivity.Idle, ignored.Panes.Operation);
     }
 
@@ -67,7 +67,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
         _ = await panes.HandleAsync(UserIntent.ActivateOtherPane, observer, CancellationToken.None);
         if (changedPart == "passive")
         {
@@ -80,7 +80,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, rejected.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, rejected.Scopes.Selection);
         Assert.AreSame(changedPart == "active" ? PaneSide.Right : PaneSide.Left, rejected.Panes.ActiveSide);
         Assert.AreSame(OperationActivity.Idle, rejected.Panes.Operation);
     }
@@ -99,7 +99,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
         _ = await panes.HandleAsync(UserIntent.Rename, observer, CancellationToken.None);
 
         CommanderSnapshot closed = await session.HandleAsync(
@@ -107,7 +107,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, closed.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, closed.Scopes.Selection);
         _ = Assert.IsInstanceOfType<OperationAwaitingName>(closed.Panes.Operation);
     }
 
@@ -134,7 +134,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
                 UserIntent.OpenCommandPalette,
                 observer,
                 CancellationToken.None);
-            Assert.AreSame(CommandPaletteState.Closed, refused.Scopes.CommandPalette);
+            Assert.AreSame(SelectionState.Closed, refused.Scopes.Selection);
             _ = Assert.IsInstanceOfType<PaneLoading>(refused.Panes.Left.Activity);
             completion.SetResult(DirectoryReadOutcome.Cancelled());
         }
@@ -147,7 +147,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
                 UserIntent.OpenCommandPalette,
                 observer,
                 CancellationToken.None);
-            Assert.AreSame(CommandPaletteState.Closed, refused.Scopes.CommandPalette);
+            Assert.AreSame(SelectionState.Closed, refused.Scopes.Selection);
             _ = Assert.IsInstanceOfType<PaneLaunching>(refused.Panes.Left.Activity);
             completion.SetResult(Launching.FileLaunchOutcome.Accepted());
         }
@@ -196,7 +196,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
     {
         return scope switch
         {
-            "palette" => snapshot.Scopes.CommandPalette is CommandPaletteOpen,
+            "palette" => snapshot.Scopes.Selection is CommandPaletteOpen,
             "bookmarks" => snapshot.Settings.Editor == SettingsEditorState.Bookmarks,
             "address" => snapshot.Scopes.AddressEditor is AddressEditing,
             _ => snapshot.Scopes.WindowAdjustment is WindowAdjustmentOpen,
@@ -246,7 +246,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
             UserIntent.OpenCommandPalette,
             observer,
             CancellationToken.None);
-        Assert.AreSame(CommandPaletteState.Closed, refused.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, refused.Scopes.Selection);
         _ = Assert.IsInstanceOfType<PaneLoading>(refused.Panes.Right.Activity);
     }
 
@@ -256,7 +256,7 @@ public sealed class CommanderSessionPaletteOwnershipTests
             UserIntent.OpenCommandPalette,
             observer,
             CancellationToken.None);
-        Assert.AreSame(CommandPaletteState.Closed, refused.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, refused.Scopes.Selection);
         _ = Assert.IsInstanceOfType<PaneLaunching>(refused.Panes.Right.Activity);
     }
 }

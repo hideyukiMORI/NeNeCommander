@@ -1,4 +1,5 @@
 using System;
+using NeNeCommander.Application.Sessions;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Directories;
@@ -6,8 +7,10 @@ namespace NeNeCommander.Application.Directories;
 /// <summary>
 /// Represents one immutable, provider-neutral request to read the direct entries of a location.
 /// </summary>
-public sealed record DirectoryReadRequest
+public abstract record DirectoryReadRequest
 {
+    private protected abstract void RestrictDerivation();
+
     internal DirectoryReadRequest(FileSystemPath location, int entryBoundary)
     {
         Location = location;
@@ -33,8 +36,24 @@ public sealed record DirectoryReadRequest
     {
         ArgumentNullException.ThrowIfNull(location);
         return IsValidEntryBoundary(entryBoundary)
-            ? new DirectoryReadRequestAccepted(new DirectoryReadRequest(location, entryBoundary))
+            ? new DirectoryReadRequestAccepted(new LocationRequest(location, entryBoundary))
             : new DirectoryReadRequestRejected();
+    }
+
+    /// <summary>Requires a direct listing of the selected descendant's own parent under the captured identities.</summary>
+    public static DirectoryReadRequestCreation Create(DescendantEntry entry, int entryBoundary)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return IsValidEntryBoundary(entryBoundary) && entry.Path.Parent is WindowsLocalPath parent
+            ? new DirectoryReadRequestAccepted(new DescendantParentReadRequest(parent, entryBoundary, entry))
+            : new DirectoryReadRequestRejected();
+    }
+
+    private sealed record LocationRequest : DirectoryReadRequest
+    {
+        private protected override void RestrictDerivation() { }
+
+        internal LocationRequest(FileSystemPath location, int entryBoundary) : base(location, entryBoundary) { }
     }
 
     internal static bool IsValidEntryBoundary(int entryBoundary)

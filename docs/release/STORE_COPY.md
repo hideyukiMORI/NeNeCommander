@@ -11,11 +11,11 @@ The [connected rehearsal](../quality/2026-12-26-store-trial.md#december-29--conn
 | --- | --- |
 | Product | NeNe Commander · Store ID 9NVCD1269MQR · Hideyuki Mori. Verify spacing against the reserved display name. Product identity alone does not confirm it. |
 | Languages | Japanese, English and Simplified Chinese. Match each listing to the language offered by Partner Center. Verify the Chinese package language zh-CN against the app resources zh-Hans on the installed build. |
-| Price and distribution | Prepare free, all available markets and discoverable, following the family approach. Confirm availability and publication timing with hide before submission. |
+| Price and distribution | Approved by hide on 2026-12-30. Free, all eligible markets, discoverable. Publish automatically after certification. Verify the actual settings before submitting. |
 | Category | Suggest Utilities & tools for a file manager. Check the offered categories. Complete the age questionnaire for this app. |
-| Version | Propose 1.0.0 for the first stable release, subject to version history and approval. The trial manifest value 1.0.0.0 does not set the product version. |
-| Support | [Public issue tracker](https://github.com/hideyukiMORI/NeNeCommander/issues) for nonsensitive reports. Confirm a private channel for personal requests and the actual retention practice. |
-| Privacy | Plan a public PRIVACY.md on the default branch, with all three languages, once the notices below are reviewed. Verify access signed out. No draft URL is a live policy. |
+| Version | hide selected 1.0.0 for the first stable release. Confirm the submission history and reserved identity before packaging. The trial manifest value 1.0.0.0 does not set the product version. |
+| Support | [Public issue tracker](https://github.com/hideyukiMORI/NeNeCommander/issues) for nonsensitive reports. Use the public issue tracker as for NeNe Nib. Do not ask users to post personal data. |
+| Privacy | Use the trilingual [privacy policy](../../PRIVACY.md). Check the public link while signed out before submission. |
 | First submission | Leave What's new empty. Use one plain-text field per block, one feature per line. Recheck every shortcut and platform claim. |
 
 See [Microsoft's listing fields](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info)
@@ -149,20 +149,12 @@ languages. Exclude diagnostic overlays, open confirmations and real content.
 4. F4 on a small original PNG from the ordinary list.
 5. The Search menu's subfolder results showing relative paths, with no preview.
 
-## Privacy notice draft for the integrated release
+## Privacy policy
 
-- [日本語](PRIVACY-ja-DRAFT.md)
-- [English](PRIVACY-en-DRAFT.md)
-- [简体中文](PRIVACY-zh-Hans-DRAFT.md)
-
-Before publication, reconcile all three drafts with the actual shipped clipboard behavior,
-third-party services, diagnostics, data sent to the publisher, sharing, retention,
-rights and deletion contact. Review the translations and supply a public policy URL.
-The desktop app requires a policy even if it collects no personal information.
-See [Microsoft's checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).
-The initial inventory covers WindowsLocalSettingsLocation, SettingsDocumentSerializer,
-WindowsTransferArtifactNames, SEC-001 and the two Draft contracts. A source search
-alone cannot establish a no-collection claim.
+Use https://github.com/hideyukiMORI/NeNeCommander/blob/main/PRIVACY.md for
+all three languages. Review the installed settings location, removal behavior
+and clipboard behavior against this policy before submission. Update the
+notice if the packaged build differs. See the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).
 
 ## Certification notes draft
 

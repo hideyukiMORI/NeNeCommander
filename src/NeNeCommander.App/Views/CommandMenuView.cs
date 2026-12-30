@@ -71,7 +71,7 @@ internal sealed class CommandMenuView
 
     internal void Render(CommanderSnapshot snapshot)
     {
-        if (_stopping || ReferenceEquals(_invocation?.SourceState, snapshot.Scopes.CommandPalette))
+        if (_stopping || ReferenceEquals(_invocation?.SourceState, snapshot.Scopes.Selection))
         {
             return;
         }
@@ -83,9 +83,9 @@ internal sealed class CommandMenuView
         {
             return;
         }
-        if (snapshot.Scopes.CommandPalette is not CommandPaletteOpen open || open.Surface == CommandSurface.Palette)
+        if (snapshot.Scopes.Selection is not CommandPaletteOpen open || open.Surface == CommandSurface.Palette)
         {
-            if (wasOpen && snapshot.Scopes.CommandPalette is CommandPaletteClosed { FileListFocusSide: PaneSide side })
+            if (wasOpen && snapshot.Scopes.Selection is SelectionClosed { FileListFocusSide: PaneSide side })
             {
                 _returnFocus(side);
             }

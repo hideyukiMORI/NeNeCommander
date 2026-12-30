@@ -28,14 +28,14 @@ public sealed class TextFilePaletteDispatchTests
         CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>((await session.HandleAsync(
             UserIntent.OpenCommandPalette,
             observer,
-            CancellationToken.None)).Scopes.CommandPalette);
+            CancellationToken.None)).Scopes.Selection);
 
         CommanderSnapshot dispatched = await session.HandleAsync(
             UserIntent.SubmitCommand(open, UserIntent.CreateTextFile),
             observer,
             CancellationToken.None);
 
-        Assert.AreSame(CommandPaletteState.Closed, dispatched.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, dispatched.Scopes.Selection);
         OperationAwaitingName awaiting = Assert.IsInstanceOfType<OperationAwaitingName>(dispatched.Panes.Operation);
         Assert.AreSame(OperationKind.CreateTextFile, awaiting.Kind);
         Assert.AreEqual("C:\\left", awaiting.Subject.CanonicalText);

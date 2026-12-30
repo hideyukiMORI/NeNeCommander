@@ -101,9 +101,9 @@ Get-Content "$c/SHA256SUMS.txt" | ForEach-Object {
    Update the ZIP README for the actual candidate, including supported
    folder merging. Build from the accepted source, recheck licenses,
    package metadata, logos, executable and source checksums and minimum OS.
-   Obtain applicable deep-review evidence within 96 hours, dependency
-   audit, CodeQL analysis/readback and reviewed dispositions per SEC-008/009,
-   ADR-0102 and QLT-013. No old Preview exception is inherited.
+   Apply [ADR-0110](../adr/0110-optional-review-evidence.md) to supplemental
+   reports. Preserve actual findings and applicable review decisions.
+   No old Preview exception is inherited.
 5. Validate the installable candidate and Windows App Certification Kit
    report on an isolated device, explain runFullTrust, record reviewer
    steps and resolve failures. Follow the [Store readiness checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).

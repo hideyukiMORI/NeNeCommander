@@ -24,7 +24,9 @@ single procedure. Applicable safety/behavior contracts and release requirements 
 [ADR-0102](0102-evidence-based-codeql-disposition.md) supersedes earlier raw-zero
 CodeQL acceptance wording with successful applicable analysis, complete readback and
 zero unresolved/actionable owned findings. All raw findings remain visible and need
-individual disposition; query/source scope and release freshness are unchanged.
+individual disposition. Query and source scope are unchanged.
+[ADR-0110](0110-optional-review-evidence.md) supersedes all earlier requirements
+for supplemental reports and time-based expiry at integration and release.
 
 ## Proposed decisions
 
@@ -34,12 +36,8 @@ Store distribution remains undecided.
 
 ## Reserved identifiers
 
-ADR-0103 belongs to the descendant search decision on Draft PR #613.
-
-ADR-0097 is reserved by unfinished search/preview [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613).
-It remains proposed on that branch and is not accepted by this index. Number allocation
-includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
-no longer have pending reservations.
+Number allocation includes all records below. ADR-0097 now accepts only its bounded
+current-visible-items connection trial; later source/design expansion remains proposed.
 
 ## Accepted decisions
 
@@ -138,6 +136,7 @@ no longer have pending reservations.
 - [ADR-0094: Filter loaded pane names through the existing visible-state owner](0094-pane-name-filter.md)
 - [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md)
 - [ADR-0096: Merge confirmed directory contents through the existing transfer gateway](0096-qualified-directory-merge.md)
+- [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — bounded connection trial; later expansion pending.
 - [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md)
 - [ADR-0099: Complete bounded work with impact-scoped evidence](0099-complete-bounded-work-with-impact-scoped-evidence.md)
 
@@ -146,6 +145,7 @@ no longer have pending reservations.
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+- [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
 
 - [ADR-0104: Bind file clipboard offers to the existing transfer lifetime](0104-file-clipboard-lifetime.md)
 
@@ -156,6 +156,8 @@ no longer have pending reservations.
 - [ADR-0108: Separate Explorer interoperability from volume transfer proof](0108-explorer-volume-proof.md)
 
 - [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
+
+- [ADR-0110: Retire mandatory supplemental reports and their expiry](0110-optional-review-evidence.md)
 
 ## Superseded decisions
 

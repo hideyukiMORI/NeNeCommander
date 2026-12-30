@@ -231,6 +231,84 @@ public sealed class DirectoryListingTests
             Assert.IsInstanceOfType<DirectoryReadFailed>(failed).Failure);
     }
 
+    /// <summary>Reject missing required inputs before consuming a single entry.</summary>
+    [TestMethod]
+    public void CreateWhenRequiredInputIsNullIdentifiesParameterBeforeCapture()
+    {
+        FileSystemPath location = ParsePath("C:\\root");
+        CountedEntries entries = new(location, 1);
+        DirectoryListingCompleteness complete = DirectoryListingCompleteness.Complete;
+
+        Assert.AreEqual("location", Assert.ThrowsExactly<ArgumentNullException>(() => DirectoryListing.Create(null!, entries, complete, 0)).ParamName);
+        Assert.AreEqual("entries", Assert.ThrowsExactly<ArgumentNullException>(() => DirectoryListing.Create(location, null!, complete, 0)).ParamName);
+        Assert.AreEqual("completeness", Assert.ThrowsExactly<ArgumentNullException>(() => DirectoryListing.Create(location, entries, null!, 0)).ParamName);
+        Assert.AreEqual(0, entries.Delivered);
+    }
+
+    /// <summary>Never reopen the provider sequence after validating its observed identities.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-011")]
+    public void CreateWhenEntryChangesOnSecondReadKeepsOnlyValidatedReference()
+    {
+        FileSystemPath location = ParsePath("C:\\same");
+        DirectoryEntry first = Entry(location, "first.txt", DirectoryEntryKind.File);
+        DirectoryEntry later = Entry(location, "later.txt", DirectoryEntryKind.File);
+        ChangingReceiptCollection<DirectoryEntry> entries = new(first, later);
+
+        DirectoryListing listing = CreateListing(location, entries, DirectoryListingCompleteness.Complete, 0);
+
+        Assert.HasCount(1, listing.Entries);
+        Assert.AreSame(first, listing.Entries[0]);
+    }
+
+    /// <summary>The first observed excess must end capture, including when the advertised count is smaller.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-011")]
+    [DataRow(-1, DirectoryListing.EntryBoundaryLimit + 1)]
+    [DataRow(1, DirectoryListing.EntryBoundaryLimit + 1)]
+    [DataRow(DirectoryListing.EntryBoundaryLimit + 1, 0)]
+    public void CreateWhenReportedCountIsInconsistentStopsAtFirstExcess(int reported, int observed)
+    {
+        FileSystemPath location = ParsePath("C:\\many");
+        CountedEntries entries = new(location, reported);
+
+        DirectoryListingCreation outcome = DirectoryListing.Create(location, entries, DirectoryListingCompleteness.Complete, 0);
+
+        Assert.AreSame(DirectoryListingFailureKind.TooManyEntries, Assert.IsInstanceOfType<DirectoryListingRejected>(outcome).Kind);
+        Assert.AreEqual(observed, entries.Delivered);
+    }
+
+    private sealed class CountedEntries : IReadOnlyList<DirectoryEntry>
+    {
+        private readonly FileSystemPath _location;
+
+        internal CountedEntries(FileSystemPath location, int reported)
+        {
+            _location = location;
+            Count = reported;
+        }
+
+        public int Count { get; }
+        internal int Delivered { get; private set; }
+        public DirectoryEntry this[int index] => Entry(_location, "item" + index.ToString(CultureInfo.InvariantCulture), DirectoryEntryKind.File);
+
+        public IEnumerator<DirectoryEntry> GetEnumerator()
+        {
+            for (int index = 0; index < DirectoryListing.EntryBoundaryLimit + 2; index++)
+            {
+                Delivered++;
+                yield return this[index];
+            }
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+    }
+
     private static DirectoryEntry[] CreateEntries(FileSystemPath location, int count)
     {
         DirectoryEntry[] entries = new DirectoryEntry[count];

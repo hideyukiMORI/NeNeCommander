@@ -29,7 +29,12 @@ are added. The pane's drive-kind report is descriptive, never permission to muta
 - Enforcement: `eng/adversarial-cases.json`, security scan, and adversarial tests.
 
 Every material threat has a stable ID, owner, expected defense, and test mapping. A security-relevant behavior change updates the threat model and its test in the same change.
-ADV-011 includes ownership of published directory-entry snapshots. DirectoryListing,
+ADV-011 includes ownership of published directory-entry snapshots.
+DirectoryListingTests exercise a provider that replaces entries on a
+second read and one whose reported count differs from enumeration.
+DirectoryListing reads once, bounds both declared and observed entries
+and orders only the exact references that passed identity checks.
+DirectoryListing,
 EntryOrdering and PaneState retain their existing validation, ordering and visibility
 owners; one internal DirectoryEntrySnapshot owns each published sequence without
 exposing mutable storage through public collection APIs. This keeps listing-based
@@ -133,6 +138,10 @@ CommanderClipboardTests covers ADV-014 before clipboard admission.
 A competing input scope, unavailable pane or stale active listing
 must prevent publication, Cut source inspection and Paste acquisition.
 The same competing scope must prevent direct navigation before a directory read.
+JointAdmissionTests covers ADV-014 when search and the file clipboard
+compete for the active pane. An open picker, pending action or draining
+cancellation blocks file clipboard operations before the first port call.
+Pending Copy, Cut or Paste blocks a new picker and pane preview.
 FileClipboardKeyboardTests covers ADV-014 at translation and mapping.
 A fallback context without a matching focused projection and session
 must pass through. Reject a stale or passive projection, repetition and
@@ -204,6 +213,44 @@ storage through public collection APIs. Provider callbacks cannot change its
 count or ordering and detach completed effects from progress/outcome publication.
 This is an in-process ownership guarantee, not a filesystem identity lock,
 concurrent caller-input mutation guarantee, or new provider admission rule.
+
+### Connected search and content preview (ADR-0097)
+
+The bounded Draft trial treats source labels, query text and file bytes as untrusted.
+SelectionSession owns the exact source/query/result/candidate authority; matching
+text or a row index never authorizes an action. ADV-014 now also maps the connected
+picker's A-B-A query, foreign candidate, cancellation and drain-before-dispatch cases.
+SelectionResultContractTests cover immutable ranked rows under fresh result
+authority, including duplicate, null and foreign references, invalid ordinals,
+an accepted retry after rejection and reverse ranking at the full boundary.
+Only the exact source reference can claim its ordinal in the session scratch
+space. Application SelectionPublicationBoundaryTests also prove that
+caller-owned result rows stop at the first excess entry. A refused
+query permits none. Disposing the enumerator precedes the fresh context
+check even when disposal changes the query.
+ADV-013 maps the picker editor/preview/composition input guards; direct mapper tests
+are not proof of physical keyboard, focus or IME behavior.
+
+| Threat | Canonical defense and executable mapping |
+| --- | --- |
+| ADV-025: ranking exhaustion or incomplete results admitted as current | SelectionRankingPipeline and source preparation retain explicit source/label/query/work limits, exact owner and cancellation. SelectionRankingPipelineTests and SelectionSourcePreparationTests map the boundary cases. ADR-0103 extends this to incomplete or foreign descendant listings: WindowsDescendantSearchTests exercises denied and linked directories, depth, root/entry replacement and parent substitution with a junction to the same file. WindowsDescendantSearchPort requires a fixed drive at the initial probe and on every lease check. A removable classification during admission or final parent/root revalidation rejects the result. WindowsDescendantParentReadTests verifies the intervening direct read rejects a junction, replacement and drive changes without falling back to a path lookup. WindowsDirectoryPageTests covers malformed records, cancellation and metadata limits for the shared page decoder. WindowsDescendantPageTests checks page boundaries, cancellation, root lease expiry and child mutation. WindowsDescendantWalkTests covers excluded observations across pages, malformed records and cancellation during descent with handle release. DescendantListingTests and DescendantPickerTests exercise budgets, Windows identity collisions, candidate origin, cancellation, missing reveal targets, same-name replacement during the parent read and stale completion. PaneDescendantRevealTests verifies rejection of foreign listings, identity changes and late results after cancellation, Escape or newer navigation, including synchronous reentry. PaneReadReentryTests covers ownership rollback, publication before token callbacks and single fault delivery on either side of release (also ADV-016). |
+| ADV-026: automatic preview crosses provider/path admission or trusts a stale length hint | WindowsContentPreviewPort uses the existing WindowsTransferPathLease/drive boundary; WindowsPreviewReadTests and WindowsPreviewAdmissionTests cover provider/path refusal, real byte counts, drive refusal/remap and handle closure. Held-read cancellation, real OS read/open refusals, failure-normalization and actual metadata-change cases retain exact refusal and stop-publication proof. |
+| ADV-027: hostile text/PNG reaches an unbounded or permissive decoder | The single preview interpreter validates text beyond display caps and the bounded PNG profile before native acquisition. PreviewTextDecoderTests, PreviewPngProfile/Metadata/CompressionTests, WindowsPreviewDecoderAdmissionTests and native image/failure, acquisition and decoder-consistency tests retain explicit refusal, cancellation and complete retirement. PreviewContentContractTests and PreviewTextContractTests also reject impossible producer facts against the exact request policy without retiring a caller-owned provisional image. |
+| ADV-028: stale asynchronous results or reentrant attachment retain resources or dispatch early | SelectionWorkLaneTests and CommanderSelectionHostTests prove exact request authority, replacement, resource ownership, real drain and original fault retention. ADV-014 separately maps action qualification. |
+
+These cases carry exact ThreatId and Adversarial metadata for the existing security
+runner. The [connection record](quality/2026-12-07-search-connection.md) identifies
+selected execution, reused unchanged proof and native limits; registration alone is
+not a new successful security run or feature acceptance.
+
+Preview reads admit no UNC/WSL payload and no mapped-network/unknown drive fallback;
+explicit ordinary UNC navigation/activation retains its separate credential boundary.
+Observed content is a completed held read, not a promise that listing bytes were
+unchanged before opening or remain current when painted. Byte/pixel/ranking caps are
+not whole-process, native/GPU memory, native-call cancellation or latency guarantees.
+Native codec defects remain an external boundary; no sandbox or arbitrary-format
+support is claimed. Final design, isolated physical input and impact-required final
+integration/security evidence remain outside these bounded trials.
 
 ### SEC-002 — Untrusted input is bounded before use
 
@@ -283,21 +330,21 @@ Every external GitHub Action is allowlisted and pinned to a full 40-character co
 - Status: **active**
 - Enforcement: repository-wide NuGet Audit and dependency review.
 
-NuGet audit is enabled for direct and transitive dependencies at `low` severity. `NU1901` through `NU1904` are errors. Advisory suppressions are prohibited. Pull requests adding any known vulnerable dependency fail dependency review.
+NuGet audit is enabled for direct and transitive dependencies at `low` severity. `NU1901` through `NU1904` are errors. Advisory suppressions are prohibited. Pull requests adding any known vulnerable dependency fail dependency review. ADR-0110 removes the separate audit report prerequisite. The restore and dependency checks remain in force.
 
 ### SEC-008 — Static security analysis is explicitly requested
 
 - Status: **active**
 - Enforcement: CodeQL manual workflow at implementation stage.
 
-CodeQL uses the extended security-and-quality query suite in explicitly requested deep review for applicable security-integration or release proof (ADR-0061); it has no periodic or PR trigger. C# is analyzed without a build, and the canonical CodeQL configuration excludes only generated `obj` trees; it does not define a positive `paths` allowlist that could omit modified, untracked, or newly added owned source. Repository conformance protects the query suite, build mode, configuration reference, and exact generated-path exclusion with negative proofs. Results are uploaded as code-scanning findings. CodeQL findings are not converted into a baseline. Workflow success does not establish semantic acceptance; read back the complete applicable analysis/ref and its alerts from the code-scanning API. Under [ADR-0102](adr/0102-evidence-based-codeql-disposition.md), acceptance requires successful applicable analysis and zero unresolved/actionable owned findings. Every retained raw finding, including outside edited files, needs an evidence-backed nondefect disposition through the existing PR review. Raw open, fixed-but-not-yet-reanalyzed, reviewed-nondefect and unresolved counts stay separate; pending fixes and incomplete analysis/readback block acceptance. Queries, severities, owned-source scope and raw alerts remain visible, with no dismissal or permanent exemption.
+CodeQL is optional for integration and release under ADR-0110. When selected, it uses the extended security-and-quality query suite in explicitly requested deep review. It has no periodic or PR trigger. C# is analyzed without a build, and the canonical CodeQL configuration excludes only generated `obj` trees; it does not define a positive `paths` allowlist that could omit modified, untracked, or newly added owned source. Repository conformance protects the query suite, build mode, configuration reference, and exact generated-path exclusion with negative proofs. Results are uploaded as code-scanning findings. CodeQL findings are not converted into a baseline. Workflow success does not establish semantic acceptance; read back the complete applicable analysis/ref and its alerts from the code-scanning API. Under [ADR-0102](adr/0102-evidence-based-codeql-disposition.md), acceptance of a selected CodeQL result requires successful applicable analysis and zero unresolved/actionable owned findings. Every retained raw finding, including outside edited files, needs an evidence-backed nondefect disposition through the existing PR review. Raw open, fixed-but-not-yet-reanalyzed, reviewed-nondefect and unresolved counts stay separate; pending fixes and incomplete analysis/readback prevent acceptance of that result. SEC-013 governs actual findings. Queries, severities, owned-source scope and raw alerts remain visible, with no dismissal or permanent exemption.
 
 ### SEC-009 — Deep review follows security and release impact
 
 - Status: **active**
 - Enforcement: explicitly dispatched deep-review workflow and report.
 
-When justified by security-sensitive integration or release, explicitly request the canonical gate, secret/workflow scan, adversarial cases, dependency audit and mutation analysis through the single deep-review workflow. Its full canonical result is reusable; do not duplicate quality for unchanged inputs. There is no schedule. A release retains the requirement for a successful deep review no older than 96 hours.
+[ADR-0110](adr/0110-optional-review-evidence.md) removes mandatory Deep Review, CodeQL and separate audit reports for integration and release. Missing reports and elapsed time alone cannot block a decision. The existing manual workflow remains available. Reuse its successful canonical result for unchanged inputs. Preserve failures, actual findings and affected safety tests.
 
 ### SEC-010 — Logs minimize sensitive data
 

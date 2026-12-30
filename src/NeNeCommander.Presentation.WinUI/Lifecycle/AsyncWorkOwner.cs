@@ -69,6 +69,20 @@ public sealed class AsyncWorkOwner
         }
     }
 
+    // A read-only admission check does not start a replacement through TryStart.
+    // Retire a successful run through the same cleanup before checking ownership.
+    internal void CompleteSuccessfulRun()
+    {
+        lock (_sync)
+        {
+            if (!_stopped && _interrupt is not { Completion.Task.IsCompleted: false } &&
+                _run is { Work.IsCompletedSuccessfully: true } run)
+            {
+                CompleteRun(run);
+            }
+        }
+    }
+
     /// <summary>
     /// Starts work only before Stop and when no prior work is running or faulted. A successfully
     /// completed prior run is disposed before its replacement is created.
@@ -92,6 +106,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
+            // CompleteRun can reenter Stop through disposal or defect callbacks.
             if (_stopped || _fault is not null || HasOwnedWork)
             {
                 return false;
@@ -132,6 +147,7 @@ public sealed class AsyncWorkOwner
             {
                 CompleteRun(_interrupt);
             }
+            // Retiring the prior interrupt can synchronously close admission.
             if (_stopped || _fault is not null || _interrupt is { Completion.Task.IsCompleted: false })
             {
                 return false;
