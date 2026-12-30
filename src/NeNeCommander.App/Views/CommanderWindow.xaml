@@ -2341,21 +2341,6 @@
                                 <Grid Grid.Row="2" ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPaneGap}">
                                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                    <VisualStateManager.VisualStateGroups>
-                                        <VisualStateGroup>
-                                            <VisualState x:Name="SelectionPickerWide">
-                                                <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="{StaticResource DensityBookmarkManagerMaxWidth}" /></VisualState.StateTriggers>
-                                                <VisualState.Setters>
-                                                    <Setter Target="SelectionPickerListRegion.(Grid.RowSpan)" Value="2" />
-                                                    <Setter Target="SelectionPickerListRegion.(Grid.ColumnSpan)" Value="1" />
-                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.Row)" Value="0" />
-                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.RowSpan)" Value="2" />
-                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.Column)" Value="1" />
-                                                    <Setter Target="SelectionPickerPreviewRegion.(Grid.ColumnSpan)" Value="1" />
-                                                </VisualState.Setters>
-                                            </VisualState>
-                                        </VisualStateGroup>
-                                    </VisualStateManager.VisualStateGroups>
                                     <Grid x:Name="SelectionPickerListRegion" Grid.ColumnSpan="2">
                                         <ListView x:Name="SelectionPickerRows" SelectionMode="Single" IsItemClickEnabled="True"
                                             AutomationProperties.AutomationId="SelectionPickerRows"

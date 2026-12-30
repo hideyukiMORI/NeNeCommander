@@ -5554,3 +5554,46 @@ dotnet test --project "$tests/NeNeCommander.Presentation.WinUI.Tests.csproj" -c 
 & "$tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Presentation.WinUI.Tests.exe" --filter $filter --timeout 5m --output Detailed
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 ~~~
+
+## December 30 — picker width transitions
+
+The existing template stayed stacked at 945.6 and 1265.6 effective pixels
+despite its 820 threshold. The directly loaded grid now uses the window
+width at load and on resize, following the keyboard help view pattern.
+This replaces the ineffective trigger and keeps the same token, two
+regions, controls, input owner and preview. Retirement removes both
+layout callbacks. No styling, ranking or file access changes.
+
+HERO, nonactivating offscreen WinUI fixture. At observed scale 1.25
+the initial three languages each reproduced both wide failures. The
+corrected picker opened wide and retained its query control, list,
+selected row and preview control through 1600x900, 800x600, 1040x675,
+1045x675, 1200x675 and 800x600. All three processes exited 0. In all
+18 observations the list and preview were side by side above the
+threshold and stacked below it, including effective widths 817.6 and
+821.6. The 65,536-unit text remained present. At 1200x675 the preview
+body's visible height increased from 56.8 to 203.2 effective pixels.
+At 800x600 the native minimum height still exceeds its allocation.
+The first line ended at 18 within 26.4 visible units. Bounds are not
+pixel captures. No other display scale, physical focus, installed build
+or final design acceptance is claimed.
+
+The private composition kept the earlier joint dependencies and scripted
+port. Its picker source matches this change and the template also has
+the clipboard live setting. The app Release build had zero warnings or
+errors. CS-013 had no findings. The native regression checks the changed
+layout and reuse of existing controls. The input and resource behavior
+above is unchanged.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$trial='D:/NeNeCommander/outputs/issue-561-open-failure-20261230/display'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-width.ps1"
+~~~
+
+For the same fixture, the regression fails if a wide result overlaps
+the list horizontally, a narrow preview overlaps it vertically or the
+first line no longer fits. Retain the initial and corrected observations
+under the same directory. The kit used no desktop input or live clipboard.

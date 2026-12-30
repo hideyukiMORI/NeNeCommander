@@ -23,6 +23,9 @@ internal sealed class SelectionPickerView
     private readonly SelectionPickerViewState _state;
     private readonly TextBox _query;
     private readonly ListView _rows;
+    private readonly Grid _listRegion;
+    private readonly Grid _previewRegion;
+    private readonly double _wideThreshold;
     private readonly Button _cancel;
     private readonly TextBlock _source;
     private readonly LiveStatusText _status;
@@ -43,6 +46,9 @@ internal sealed class SelectionPickerView
         _state = new SelectionPickerViewState(binding.Projection);
         _query = (TextBox)root.FindName("SelectionPickerQuery");
         _rows = (ListView)root.FindName("SelectionPickerRows");
+        _listRegion = (Grid)root.FindName("SelectionPickerListRegion");
+        _previewRegion = (Grid)root.FindName("SelectionPickerPreviewRegion");
+        _wideThreshold = (double)Microsoft.UI.Xaml.Application.Current.Resources["DensityBookmarkManagerMaxWidth"];
         _cancel = (Button)root.FindName("SelectionPickerCancel");
         _source = (TextBlock)root.FindName("SelectionPickerSource");
         TextBlock scope = (TextBlock)root.FindName("SelectionPickerScope");
@@ -84,6 +90,7 @@ internal sealed class SelectionPickerView
     private void BindEvents()
     {
         _root.Loaded += OnLoaded;
+        _root.SizeChanged += OnSizeChanged;
         _query.TextChanged += OnQueryChanged;
         _query.TextCompositionStarted += OnCompositionStarted;
         _query.TextCompositionEnded += OnCompositionEnded;
@@ -93,8 +100,30 @@ internal sealed class SelectionPickerView
         RowAutomationIdentity.Attach<SelectionPickerRow>(_rows, row => "SelectionPickerRow_" + row.Name, row => row.Path);
     }
 
+    private void OnSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        ArrangeRegions();
+    }
+
+    // This template is loaded directly. Keep the two native controls when the window crosses the breakpoint.
+    private void ArrangeRegions()
+    {
+        if (_root.XamlRoot is not XamlRoot root)
+        {
+            return;
+        }
+        bool wide = root.Size.Width >= _wideThreshold;
+        Grid.SetRowSpan(_listRegion, wide ? 2 : 1);
+        Grid.SetColumnSpan(_listRegion, wide ? 1 : 2);
+        Grid.SetRow(_previewRegion, wide ? 0 : 1);
+        Grid.SetRowSpan(_previewRegion, wide ? 2 : 1);
+        Grid.SetColumn(_previewRegion, wide ? 1 : 0);
+        Grid.SetColumnSpan(_previewRegion, wide ? 1 : 2);
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        ArrangeRegions();
         if (OwnsInput)
         {
             _ = _query.Focus(FocusState.Programmatic);
@@ -146,6 +175,8 @@ internal sealed class SelectionPickerView
 
     internal void Retire()
     {
+        _root.SizeChanged -= OnSizeChanged;
+        _root.Loaded -= OnLoaded;
         _visible = false;
         _root.Visibility = Visibility.Collapsed;
         IsComposing = false;
