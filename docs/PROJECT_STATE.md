@@ -199,8 +199,10 @@ connected list keys, Japanese composition and pending window drain with
 a scripted port. The [Host561-24 first receipt](quality/2026-11-30-file-clipboard.md#december-30--host561-24-first-manual-receipt)
 passed all 13 manual stages and recorded process exit 0. One real OLE
 Copy followed by Alt+F4 drained the connected trial application with
-publication still reported as successful. Installed activation,
-intermittent acquisition, design, security review and release proof remain open.
+publication still reported as successful. The maintainer confirmed
+[spoken results, both Explorer Copy directions and normal close](quality/2026-11-30-file-clipboard.md#december-30--combined-desktop-acceptance)
+in the combined unpackaged build. Installed activation and shutdown, the cause
+of intermittent acquisition, security review and release proof remain open.
 
 ## Unfinished work and retained context
 

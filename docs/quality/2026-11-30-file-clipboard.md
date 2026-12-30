@@ -5683,3 +5683,20 @@ dotnet build "$tests/NeNeCommander.Infrastructure.Windows.Tests.csproj" -c Relea
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Combined desktop acceptance
+
+The maintainer reported all requested checks passed on the dedicated
+FAMICOM PC using the unpackaged 0.1.0-beta.6 build from local integration
+commit `727c37f`. It combined search `24c3a3e` and clipboard `b3b6e6a`.
+The operator confirmed both external Cut refusals were spoken, the
+Explorer-to-app Paste result was visible and spoken, and the reverse
+Copy announcement and selection were correct. Both directions preserved
+the sample contents. The application closed normally after Copy.
+
+The returned form matched the empty template byte for byte. The evidence
+is the maintainer's separate explicit report for B2 through B4. No exact
+environment values, audio capture, independent byte inventory or process
+exit code were supplied for this run. The report covers the unpackaged
+window. It does not establish the cause of earlier intermittent failures,
+cross-volume Explorer behavior or installed shutdown. No product code changed.
