@@ -158,6 +158,7 @@ internal sealed class CommanderSelectionHost
     internal bool RequestPanePreview()
     {
         AssertContext();
+        _pane.CompleteSuccessfulRun();
         Reconcile();
         if (!WorkersAvailable || _commander.Selection.CapturePanePreview() is not PanePreviewReceipt receipt)
         {

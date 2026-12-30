@@ -5717,3 +5717,47 @@ Get-Content "$trial/commands.txt"
 pwsh -NoProfile -File "$trial/verify-raster.ps1"
 git diff --check
 ~~~
+
+## December 30 — F4 immediately after movement
+
+The same-turn failure in the scaling run above reproduced without a
+window. The move to beta.txt completed successfully, but the pane still
+owned its posted cleanup when F4 arrived. The original regression pair
+failed on immediate admission and passed on rejecting a held move.
+
+Only explicit pane preview asks AsyncWorkOwner to finish an already
+successful run before reconciliation. This uses the same locked,
+idempotent completion and disposal as replacement work. It does not
+change normal completion scheduling. The check applies to a completed
+pane run regardless of the preceding command. It never waits, queues an
+intent or bypasses a live interrupt, stop, fault or the fresh receipt
+check. The posted callback cannot clear a later run.
+
+The affected host, ordinary dispatch, dismissal and owner tests passed
+103/103. Two further owner tests passed 2/2 for duplicate cleanup,
+replacement, Escape and stop. The Release app built with zero warnings
+and errors. CS-013 reported no findings. The new owner method has one
+caller. The tested boundaries include reentry and pending or failed
+dispatch. Key mapping, file policy and the preview reader did not change.
+
+On HERO, the private offline fixture used the #536 Release dependencies
+and the branch window sources. Open F3, switch text to PNG and back,
+dismiss and wait for idle. Then invoke the mapped Down and F4 in the
+same callback, with no dispatcher turn between them. Require an immediate
+receipt for beta.png and a displayed image. Dismiss, then repeat with Up
+and F4 for alphaあ.txt and the 65,536-unit text. Run both pairs twice
+per scale. All eight receipts and previews matched, with eight dismissals,
+intact fixtures and no launches. The ordinary window at 125% and private
+scale override at 200% both exited 0. This tests the mapped input path
+without physical keystrokes, desktop activation or a clipboard service.
+
+~~~powershell
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~PanePreviewAdmissionTests|FullyQualifiedName~PanePreviewDismissalTests|FullyQualifiedName~CommanderSelectionHostTests|FullyQualifiedName~SelectionOrdinaryDispatchTests|FullyQualifiedName~SelectionOrdinaryFailureTests|FullyQualifiedName~AsyncWorkOwner'
+dotnet test --project tests/NeNeCommander.Presentation.WinUI.Tests/NeNeCommander.Presentation.WinUI.Tests.csproj -c Release --no-restore -- --filter 'FullyQualifiedName~AsyncWorkOwnerTests.CompleteSuccessfulRunWhen'
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$trial='D:/NeNeCommander/outputs/issue-536-preview-admission-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-turn.ps1"
+git diff --check
+~~~
