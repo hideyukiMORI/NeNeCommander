@@ -1,4 +1,4 @@
-# Publish the Windows x64 beta
+# Publish NeNe Commander for Windows x64
 
 Issue #434 introduces one local packaging entry point:
 
@@ -91,7 +91,7 @@ the ordinary development application's existing `bin` directory.
 switch and fixed version. The default ZIP still supports prereleases. An
 explicit candidate uses the same publish and Windows SDK 10.0.26100.0 x64
 MakeAppx. The first release requires accepted and integrated #536 and #561.
-Keep the current beta on the ZIP path.
+The published beta remains ZIP-only. Version 1.0.0 is the first Store candidate.
 
 Prepare five ordinary files outside the checkout on a fixed local drive
 (up to 1 MiB each). Keep the inputs and resulting evidence private.
