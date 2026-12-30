@@ -22,6 +22,7 @@ internal sealed class OperationBarView
     private readonly Path _operationWarningIcon;
     private readonly Path _operationNameEntryIcon;
     private readonly TextBlock _operationStatus;
+    private readonly LiveStatusText _clipboardStatus;
     private readonly Border _nameEntryFrame;
     private readonly TextBox _nameEntry;
     private readonly Panel _transferResultSegments;
@@ -54,6 +55,7 @@ internal sealed class OperationBarView
         _operationWarningIcon = Find<Path>("OperationWarningIcon");
         _operationNameEntryIcon = Find<Path>("OperationNameEntryIcon");
         _operationStatus = Find<TextBlock>("OperationStatus");
+        _clipboardStatus = new LiveStatusText(_operationStatus);
         _nameEntryFrame = Find<Border>("NameEntryFrame");
         _nameEntry = Find<TextBox>("NameEntry");
         _transferResultSegments = Find<Panel>("TransferResultSegments");
@@ -75,7 +77,16 @@ internal sealed class OperationBarView
 
     internal void Render(DualPanePresentation presentation)
     {
-        _operationStatus.Text = _resources.GetString(presentation.OperationStatus.ResourceKey);
+        OperationStatus status = presentation.OperationStatus;
+        string text = _resources.GetString(status.ResourceKey);
+        if (status == OperationStatus.ClipboardPending || status == OperationStatus.PasteRequestRejected)
+        {
+            _clipboardStatus.Render(text);
+        }
+        else
+        {
+            _clipboardStatus.RenderSilently(text);
+        }
         AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
         RenderTone(presentation.Tone);
         RenderDetail(presentation.Detail);
@@ -91,7 +102,7 @@ internal sealed class OperationBarView
 
     internal void RenderPublication(OperationStatus status)
     {
-        _operationStatus.Text = _resources.GetString(status.ResourceKey);
+        _clipboardStatus.Render(_resources.GetString(status.ResourceKey));
         RenderTone(status.PublicationTone);
         RenderDetail(OperationDetail.None);
         RenderInformationVisibility();

@@ -5335,3 +5335,46 @@ $log=Get-ChildItem -LiteralPath $ev -File -Filter 'Host561-24-*.jsonl'
 if (@($log).Count -ne 1) { throw 'Expected one first receipt' }
 pwsh -NoProfile -File "$kit/verify.ps1" -Log $log.FullName
 ~~~
+
+## December 30 — clipboard live status
+
+OperationBarView uses the existing localized publication outcomes,
+ClipboardPending and PasteRequestRejected. Other operation captions replace
+the live text silently. Fast restoration of the previous pane activity must
+not announce an old error before a new Copy result. The work owner, port,
+focus, clipboard policy and file effects are unchanged.
+
+The combined nonactivating HERO fixture used generated files and a scripted
+port. A UI Automation listener was limited to the fixture window after
+checking its process ID. It cached the event source and accessible name.
+The app displays text immediately. The shared LiveStatusText restarts a
+one-shot dispatcher timer on changes so only a settled caption is announced
+after 150 ms. Repeated identical renders do not restart the timer. Keep the
+identical App class once when combining the two branches.
+
+The first Japanese search probe reported duplicate counts before coalescing.
+The first English and Chinese fixture overrides reverted to Japanese on
+render. Initializing the actual session settings corrected the fixture.
+The three final traces matched all 11 events per locale in order, including
+Copy, local Cut, refused Paste and pending access. A separate Japanese
+trace matched 15/15, including a pending Copy after refusal followed by
+success without repeating the previous error. The earlier coarse tally
+misclassified two extra preview events. Use the exact source and catalog
+comparison. No live clipboard access, physical keys or actual speech were
+tested. This does not resolve intermittent acquisition, design, installed
+behavior or release acceptance.
+
+~~~powershell
+$out='D:/NeNeCommander/outputs/issue-536-561-status-20261230'
+pwsh -NoProfile -File "$out/verify-events.ps1"
+Get-Content "$out/proof-ja/observer.received","$out/locale-en/observer.received","$out/locale-zh/observer.received","$out/extra-ja/observer.received"
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+$tests='tests/NeNeCommander.Presentation.WinUI.Tests'
+dotnet build "$tests/NeNeCommander.Presentation.WinUI.Tests.csproj" -c Release --no-restore -nr:false
+& "$tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Presentation.WinUI.Tests.exe" --filter 'FullyQualifiedName~FileClipboardInputTests' --timeout 5m --output Detailed
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+~~~
+
+Both Release builds had zero warnings and errors. FileClipboardInputTests
+passed 12/12 in 40.116 s. The unchanged port and gateway results above
+remain applicable. See 561-direct.log and commands.txt in the same folder.
