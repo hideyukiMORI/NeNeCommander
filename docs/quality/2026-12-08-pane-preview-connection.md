@@ -5846,3 +5846,21 @@ Get-Content "$trial/commands.txt"
 pwsh -NoProfile -File "$trial/verify-access.ps1"
 git diff --cached --check
 ~~~
+
+## December 30 — Combined desktop acceptance
+
+The maintainer reported all requested checks passed on the dedicated
+FAMICOM PC using the unpackaged 0.1.0-beta.6 build from local integration
+commit `727c37f`. It combined search `24c3a3e` and clipboard `b3b6e6a`.
+The operator accepted the search design at the standard and a second
+display scale, the match between selection and text or PNG preview,
+spoken selection feedback, Japanese composition, return to the list
+and visible and spoken focus. This closes the requested manual display,
+speech and design check for this build.
+
+The returned form matched the empty template byte for byte. The evidence
+is the maintainer's separate explicit report for A2 through A4. No exact
+Windows build, resolution, display scale values, language configuration,
+reader settings, audio capture or process exit code was supplied. This
+does not recover the earlier launcher exit code or establish packaged
+behavior. Keep the first receipts unchanged. No product code changed.
