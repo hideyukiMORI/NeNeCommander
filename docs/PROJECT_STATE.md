@@ -59,7 +59,7 @@ passed all 18 manual stages and recorded process exit 0. Committing
 the query kept the picker open without launching a file. Clearing it
 restored both rows and Escape returned focus to the list. The maintainer
 accepted [display scaling, speech, focus and design](quality/2026-12-08-pane-preview-connection.md#december-30--combined-desktop-acceptance)
-on the combined unpackaged build. Exact scale values were not recorded.
+on the combined unpackaged build. The reported display was 3840 × 2160 at 150%.
 Packaged behavior and integration review remain open.
 
 The product baseline before this documentation audit is main `f63f2fc`.

@@ -5859,8 +5859,9 @@ and visible and spoken focus. This closes the requested manual display,
 speech and design check for this build.
 
 The returned form matched the empty template byte for byte. The evidence
-is the maintainer's separate explicit report for A2 through A4. No exact
-Windows build, resolution, display scale values, language configuration,
-reader settings, audio capture or process exit code was supplied. This
+is the maintainer's separate explicit report for A2 through A4. The
+maintainer subsequently specified 3840 × 2160 at 150% scaling. No second
+scale value, Windows build, language configuration, reader settings,
+audio capture or process exit code was supplied. This
 does not recover the earlier launcher exit code or establish packaged
 behavior. Keep the first receipts unchanged. No product code changed.
