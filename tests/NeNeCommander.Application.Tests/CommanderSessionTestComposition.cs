@@ -66,6 +66,6 @@ internal sealed class CommanderSessionTestComposition
             PaneSessionConfiguration.Create(CommanderSessionTestValues.Capacity(), DirectoryListing.EntryBoundaryLimit, HiddenItemVisibility.Hidden, PaneSortOrder.Default));
         panes = new DualPaneSession(leftPane, rightPane, _gateway);
         SettingsSession bookmarkSettings = new(_store, initialOutcome, static _ => { });
-        return new CommanderSession(panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(panes, bookmarkSettings));
+        return new CommanderSession(panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession()), new CommanderBookmarkCommands(panes, bookmarkSettings));
     }
 }

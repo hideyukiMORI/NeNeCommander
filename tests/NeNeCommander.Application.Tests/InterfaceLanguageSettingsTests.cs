@@ -80,6 +80,6 @@ public sealed class InterfaceLanguageSettingsTests
 
     private static TransientScopeOwners Scopes()
     {
-        return new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
+        return new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
     }
 }

@@ -36,10 +36,8 @@ Store distribution remains undecided.
 
 ## Reserved identifiers
 
-ADR-0097 is reserved by unfinished search/preview [Draft PR #613](https://github.com/hideyukiMORI/NeNeCommander/pull/613).
-It remains proposed on that branch and is not accepted by this index. Number allocation
-includes reservations and all records below. ADR-0024 and ADR-0080 are integrated and
-no longer have pending reservations.
+Number allocation includes all records below. ADR-0097 now accepts only its bounded
+current-visible-items connection trial; later source/design expansion remains proposed.
 
 ## Accepted decisions
 
@@ -138,6 +136,7 @@ no longer have pending reservations.
 - [ADR-0094: Filter loaded pane names through the existing visible-state owner](0094-pane-name-filter.md)
 - [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md)
 - [ADR-0096: Merge confirmed directory contents through the existing transfer gateway](0096-qualified-directory-merge.md)
+- [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — bounded connection trial; later expansion pending.
 - [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md)
 - [ADR-0099: Complete bounded work with impact-scoped evidence](0099-complete-bounded-work-with-impact-scoped-evidence.md)
 
@@ -146,6 +145,7 @@ no longer have pending reservations.
 - [ADR-0101: Review coverage gaps by behavioral responsibility](0101-responsibility-based-coverage-review.md)
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
+- [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
 
 - [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
 

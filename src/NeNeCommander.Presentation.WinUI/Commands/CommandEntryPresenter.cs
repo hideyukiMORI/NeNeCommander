@@ -8,7 +8,7 @@ using NeNeCommander.Presentation.WinUI.Input;
 
 namespace NeNeCommander.Presentation.WinUI.Commands;
 
-/// <summary>Projects the three existing command entries without introducing an execution route.</summary>
+/// <summary>Projects the existing command entries without introducing an execution route.</summary>
 public static class CommandEntryPresenter
 {
     private static readonly IReadOnlyList<CommandEntryButton> Buttons = Array.AsReadOnly(
@@ -16,6 +16,7 @@ public static class CommandEntryPresenter
         Button(UserIntent.OpenBookmarks),
         Button(UserIntent.OpenSettings),
         Button(UserIntent.OpenHelp),
+        Button(UserIntent.OpenSelectionPicker),
     ]);
 
     /// <summary>Projects the current input owner into enabled appearance and immutable command labels.</summary>

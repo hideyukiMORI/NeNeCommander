@@ -12,6 +12,55 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class AsyncWorkOwnerTests
 {
+    /// <summary>Read admission can retire success without double disposal or losing replacement ownership.</summary>
+    [TestMethod]
+    public async Task CompleteSuccessfulRunWhenCleanupQueuedRetiresOnlyOnceAsync()
+    {
+        AsyncWorkOwnerStartingTestContext context = new();
+        Assert.IsTrue(context.Start(_ => Task.CompletedTask));
+        await context.Context.Posted;
+        context.Owner.CompleteSuccessfulRun();
+        Assert.AreEqual(1, context.Disposals);
+        Assert.IsFalse(context.Owner.HasOwnedWork);
+
+        TaskCompletionSource replacement = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.IsTrue(context.Start(_ => replacement.Task));
+        context.ExecuteOne();
+        Assert.AreEqual(1, context.Disposals);
+        Assert.IsTrue(context.Owner.HasOwnedWork);
+        replacement.SetResult();
+        await context.CompleteAsync(context.Owner.StopAsync());
+        Assert.AreEqual(2, context.Disposals);
+    }
+
+    /// <summary>Pending Escape and terminal stop leave disposal to their original completion callbacks.</summary>
+    [TestMethod]
+    public async Task CompleteSuccessfulRunWhenInterruptOrStopPendingPreservesCleanupOrderAsync()
+    {
+        AsyncWorkOwnerStartingTestContext context = new();
+        TaskCompletionSource interrupt = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool interrupted = false;
+        Assert.IsTrue(context.Start(_ =>
+        {
+            interrupted = context.Interrupt(_ => interrupt.Task);
+            return Task.CompletedTask;
+        }));
+        Assert.IsTrue(interrupted);
+        context.Owner.CompleteSuccessfulRun();
+        Assert.AreEqual(0, context.Disposals);
+        interrupt.SetResult();
+        await context.CompleteAsync(context.Owner.StopAsync());
+        Assert.AreEqual(2, context.Disposals);
+
+        AsyncWorkOwnerStartingTestContext closing = new();
+        Assert.IsTrue(closing.Start(_ => Task.CompletedTask));
+        Task stopping = closing.Owner.StopAsync();
+        closing.Owner.CompleteSuccessfulRun();
+        Assert.AreEqual(0, closing.Disposals);
+        await closing.CompleteAsync(stopping);
+        Assert.AreEqual(1, closing.Disposals);
+    }
+
     /// <summary>Proves a completed run remains unavailable while its completion callback is active.</summary>
     [TestMethod]
     public async Task TryStartWhenCompletedRunIsStillCompletingRejectsBothRoutes()

@@ -15,10 +15,10 @@ namespace NeNeCommander.Application.Tests;
 /// <summary>Composes context-selection tests over the existing owned pane fixture and real scope owners.</summary>
 internal sealed class CommanderContextTestContext : IDisposable
 {
-    private CommanderContextTestContext(DualPaneSessionTestContext panes)
+    private CommanderContextTestContext(DualPaneSessionTestContext panes, SelectionSession palette)
     {
         Panes = panes;
-        Palette = new CommandPaletteSession();
+        Palette = palette;
         SettingsSession bookmarkSettings = new(new ScriptedSettingsStore(SettingsReadOutcome.Absent()),
                 SettingsReadOutcome.Absent(), static _ => { });
         Session = new CommanderSession(panes.Panes, bookmarkSettings, new TransientScopeOwners(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(
@@ -28,13 +28,18 @@ internal sealed class CommanderContextTestContext : IDisposable
 
     internal CommanderSession Session { get; }
 
-    internal CommandPaletteSession Palette { get; }
+    internal SelectionSession Palette { get; }
 
     internal DualPaneSessionTestContext Panes { get; }
 
     internal static CommanderContextTestContext Create()
     {
-        return new CommanderContextTestContext(DualPaneSessionTestContext.Create());
+        return new CommanderContextTestContext(DualPaneSessionTestContext.Create(), new SelectionSession());
+    }
+
+    internal static CommanderContextTestContext Create(IDescendantSearchPort descendants)
+    {
+        return new CommanderContextTestContext(DualPaneSessionTestContext.Create(), new SelectionSession(descendants));
     }
 
     internal Task ListBothAsync()
@@ -74,7 +79,7 @@ internal sealed class CommanderContextTestContext : IDisposable
 
     internal static CommandPaletteOpen OpenOf(CommanderSnapshot snapshot)
     {
-        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(snapshot.Scopes.CommandPalette);
+        CommandPaletteOpen open = Assert.IsInstanceOfType<CommandPaletteOpen>(snapshot.Scopes.Selection);
         Assert.AreSame(snapshot.Panes.Left, open.Left);
         Assert.AreSame(snapshot.Panes.Right, open.Right);
         Assert.AreSame(snapshot.Panes.ActiveSide, open.ActiveSide);

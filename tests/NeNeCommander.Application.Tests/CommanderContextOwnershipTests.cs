@@ -38,7 +38,7 @@ public sealed class CommanderContextOwnershipTests
         Assert.AreSame(before.Panes.Left, after.Panes.Left);
         Assert.AreSame(before.Panes.Right, after.Panes.Right);
         Assert.AreSame(before.Panes.ActiveSide, after.Panes.ActiveSide);
-        Assert.AreSame(before.Scopes.CommandPalette, after.Scopes.CommandPalette);
+        Assert.AreSame(before.Scopes.Selection, after.Scopes.Selection);
     }
 
     /// <summary>Proves a valid replacement captures the new row and refuses both old callback kinds.</summary>
@@ -56,7 +56,7 @@ public sealed class CommanderContextOwnershipTests
         CommanderSnapshot after = await fixture.HandleAsync(UserIntent.SubmitCommand(old, UserIntent.Delete));
 
         Assert.AreNotSame(old, current);
-        Assert.AreSame(current, after.Scopes.CommandPalette);
+        Assert.AreSame(current, after.Scopes.Selection);
         Assert.AreSame(PaneSide.Right, after.Panes.ActiveSide);
         Assert.AreSame(OperationActivity.Idle, after.Panes.Operation);
         Assert.AreSame(replaced.Panes.Right, after.Panes.Right);
@@ -75,7 +75,7 @@ public sealed class CommanderContextOwnershipTests
 
         CommanderSnapshot after = await fixture.FolderAsync(PaneSide.Right);
 
-        Assert.AreSame(open, after.Scopes.CommandPalette);
+        Assert.AreSame(open, after.Scopes.Selection);
         Assert.AreSame(before.Panes.Left, after.Panes.Left);
         Assert.AreSame(before.Panes.Right, after.Panes.Right);
         Assert.AreSame(PaneSide.Left, after.Panes.ActiveSide);
@@ -94,7 +94,7 @@ public sealed class CommanderContextOwnershipTests
         CommanderSnapshot after = await fixture.HandleAsync(UserIntent.InteractWithPaneSurface(
             PaneSide.Left, stale, PaneSurfaceAction.OpenContextMenu));
 
-        Assert.AreSame(open, after.Scopes.CommandPalette);
+        Assert.AreSame(open, after.Scopes.Selection);
         Assert.AreSame(opened.Panes.Left, after.Panes.Left);
     }
 
@@ -111,7 +111,7 @@ public sealed class CommanderContextOwnershipTests
         foreach (UserIntent intent in absent)
         {
             CommanderSnapshot after = await fixture.HandleAsync(UserIntent.SubmitCommand(open, intent));
-            Assert.AreSame(open, after.Scopes.CommandPalette);
+            Assert.AreSame(open, after.Scopes.Selection);
             Assert.AreSame(opened.Panes.Operation, after.Panes.Operation);
             Assert.AreSame(opened.Settings.Editor, after.Settings.Editor);
             Assert.AreSame(opened.Panes.Left, after.Panes.Left);
@@ -135,7 +135,7 @@ public sealed class CommanderContextOwnershipTests
         CommandCandidate candidate = open.Candidates.Single(candidate => candidate.Intent == UserIntent.Copy);
         Assert.AreSame(CommandUnavailableReason.PassivePaneUnavailable,
             Assert.IsInstanceOfType<CommandUnavailable>(candidate.Availability).Reason);
-        Assert.AreSame(open, after.Scopes.CommandPalette);
+        Assert.AreSame(open, after.Scopes.Selection);
         Assert.AreSame(OperationActivity.Idle, after.Panes.Operation);
     }
 
@@ -156,7 +156,7 @@ public sealed class CommanderContextOwnershipTests
         Assert.AreSame(OperationKind.Rename, name.Kind);
         Assert.AreEqual("C:\\right\\c.txt", name.Subject.CanonicalText);
         Assert.AreSame(name, after.Panes.Operation);
-        Assert.AreSame(CommandPaletteState.Closed, after.Scopes.CommandPalette);
+        Assert.AreSame(SelectionState.Closed, after.Scopes.Selection);
     }
 
     /// <summary>Proves current dismissal retains selection and carries only its captured focus side.</summary>
@@ -171,7 +171,7 @@ public sealed class CommanderContextOwnershipTests
         CommanderSnapshot after = await fixture.HandleAsync(UserIntent.CancelCommandPalette(open));
 
         Assert.AreSame(PaneSide.Right,
-            Assert.IsInstanceOfType<CommandPaletteClosed>(after.Scopes.CommandPalette).FileListFocusSide);
+            Assert.IsInstanceOfType<SelectionClosed>(after.Scopes.Selection).FileListFocusSide);
         Assert.AreSame(opened.Panes.Right, after.Panes.Right);
         Assert.HasCount(1, CommanderContextTestContext.StateOf(after.Panes.Right).Selection);
     }
@@ -193,7 +193,7 @@ public sealed class CommanderContextOwnershipTests
 
         CommanderSnapshot after = await fixture.HandleAsync(intent);
 
-        Assert.IsNull(Assert.IsInstanceOfType<CommandPaletteClosed>(after.Scopes.CommandPalette).FileListFocusSide);
+        Assert.IsNull(Assert.IsInstanceOfType<SelectionClosed>(after.Scopes.Selection).FileListFocusSide);
         Assert.AreSame(before.Panes.Left, after.Panes.Left);
         Assert.AreSame(before.Panes.Right, after.Panes.Right);
         Assert.AreSame(OperationActivity.Idle, after.Panes.Operation);

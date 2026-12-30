@@ -13,7 +13,7 @@ internal static class CommanderRenderWork
 {
     internal static async Task<CommanderSnapshot> AwaitAsync(
         Task<CommanderSnapshot> work,
-        Action renderStarted)
+        Func<Task> renderStarted)
     {
         ArgumentNullException.ThrowIfNull(work);
         ArgumentNullException.ThrowIfNull(renderStarted);
@@ -33,16 +33,23 @@ internal static class CommanderRenderWork
         return await work;
     }
 
-    private static async Task RenderStartedAsync(Action renderStarted)
+    private static async Task RenderStartedAsync(Func<Task> renderStarted)
     {
-        // Invoke the side-effecting synchronous adapter inside the asynchronous exception boundary.
-        // This does not schedule rendering on another thread or add a dispatcher turn.
-        await InvokeRenderAsync(renderStarted);
+        // Invoke the side-effecting render adapter inside the asynchronous exception boundary.
+        // An asynchronous renderer stays joined with the exact coordinator work.
+        Task rendering = renderStarted();
+        ArgumentNullException.ThrowIfNull(rendering);
+        await rendering.ConfigureAwait(
+            ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (rendering.Exception is AggregateException failures)
+        {
+            if (failures.InnerExceptions.Count == 1)
+            {
+                ExceptionDispatchInfo.Capture(failures.InnerExceptions[0]).Throw();
+            }
+            throw failures;
+        }
+        await rendering;
     }
 
-    private static Task InvokeRenderAsync(Action renderStarted)
-    {
-        renderStarted();
-        return Task.CompletedTask;
-    }
 }

@@ -63,13 +63,21 @@ public sealed record DirectoryListing
         ArgumentNullException.ThrowIfNull(completeness);
         ArgumentOutOfRangeException.ThrowIfNegative(unrepresentableEntryCount);
 
-        DirectoryListingFailureKind? failure = ValidateEntries(entries);
+        int reported = entries.Count;
+        if (reported > EntryBoundaryLimit)
+        {
+            return new DirectoryListingRejected(DirectoryListingFailureKind.TooManyEntries);
+        }
+
+        // The bounded count is a capacity hint. Order only references checked in this single pass.
+        Dictionary<FileSystemPath, DirectoryEntry> captured = new(Math.Max(0, reported), FileSystemPathIdentityComparer.Instance);
+        DirectoryListingFailureKind? failure = CaptureEntries(entries, captured);
         if (failure is not null)
         {
             return new DirectoryListingRejected(failure);
         }
 
-        DirectoryEntrySnapshot ordered = DirectoryEntrySnapshot.Create(entries
+        DirectoryEntrySnapshot ordered = DirectoryEntrySnapshot.Create(captured.Values
             .OrderBy(entry => entry.Kind == DirectoryEntryKind.Directory ? 0 : 1)
             .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Name, StringComparer.Ordinal));
@@ -77,21 +85,21 @@ public sealed record DirectoryListing
             new DirectoryListing(location, ordered, completeness, unrepresentableEntryCount));
     }
 
-    private static DirectoryListingFailureKind? ValidateEntries(IReadOnlyList<DirectoryEntry> entries)
+    private static DirectoryListingFailureKind? CaptureEntries(
+        IReadOnlyList<DirectoryEntry> entries,
+        Dictionary<FileSystemPath, DirectoryEntry> captured)
     {
-        if (entries.Count > EntryBoundaryLimit)
-        {
-            return DirectoryListingFailureKind.TooManyEntries;
-        }
-
-        HashSet<FileSystemPath> identities = new(FileSystemPathIdentityComparer.Instance);
         foreach (DirectoryEntry entry in entries)
         {
+            if (captured.Count == EntryBoundaryLimit)
+            {
+                return DirectoryListingFailureKind.TooManyEntries;
+            }
             if (entry is null)
             {
                 return DirectoryListingFailureKind.NullEntry;
             }
-            if (!identities.Add(entry.Path))
+            if (!captured.TryAdd(entry.Path, entry))
             {
                 return DirectoryListingFailureKind.DuplicateEntry;
             }

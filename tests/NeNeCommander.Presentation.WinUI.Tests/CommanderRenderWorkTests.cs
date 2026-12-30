@@ -19,7 +19,11 @@ public sealed class CommanderRenderWorkTests
         TaskCompletionSource<CommanderSnapshot> work = new(TaskCreationOptions.RunContinuationsAsynchronously);
         int renders = 0;
 
-        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(work.Task, () => renders++);
+        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(work.Task, () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            });
         Assert.AreEqual(1, renders);
         Assert.IsFalse(pending.IsCompleted);
         work.SetResult(expected);
@@ -36,7 +40,11 @@ public sealed class CommanderRenderWorkTests
         CommanderSnapshot expected = CommanderRenderTestContext.CreateSnapshot();
         int renders = 0;
 
-        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(Task.FromResult(expected), () => renders++);
+        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(Task.FromResult(expected), () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            });
 
         Assert.AreEqual(1, renders);
         Assert.IsTrue(pending.IsCompletedSuccessfully);
@@ -66,7 +74,11 @@ public sealed class CommanderRenderWorkTests
         TaskCompletionSource<CommanderSnapshot> work = new(TaskCreationOptions.RunContinuationsAsynchronously);
         int renders = 0;
 
-        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(work.Task, () => renders++);
+        Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(work.Task, () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            });
         work.SetException(failure);
         InvalidOperationException actual = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => pending);
 
@@ -103,7 +115,11 @@ public sealed class CommanderRenderWorkTests
         int renders = 0;
 
         AggregateException actual = await Assert.ThrowsExactlyAsync<AggregateException>(
-            () => CommanderRenderWork.AwaitAsync(work.Task, () => renders++));
+            () => CommanderRenderWork.AwaitAsync(work.Task, () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            }));
 
         Assert.AreEqual(1, renders);
         Assert.HasCount(2, actual.InnerExceptions);
@@ -135,7 +151,11 @@ public sealed class CommanderRenderWorkTests
         cancellation.Cancel();
         int renders = 0;
         Task<CommanderSnapshot> pending = CommanderRenderWork.AwaitAsync(
-            Task.FromCanceled<CommanderSnapshot>(cancellation.Token), () => renders++);
+            Task.FromCanceled<CommanderSnapshot>(cancellation.Token), () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            });
 
         OperationCanceledException actual = await Assert.ThrowsAsync<OperationCanceledException>(() => pending);
 
@@ -220,7 +240,11 @@ public sealed class CommanderRenderWorkTests
         int renders = 0;
 
         ArgumentNullException actual = await Assert.ThrowsExactlyAsync<ArgumentNullException>(
-            () => CommanderRenderWork.AwaitAsync(null!, () => renders++));
+            () => CommanderRenderWork.AwaitAsync(null!, () =>
+            {
+                renders++;
+                return Task.CompletedTask;
+            }));
 
         Assert.AreEqual("work", actual.ParamName);
         Assert.AreEqual(0, renders);

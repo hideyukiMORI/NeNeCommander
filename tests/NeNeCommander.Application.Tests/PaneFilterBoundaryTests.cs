@@ -24,7 +24,7 @@ public sealed class PaneFilterBoundaryTests
             SettingsReadOutcome.Absent(), static _ => { });
         TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(),
             new LocationsSession(new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog()), new PaneFilterSession()),
-            new CommandPaletteSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
+            new SelectionSession(), new WindowAdjustmentSession(), new KeyboardHelpSession());
 
         _ = new CommanderSession(fixture.Panes.Panes, settings, scopes, new CommanderBookmarkCommands(fixture.Panes.Panes, settings));
         _ = Assert.ThrowsExactly<ArgumentException>(() => new CommanderSession(fixture.Panes.Panes, settings,

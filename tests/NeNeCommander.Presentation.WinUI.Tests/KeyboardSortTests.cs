@@ -11,8 +11,8 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 public sealed class KeyboardSortTests
 {
     /// <summary>
-    /// Proves Ctrl+F3 and Ctrl+F4 sort only from the file list and the navigation surface, plain
-    /// and otherwise modified F3 and F4 pass through there, and every owning context keeps them.
+    /// Proves Ctrl+F3 and Ctrl+F4 sort only from pane surfaces. Plain keys open picker/preview
+    /// only from the file list; undeclared modifiers and editor ownership remain unchanged.
     /// </summary>
     [TestMethod]
     [TestCategory("Adversarial")]
@@ -33,12 +33,18 @@ public sealed class KeyboardSortTests
         {
             KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F3, KeyboardModifier.Control, context), UserIntent.SortByName);
             KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardModifier.Control, context), UserIntent.SortByExtension);
-            foreach (KeyboardModifier modifier in new[] { KeyboardModifier.None, KeyboardModifier.Alt, KeyboardModifier.Other })
+            foreach (KeyboardModifier modifier in new[] { KeyboardModifier.Alt, KeyboardModifier.Other })
             {
                 _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F3, modifier, context)));
                 _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F4, modifier, context)));
             }
         }
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F3), UserIntent.OpenSelectionPicker);
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4), UserIntent.OpenPanePreview);
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(
+            mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F3, KeyboardContext.NavigationSurface)));
+        _ = Assert.IsInstanceOfType<KeyboardPassThrough>(
+            mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardContext.NavigationSurface)));
         foreach (KeyboardContext context in owningContexts)
         {
             _ = Assert.IsInstanceOfType<KeyboardPassThrough>(
