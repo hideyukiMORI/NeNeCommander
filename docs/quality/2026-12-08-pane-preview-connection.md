@@ -5597,3 +5597,52 @@ For the same fixture, the regression fails if a wide result overlaps
 the list horizontally, a narrow preview overlaps it vertically or the
 first line no longer fits. Retain the initial and corrected observations
 under the same directory. The kit used no desktop input or live clipboard.
+
+## December 30 — Fit the text preview at 800x600
+
+The prior narrow F3 and F4 observations above are superseded for the
+measured configuration. Three stacked notices left 26.4 and 27.2 DIPs
+respectively for a 32-DIP text box. The shared preview now wraps the
+three unchanged text blocks with the existing semantic spacing panel.
+The picker also drops an empty row and its second gap between the path
+and content. With wrapping alone the picker still exceeded its parent
+by one physical pixel. No new style, input path or file read was added.
+
+### Native regression
+
+On HERO at 125%, use the offscreen nonactivating window with the same
+synthetic UTF-8 sample, 65,536 displayed units, visible read and display
+notices, and a populated operation status. For each of ja, en and zh,
+open F4 and F3 separately. Resize through 800x600, 1040x675, 1045x675,
+1200x675, 1600x900 and 800x600. At the last size also substitute the
+localized read-limit notice with 262,144 in the fixture for a seventh
+layout observation. That substitution tests label length only.
+
+Intersect the text box with each ancestor up to the root. Fail on a
+loss of 0.01 DIP or more on either axis, less than 32 DIPs visible
+height, a trimmed notice, overlapping controls, incorrect list placement
+across 820 DIPs or inability to scroll to maximum and back. Allow one
+physical pixel of rounding on other control bounds. All six original
+800x600 cases failed the text box check. All 42 updated observations
+passed, including the query, list, picker status, Cancel, Close and
+three notices as applicable. Minimum visible heights at 800x600 were
+44 DIPs in F3 and 41.6 in F4. The scroll offset reached maximum and
+returned to zero. This checks control bounds and scrolling, not glyph
+pixels. The last character rectangle extended 2–3 DIPs beyond the
+reported scroll viewport in the first pass. Final glyph rendering,
+other scales, physical focus and design acceptance remain unverified.
+
+The private composition reused the joint dependencies, with no live
+clipboard, file launch or desktop input. The F4 proof uses the shared
+template before the picker-only row edit. F3 was measured again with
+the final XAML matching the worktree. Each process exited 0. The final
+Release build had zero warnings and errors. The change affects only
+layout, so native geometry checks and the app build cover this delta.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+$trial='D:/NeNeCommander/outputs/issue-536-preview-fit-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-fit.ps1"
+git diff --check
+~~~

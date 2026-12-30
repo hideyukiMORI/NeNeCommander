@@ -229,11 +229,11 @@
             <DataTemplate x:Key="SelectionPreviewTemplate">
                 <Grid RowSpacing="{StaticResource SpacingPaneGap}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <StackPanel>
+                    <views:KeyHintWrapPanel>
                         <TextBlock x:Name="SelectionPreviewNotice" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
                         <TextBlock x:Name="SelectionPreviewReadNotice" TextWrapping="Wrap" />
                         <TextBlock x:Name="SelectionPreviewDisplayNotice" TextWrapping="Wrap" />
-                    </StackPanel>
+                    </views:KeyHintWrapPanel>
                     <TextBox Grid.Row="1" x:Name="SelectionPreviewText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                         FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
                         ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto"
@@ -2351,10 +2351,10 @@
                                         </ListView>
                                     </Grid>
                                     <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" RowSpacing="{StaticResource SpacingPaneGap}">
-                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                                         <TextBlock x:Name="SelectionPickerPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                             ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerPath}" Foreground="{StaticResource TextSecondaryBrush}" />
-                                        <ContentControl Grid.Row="2" x:Name="SelectionPreviewContent" IsTabStop="False"
+                                        <ContentControl Grid.Row="1" x:Name="SelectionPreviewContent" IsTabStop="False"
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                     </Grid>
                                 </Grid>
