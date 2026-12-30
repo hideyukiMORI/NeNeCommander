@@ -60,15 +60,16 @@ The ZIP is a folder distribution and all its files must remain together. A failu
 leaves its output/log for diagnosis and does not produce a success claim. Record
 any candidate retry separately; do not remove evidence to hide the failed attempt.
 
-Packaging is not release approval. Before creating the tag and GitHub prerelease,
-the release owner verifies the final source and assets, the extracted payload,
-applicable deep-review evidence within 96 hours (QLT-013/SEC-009), successful CodeQL
-analysis plus complete API readback and zero unresolved/actionable owned findings
-(SEC-008/[ADR-0102](../adr/0102-evidence-based-codeql-disposition.md)), dependency audit
-and the one-time hide-owned screen check in #94/ADR-0054. Account for every retained
-raw alert with its applicable reviewed disposition; pending fixes, incomplete
-analysis/readback and unknown findings block release. Candidate and default-branch
-evidence stay distinct, and the 96-hour freshness requirement remains.
+Before publishing a ZIP or submitting a Store candidate, verify the accepted
+source, assets and payload. Under [ADR-0110](../adr/0110-optional-review-evidence.md)
+Deep Review, CodeQL and separate dependency audit reports are optional.
+There is no age limit. Missing reports alone do not prevent release.
+Record which checks ran, the inputs they covered and remaining limitations.
+Preserve actual failures and resolve outstanding findings under SEC-013 and
+[ADR-0102](../adr/0102-evidence-based-codeql-disposition.md). Keep candidate
+and default-branch evidence distinct.
+
+The one-time screen check belongs to #94/ADR-0054.
 ADR-0079 permits the first Preview
 to be published before that screen check, with its unperformed status disclosed;
 this does not change the automatic release requirements. Record every unrun environmental
@@ -78,7 +79,7 @@ was reported on 2026-11-19 with the limits in its
 [manual record](../quality/2026-11-19-manual-screen-and-f6-check.md); it is not a repeated
 every-release matrix. Select later affected UI proof by actual changes. ADR-0099's
 lighter ordinary-task provenance does not remove this publisher's artifact manifest,
-accepted-source binding, freshness or public-download verification requirements.
+accepted-source binding or public-download verification requirements.
 
 The published ZIP must be downloaded again and checked against its recorded hash.
 The shipping candidate is generated from the accepted source, never copied from

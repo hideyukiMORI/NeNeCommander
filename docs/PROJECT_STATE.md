@@ -63,9 +63,13 @@ design proof, and changes no query, source exclusion, scanner setting or alert s
 The latest published Preview is
 [v0.1.0-beta.6](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6),
 from main `e251867` on November 28. Its [release record](quality/2026-11-28-preview-beta6.md)
-owns package, startup, CodeQL and public-download proof. Later main changes are not
-silently included in that package, and old deep-review timestamps do not satisfy a
-future release's 96-hour freshness requirement.
+owns package, startup, CodeQL and public-download proof. Later main changes are outside that package.
+
+On December 30 hide retired mandatory Deep Review, CodeQL and separate
+dependency audit reports for integration and release, including their expiry
+([ADR-0110](adr/0110-optional-review-evidence.md), Issue #650). Keep applicable
+checks, actual findings and release evidence tied to the relevant inputs.
+Neither Draft is accepted by this policy change alone.
 
 Main includes the charter's dual-pane/file-operation MVP, bookmarks/settings,
 pointer/context-menu entry, display transfer, visible-name filtering and qualified

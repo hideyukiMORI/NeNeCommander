@@ -34,9 +34,9 @@ commands/results in the PR:
 | Documentation or comments only | Review the changed text, links and diff; no automatic CI, build, product tests, coverage or mutation. Commit checks remain local. |
 | Small behavior fix or isolated feature | Build the affected code and run its behavior tests plus directly affected boundary/consumer tests. No automatic full suite. |
 | Substantial feature, shared execution path or cross-layer contract | Run the full canonical gate once on the integration candidate when focused proof cannot establish the wider impact; explain that impact in the PR. |
-| Security-sensitive behavior | Run the affected threat cases. Request deep review when identity, containment, deletion, credentials or another trust boundary needs broader proof. |
+| Security-sensitive behavior | Run the affected threat cases. Supplemental review is optional under ADR-0110. |
 | Executable tooling, CI or check change | Run the affected tool's positive/negative proofs and configuration checks. Policy wording without such an executable change uses the documentation row. Neither is a reason to run unrelated product tests or mutation. |
-| Release | Run the required release/environmental proof and obtain deep-review evidence within the existing 96-hour freshness bound. |
+| Release | Keep release and environmental proof. ADR-0110 removes the supplemental report requirement and expiry. |
 
 `eng/check.ps1` remains the sole full orchestrator, with full `Merge` mode as its
 default and lightweight `Commit` mode for local hooks/bootstrap. `quality.yml`

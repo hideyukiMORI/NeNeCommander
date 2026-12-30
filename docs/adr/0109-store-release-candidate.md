@@ -75,8 +75,8 @@ steps. Check the actual packaged resource lookup, live language switching
 Resolve differences before accepting the build. A change to virtualization
 or startup policy requires its own reviewed decision.
 
-Keep release evidence subject to QLT-013 and SEC-008/009, including fresh
-applicable review and analysis. Require the certification report, supported
+ADR-0110 makes separate review reports optional and removes their expiry.
+Require the certification report, supported
 listing claims, screenshots, privacy and support decisions for this build.
 Submission and availability remain publisher decisions.
 

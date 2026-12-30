@@ -121,21 +121,21 @@ Every external GitHub Action is allowlisted and pinned to a full 40-character co
 - Status: **active**
 - Enforcement: repository-wide NuGet Audit and dependency review.
 
-NuGet audit is enabled for direct and transitive dependencies at `low` severity. `NU1901` through `NU1904` are errors. Advisory suppressions are prohibited. Pull requests adding any known vulnerable dependency fail dependency review.
+NuGet audit is enabled for direct and transitive dependencies at `low` severity. `NU1901` through `NU1904` are errors. Advisory suppressions are prohibited. Pull requests adding any known vulnerable dependency fail dependency review. ADR-0110 removes the separate audit report prerequisite. The restore and dependency checks remain in force.
 
 ### SEC-008 — Static security analysis is explicitly requested
 
 - Status: **active**
 - Enforcement: CodeQL manual workflow at implementation stage.
 
-CodeQL uses the extended security-and-quality query suite in explicitly requested deep review for applicable security-integration or release proof (ADR-0061); it has no periodic or PR trigger. C# is analyzed without a build, and the canonical CodeQL configuration excludes only generated `obj` trees; it does not define a positive `paths` allowlist that could omit modified, untracked, or newly added owned source. Repository conformance protects the query suite, build mode, configuration reference, and exact generated-path exclusion with negative proofs. Results are uploaded as code-scanning findings. CodeQL findings are not converted into a baseline. Workflow success does not establish semantic acceptance; read back the complete applicable analysis/ref and its alerts from the code-scanning API. Under [ADR-0102](adr/0102-evidence-based-codeql-disposition.md), acceptance requires successful applicable analysis and zero unresolved/actionable owned findings. Every retained raw finding, including outside edited files, needs an evidence-backed nondefect disposition through the existing PR review. Raw open, fixed-but-not-yet-reanalyzed, reviewed-nondefect and unresolved counts stay separate; pending fixes and incomplete analysis/readback block acceptance. Queries, severities, owned-source scope and raw alerts remain visible, with no dismissal or permanent exemption.
+CodeQL is optional for integration and release under ADR-0110. When selected, it uses the extended security-and-quality query suite in explicitly requested deep review. It has no periodic or PR trigger. C# is analyzed without a build, and the canonical CodeQL configuration excludes only generated `obj` trees; it does not define a positive `paths` allowlist that could omit modified, untracked, or newly added owned source. Repository conformance protects the query suite, build mode, configuration reference, and exact generated-path exclusion with negative proofs. Results are uploaded as code-scanning findings. CodeQL findings are not converted into a baseline. Workflow success does not establish semantic acceptance; read back the complete applicable analysis/ref and its alerts from the code-scanning API. Under [ADR-0102](adr/0102-evidence-based-codeql-disposition.md), acceptance of a selected CodeQL result requires successful applicable analysis and zero unresolved/actionable owned findings. Every retained raw finding, including outside edited files, needs an evidence-backed nondefect disposition through the existing PR review. Raw open, fixed-but-not-yet-reanalyzed, reviewed-nondefect and unresolved counts stay separate; pending fixes and incomplete analysis/readback prevent acceptance of that result. SEC-013 governs actual findings. Queries, severities, owned-source scope and raw alerts remain visible, with no dismissal or permanent exemption.
 
 ### SEC-009 — Deep review follows security and release impact
 
 - Status: **active**
 - Enforcement: explicitly dispatched deep-review workflow and report.
 
-When justified by security-sensitive integration or release, explicitly request the canonical gate, secret/workflow scan, adversarial cases, dependency audit and mutation analysis through the single deep-review workflow. Its full canonical result is reusable; do not duplicate quality for unchanged inputs. There is no schedule. A release retains the requirement for a successful deep review no older than 96 hours.
+[ADR-0110](adr/0110-optional-review-evidence.md) removes mandatory Deep Review, CodeQL and separate audit reports for integration and release. Missing reports and elapsed time alone cannot block a decision. The existing manual workflow remains available. Reuse its successful canonical result for unchanged inputs. Preserve failures, actual findings and affected safety tests.
 
 ### SEC-010 — Logs minimize sensitive data
 

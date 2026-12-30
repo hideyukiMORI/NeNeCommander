@@ -4,7 +4,7 @@ Status: normative
 
 Tests are executable specifications. Production code is not accepted because it appears correct; its applicable positive, negative, boundary, failure, concurrency and adversarial behavior must be proved at the owning layer. Applicability follows the [development workflow](DEVELOPMENT_WORKFLOW.md) and ADR-0061/0099; these categories do not require every feature to exercise unrelated operations.
 
-Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation is explicitly requested for necessary security integration or release proof, with no periodic run. Reuse successful proof whose relevant inputs are unchanged. Protected mutation thresholds remain unchanged; coverage acceptance follows ADR-0101 and the workflow's gap review.
+Execution cadence follows QLT-015 and ADR-0061: select only the affected behavior and boundary tests, retain local Commit checks, and request full validation for substantial/shared changes when focused evidence cannot establish the wider impact. Documentation starts no CI or product tests. Tooling changes use tool-specific proof. Full-layer mutation remains available through optional manual deep review under ADR-0110. Reuse successful proof whose relevant inputs are unchanged. Protected mutation thresholds remain unchanged; coverage acceptance follows ADR-0101 and the workflow's gap review.
 
 ### TST-001 — Every behavior has an owning test tier
 
@@ -91,7 +91,7 @@ or simpler code. Proven equivalent or unobservable mutants remain in the report 
 score with their rationale; they are not excluded to satisfy the threshold. Passing
 the required score does not demand zero survivors or an open-ended campaign against
 unrelated mutants. Select mutation only for a concrete assertion-strength gap,
-applicable trust-boundary change or release requirement; reuse unchanged successful
+applicable trust-boundary change or selected review. Reuse unchanged successful
 units. A focused diagnostic score is never presented as a whole-layer score.
 
 Stryker.NET runs with `test-runner: vstest` declared once in `stryker-config.json`, and every mutation test project references `Microsoft.NET.Test.Sdk` so the isolating VSTest host is present (ADR-0048). The pinned MTP runner reuses one host across mutants and does not isolate static mutants, so its verdicts depend on process scheduling rather than on assertion strength. Canonical test execution stays on Microsoft.Testing.Platform under ADR-0006; only the mutation tier uses the isolating host.
@@ -152,4 +152,4 @@ complete within the actual impact.
 
 ## Deep-review cadence
 
-`.github/workflows/security-deep-review.yml` runs only on explicit manual dispatch for a justified security-integration or release need. It includes the canonical gate, adversarial tests three consecutive times, vulnerability review and mutation testing, so the same full gate is not requested a second time. Any single failure fails the workflow; there are no automatic retries that convert failure into success.
+`.github/workflows/security-deep-review.yml` runs only on explicit manual dispatch when supplemental review is selected under ADR-0110. It includes the canonical gate, adversarial tests three consecutive times, vulnerability review and mutation testing, so the same full gate is not requested a second time. Any single failure fails the workflow; there are no automatic retries that convert failure into success.
