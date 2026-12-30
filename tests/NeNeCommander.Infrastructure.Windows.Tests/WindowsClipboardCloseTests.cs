@@ -231,6 +231,71 @@ public sealed class WindowsClipboardCloseTests
         Assert.AreEqual(1, source.Publications);
     }
 
+    /// <summary>Close must wait for the terminal format read and both COM wrappers before observing a replacement.</summary>
+    [TestMethod]
+    [DataRow(OwnedFileDropOffer.Busy)]
+    [DataRow(1)]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-005")]
+    public async Task DisposeAsyncWhenEnumerationEndsLateDrainsBeforeCheckingOwnerAsync(int endStatus)
+    {
+        TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ManualResetEvent resume = new(false);
+        OwnedFileDropOffer data = HoldTerminalRead(endStatus, entered, resume);
+        int baseline = TestClipboardSource.ReferenceCount(data);
+        TestClipboardSource source = new() { Data = data, IsIsolatedMoveTrial = false };
+        await using WindowsFileClipboardPort port = new(source);
+        Assert.AreSame(FileClipboardPublication.Published, await PublishAsync(port, OperationKind.Copy));
+        source.DuringCheck = () => Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(data));
+        source.OwnerStatus = 1;
+        Task<IFilePasteOffer> pending = port.AcquireAsync(Parse(@"D:\target"), CancellationToken.None);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        Task close = port.DisposeAsync().AsTask();
+        try
+        {
+            Assert.IsFalse(close.IsCompleted);
+            Assert.IsFalse(pending.IsCompleted);
+            Assert.AreEqual(1, source.Checks);
+            Assert.IsGreaterThan(baseline, TestClipboardSource.ReferenceCount(data));
+            Assert.AreSame(FileClipboardPublication.Refused, await PublishAsync(port, OperationKind.Copy));
+        }
+        finally
+        {
+            _ = resume.Set();
+        }
+        await using IFilePasteOffer result = await pending.WaitAsync(TimeSpan.FromSeconds(15));
+        await close.WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.AreSame(endStatus == OwnedFileDropOffer.Busy ? FilePasteRequest.ClipboardOpenFailed : FilePasteRequest.InvalidOffer,
+            result.Creation);
+        Assert.AreSame(PasteNotification.Refused, await result.NotifyAsync(CancellationToken.None));
+        Assert.AreSame(FileClipboardPublication.Replaced, port.ExitPublication);
+        Assert.AreEqual(1, source.Calls);
+        Assert.AreEqual(1, source.Publications);
+        Assert.AreEqual(2, source.Checks);
+        Assert.AreEqual(2, data.Steps);
+        Assert.AreEqual(0, data.PreferenceReads);
+        Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(data));
+    }
+
+    private static OwnedFileDropOffer HoldTerminalRead(int endStatus, TaskCompletionSource entered, ManualResetEvent resume)
+    {
+        int calls = 0;
+        return new OwnedFileDropOffer()
+        {
+            QueryStatus = OwnedFileDropOffer.Unavailable,
+            Formats = [15],
+            EndStatus = endStatus,
+            AfterNext = () =>
+            {
+                if (++calls == 2)
+                {
+                    entered.SetResult();
+                    Assert.IsTrue(resume.WaitOne(TimeSpan.FromSeconds(15)));
+                }
+            },
+        };
+    }
+
     private static Task<FileClipboardPublication> PublishAsync(WindowsFileClipboardPort port, OperationKind kind)
     {
         return port.PublishAsync([Parse(@"C:\one")], kind, CancellationToken.None);

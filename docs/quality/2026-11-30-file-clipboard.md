@@ -5652,3 +5652,34 @@ pwsh -NoProfile -File "$trial/verify-events.ps1"
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Close during the last format read
+
+Exercise the ordinary clipboard port with a private COM source. Confirm a
+Copy, then report a replacement. Hold the second Next call after the file
+list descriptor, while checking for an absent Preferred DropEffect.
+Request close before returning either CLIPBRD_E_CANT_OPEN or the normal
+end of enumeration. Both close and acquisition must stay pending until
+the held call returns. A new publication must be refused.
+
+Both cases passed. The late error retained ClipboardOpenFailed. The
+normal end after cancellation produced InvalidOffer. Neither delivered
+a transfer request, read preference bytes or allowed notification.
+The offer's COM reference count returned to baseline before the final
+owner check, which observed the replacement. One acquisition, one
+publication and no retry. No system clipboard, Explorer, real files
+or installed process were involved. This covers shutdown timing and
+does not establish the cause of the intermittent live failure.
+
+The first test exceeded CS-013's method limit (48 logical lines).
+Extract the held enumerator setup. Both tests passed again after
+the split. Release build had zero warnings and errors. Final CS-013
+findings were zero.
+
+~~~powershell
+$tests='tests/NeNeCommander.Infrastructure.Windows.Tests'
+dotnet build "$tests/NeNeCommander.Infrastructure.Windows.Tests.csproj" -c Release --no-restore -nr:false
+& "$tests/bin/Release/net10.0-windows10.0.26100.0/NeNeCommander.Infrastructure.Windows.Tests.exe" --filter 'FullyQualifiedName~DisposeAsyncWhenEnumerationEndsLateDrainsBeforeCheckingOwnerAsync' --timeout 1m --output Detailed
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
