@@ -137,6 +137,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// <inheritdoc />
     public void OperationProgressed(DualPaneSnapshot snapshot)
     {
+        ArgumentNullException.ThrowIfNull(snapshot);
         RenderPanes(snapshot, _session.Current.Settings.Settings.Display.KeyHintVisibility);
     }
 
@@ -324,7 +325,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             PaneNavigationAction.Create(snapshot, PaneSide.Left));
         _rightPaneView.Render(presentation.Right, presentation.RightFrame,
             PaneNavigationAction.Create(snapshot, PaneSide.Right));
-        _operationView.Render(presentation);
+        _operationView.Render(presentation, snapshot.Operation);
         _operationContext = presentation.InputContext;
         if (GetKeyboardContext() == KeyboardContext.FileList)
         {

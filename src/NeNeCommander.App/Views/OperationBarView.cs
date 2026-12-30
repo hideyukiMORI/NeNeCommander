@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Panes;
 using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.App.Views;
@@ -23,6 +24,7 @@ internal sealed class OperationBarView
     private readonly Path _operationNameEntryIcon;
     private readonly TextBlock _operationStatus;
     private readonly LiveStatusText _clipboardStatus;
+    private OperationRequestRejected? _lastPasteRejection;
     private readonly Border _nameEntryFrame;
     private readonly TextBox _nameEntry;
     private readonly Panel _transferResultSegments;
@@ -75,19 +77,11 @@ internal sealed class OperationBarView
         _counts = Find<StackPanel>("OperationCounts");
     }
 
-    internal void Render(DualPanePresentation presentation)
+    internal void Render(DualPanePresentation presentation, OperationActivity activity)
     {
         OperationStatus status = presentation.OperationStatus;
         string text = _resources.GetString(status.ResourceKey);
-        if (status == OperationStatus.ClipboardPending || status == OperationStatus.PasteRequestRejected ||
-            status == OperationStatus.ClipboardOpenFailed)
-        {
-            _clipboardStatus.Render(text);
-        }
-        else
-        {
-            _clipboardStatus.RenderSilently(text);
-        }
+        RenderStatus(status, activity, text);
         AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
         RenderTone(presentation.Tone);
         RenderDetail(presentation.Detail);
@@ -99,6 +93,29 @@ internal sealed class OperationBarView
         RenderInformationVisibility();
         FocusNameEntry();
         _conflict.Render(presentation.ConflictModal);
+    }
+
+    private void RenderStatus(OperationStatus status, OperationActivity activity, string text)
+    {
+        if (status == OperationStatus.ClipboardPending)
+        {
+            _clipboardStatus.Render(text);
+        }
+        else if (status == OperationStatus.PasteRequestRejected || status == OperationStatus.ClipboardOpenFailed)
+        {
+            // Each failed Paste creates a rejection. A redraw or a restored snapshot reuses it.
+            if (activity is OperationRequestRejected rejection && !ReferenceEquals(rejection, _lastPasteRejection))
+            {
+                _lastPasteRejection = rejection;
+                _clipboardStatus.RenderNewResult(text);
+                return;
+            }
+            _clipboardStatus.Render(text);
+        }
+        else
+        {
+            _clipboardStatus.RenderSilently(text);
+        }
     }
 
     internal void RenderPublication(OperationStatus status)

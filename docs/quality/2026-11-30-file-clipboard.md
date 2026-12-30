@@ -5424,3 +5424,53 @@ pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 
 The local commands include the exact build, runner filters and probe
 preparation. The earlier security analysis does not cover this change.
+
+## December 30 — Announce repeated Paste refusals
+
+On 2ae2b69 two explicit Paste attempts with the same immediate open
+failure showed the right text twice but produced just one polite
+OperationStatus event. The existing timer deduplicated by text alone.
+Each failed Paste creates its own OperationRequestRejected. Use its
+reference to distinguish a fresh refusal from redraws of that same
+snapshot. Keep the existing settling delay and notification path.
+
+The private fixture uses the branch's Release dependencies, WinUI
+views, mapped input, injected clipboard, scripted file port and
+synthetic files. Observe UI Automation event 20024 on the test HWND
+and process only. Compare the live peer and the ordered event names
+with the shipped ja-JP, en-US and zh-Hans resources.
+
+- Submit two immediate open failures, one invalid offer and a Copy.
+  Redraw the same session twice after each refusal. Before the fix
+  each language had four correct captions but only three events.
+  After the fix all 12 expected events matched in order.
+- Repeat the invalid offer as well. Hold the next Paste until the
+  pending notice settles, redraw twice, then release it with an open
+  failure and follow with Copy. All 21 expected events matched.
+  No duplicate on redraw. Each Paste acquired and released once.
+  No transfer, launcher call or change to the synthetic source bytes.
+  All nine measured processes drained and exited successfully.
+
+The initial combined search fixture did not build against the separate
+clipboard branch. During setup one launch used normal app startup and
+was closed normally without test input. Exclude it from the evidence.
+The corrected runs check the offline entry, nonactivating offscreen
+window and test port before observation. No physical keys, live
+clipboard operations, Explorer or spoken output were tested.
+
+The first product build reported CA1062. Add a null guard to the public
+progress callback. The final Release build passed with zero warnings
+and errors. The three tested view sources match apart from that guard,
+which does not affect these non-null snapshots. CS-013 reported zero
+findings. This change only affects view notification. Clipboard access,
+admission, transfer and ownership are unchanged. Reuse the earlier
+port and input results. The cause of intermittent access remains open.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-561-paste-status-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-paste.ps1"
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~
