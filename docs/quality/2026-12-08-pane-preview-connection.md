@@ -5646,3 +5646,74 @@ Get-Content "$trial/commands.txt"
 pwsh -NoProfile -File "$trial/verify-fit.ps1"
 git diff --check
 ~~~
+
+## December 30 — Preview scaling and last line
+
+At 800x600 and 150% the previous Japanese layout left 7.3 DIPs of
+text in F3 and 4 in F4. At 200% both boxes fell outside their parents
+at 800x600 and 1200x675. Keep the same selection, preview owner, tab
+order, commands and font sizes. The two surfaces now scroll vertically
+when the available height falls below their content minimum. The
+picker shares a line for title and source, wraps hints beside Cancel
+and gives the preview two thirds of the stacked results area. The dock
+places Close next to the heading. Only the image host is bounded by
+the dock viewport. Capping its entire content also clipped the notices
+and text in an intermediate trial. Detachment clears the image binding.
+
+### Offscreen WinUI regression
+
+HERO, synthetic UTF-8 and PNG, no desktop input or live clipboard.
+Use the earlier private composition with the operation status populated.
+The ordinary window ran at 125%. For 100%, 150% and 200%, attach the
+same content to a private DesktopWindowXamlSource and set the bridge
+override. Verify the observed XamlRoot scale and client size. These are
+controlled scale tests. No physical monitor change or installed build
+is covered.
+
+For each language (ja, en, zh) and each surface, resize from 800x600
+to 1200x675 to 1600x900 and back to 800x600 with the longer localized
+read-limit notice substituted on the last pass. Bring the query or
+Close, Cancel where applicable and the read-only text into view.
+Check the ancestor intersection, notices, hints, list placement at
+820 DIPs, control overlap and both scroll extents. No outer scrolling
+was needed at 100% or 125%. At higher scales controls can be reached
+in sequence. At 800x600 the smallest visible text box heights were:
+
+| Observed scale | F3 (DIP) | F4 (DIP) |
+| --- | ---: | ---: |
+| 100% | 194 | 138 |
+| 125% | 113.6 | 77.6 |
+| 150% | 76 | 52.7 |
+| 200% | 44.5 | 32.5 |
+
+Scroll the 65,536-unit sample down and right. Render only its TextBox
+with RenderTargetBitmap. Compare the last ink band near the final
+repeated Latin suffix with an interior row at the same scale. Check the
+rightmost ink position and a gap below it. The 2–3 DIP coordinate
+difference above did not indicate lost descenders in this sample.
+All 96 layout and raster observations passed. F3 uses the unchanged
+picker evidence from the revised run. F4 uses the image-bounded run.
+Two short viewports used another same-scale reference because only
+one full text row was present.
+
+F3 switched from text to the shared PNG and back at 125% and 200%
+in English. In the 200% English F4 trial, 56.5 DIPs of a 75-DIP image
+were initially visible. The bounded image now fits in 56.5 DIPs.
+All 12 F4 image cases fit vertically and detached on dismissal. A
+same-turn Down then F4 timed out in the initial fixture. The host
+requires an idle pane. Opening after movement settled passed. This
+change adds no deferred key replay. Physical focus, assistive speech,
+other font settings and design acceptance remain open.
+
+Release build passed with zero warnings and errors. CS-013 reported
+no findings. Verification targets the layout and native binding lifetime.
+The content readers, command mapping and providers are unchanged.
+
+~~~powershell
+dotnet build src/NeNeCommander.App/NeNeCommander.App.csproj -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$trial='D:/NeNeCommander/outputs/issue-536-preview-raster-20261230'
+Get-Content "$trial/commands.txt"
+pwsh -NoProfile -File "$trial/verify-raster.ps1"
+git diff --check
+~~~

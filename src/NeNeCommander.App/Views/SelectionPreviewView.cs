@@ -1,6 +1,7 @@
 using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using NeNeCommander.Presentation.WinUI.Selection;
 
@@ -30,6 +31,17 @@ internal sealed class SelectionPreviewView
         _displayNotice = (TextBlock)root.FindName("SelectionPreviewDisplayNotice");
         _imageHost = (ContentControl)root.FindName("SelectionPreviewImageHost");
         _attachment.Attach(_imageHost);
+    }
+
+    // A short dock can scroll its notices. Keep the whole image within one viewport.
+    internal void ConstrainImageToViewport(ScrollViewer viewport)
+    {
+        _imageHost.SetBinding(FrameworkElement.MaxHeightProperty, new Binding
+        {
+            Source = viewport,
+            Path = new PropertyPath(nameof(ScrollViewer.ViewportHeight)),
+            Mode = BindingMode.OneWay,
+        });
     }
 
     internal bool ContainsFocus(object? focused)
@@ -68,6 +80,7 @@ internal sealed class SelectionPreviewView
     internal void Detach()
     {
         _notice.RenderSilently(string.Empty);
+        _imageHost.ClearValue(FrameworkElement.MaxHeightProperty);
         _attachment.Detach(_imageHost);
         _text.Text = string.Empty;
         _renderedText = string.Empty;

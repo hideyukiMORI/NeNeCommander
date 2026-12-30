@@ -22,6 +22,7 @@ internal sealed class PanePreviewView
         _composition = composition;
         _binding = binding;
         _preview = content.CreatePreview((ContentControl)root.FindName("PanePreviewContent"));
+        _preview.ConstrainImageToViewport((ScrollViewer)root.FindName("PanePreviewScroll"));
         _close = (Button)root.FindName("PanePreviewClose");
         ((TextBlock)root.FindName("PanePreviewPath")).Text = binding.Receipt.Entry.Path.CanonicalText;
         _close.Click += OnClose;
