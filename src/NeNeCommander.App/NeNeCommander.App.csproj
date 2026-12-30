@@ -17,6 +17,10 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
     <PublishTrimmed>false</PublishTrimmed>
+    <CommanderIconSource>$(MSBuildProjectDirectory)\..\..\docs\design\app-icon.svg</CommanderIconSource>
+    <CommanderIconTool>$(MSBuildProjectDirectory)\..\..\eng\render-app-icon.ps1</CommanderIconTool>
+    <CommanderIconDirectory>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\app-icon</CommanderIconDirectory>
+    <ApplicationIcon>$(CommanderIconDirectory)\NeNeCommander.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
@@ -26,4 +30,9 @@
     <ProjectReference Include="../NeNeCommander.Infrastructure.Windows/NeNeCommander.Infrastructure.Windows.csproj" />
     <ProjectReference Include="../NeNeCommander.Presentation.WinUI/NeNeCommander.Presentation.WinUI.csproj" />
   </ItemGroup>
+  <Target Name="RenderCommanderIcon" BeforeTargets="PrepareForBuild;CoreCompile"
+          Inputs="$(CommanderIconSource);$(CommanderIconTool)"
+          Outputs="$(ApplicationIcon);$(CommanderIconDirectory)\StoreLogo.png;$(CommanderIconDirectory)\Square44x44Logo.png;$(CommanderIconDirectory)\Square150x150Logo.png">
+    <Exec Command="pwsh -NoProfile -NonInteractive -STA -File &quot;$(CommanderIconTool)&quot; -Source &quot;$(CommanderIconSource)&quot; -OutputDirectory &quot;$(CommanderIconDirectory)&quot;" />
+  </Target>
 </Project>

@@ -125,9 +125,13 @@ not an active pause or claim that F4 is still unimplemented.
 The latest published Preview is
 [v0.1.0-beta.6](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6),
 from main `e251867` on November 28. Its [release record](quality/2026-11-28-preview-beta6.md)
-owns package, startup, CodeQL and public-download proof. Later main changes are not
-silently included in that package, and old deep-review timestamps do not satisfy a
-future release's 96-hour freshness requirement.
+owns package, startup, CodeQL and public-download proof. Later main changes are outside that package.
+
+On December 30 hide retired mandatory Deep Review, CodeQL and separate
+dependency audit reports for integration and release, including their expiry
+([ADR-0110](adr/0110-optional-review-evidence.md), Issue #650). Keep applicable
+checks, actual findings and release evidence tied to the relevant inputs.
+Neither Draft is accepted by this policy change alone.
 
 Main includes the charter's dual-pane/file-operation MVP, bookmarks/settings,
 pointer/context-menu entry, display transfer, visible-name filtering and qualified
@@ -164,6 +168,31 @@ thresholds and package versions are unchanged.
   input restrictions in TEST_STRATEGY remain; no blue-frame computer operation.
 - No new cleanup approval hold exists for completed #620 or this audit checkpoint.
   Retain any unfinished/active work; the workflow defines bounded completed-task cleanup.
+
+## Microsoft Store candidate tooling (Issue #646, updated 2026-12-30)
+
+On December 30 hide accepted [ADR-0109](adr/0109-store-release-candidate.md).
+The [publisher](release/PUBLISHING.md#store-candidate) replaces the fixed-version
+trial option with opt-in checks for reviewed source, stable version, package
+history, identity and artwork. The current beta remains ZIP-only.
+The intended first stable version is 1.0.0, subject to submission history. No
+installation or submission has occurred. Prior trial evidence remains historical.
+
+On December 26 hide made both search/preview #536 (Draft #613) and
+file clipboard #561 (Draft #633) required for the first Microsoft Store
+release. On December 27 hide limited Cut to the originating session.
+Explorer Copy in both directions remains required. The listing and
+[privacy policy](../PRIVACY.md) reflect that scope. [Issue #640](quality/2026-12-26-store-trial.md) records the
+optional local MSIX packaging trial from main 28bd793 and remaining
+acceptance. The ZIP remains the default. The December 26 trial contains neither
+required feature and is not authorized for installation or submission.
+[Store copy](release/STORE_COPY.md) is a review draft. No public release,
+production package activation or certification occurred.
+The December 29 [four-Draft rehearsal](quality/2026-12-26-store-trial.md#december-29--four-draft-packaging-rehearsal)
+packaged the combined code and approved icon without list clipboard keys.
+The later [connected rehearsal](quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal)
+included those keys. Both unsigned packages are for inspection only.
+The two feature Drafts still need acceptance and integration.
 
 ## Rules to apply now
 

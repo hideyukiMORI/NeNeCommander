@@ -30,7 +30,7 @@ The canonical gate stops at the first failing stage:
 8. coverage collection, report integrity and uncovered-location evidence;
 9. clean generated-output and dependency-lock proof.
 
-Both modes run secret, script-safety, workflow-supply-chain, NuGet-audit-policy and adversarial-registry checks. Full negative proofs/build/tests/coverage run only when the selected scope requires the full gate. Mutation and CodeQL run through explicitly requested `eng/deep-review.ps1` for justified security-sensitive integration or release proof. There is no periodic run. Deep review includes the full gate and satisfies it for unchanged inputs.
+Both modes run secret, script-safety, workflow-supply-chain, NuGet-audit-policy and adversarial-registry checks. Full negative proofs/build/tests/coverage run only when the selected scope requires the full gate. Mutation and CodeQL run through explicitly requested `eng/deep-review.ps1` when supplemental review is selected under ADR-0110. There is no periodic run. Deep review includes the full gate and satisfies it for unchanged inputs.
 
 In `policy-foundation`, stages 3–9 are not silently skipped: production code is prohibited and the conformance gate proves that no solution or implementation is being represented as complete. The atomic transition described in `docs/PROJECT_STATE.md` activates all implementation stages.
 
@@ -170,7 +170,7 @@ Restore, generation, build, and test must not modify committed sources or lock f
 - Status: **active**
 - Enforcement: `eng/deep-review.ps1` and manual CI.
 
-Request deep security, adversarial, dependency and mutation analysis only when the security impact or release requires it. It includes full canonical validation; do not request that again for the same inputs. A release retains the requirement for successful deep-review evidence no older than 96 hours. No schedule runs these tiers.
+[ADR-0110](adr/0110-optional-review-evidence.md) makes Deep Review optional for integration and release. Evidence does not expire on a timer. Assess relevance using the changed inputs and the behavior under review. A successful deep review includes full canonical validation. Reuse that result for unchanged inputs. No schedule runs these tiers.
 
 ### QLT-014 — Restore and build evaluate the same configuration
 

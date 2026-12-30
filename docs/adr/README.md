@@ -24,7 +24,15 @@ single procedure. Applicable safety/behavior contracts and release requirements 
 [ADR-0102](0102-evidence-based-codeql-disposition.md) supersedes earlier raw-zero
 CodeQL acceptance wording with successful applicable analysis, complete readback and
 zero unresolved/actionable owned findings. All raw findings remain visible and need
-individual disposition; query/source scope and release freshness are unchanged.
+individual disposition. Query and source scope are unchanged.
+[ADR-0110](0110-optional-review-evidence.md) supersedes all earlier requirements
+for supplemental reports and time-based expiry at integration and release.
+
+## Proposed decisions
+
+[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
+The historical trial is superseded for candidate packaging by ADR-0109.
+Store distribution remains undecided.
 
 ## Reserved identifiers
 
@@ -138,6 +146,10 @@ current-visible-items connection trial; later source/design expansion remains pr
 
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
 - [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
+
+- [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
+
+- [ADR-0110: Retire mandatory supplemental reports and their expiry](0110-optional-review-evidence.md)
 
 ## Superseded decisions
 

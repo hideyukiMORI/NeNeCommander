@@ -40,9 +40,8 @@ Reuse is justified by a successful result, tested revision and relevant input/de
 comparison. Date, commit identity, base movement, publication or a different reviewer
 alone do not invalidate it. Normal source-controlled work does not require a complete
 repository hash/PDB/binary census. Stronger binding is selected for concrete stale-build,
-copied/native-artifact or uncommitted-input risks. Release manifests, 96-hour deep-proof
-freshness, dependency audit, CodeQL alert readback and applicable environmental proof
-remain required by their existing owners.
+copied/native-artifact or uncommitted-input risks. Release manifests and applicable
+environmental proof remain required. ADR-0110 governs optional reports.
 
 PROJECT_STATE holds only the current checkpoint, stage interlock and links to the
 active work/evidence. The former text is retained as a dated historical archive in
