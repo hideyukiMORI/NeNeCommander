@@ -245,6 +245,39 @@ public abstract record KeyboardKey
         public override string LabelResourceKey => "KeyLabelL";
     }
 
+    internal static KeyboardKey C { get; } = new CKey();
+
+    private sealed record CKey : KeyboardKey
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "KeyLabelC";
+    }
+
+    internal static KeyboardKey X { get; } = new XKey();
+
+    private sealed record XKey : KeyboardKey
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "KeyLabelX";
+    }
+
+    internal static KeyboardKey V { get; } = new VKey();
+
+    private sealed record VKey : KeyboardKey
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "KeyLabelV";
+    }
+
     private sealed record AKey : KeyboardKey
     {
         private protected override void RestrictDerivation()

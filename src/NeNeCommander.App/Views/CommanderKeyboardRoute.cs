@@ -2,6 +2,7 @@ using System;
 using Microsoft.UI.Xaml.Input;
 using NeNeCommander.App.Input;
 using NeNeCommander.Presentation.WinUI.Input;
+using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.App.Views;
 
@@ -22,7 +23,7 @@ internal sealed class CommanderKeyboardRoute
         _deferModalConfirm = deferModalConfirm;
     }
 
-    internal void KeyDown(KeyRoutedEventArgs args)
+    internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
         if (_callbacks.Stopped())
         {
@@ -33,10 +34,12 @@ internal sealed class CommanderKeyboardRoute
         bool consumesFocus = _bookmarks.ObserveInput(input);
         if (_callbacks.Composing() || _bookmarks.HasOpenSelector)
         {
+            clipboard.Reset();
             _mapper.ObserveNativeInput(input);
             _bookmarks.ObserveNativeInput(input);
             return;
         }
+        clipboard.ObservePreview(input, focused);
         KeyboardMappingOutcome outcome = _mapper.Map(input);
         if (_deferModalConfirm())
         {
@@ -49,7 +52,7 @@ internal sealed class CommanderKeyboardRoute
         }
     }
 
-    internal void CharacterReceived(CharacterReceivedRoutedEventArgs args)
+    internal void CharacterReceived(CharacterReceivedRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
         if (_callbacks.Stopped())
         {
@@ -57,7 +60,15 @@ internal sealed class CommanderKeyboardRoute
             return;
         }
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, _callbacks.Context());
-        args.Handled = !_callbacks.Composing() && _callbacks.Forward(_mapper.Map(input));
+        if (_callbacks.Composing())
+        {
+            clipboard.Reset();
+            args.Handled = false;
+        }
+        else
+        {
+            args.Handled = _callbacks.Forward(clipboard.MapCharacter(_mapper, input, _bookmarks.HasOpenSelector ? null : focused));
+        }
         if (!args.Handled)
         {
             _bookmarks.ObserveNativeInput(input);

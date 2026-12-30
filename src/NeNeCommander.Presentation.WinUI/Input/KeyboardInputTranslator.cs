@@ -112,6 +112,9 @@ internal static class KeyboardInputTranslator
             '\u0005' => KeyboardKey.E,
             '\u0008' => KeyboardKey.H,
             'A' or '\u0001' when context == KeyboardContext.FileList => KeyboardKey.A,
+            'c' or 'C' or '\u0003' when context == KeyboardContext.FileList => KeyboardKey.C,
+            'x' or 'X' or '\u0018' when context == KeyboardContext.FileList => KeyboardKey.X,
+            'v' or 'V' or '\u0016' when context == KeyboardContext.FileList => KeyboardKey.V,
             _ => KeyboardKey.Other,
         };
     }
@@ -143,7 +146,10 @@ internal static class KeyboardInputTranslator
 
     internal static bool RequiresCharacterShiftState(char character, KeyboardContext context)
     {
-        return context == KeyboardContext.FileList && character is 'a' or 'A' or '\u0001';
+        return context == KeyboardContext.FileList && character is
+            'a' or 'A' or '\u0001' or 'c' or 'C' or '\u0003' or
+            'x' or 'X' or '\u0018' or
+            'v' or 'V' or '\u0016';
     }
 
     internal static KeyboardModifier TranslateShiftModifierState(

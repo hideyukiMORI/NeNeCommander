@@ -1757,7 +1757,7 @@
                         <TextBlock
                             x:Name="OperationStatus"
                             Grid.Column="1"
-                            AutomationProperties.AutomationId="OperationStatus"
+                            AutomationProperties.AutomationId="OperationStatus" AutomationProperties.LiveSetting="Polite"
                             FontSize="{StaticResource TypographyBodySize}"
                             Foreground="{StaticResource TextPrimaryBrush}"
                             TextWrapping="Wrap"

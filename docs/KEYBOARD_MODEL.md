@@ -93,6 +93,37 @@ roots, incompatible WSL names and excessive UNC/WSL lengths are refused before t
 
 The `gg` chord expires after 750 ms, measured through the injected monotonic clock. Whether a second key cancels the pending chord is decided by whether the current context declares that key with that modifier state: a declared second key cancels the pending chord and is then processed normally. A key the current context does not declare passes through without touching the chord; that includes the raw virtual-key event that precedes a produced character and keys that only another context declares, such as the window adjustment mode's `m`, `+`, and `-` in the file list. Auto-repeat is accepted for single-key movement and ignored for chord prefixes and destructive commands. When an initial Enter executes a palette candidate, the mapper consumes every repeated Enter from that physical press across later file-list, address-entry, and modal contexts. Other keys and context changes do not release that guard. The next initial Enter releases it and is mapped normally; an ordinary file-list Enter repeat remains unchanged when no palette guard is active.
 
+## File clipboard admission in Draft #633
+
+ADR-0104 and ADR-0107 reserve Ctrl+C, Ctrl+X and Ctrl+V for the focused
+file list. The Draft connects these through the existing window route.
+KeyboardIntentMapper alone resolves the FileClipboardBinding table.
+Require one initial produced
+character (lowercase, uppercase or the corresponding control character)
+with Control alone. The raw virtual key never dispatches. Repeats and
+unqualified events pass through. Mapping and a refused start preserve
+a pending gg. Clear it only after the pane work owner reserves the slot,
+before calling the clipboard port.
+
+The host must exclude composition, native editing, other input owners
+and shutdown before supplying the session and the focused projection.
+Never infer focus from the fallback FileList context. Require the loaded,
+enabled list or its exact focused row container, the rendered items and
+selection, and the current active listing. Recheck the captured snapshot
+at publication or acquisition. A translated action alone neither consumes
+a key nor authorizes a transfer. F5/F6 keep their passive destination.
+
+The window captures the focused projection at key preview before
+focus restoration. FileClipboardInput consumes it once at character delivery
+and only for that same projection. Clear it on focus loss, composition
+or deactivation. Recheck the active listing before reserving pane work
+and again in CommanderSession.Clipboard. Only a successful start handles the
+character. Report publication separately from a transfer result.
+The publication callback supplies the localized status key. A confirmed
+Cut permits one Paste attempt in this window. A marker confirmed after
+Escape cannot restore the Cut. Tell the user to cut again. Preserve a
+confirmed Copy and distinguish refusal, replacement and uncertainty.
+
 ## File commands
 
 | Input | Intent |

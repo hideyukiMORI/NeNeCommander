@@ -147,6 +147,14 @@ current-visible-items connection trial; later source/design expansion remains pr
 - [ADR-0102: Review nondefect CodeQL findings without hiding analysis](0102-evidence-based-codeql-disposition.md)
 - [ADR-0103: Bound an explicit descendant name source for the selection picker](0103-descendant-name-source.md)
 
+- [ADR-0104: Bind file clipboard offers to the existing transfer lifetime](0104-file-clipboard-lifetime.md)
+
+- [ADR-0105: Interpret Explorer Copy plus Link as Copy](0105-explorer-copy-preference.md)
+
+- [ADR-0107: Limit file Cut to one NeNe Commander session](0107-session-local-cut.md)
+
+- [ADR-0108: Separate Explorer interoperability from volume transfer proof](0108-explorer-volume-proof.md)
+
 - [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
 
 - [ADR-0110: Retire mandatory supplemental reports and their expiry](0110-optional-review-evidence.md)

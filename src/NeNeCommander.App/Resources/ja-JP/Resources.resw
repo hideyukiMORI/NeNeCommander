@@ -39,6 +39,7 @@
   <data name="OperationProgressSeparator" xml:space="preserve"><value> / </value></data>
   <data name="OperationStatusMoving" xml:space="preserve"><value>移動しています…</value></data>
   <data name="OperationStatusMoveSucceeded" xml:space="preserve"><value>移動が完了しました</value></data>
+  <data name="OperationStatusMoveWithSkips" xml:space="preserve"><value>移動をスキップした項目があります</value></data>
   <data name="OperationStatusMoveCancelled" xml:space="preserve"><value>移動を中止しました</value></data>
   <data name="OperationStatusMovePartiallyCompleted" xml:space="preserve"><value>移動は途中で停止しました</value></data>
   <data name="OperationStatusMoveRejected" xml:space="preserve"><value>移動は変更前に拒否されました</value></data>
@@ -46,10 +47,22 @@
   <data name="OperationStatusMoveAwaitingConflict" xml:space="preserve"><value>移動には同名衝突の判断が必要です</value></data>
   <data name="OperationStatusCopying" xml:space="preserve"><value>コピー中…</value></data>
   <data name="OperationStatusCopySucceeded" xml:space="preserve"><value>コピーが完了しました</value></data>
+  <data name="OperationStatusCopyWithSkips" xml:space="preserve"><value>コピーをスキップした項目があります</value></data>
   <data name="OperationStatusCopyCancelled" xml:space="preserve"><value>コピーを中止しました</value></data>
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>コピーは途中で停止しました</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>コピーは変更前に拒否されました</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>コピーの要求が無効です</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>クリップボードを処理中…</value></data>
+  <data name="OperationStatusClipboardCopyPublished" xml:space="preserve"><value>ファイルをクリップボードにコピーしました。</value></data>
+  <data name="OperationStatusClipboardCutPublished" xml:space="preserve"><value>このウィンドウで一度だけ貼り付けできます。元のファイルはまだ移動していません。</value></data>
+  <data name="OperationStatusClipboardCutNotRetained" xml:space="preserve"><value>切り取りを中止しました。貼り付けるにはもう一度切り取ってください。</value></data>
+  <data name="OperationStatusClipboardRefused" xml:space="preserve"><value>ファイルをクリップボードに登録できませんでした。</value></data>
+  <data name="OperationStatusClipboardReplaced" xml:space="preserve"><value>クリップボードの内容が置き換わりました。</value></data>
+  <data name="OperationStatusClipboardUncertain" xml:space="preserve"><value>クリップボードへの登録を確認できませんでした。貼り付け前に内容を確認してください。</value></data>
+  <data name="OperationStatusClipboardChanged" xml:space="preserve"><value>クリップボードに変更があったため、貼り付けを中止しました。内容を確認してください。</value></data>
+  <data name="OperationStatusClipboardOpenFailed" xml:space="preserve"><value>クリップボードを開けませんでした。内容を確認してから、もう一度貼り付けてください。</value></data>
+  <data name="OperationStatusExternalMoveUnsupported" xml:space="preserve"><value>外部で切り取ったファイルは貼り付けできません。このウィンドウで切り取り直してください。</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>貼り付けできません。再度コピーするか、このウィンドウで切り取り直してください。</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>コピーには同名衝突の判断が必要です</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>同じ名前の転送先が既にあります</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>この操作のすべての衝突に適用</value></data>
@@ -345,6 +358,9 @@
   <data name="KeyboardHelpName" xml:space="preserve"><value>キー操作の一覧</value></data>
   <data name="KeyboardHelpGroupSettings" xml:space="preserve"><value>設定（Ctrl+,）</value></data>
   <data name="KeyLabelA" xml:space="preserve"><value>a</value></data>
+  <data name="KeyLabelC" xml:space="preserve"><value>c</value></data>
+  <data name="KeyLabelX" xml:space="preserve"><value>x</value></data>
+  <data name="KeyLabelV" xml:space="preserve"><value>v</value></data>
   <data name="KeyLabelE" xml:space="preserve"><value>e</value></data>
   <data name="KeyLabelSlash" xml:space="preserve"><value>/</value></data>
   <data name="BookmarkManagerRegion.AutomationProperties.Name" xml:space="preserve"><value>ブックマーク</value></data>

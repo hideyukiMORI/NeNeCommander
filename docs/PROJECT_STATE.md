@@ -13,6 +13,8 @@ Do not append an entire session log here or treat an old pending entry as curren
 - Project codename: `NeNe Commander`
 - Repository: https://github.com/hideyukiMORI/NeNeCommander
 
+Draft #633 has a separate [file clipboard checkpoint](#file-clipboard-trial-issue-561-updated-2026-12-30) dated December 30.
+
 ## Current checkpoint
 
 On December 25, Draft #613 added a second identity check after a descendant's
@@ -150,6 +152,123 @@ The pinned .NET SDK moved from 10.0.404 to 10.0.405 (runtime 10.0.16) on Decembe
 through Issue #635, after the installed SDK on the development machine was replaced.
 [ADR-0002](adr/0002-dotnet-10-csharp-14-winui-3.md) records the update; the pin mechanism,
 thresholds and package versions are unchanged.
+
+## File clipboard trial (Issue #561, updated 2026-12-30)
+
+On December 27 hide selected bidirectional Explorer Copy and Cut only
+within the originating NeNe Commander session for the initial Store
+release. Search and preview remain required. External Cut is follow-up.
+[ADR-0107](adr/0107-session-local-cut.md) records the boundary. Draft
+#633 publishes a path-free OLE marker and consumes a confirmed private
+batch once. LocalCut561-14 on FAMICOM confirmed two publications
+without a file list or drop preference. The first yielded a bound local
+Move request and the second gave way to Explorer Copy. The newer Copy
+survived port disposal. Move561-15 confirmed one same-volume move,
+refusal after source recreation and marker disappearance on worker
+exit. A later internal CommanderSession check rejects stale or
+inactive file lists and competing input scopes. It passed a combined
+search trial with the non-closed selection check retained.
+
+hide accepted [ADR-0104](adr/0104-file-clipboard-lifetime.md) for Issue #561 on
+December 12. [Draft #633](https://github.com/hideyukiMORI/NeNeCommander/pull/633)
+owns the [file clipboard work and evidence](quality/2026-11-30-file-clipboard.md).
+On December 25 the private submission and close checks were tightened to
+reject unstable or unavailable sequence samples around a positive ownership
+answer. An uncertain submission retains no Cut origin. A changed sequence
+at acquisition also retires the origin, even for the same exporter.
+Neither check authorizes persistence. Repeated close requests now share the same release
+even during a synchronous paste callback. Paste retains the observed advisory
+when refresh fails and reports independent retirement defects together.
+Each operation state now declares whether Escape requests cancellation.
+Paste keeps ordinary input frozen across posted continuations until release.
+The owner hands Escape to a visible conflict without an intervening turn.
+An earlier Escape no longer pre-cancels the post-paste reads. A private
+NTFS trial verified both listings after a completed copy. This change
+was verified with the search branch in a private NTFS copy trial on
+December 26. The joint check used an injected left read failure and
+confirmed the right listing still updated. Failure of one
+post-operation read no longer skips the other pane. The original
+exception still reaches the caller. Pending publication and acquisition
+also prevent settings, color and address entry. The combined source
+probe with #536 confirmed that a file-list owner check must precede
+the internal pane call when handling shortcuts.
+Ordinary Copy, Move and Delete also honor Escape before a queued decision
+and return the same decision they publish.
+Synchronous STA startup failure releases the allocated signals before
+returning the original fault. Successful startup retains them through drain.
+On December 25 the private import trial also corrected one retained COM
+reference per rejected noncanonical success. The same reader refuses
+failed outputs without acquiring their borrowed references.
+On December 26 the isolated Read561-06 probe read one Explorer copy
+request on its first attempt. It did not paste or transfer the file.
+In Exit561-07, a replacement Copy survived the original publisher's
+exit. After the replacement publisher exited, neither format passed
+the exact readback check. Exit561-08 passed both checks when a separate
+controller requested both format handles before the replacement publisher
+exited. Exit561-09 passed on the publishing STA with no prior reader
+in the trial. The draft now requests the two Copy formats on that STA
+after drain, only when the original owner and sequence still match.
+Exit561-10 passed with the incorporated Copy adapter. After A lost
+ownership and both publishers exited, the first read matched B's
+file list and Copy preference. The Explorer paste matched B's bytes.
+Paste561-11 verified the other direction. A single Explorer Copy
+reached the current pane through the gateway. The original remained
+intact, the copy had a distinct identity and both listings refreshed.
+Notification was refused on the non-advisory transport as expected.
+Paste561-12 passed same-name Explorer Copy conflicts with scripted
+Skip and Escape. Both preserved the source and existing target without
+file effects or completion notifications. Physical input remains open.
+A private same-session Cut trial rejected replacement, rewrite and
+disappearance before Paste and on Keep Both after a conflict. All
+seven cases including the unchanged control refused a second Paste.
+Seven further private trials covered single and batch moves, Keep
+Both, Skip, cancellation and partial completion. Both listings matched
+disk and replay left recreated files intact. ReadCut561-13 on
+December 27 reached the Move policy check and refused Explorer Cut.
+The following Copy offered exactly the sample. No paste was attempted.
+External Move remains disabled. After both private completion notifications
+and release, a second session rejected all four attempts to reuse
+a path naming a recreated file. The isolated reader could still
+decode that path. Do not rely on notification to revoke it.
+Focus561-16 verified list shortcuts at mapping time, native address
+editing, IME composition and return to the list in a dedicated window.
+Draft #633 now passes mapped actions through the pane work owner to
+CommanderSession. A separate private probe verified same-volume NTFS
+Copy, local Cut and Paste, both listings and refusal after source
+recreation. Pending clipboard access and a refused Paste now have
+distinct status text. The operation bar identifies skipped items for
+Copy and Move. Private trials checked conflict decisions, changes
+while awaiting overwrite, Escape between files and partial completion.
+Private trials also interrupted single-file transfers. Escape stopped
+after the native copy and before verification or source removal.
+The publication callback now distinguishes a usable local Cut from
+a marker confirmed after cancellation. Paste561-19 and Explorer561-20 confirmed
+multi-file Copy conflicts in both directions with dedicated fixtures.
+Five private D/E trials covered cross-volume Copy and session-local Cut
+both ways, including one interrupted move. Paste561-21 confirmed Explorer
+Copy cancellation during a 128 MiB write and rejection after source
+recreation. Close561-22 retained the newer Copy when its publisher exited
+first and the reader waited for release.
+
+On December 29 hide accepted [ADR-0108](adr/0108-explorer-volume-proof.md)
+for the first release. The real same-volume Explorer exchange and private
+D/E tests are separate evidence. Direct cross-volume Explorer use remains
+unmeasured. Draft #633 connects list Ctrl+C/X/V to the existing work owner,
+resolves one Windows port on demand and awaits its shutdown before final
+close. This is a Draft connection, not release acceptance. The combined
+test copy with #536 uses the selection pane owner and refuses clipboard
+work unless selection is closed. The branches still need merge resolution.
+See the [host checks](quality/2026-11-30-file-clipboard.md#december-29--connect-the-window-clipboard-route).
+The [Connected561-23 first receipt](quality/2026-11-30-file-clipboard.md#december-29--connected561-23-first-manual-receipt)
+passed all 27 manual stages and recorded process exit 0. It covers
+connected list keys, Japanese composition and pending window drain with
+a scripted port. The [Host561-24 first receipt](quality/2026-11-30-file-clipboard.md#december-30--host561-24-first-manual-receipt)
+passed all 13 manual stages and recorded process exit 0. One real OLE
+Copy followed by Alt+F4 drained the connected trial application with
+publication still reported as successful. The maintainer confirmed
+[spoken results, both Explorer Copy directions and normal close](quality/2026-11-30-file-clipboard.md#december-30--combined-desktop-acceptance)
+in the combined unpackaged build. Installed activation and shutdown, the cause
+of intermittent acquisition, security review and release proof remain open.
 
 ## Unfinished work and retained context
 

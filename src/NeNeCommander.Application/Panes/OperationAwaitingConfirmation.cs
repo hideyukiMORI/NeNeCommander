@@ -9,9 +9,7 @@ namespace NeNeCommander.Application.Panes;
 /// </summary>
 public sealed record OperationAwaitingConfirmation : OperationActivity
 {
-    private protected override void RestrictDerivation()
-    {
-    }
+    internal override bool IsRunning => false;
 
     internal OperationAwaitingConfirmation(DeleteRequest request)
     {

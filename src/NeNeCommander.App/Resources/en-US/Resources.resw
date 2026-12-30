@@ -39,6 +39,7 @@
   <data name="OperationProgressSeparator" xml:space="preserve"><value> / </value></data>
   <data name="OperationStatusMoving" xml:space="preserve"><value>Moving…</value></data>
   <data name="OperationStatusMoveSucceeded" xml:space="preserve"><value>Move completed</value></data>
+  <data name="OperationStatusMoveWithSkips" xml:space="preserve"><value>Items were skipped during the move</value></data>
   <data name="OperationStatusMoveCancelled" xml:space="preserve"><value>Move cancelled</value></data>
   <data name="OperationStatusMovePartiallyCompleted" xml:space="preserve"><value>Move stopped after partial completion</value></data>
   <data name="OperationStatusMoveRejected" xml:space="preserve"><value>Move was rejected before any change</value></data>
@@ -46,10 +47,22 @@
   <data name="OperationStatusMoveAwaitingConflict" xml:space="preserve"><value>Move needs a conflict decision</value></data>
   <data name="OperationStatusCopying" xml:space="preserve"><value>Copying…</value></data>
   <data name="OperationStatusCopySucceeded" xml:space="preserve"><value>Copy completed</value></data>
+  <data name="OperationStatusCopyWithSkips" xml:space="preserve"><value>Items were skipped during the copy</value></data>
   <data name="OperationStatusCopyCancelled" xml:space="preserve"><value>Copy cancelled</value></data>
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>Copy stopped after partial completion</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>Copy was rejected before any change</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>Copy request is not valid</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>Accessing the clipboard…</value></data>
+  <data name="OperationStatusClipboardCopyPublished" xml:space="preserve"><value>Files copied to the clipboard.</value></data>
+  <data name="OperationStatusClipboardCutPublished" xml:space="preserve"><value>Paste once in this window. The original files have not moved yet.</value></data>
+  <data name="OperationStatusClipboardCutNotRetained" xml:space="preserve"><value>Cut cancelled. Cut the files again before pasting.</value></data>
+  <data name="OperationStatusClipboardRefused" xml:space="preserve"><value>Could not put the files on the clipboard.</value></data>
+  <data name="OperationStatusClipboardReplaced" xml:space="preserve"><value>The clipboard contents were replaced.</value></data>
+  <data name="OperationStatusClipboardUncertain" xml:space="preserve"><value>Clipboard update unconfirmed. Check the contents before pasting.</value></data>
+  <data name="OperationStatusClipboardChanged" xml:space="preserve"><value>Paste stopped because the clipboard changed. Check its contents before pasting again.</value></data>
+  <data name="OperationStatusClipboardOpenFailed" xml:space="preserve"><value>Could not open the clipboard. Check its contents before pasting again.</value></data>
+  <data name="OperationStatusExternalMoveUnsupported" xml:space="preserve"><value>Cannot paste files cut elsewhere. Cut them again in this window.</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>Cannot paste these files. Copy them again or cut them in this window.</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>Copy needs a conflict decision</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>A target with this name already exists</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>Apply to all conflicts in this operation</value></data>
@@ -345,6 +358,9 @@
   <data name="KeyboardHelpName" xml:space="preserve"><value>Keyboard shortcut list</value></data>
   <data name="KeyboardHelpGroupSettings" xml:space="preserve"><value>Settings (Ctrl+,)</value></data>
   <data name="KeyLabelA" xml:space="preserve"><value>a</value></data>
+  <data name="KeyLabelC" xml:space="preserve"><value>c</value></data>
+  <data name="KeyLabelX" xml:space="preserve"><value>x</value></data>
+  <data name="KeyLabelV" xml:space="preserve"><value>v</value></data>
   <data name="KeyLabelE" xml:space="preserve"><value>e</value></data>
   <data name="KeyLabelSlash" xml:space="preserve"><value>/</value></data>
   <data name="BookmarkManagerRegion.AutomationProperties.Name" xml:space="preserve"><value>Bookmarks</value></data>

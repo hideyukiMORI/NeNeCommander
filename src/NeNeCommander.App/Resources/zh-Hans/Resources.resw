@@ -39,6 +39,7 @@
   <data name="OperationProgressSeparator" xml:space="preserve"><value> / </value></data>
   <data name="OperationStatusMoving" xml:space="preserve"><value>正在移动…</value></data>
   <data name="OperationStatusMoveSucceeded" xml:space="preserve"><value>移动完成</value></data>
+  <data name="OperationStatusMoveWithSkips" xml:space="preserve"><value>移动时已跳过项目</value></data>
   <data name="OperationStatusMoveCancelled" xml:space="preserve"><value>移动已取消</value></data>
   <data name="OperationStatusMovePartiallyCompleted" xml:space="preserve"><value>移动已停止，部分操作已完成</value></data>
   <data name="OperationStatusMoveRejected" xml:space="preserve"><value>移动被拒绝，未作任何更改</value></data>
@@ -46,10 +47,22 @@
   <data name="OperationStatusMoveAwaitingConflict" xml:space="preserve"><value>请先处理移动时的冲突</value></data>
   <data name="OperationStatusCopying" xml:space="preserve"><value>正在复制…</value></data>
   <data name="OperationStatusCopySucceeded" xml:space="preserve"><value>复制完成</value></data>
+  <data name="OperationStatusCopyWithSkips" xml:space="preserve"><value>复制时已跳过项目</value></data>
   <data name="OperationStatusCopyCancelled" xml:space="preserve"><value>复制已取消</value></data>
   <data name="OperationStatusCopyPartiallyCompleted" xml:space="preserve"><value>复制已停止，部分操作已完成</value></data>
   <data name="OperationStatusCopyRejected" xml:space="preserve"><value>复制被拒绝，未作任何更改</value></data>
   <data name="OperationStatusCopyRequestRejected" xml:space="preserve"><value>复制请求无效</value></data>
+  <data name="OperationStatusClipboardPending" xml:space="preserve"><value>正在处理剪贴板…</value></data>
+  <data name="OperationStatusClipboardCopyPublished" xml:space="preserve"><value>已将文件复制到剪贴板。</value></data>
+  <data name="OperationStatusClipboardCutPublished" xml:space="preserve"><value>只能在此窗口中粘贴一次。原文件尚未移动。</value></data>
+  <data name="OperationStatusClipboardCutNotRetained" xml:space="preserve"><value>剪切已取消。请重新剪切文件后再粘贴。</value></data>
+  <data name="OperationStatusClipboardRefused" xml:space="preserve"><value>无法将文件放入剪贴板。</value></data>
+  <data name="OperationStatusClipboardReplaced" xml:space="preserve"><value>剪贴板内容已被替换。</value></data>
+  <data name="OperationStatusClipboardUncertain" xml:space="preserve"><value>无法确认剪贴板是否已更新。请在粘贴前检查内容。</value></data>
+  <data name="OperationStatusClipboardChanged" xml:space="preserve"><value>剪贴板发生变化，已停止粘贴。请确认内容后再粘贴。</value></data>
+  <data name="OperationStatusClipboardOpenFailed" xml:space="preserve"><value>无法打开剪贴板。请检查剪贴板内容后再粘贴。</value></data>
+  <data name="OperationStatusExternalMoveUnsupported" xml:space="preserve"><value>无法粘贴在其他窗口剪切的文件。请在此窗口中重新剪切。</value></data>
+  <data name="OperationStatusPasteRequestRejected" xml:space="preserve"><value>无法粘贴这些文件。请重新复制，或在此窗口中重新剪切。</value></data>
   <data name="OperationStatusCopyAwaitingConflict" xml:space="preserve"><value>请先处理复制时的冲突</value></data>
   <data name="ConflictModalTitle.Text" xml:space="preserve"><value>目标位置已存在同名项目</value></data>
   <data name="ConflictApplyToAll.Content" xml:space="preserve"><value>应用于本次操作的所有冲突</value></data>
@@ -345,6 +358,9 @@
   <data name="KeyboardHelpName" xml:space="preserve"><value>键盘快捷键列表</value></data>
   <data name="KeyboardHelpGroupSettings" xml:space="preserve"><value>设置 (Ctrl+,)</value></data>
   <data name="KeyLabelA" xml:space="preserve"><value>a</value></data>
+  <data name="KeyLabelC" xml:space="preserve"><value>c</value></data>
+  <data name="KeyLabelX" xml:space="preserve"><value>x</value></data>
+  <data name="KeyLabelV" xml:space="preserve"><value>v</value></data>
   <data name="KeyLabelE" xml:space="preserve"><value>e</value></data>
   <data name="KeyLabelSlash" xml:space="preserve"><value>/</value></data>
   <data name="BookmarkManagerRegion.AutomationProperties.Name" xml:space="preserve"><value>书签</value></data>

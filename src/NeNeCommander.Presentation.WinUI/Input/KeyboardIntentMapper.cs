@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Sessions;
 using NeNeCommander.Application.Time;
+using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.Presentation.WinUI.Input;
 
@@ -221,10 +223,19 @@ public sealed class KeyboardIntentMapper
 
     /// <summary>Maps exactly one translated event under its explicit focus context.</summary>
     /// <param name="input">Complete translated keyboard event.</param>
+    /// <param name="session">The current session when checking a file clipboard chord.</param>
+    /// <param name="focusedList">Only the rendered list with native focus outside composition.</param>
     /// <returns>A mapped intent, pass-through decision, or pending-chord state.</returns>
-    public KeyboardMappingOutcome Map(KeyboardInput input)
+    public KeyboardMappingOutcome Map(KeyboardInput input, CommanderSession? session = null, PanePresentation? focusedList = null)
     {
         ArgumentNullException.ThrowIfNull(input);
+        if (FileClipboardBinding.For(input) is FileClipboardBinding binding)
+        {
+            return input.RepeatState == KeyRepeatState.Initial && focusedList?.SourceFrame == PaneFrame.Active &&
+                session?.Clipboard.CanUseFileClipboard(focusedList.SourceSnapshot) == true
+                ? new MappedFileClipboardAction(binding, focusedList.SourceSnapshot, () => _pendingChordStartedAt = null)
+                : new KeyboardPassThrough();
+        }
         if (_repeatGuard.Consumes(input))
         {
             if (input.Key == KeyboardKey.Enter || IsDeclaredInContext(input))

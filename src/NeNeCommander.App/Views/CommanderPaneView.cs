@@ -78,6 +78,15 @@ internal sealed class CommanderPaneView
         ToolTipService.SetToolTip(_counts, _counts.Text);
     }
 
+    internal PanePresentation? FocusedFileList()
+    {
+        return !_rendering && _rendered is not null && _fileList.IsLoaded && _fileList.IsEnabled &&
+            ReferenceEquals(_fileList.ItemsSource, _rendered.Rows) &&
+            ReferenceEquals(_fileList.SelectedItem, _rendered.FocusRow) &&
+            CommanderFocusView.OwnsListFocus(_fileList, _rendered.FocusRow)
+                ? _rendered : null;
+    }
+
     private void RenderNavigation(PaneNavigationAction navigation)
     {
         _parent.IsEnabled = navigation.IsParentEnabled;

@@ -28,6 +28,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private readonly FileSystemPath _initialLeftLocation;
     private readonly FileSystemPath _initialRightLocation;
     private readonly KeyboardIntentMapper _keyboardIntentMapper;
+    private readonly FileClipboardInput _clipboardInput;
     private readonly PanePointerMapper _pointerMapper = new();
     private readonly CommanderSession _session;
     private readonly ViewTextResources _resources;
@@ -61,10 +62,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// <param name="dependencies">Complete host dependencies supplied by the composition root.</param>
     /// <param name="initialLeftLocation">Validated location read into the left pane when the shell loads.</param>
     /// <param name="initialRightLocation">Validated location read into the right pane when the shell loads.</param>
+    /// <param name="getClipboard">Resolves the application-owned clipboard only after input admission.</param>
     public CommanderWindow(
         CommanderWindowDependencies dependencies,
         FileSystemPath initialLeftLocation,
-        FileSystemPath initialRightLocation)
+        FileSystemPath initialRightLocation,
+        Func<IFileClipboardPort> getClipboard)
     {
         ArgumentNullException.ThrowIfNull(dependencies);
         ArgumentNullException.ThrowIfNull(initialLeftLocation);
@@ -91,6 +94,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _addressView = new AddressEditorView(AddressEditorOverlay, _resources, ForwardIntent, FocusFileList);
         _filterView = new PaneFilterView(InputSurface, _resources, ForwardIntent, ReturnFilterFocus);
         _operationView = new OperationBarView(WindowFrame, _resources, ForwardIntent);
+        _clipboardInput = CreateClipboardInput(getClipboard);
         _contextView = new CommandMenuView(InputSurface, _resources, ForwardIntent, ReturnPointerFocus);
         PanePointerBindings pointer = new(_pointerMapper, ForwardIntent, _contextView.Request);
         _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, pointer);
@@ -136,7 +140,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     /// <inheritdoc />
     public void OperationProgressed(DualPaneSnapshot snapshot)
     {
-        _ = snapshot;
+        ArgumentNullException.ThrowIfNull(snapshot);
         _selection.Rendering.Render();
     }
 
@@ -160,6 +164,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private void OnActivated(object _, WindowActivatedEventArgs args)
     {
         _pointerMapper.Reset();
+        _clipboardInput.Reset();
         _captionBarView.RenderActivation(args.WindowActivationState);
         if (args.WindowActivationState != WindowActivationState.Deactivated)
         {
@@ -170,20 +175,41 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private void OnKeyDown(object _, KeyRoutedEventArgs args)
     {
         _pointerMapper.Reset();
+        PanePresentation? focused = _stopping ? null : FocusedFileList();
         if (!_stopping && FocusManager.GetFocusedElement(Content.XamlRoot) is ScrollViewer)
         {
             FocusActiveFileListWhenIdle();
         }
-        KeyboardRoute.KeyDown(args);
+        KeyboardRoute.KeyDown(args, _clipboardInput, focused);
     }
 
     private void OnCharacterReceived(object _, CharacterReceivedRoutedEventArgs args)
     {
         _pointerMapper.Reset();
-        KeyboardRoute.CharacterReceived(args);
+        KeyboardRoute.CharacterReceived(args, _clipboardInput, _stopping ? null : FocusedFileList());
     }
 
     private bool IsTextComposing => _paletteView.IsComposing || _bookmarkView.IsComposing || _addressView.IsComposing || _themePicker.IsComposing || _filterView.IsComposing || _selectionView.IsComposing;
+
+    private PanePresentation? FocusedFileList()
+    {
+        return _leftPaneView.FocusedFileList() ?? _rightPaneView.FocusedFileList();
+    }
+
+    private FileClipboardInput CreateClipboardInput(Func<IFileClipboardPort> getClipboard)
+    {
+        FileClipboardInput input = new(_session, getClipboard, this, ReportPublication);
+        WindowFrame.LostFocus += (_, _) => input.Reset();
+        return input;
+    }
+
+    private void ReportPublication(OperationStatus status)
+    {
+        if (!_stopping)
+        {
+            _operationView.RenderPublication(status);
+        }
+    }
 
     private async Task<CommanderSnapshot> LoadInitialLocationsAsync(CancellationToken cancellationToken)
     {
@@ -303,7 +329,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             PaneNavigationAction.Create(snapshot, PaneSide.Left));
         _rightPaneView.Render(presentation.Right, presentation.RightFrame,
             PaneNavigationAction.Create(snapshot, PaneSide.Right));
-        _operationView.Render(presentation);
+        _operationView.Render(presentation, snapshot.Operation);
         _operationContext = presentation.InputContext;
         if (GetKeyboardContext() == KeyboardContext.FileList)
         {
@@ -340,6 +366,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             MappedCommandPaletteAction paletteAction => _selectionView.OwnsPickerInput ? _selectionView.Forward(paletteAction.Action)
                 : _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
+            MappedFileClipboardAction clipboard => _clipboardInput.TryStart(clipboard, _selection.Pane, RenderAfterAsync),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
             _ => outcome is KeyboardAwaitingChord or KeyboardConsumed,
         };
@@ -453,6 +480,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     public Task<WorkDrainState> StopAsync()
     {
         _stopping = true;
+        _clipboardInput.Reset();
         _windowAdjustmentView.Stop();
         _contextView.Stop();
         _filterView.Stop();

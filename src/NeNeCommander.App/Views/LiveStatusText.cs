@@ -28,6 +28,17 @@ internal sealed class LiveStatusText
         {
             return;
         }
+        Update(text);
+    }
+
+    internal void RenderNewResult(string text)
+    {
+        _announced = string.Empty;
+        Update(text);
+    }
+
+    private void Update(string text)
+    {
         if (text.Length == 0)
         {
             RenderSilently(text);

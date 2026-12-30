@@ -33,9 +33,9 @@ public sealed class DualPaneMoveSessionTests
 
         Assert.AreEqual("Preflight:C:\\right", fixture.Port.Calls[1]);
         Assert.AreEqual("Copy:C:\\left\\a.txt", fixture.Port.Calls[2]);
-        Assert.AreSame(
-            FileOperationCompletionKind.Succeeded,
-            Assert.IsInstanceOfType<OperationCompleted>(snapshot.Operation).Outcome.Completion);
+        OperationCompleted completed = Assert.IsInstanceOfType<OperationCompleted>(snapshot.Operation);
+        Assert.AreSame(FileOperationCompletionKind.Succeeded, completed.Outcome.Completion);
+        Assert.IsFalse(completed.IsPasteResult);
         Assert.AreSame(leftAfter, Assert.IsInstanceOfType<PaneContentListed>(snapshot.Left.Content).Listing);
         Assert.AreSame(rightAfter, Assert.IsInstanceOfType<PaneContentListed>(snapshot.Right.Content).Listing);
         Assert.AreSame(leftAfter.Entries[0].Path, DualPaneSessionTestContext.Focus(snapshot.Left));

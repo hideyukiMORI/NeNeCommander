@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Panes;
 using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.App.Views;
@@ -22,6 +23,9 @@ internal sealed class OperationBarView
     private readonly Path _operationWarningIcon;
     private readonly Path _operationNameEntryIcon;
     private readonly TextBlock _operationStatus;
+    private readonly LiveStatusText _clipboardStatus;
+    // Redraws reuse the same result. Do not retain a completed transfer's file list.
+    private WeakReference<OperationActivity>? _lastPasteResult;
     private readonly Border _nameEntryFrame;
     private readonly TextBox _nameEntry;
     private readonly Panel _transferResultSegments;
@@ -54,6 +58,7 @@ internal sealed class OperationBarView
         _operationWarningIcon = Find<Path>("OperationWarningIcon");
         _operationNameEntryIcon = Find<Path>("OperationNameEntryIcon");
         _operationStatus = Find<TextBlock>("OperationStatus");
+        _clipboardStatus = new LiveStatusText(_operationStatus);
         _nameEntryFrame = Find<Border>("NameEntryFrame");
         _nameEntry = Find<TextBox>("NameEntry");
         _transferResultSegments = Find<Panel>("TransferResultSegments");
@@ -73,9 +78,11 @@ internal sealed class OperationBarView
         _counts = Find<StackPanel>("OperationCounts");
     }
 
-    internal void Render(DualPanePresentation presentation)
+    internal void Render(DualPanePresentation presentation, OperationActivity activity)
     {
-        _operationStatus.Text = _resources.GetString(presentation.OperationStatus.ResourceKey);
+        OperationStatus status = presentation.OperationStatus;
+        string text = _resources.GetString(status.ResourceKey);
+        RenderStatus(status, activity, text);
         AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
         RenderTone(presentation.Tone);
         RenderDetail(presentation.Detail);
@@ -87,6 +94,38 @@ internal sealed class OperationBarView
         RenderInformationVisibility();
         FocusNameEntry();
         _conflict.Render(presentation.ConflictModal);
+    }
+
+    private void RenderStatus(OperationStatus status, OperationActivity activity, string text)
+    {
+        if (status == OperationStatus.ClipboardPending)
+        {
+            _clipboardStatus.Render(text);
+        }
+        else if (activity is OperationCompleted { IsPasteResult: true } ||
+            (activity is OperationRequestRejected rejection && rejection.Kind == OperationKind.Paste))
+        {
+            if (_lastPasteResult is not null && _lastPasteResult.TryGetTarget(out OperationActivity? previous) &&
+                ReferenceEquals(activity, previous))
+            {
+                _clipboardStatus.Render(text);
+                return;
+            }
+            _lastPasteResult = new WeakReference<OperationActivity>(activity);
+            _clipboardStatus.RenderNewResult(text);
+        }
+        else
+        {
+            _clipboardStatus.RenderSilently(text);
+        }
+    }
+
+    internal void RenderPublication(OperationStatus status)
+    {
+        _clipboardStatus.Render(_resources.GetString(status.ResourceKey));
+        RenderTone(status.PublicationTone);
+        RenderDetail(OperationDetail.None);
+        RenderInformationVisibility();
     }
 
     private void RenderInformationVisibility()

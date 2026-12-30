@@ -126,14 +126,15 @@ public static class DualPanePresenter
     {
         return activity switch
         {
+            OperationActivity pending when pending == OperationActivity.ClipboardPending => OperationStatus.ClipboardPending,
             OperationRunning running => TranslateRunning(running.Kind),
             OperationAwaitingConfirmation => OperationStatus.DeleteAwaitingConfirmation,
             OperationAwaitingConflict awaitingConflict => awaitingConflict.Kind == OperationKind.Copy
                 ? OperationStatus.CopyAwaitingConflict
                 : OperationStatus.MoveAwaitingConflict,
             OperationAwaitingName awaiting => TranslateAwaitingName(awaiting.Kind),
-            OperationRequestRejected rejected => TranslateRequestRejection(rejected.Kind),
-            OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome.Completion),
+            OperationRequestRejected rejected => TranslateRequestRejection(rejected),
+            OperationCompleted completed => TranslateCompletion(completed.Kind, completed.Outcome),
             _ => OperationStatus.Idle,
         };
     }
@@ -173,12 +174,25 @@ public static class DualPanePresenter
         };
     }
 
-    private static OperationStatus TranslateRequestRejection(OperationKind kind)
+    private static OperationStatus TranslatePasteRejection(FileOperationRequestFailureKind failure)
     {
-        return kind switch
+        return failure switch
+        {
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardOpenFailed => OperationStatus.ClipboardOpenFailed,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardChanged => OperationStatus.ClipboardChanged,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.CutNotRetained => OperationStatus.ClipboardCutNotRetained,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ExternalMoveUnsupported => OperationStatus.ExternalMoveUnsupported,
+            _ => OperationStatus.PasteRequestRejected,
+        };
+    }
+
+    private static OperationStatus TranslateRequestRejection(OperationRequestRejected rejected)
+    {
+        return rejected.Kind switch
         {
             OperationKind value when value == OperationKind.Move => OperationStatus.MoveRequestRejected,
             OperationKind value when value == OperationKind.Copy => OperationStatus.CopyRequestRejected,
+            OperationKind value when value == OperationKind.Paste => TranslatePasteRejection(rejected.Failure),
             OperationKind value when value == OperationKind.Delete => OperationStatus.DeleteRequestRejected,
             OperationKind value when value == OperationKind.CreateDirectory => OperationStatus.CreateDirectoryRequestRejected,
             OperationKind value when value == OperationKind.CreateTextFile => OperationStatus.CreateTextFileRequestRejected,
@@ -186,12 +200,16 @@ public static class DualPanePresenter
         };
     }
 
-    private static OperationStatus TranslateCompletion(OperationKind kind, FileOperationCompletionKind completion)
+    internal static OperationStatus TranslateCompletion(OperationKind kind, FileOperationOutcome outcome)
     {
+        FileOperationCompletionKind completion = outcome.Completion;
+        bool withSkips = completion == FileOperationCompletionKind.Succeeded && outcome.NotTransferred.Count > 0;
         return kind switch
         {
-            OperationKind value when value == OperationKind.Move => TranslateMoveCompletion(completion),
-            OperationKind value when value == OperationKind.Copy => TranslateCopyCompletion(completion),
+            OperationKind value when value == OperationKind.Move =>
+                withSkips ? OperationStatus.MoveWithSkips : TranslateMoveCompletion(completion),
+            OperationKind value when value == OperationKind.Copy =>
+                withSkips ? OperationStatus.CopyWithSkips : TranslateCopyCompletion(completion),
             OperationKind value when value == OperationKind.Delete => TranslateDeleteCompletion(completion),
             OperationKind value when value == OperationKind.CreateDirectory => TranslateCreateDirectoryCompletion(completion),
             OperationKind value when value == OperationKind.CreateTextFile => TranslateCreateTextFileCompletion(completion),

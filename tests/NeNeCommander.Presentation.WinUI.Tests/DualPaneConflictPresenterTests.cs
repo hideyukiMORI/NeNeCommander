@@ -17,9 +17,21 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class DualPaneConflictPresenterTests
 {
-    /// <summary>Proves conflict presentation keeps the existing modal context and exposes the safe candidate.</summary>
+    /// <summary>A skipped Copy keeps the target unchanged and reports the skip.</summary>
     [TestMethod]
-    public async Task PresentWhenCopyAwaitsConflictShowsCandidateWithCancelAsInitialFocus()
+    public Task PresentWhenCopyIsSkippedReportsUntransferredItemAsync()
+    {
+        return CheckConflictAsync(UserIntent.Copy, OperationStatus.CopyAwaitingConflict, "OperationStatusCopyWithSkips");
+    }
+
+    /// <summary>A skipped Move keeps the source and reports the skip.</summary>
+    [TestMethod]
+    public Task PresentWhenMoveIsSkippedReportsUntransferredItemAsync()
+    {
+        return CheckConflictAsync(UserIntent.Move, OperationStatus.MoveAwaitingConflict, "OperationStatusMoveWithSkips");
+    }
+
+    private static async Task CheckConflictAsync(UserIntent intent, OperationStatus awaiting, string expectedStatus)
     {
         DualPaneSession panes = DualPaneTestContext.CreatePanes(
             out ScriptedDirectoryReadPort left,
@@ -45,13 +57,34 @@ public sealed class DualPaneConflictPresenterTests
             TransferConflict.Create(source, TransferConflictTarget.Create(target, TransferOverwriteCapability.Unavailable(TransferOverwriteUnavailableReason.Unconfirmed), null), candidate)]));
 
         DualPaneSnapshot snapshot = await panes.HandleAsync(
-            UserIntent.Copy,
+            intent,
             RecordingDualPaneObserver.Create(),
             CancellationToken.None);
         DualPanePresentation presentation = DualPanePresenter.Present(snapshot, TestMetadataFormats.Utc, KeyHintVisibility.Shown);
 
         AssertPendingConflict(presentation, source, target, candidate);
-        Assert.AreSame(snapshot.Operation, ((ActiveConflictModal)presentation.ConflictModal).SourceState);
+        ActiveConflictModal modal = Assert.IsInstanceOfType<ActiveConflictModal>(presentation.ConflictModal);
+        Assert.AreSame(snapshot.Operation, modal.SourceState);
+        Assert.AreSame(awaiting, presentation.OperationStatus);
+        port.EnqueuePreflight((sources, _) => TransferPreflightOutcome.Succeeded([TransferPlanEntry.Skip(sources[0], target)]));
+        left.Enqueue(DirectoryReadOutcome.Succeeded(leftListing, null));
+        right.Enqueue(DirectoryReadOutcome.Succeeded(rightListing, null));
+
+        await AssertSkippedAsync(panes, modal.SourceState, expectedStatus);
+    }
+
+    private static async Task AssertSkippedAsync(DualPaneSession panes, OperationAwaitingConflict pending, string expectedStatus)
+    {
+        DualPaneSnapshot finished = await panes.HandleAsync(
+            UserIntent.ResolveConflict(pending, TransferConflictDecision.Skip, TransferConflictScope.Current),
+            RecordingDualPaneObserver.Create(), CancellationToken.None);
+        DualPanePresentation result = DualPanePresenter.Present(finished, TestMetadataFormats.Utc, KeyHintVisibility.Shown);
+
+        TransferResultDetail detail = Assert.IsInstanceOfType<TransferResultDetail>(result.Detail);
+        Assert.AreEqual(1, detail.NotTransferred);
+        Assert.IsEmpty(detail.Outcome.Effects);
+        Assert.AreSame(OperationBarTone.Idle, result.Tone);
+        Assert.AreEqual(expectedStatus, result.OperationStatus.ResourceKey);
     }
 
     /// <summary>Proves a candidate race creates a new modal transition while repeated rendering stays stable.</summary>
@@ -125,7 +158,6 @@ public sealed class DualPaneConflictPresenterTests
         Assert.AreEqual(candidate.CanonicalText, modal.KeepBothCandidateText);
         Assert.AreEqual(1, modal.ConflictCount);
         Assert.AreSame(KeyboardContext.Modal, presentation.InputContext);
-        Assert.AreSame(OperationStatus.CopyAwaitingConflict, presentation.OperationStatus);
         Assert.AreEqual(string.Empty, presentation.DeletionConfirmationAutomationId);
         Assert.AreSame(OperationBarTone.AwaitingConfirmation, presentation.Tone);
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => new ActiveConflictModal(null!, TestMetadataFormats.Utc));

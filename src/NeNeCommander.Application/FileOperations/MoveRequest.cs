@@ -13,10 +13,20 @@ public sealed record MoveRequest : FileOperationRequest
     {
     }
 
-    private MoveRequest(IReadOnlyList<FileSystemPath> sources, FileSystemPath destination)
+    private MoveRequest(IReadOnlyList<FileSystemPath> sources, FileSystemPath destination, FileCutSnapshot? cut)
         : base(sources)
     {
         Destination = destination;
+        Cut = cut;
+    }
+
+    internal FileCutSnapshot? Cut { get; }
+
+    internal FileOperationRequestCreation BindCut(FileCutSnapshot cut)
+    {
+        return cut.Covers(Sources)
+            ? new FileOperationRequestAccepted(new MoveRequest(Sources, Destination, cut))
+            : FilePasteRequest.InvalidOffer;
     }
 
     /// <summary>Gets the frozen destination location.</summary>
@@ -35,6 +45,6 @@ public sealed record MoveRequest : FileOperationRequest
         FileOperationRequestFailureKind? failure = ValidateTransfer(sources, destination);
         return failure is not null
             ? new FileOperationRequestRejected(failure)
-            : new FileOperationRequestAccepted(new MoveRequest(sources, destination));
+            : new FileOperationRequestAccepted(new MoveRequest(sources, destination, null));
     }
 }

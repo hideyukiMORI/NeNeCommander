@@ -41,6 +41,7 @@ public sealed class CommanderSession
             throw new ArgumentException("Bookmark coordination must share the commander owners.", nameof(bookmarks));
         }
         _bookmarks = bookmarks;
+        Clipboard = new CommanderClipboardCommands(panes, AnotherScopeOwnsInput);
         _panes = panes;
         _settings = settings;
         _scopes = scopes;
@@ -50,6 +51,9 @@ public sealed class CommanderSession
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());
 
+    /// <summary>Gets the file clipboard commands bound to this session and its pane owner.</summary>
+    public CommanderClipboardCommands Clipboard { get; }
+
     /// <summary>Reads one pane location unless another interaction owns modal input.</summary>
     public async Task<CommanderSnapshot> NavigateAsync(
         PaneSide side,
@@ -58,19 +62,19 @@ public sealed class CommanderSession
     {
         ArgumentNullException.ThrowIfNull(side);
         ArgumentNullException.ThrowIfNull(location);
-        if (_bookmarks.IsNavigating ||
-            _settings.Current.Editor != SettingsEditorState.Closed ||
-            _scopes.AddressEditor.Current is not AddressEditorClosed ||
-            _scopes.Selection.Current is not SelectionClosed ||
-            _scopes.WindowAdjustment.Current is WindowAdjustmentOpen ||
-            _scopes.KeyboardHelp.Current is KeyboardHelpOpen ||
-            _scopes.Locations.Current is not LocationsClosed ||
-            _scopes.NameFilter.Current is not PaneFilterClosed)
+        if (AnotherScopeOwnsInput())
         {
             return Current;
         }
         _ = await _panes.NavigateAsync(side, location, cancellationToken).ConfigureAwait(false);
         return Current;
+    }
+
+    private bool AnotherScopeOwnsInput()
+    {
+        return _bookmarks.IsNavigating ||
+            _settings.Current.Editor != SettingsEditorState.Closed ||
+            _scopes.OwnsInput;
     }
 
     /// <summary>Routes one typed intent to the single interaction owner in effect.</summary>
@@ -212,7 +216,7 @@ public sealed class CommanderSession
 
     private void OpenSettingsEditor()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _ = _settings.Open();
         }
@@ -220,7 +224,7 @@ public sealed class CommanderSession
 
     private void OpenColorSchemePicker()
     {
-        if (!PaneInteractionIsFrozen())
+        if (!_panes.IsFrozen)
         {
             _settings.OpenColorSchemes();
         }
@@ -299,12 +303,24 @@ public sealed class CommanderSession
         return _scopes.KeyboardHelp.Close(expected);
     }
 
-    /// <summary>Queues a changed final placement and always drains the existing settings queue.</summary>
+    /// <summary>After pane work drains, retire any suspended paste and always drain final settings.</summary>
     /// <param name="placement">Last normal placement, or absence when none could be captured.</param>
     /// <param name="observer">Receives the existing typed persistence outcome.</param>
     public async Task StopAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
+        try
+        {
+            await _panes.StopClipboardAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            await StopSettingsAsync(placement, observer).ConfigureAwait(false);
+        }
+    }
+
+    private async Task StopSettingsAsync(SavedWindowPlacement? placement, ISettingsProgressObserver observer)
+    {
         try
         {
             await _settings.SaveWindowPlacementAsync(placement, observer, CancellationToken.None).ConfigureAwait(false);
@@ -339,13 +355,6 @@ public sealed class CommanderSession
             return Current;
         }
         return Current;
-    }
-
-    private bool PaneInteractionIsFrozen()
-    {
-        return _panes.Current.Operation is
-            OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or
-            OperationAwaitingConflict;
     }
 
     private CommanderSnapshot OpenContextMenu(UserIntent intent)
@@ -491,7 +500,7 @@ public sealed class CommanderSession
 
     private InteractionOwnership AddressOwnership()
     {
-        return PaneInteractionIsFrozen() || _panes.Current.HasReadInProgress
+        return _panes.IsFrozen || _panes.Current.HasReadInProgress
             ? InteractionOwnership.AnotherScopeOwnsInput
             : InteractionOwnership.ScopeOwnsInput;
     }

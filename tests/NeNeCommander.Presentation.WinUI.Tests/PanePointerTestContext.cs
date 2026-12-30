@@ -19,7 +19,8 @@ internal sealed class PanePointerTestContext : IDisposable
     internal PanePointerTestContext()
     {
         DualPaneSession panes = DualPaneTestContext.CreatePanes(out ScriptedDirectoryReadPort left,
-            out ScriptedDirectoryReadPort right, out FileOperationGateway gateway);
+            out ScriptedDirectoryReadPort right, out FileOperationGateway gateway, out QueuedFileOperationPort operations);
+        Operations = operations;
         _gateway = gateway;
         Left = left;
         Right = right;
@@ -33,6 +34,8 @@ internal sealed class PanePointerTestContext : IDisposable
     internal ScriptedDirectoryReadPort Right { get; }
 
     internal CommanderSession Session { get; }
+
+    internal QueuedFileOperationPort Operations { get; }
 
     internal PanePresentation PresentRight()
     {

@@ -1,4 +1,3 @@
-using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Application.Settings;
 
@@ -15,8 +14,6 @@ internal static class PaneInputOwnership
             snapshot.Scopes.KeyboardHelp is not KeyboardHelpOpen &&
             snapshot.Scopes.WindowAdjustment is not WindowAdjustmentOpen &&
             snapshot.Scopes.Locations is LocationsClosed &&
-            snapshot.Panes.Operation is not (OperationRunning or OperationAwaitingConfirmation or OperationAwaitingName or OperationAwaitingConflict) &&
-            snapshot.Panes.Left.Activity is not (PaneLoading or PaneLaunching) &&
-            snapshot.Panes.Right.Activity is not (PaneLoading or PaneLaunching);
+            snapshot.Panes.CanInteractWithPanes;
     }
 }

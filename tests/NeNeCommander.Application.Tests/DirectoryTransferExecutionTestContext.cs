@@ -16,15 +16,16 @@ internal sealed class DirectoryTransferExecutionTestContext
         Fixture = new VerifiedDirectoryTestContext();
         Port = ScriptedFileOperationPort.Create(null, null);
         FileSystemPath destination = GatewayTestContext.ParsePath("D:/destination");
-        MoveRequest request = Assert.IsInstanceOfType<MoveRequest>(Assert.IsInstanceOfType<FileOperationRequestAccepted>(
+        Request = Assert.IsInstanceOfType<MoveRequest>(Assert.IsInstanceOfType<FileOperationRequestAccepted>(
             MoveRequest.Create([Fixture.Source.Path], destination)).Request);
-        FrozenTransfer frozen = FrozenTransfer.Create(request, [Fixture.Original.RootConflict.Source], destination)
+        FrozenTransfer frozen = FrozenTransfer.Create(Request, [Fixture.Original.RootConflict.Source], destination)
             .CaptureOriginalTrees(Assert.IsInstanceOfType<ConflictSet>(TransferPreflightOutcome.Conflicted([Fixture.Original.RootConflict])));
         Port.ObservePreflightSources(sources => Port.EnqueuePreflight(TransferPreflightOutcome.Succeeded(
             [TransferPlanEntry.Transfer(sources[0], Fixture.Plan.Root.Target, Fixture.Plan)])));
         _execution = new TransferExecution(Port, frozen, new object());
     }
 
+    internal MoveRequest Request { get; }
     internal VerifiedDirectoryTestContext Fixture { get; }
     internal ScriptedFileOperationPort Port { get; }
 

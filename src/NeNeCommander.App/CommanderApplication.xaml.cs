@@ -47,6 +47,7 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
     private const int AssumedVisibleRows = 20;
 
     private FileOperationGateway? _gateway;
+    private WindowsFileClipboardPort? _clipboard;
     private ResourceDictionary? _schemeDictionary;
     private readonly WindowShutdownOwner _shutdownWork;
     private readonly AsyncWorkOwner _startupWork;
@@ -164,7 +165,8 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
         return new CommanderWindow(
             dependencies,
             ParseInitialLocation(InitialLeftLocationText),
-            ParseInitialLocation(InitialRightLocationText));
+            ParseInitialLocation(InitialRightLocationText),
+            () => _clipboard ??= new WindowsFileClipboardPort());
     }
 
     private void OnColorSchemeChanged(object? _, ColorSchemeChangedEventArgs args)
@@ -225,10 +227,25 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
             }
             finally
             {
-                Dispose();
+                await ReleaseServicesAsync().ConfigureAwait(true);
             }
         }
         return WorkDrainState.Combine(window, startup);
+    }
+
+    private async Task ReleaseServicesAsync()
+    {
+        try
+        {
+            if (_clipboard is not null)
+            {
+                await _clipboard.DisposeAsync().ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            Dispose();
+        }
     }
 
     private static void ReportDefect(Exception defect)

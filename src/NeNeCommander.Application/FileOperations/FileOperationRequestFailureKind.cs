@@ -29,6 +29,56 @@ public abstract record FileOperationRequestFailureKind
     /// <summary>Gets the failure for a source that is a provider root and therefore has no parent to rename it in.</summary>
     public static FileOperationRequestFailureKind SourceIsRoot { get; } = new SourceIsRootFailure();
 
+    /// <summary>Gets the failure for malformed or ambiguous clipboard input.</summary>
+    public static FileOperationRequestFailureKind InvalidOffer { get; } = new InvalidOfferFailure();
+
+    /// <summary>Gets the refusal when the clipboard could not be opened during Paste.</summary>
+    public static FileOperationRequestFailureKind ClipboardOpenFailed { get; } = new ClipboardOpenFailure();
+
+    /// <summary>Gets the refusal when two available clipboard sequence samples differ during Paste.</summary>
+    public static FileOperationRequestFailureKind ClipboardChanged { get; } = new ClipboardChangedFailure();
+
+    /// <summary>Gets the refusal when Paste could not confirm the session's single-use Cut.</summary>
+    public static FileOperationRequestFailureKind CutNotRetained { get; } = new CutNotRetainedFailure();
+
+    /// <summary>Gets the refusal for a Move offered outside the private Cut session.</summary>
+    public static FileOperationRequestFailureKind ExternalMoveUnsupported { get; } = new ExternalMoveUnsupportedFailure();
+
+    private sealed record CutNotRetainedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ExternalMoveUnsupportedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ClipboardChangedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ClipboardOpenFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record InvalidOfferFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private FileOperationRequestFailureKind()
     {
     }

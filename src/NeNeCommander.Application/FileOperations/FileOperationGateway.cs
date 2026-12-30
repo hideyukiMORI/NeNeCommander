@@ -122,29 +122,45 @@ public sealed class FileOperationGateway : IDisposable
         _executionLease.Dispose();
     }
 
+    // Observe only admitted local roots, under the same lease as execution. Never reserve a target or ask about deletion.
+    internal async Task<FileCutSnapshot> CaptureCutAsync(IReadOnlyList<FileSystemPath> sources, CancellationToken cancellationToken)
+    {
+        if (sources.Count is < 1 or > FilePasteRequest.MaximumItems ||
+            sources.Any(source => source is not WindowsLocalPath { Parent: not null }) ||
+            cancellationToken.IsCancellationRequested || !await _executionLease.WaitAsync(0, CancellationToken.None))
+        {
+            return FileCutSnapshot.Empty;
+        }
+        try
+        {
+            InspectionBatch batch = await InspectAllAsync(sources, FileInspectionPurpose.IdentityOnly, cancellationToken);
+            return cancellationToken.IsCancellationRequested
+                ? FileCutSnapshot.Empty
+                : FileCutSnapshot.Create(sources, batch.Snapshots);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return FileCutSnapshot.Empty;
+        }
+        finally
+        {
+            _ = _executionLease.Release();
+        }
+    }
+
     private async Task<FileOperationOutcome> ExecuteTransferAsync(
         FileOperationRequest request,
         IFileOperationProgressObserver progress,
         CancellationToken cancellationToken)
     {
-        IReadOnlyList<FileSystemPath> sources;
-        FileSystemPath destination;
-        if (request is MoveRequest move)
-        {
-            sources = move.Sources;
-            destination = move.Destination;
-        }
-        else
-        {
-            CopyRequest copy = (CopyRequest)request;
-            sources = copy.Sources;
-            destination = copy.Destination;
-        }
-        InspectionBatch inspection = await InspectAllAsync(sources, FileInspectionPurpose.IdentityOnly, cancellationToken);
+        FileSystemPath destination = request is MoveRequest move ? move.Destination : ((CopyRequest)request).Destination;
+        InspectionBatch inspection = await InspectAllAsync(request.Sources, FileInspectionPurpose.IdentityOnly, cancellationToken);
         return inspection.Completion == InspectionBatchCompletion.Cancelled
             ? FileOperationOutcome.Cancelled(FileOperationEffectSummary.Empty)
             : inspection.Failure is FileOperationFailureKind failedInspection
             ? FileOperationOutcome.Failed(FileOperationEffectSummary.Empty, failedInspection)
+            : request is MoveRequest { Cut: { } cut } && !cut.Matches(inspection.Snapshots)
+            ? FileOperationOutcome.Failed(FileOperationEffectSummary.Empty, FileOperationFailureKind.IdentityChanged)
             : await new TransferExecution(
                 _port,
                 FrozenTransfer.Create(request, inspection.Snapshots, destination),
