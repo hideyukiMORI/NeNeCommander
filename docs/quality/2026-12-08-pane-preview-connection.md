@@ -5865,3 +5865,77 @@ Windows build, language configuration, reader settings, audio capture
 or process exit code was supplied. This does not recover the earlier
 launcher exit code or establish packaged behavior. Keep the first
 receipts unchanged. No product code changed.
+
+## December 30 — Typed read requests and search completion
+
+The local combined tree `80c23c10cb1b70c4c95fa70210a7945268d93680`
+used main `f132ca3` with the two feature Drafts and six input ownership
+tests. The subsequent display measurements changed three documents only.
+The combination changes command, pane, file operation and shutdown behavior.
+Focused picker checks alone could not establish the shared impact.
+
+The initial canonical run passed conformance and gate proofs, locked restore,
+format verification, Release build (zero warnings and errors) and external
+record closure. The format workspace reported missing Debug references
+for the desktop project. A separate check of the affected test project
+passed. Of 5,883 tests, 5,862 passed and 20 needed live roots (17 WSL and
+three recycle). The single failure stopped the run before coverage.
+
+The old null test selected DirectoryReadRequest.Create by name and required
+one match. Adding the descendant overload made that ambiguous. The existing
+typed tests now cover both location and descendant at boundaries zero and
+one. They assert the exact exception and parameter name. The valid-count
+case retains the previous check. No shared reflection rule, production
+code, exception behavior or threshold changed. All nine tests in the two
+affected classes passed. The original failed run remains recorded.
+
+The previously unexecuted coverage stage passed report validation on
+`13711ab395aed0549be153ff3e59c6d73605b1f1`. It ran 5,843 tests in
+the four measured projects, with 5,823 passes and the same 20 environmental
+skips. This is a separate collection, not a successful full gate.
+
+| Layer | Lines | Branches |
+| --- | --- | --- |
+| Domain | 176/186 | 150/150 |
+| Application | 8046/8668 | 3768/3826 |
+| Infrastructure.Windows | 6934/7173 | 3847/4094 |
+| Presentation.WinUI | 5006/5243 | 2742/2871 |
+
+DirectoryReadRequest line 54 is the private nested location record's
+empty derivation marker. No behavior is dispatched through that override.
+The session completion switch, in contrast, had reachable gaps at lines
+519 and 522–528. The existing tests took history and bookmark paths but
+did not prove dispatch of a command, a visible item or a descendant.
+
+The first four cases passed but the commit check rejected the boolean
+mode parameter under CS-002. The final fixture uses separate cases and
+replaces the target identity after capture to model a stale result.
+
+Four focused cases on combined tree `90c9cb8b8e16b329d9fd25a431b7560e2712ce34`
+passed. The normal session switched the active pane once, opened the
+selected folder once, and focused a current descendant after checking
+its identity both before and after reading its parent. A stale candidate
+caused no read. Repeating completion preserved both panes and the active
+side. The focused report executed lines 522–528 and both outcomes reported
+at 526. It measured 8/10 at the switch in isolation. Do not add that to the
+earlier 7/10 or infer a new project percentage. The test-only changes
+passed affected format verification and CS-013 Inspect reported no findings
+(19,026 unresolved invocations). Further release and integration review
+remains open. The combined tests use scripted ports and no desktop input.
+
+Local evidence is under D:/NeNeCommander/evidence/issue-564-preflight-20261230.
+Keep quality-01.log, the four original summaries, coverage-01.log,
+dispatch-final.xml, and the focused logs distinct. Run the commands below
+only at the corresponding revisions described above.
+
+~~~powershell
+pwsh -NoProfile -File ./eng/check.ps1
+$at='tests/NeNeCommander.Application.Tests'
+dotnet test --project "$at/NeNeCommander.Application.Tests.csproj" -c Release --no-restore -- --filter 'FullyQualifiedName~.NullGuardTests.|FullyQualifiedName~.DirectoryReadRequestTests.' --timeout 3m --output Detailed
+dotnet build "$at/NeNeCommander.Application.Tests.csproj" -c Release --no-restore -nr:false
+pwsh -NoProfile -File ./eng/verify-coverage.ps1
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+$ev='D:/NeNeCommander/evidence/issue-564-preflight-20261230'
+$w='D:/NeNeCommander/worktrees/issue-564-preflight-20261230'
+dotnet test --project "$at/NeNeCommander.Application.Tests.csproj" -c Release --no-restore -- --filter 'FullyQualifiedName~.SelectionDispatchTests.' --coverage --coverage-settings "$w/eng/coverage.settings" --coverage-output-format cobertura --coverage-output "$ev/dispatch-final.xml" --timeout 3m --output Detailed
+~~~
