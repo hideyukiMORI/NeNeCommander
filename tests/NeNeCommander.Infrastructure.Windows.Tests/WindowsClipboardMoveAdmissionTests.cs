@@ -54,7 +54,8 @@ public sealed class WindowsClipboardMoveAdmissionTests
         FileSystemPath target = WindowsLocalOperationTestContext.ParsePath(@"D:\target");
         await using WindowsFileClipboardPort port = new(source);
         await using IFilePasteOffer blocked = await port.AcquireAsync(target, CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, blocked.Creation);
+        Assert.AreSame(FilePasteRequest.ExternalMoveUnsupported, blocked.Creation);
+        Assert.IsNull(blocked.CutOrigin);
         Assert.AreEqual(1, move.PreferenceReads);
         Assert.AreEqual(baseline, TestClipboardSource.ReferenceCount(move));
         source.Data = new OwnedFileDropOffer { Effect = copyEffect };

@@ -38,6 +38,26 @@ public abstract record FileOperationRequestFailureKind
     /// <summary>Gets the refusal when two available clipboard sequence samples differ during Paste.</summary>
     public static FileOperationRequestFailureKind ClipboardChanged { get; } = new ClipboardChangedFailure();
 
+    /// <summary>Gets the refusal when Paste could not confirm the session's single-use Cut.</summary>
+    public static FileOperationRequestFailureKind CutNotRetained { get; } = new CutNotRetainedFailure();
+
+    /// <summary>Gets the refusal for a Move offered outside the private Cut session.</summary>
+    public static FileOperationRequestFailureKind ExternalMoveUnsupported { get; } = new ExternalMoveUnsupportedFailure();
+
+    private sealed record CutNotRetainedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ExternalMoveUnsupportedFailure : FileOperationRequestFailureKind
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record ClipboardChangedFailure : FileOperationRequestFailureKind
     {
         private protected override void RestrictDerivation()

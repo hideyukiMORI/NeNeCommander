@@ -95,7 +95,7 @@ internal sealed class WindowsClipboardPublisher
         }
         if (owner != FileClipboardPublication.Published || sequence != cut.Sequence)
         {
-            return FilePasteRequest.InvalidOffer;
+            return FilePasteRequest.CutNotRetained;
         }
         origin = cut.Origin;
         return cut.CreateRequest(destination);

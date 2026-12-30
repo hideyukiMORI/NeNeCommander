@@ -20,6 +20,12 @@ public static class FilePasteRequest
     /// <summary>Gets the refusal for a clipboard sequence change while reading the offer.</summary>
     public static FileOperationRequestRejected ClipboardChanged { get; } = new(FileOperationRequestFailureKind.ClipboardChanged);
 
+    /// <summary>Gets the refusal for a local Cut that could not be confirmed at Paste.</summary>
+    public static FileOperationRequestRejected CutNotRetained { get; } = new(FileOperationRequestFailureKind.CutNotRetained);
+
+    /// <summary>Gets the refusal for an external Move that Paste cannot accept.</summary>
+    public static FileOperationRequestRejected ExternalMoveUnsupported { get; } = new(FileOperationRequestFailureKind.ExternalMoveUnsupported);
+
     /// <summary>Parses every offered path once and uses the existing validated transfer factories.</summary>
     /// <param name="names">Complete ordered file names from one bounded offer.</param>
     /// <param name="preference">Only copy or move is permitted.</param>

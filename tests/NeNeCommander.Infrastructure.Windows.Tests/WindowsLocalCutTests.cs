@@ -76,7 +76,14 @@ public sealed class WindowsLocalCutTests
             }
         };
         await using IFilePasteOffer refused = await port.AcquireAsync(Target, cancel.Token);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, refused.Creation);
+        FileOperationRequestRejected expected = change switch
+        {
+            "owner" => FilePasteRequest.ExternalMoveUnsupported,
+            "cancel" => FilePasteRequest.InvalidOffer,
+            _ => FilePasteRequest.CutNotRetained,
+        };
+        Assert.AreSame(expected, refused.Creation);
+        Assert.AreSame(PasteNotification.Refused, await refused.NotifyAsync(CancellationToken.None));
         Assert.IsNull(refused.CutOrigin);
         Assert.AreEqual(change == "owner" ? 1 : 0, source.Calls);
         source.DuringCheck = null;
@@ -185,7 +192,8 @@ public sealed class WindowsLocalCutTests
     private static async Task AssertRefusedAsync(WindowsFileClipboardPort port)
     {
         await using IFilePasteOffer offer = await port.AcquireAsync(Target, CancellationToken.None);
-        Assert.AreSame(FilePasteRequest.InvalidOffer, offer.Creation);
+        // The test transport offers an ordinary external Move once the private batch is gone.
+        Assert.AreSame(FilePasteRequest.ExternalMoveUnsupported, offer.Creation);
         Assert.IsNull(offer.CutOrigin);
     }
 }

@@ -286,7 +286,7 @@ public sealed class WindowsFileClipboardPort : IFileClipboardPort, IAsyncDisposa
             // Keep the decoded intent exact. Refuse an unbound Move before handing a request to the session.
             if (accepted.Request is MoveRequest && !_source.IsIsolatedMoveTrial)
             {
-                return FilePasteRequest.InvalidOffer;
+                return FilePasteRequest.ExternalMoveUnsupported;
             }
             current.CutOrigin = accepted.Request is MoveRequest ? publisher.ResolveCut(data, sequence) : null;
             if (CheckSequence(sequence) is { } readFailure)

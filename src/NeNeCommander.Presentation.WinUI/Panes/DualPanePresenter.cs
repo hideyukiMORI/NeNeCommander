@@ -180,6 +180,8 @@ public static class DualPanePresenter
         {
             FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardOpenFailed => OperationStatus.ClipboardOpenFailed,
             FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ClipboardChanged => OperationStatus.ClipboardChanged,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.CutNotRetained => OperationStatus.ClipboardCutNotRetained,
+            FileOperationRequestFailureKind value when value == FileOperationRequestFailureKind.ExternalMoveUnsupported => OperationStatus.ExternalMoveUnsupported,
             _ => OperationStatus.PasteRequestRejected,
         };
     }

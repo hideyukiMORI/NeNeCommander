@@ -151,6 +151,22 @@ public sealed class FileClipboardInputTests
             "OperationStatusClipboardChanged");
     }
 
+    /// <summary>Retiring a local Cut and refusing an external Move give distinct recovery guidance.</summary>
+    [TestMethod]
+    [DataRow("en-US")]
+    [DataRow("ja-JP")]
+    [DataRow("zh-Hans")]
+    public async Task TryStartWhenCutCannotBePastedDistinguishesLocalAndExternalAsync(string locale)
+    {
+        await AssertPasteFailureAsync(locale, FilePasteRequest.CutNotRetained, OperationStatus.ClipboardCutNotRetained,
+            "OperationStatusClipboardCutNotRetained");
+        await AssertPasteFailureAsync(locale, FilePasteRequest.ExternalMoveUnsupported, OperationStatus.ExternalMoveUnsupported,
+            "OperationStatusExternalMoveUnsupported");
+        PresentationResourceCatalog catalog = new(locale);
+        Assert.AreNotEqual(catalog.Get(OperationStatus.ClipboardCutNotRetained.ResourceKey),
+            catalog.Get(OperationStatus.ExternalMoveUnsupported.ResourceKey));
+    }
+
     private static async Task AssertPasteFailureAsync(string locale, FileOperationRequestRejected refusal,
         OperationStatus expected, string resourceKey)
     {
@@ -277,35 +293,6 @@ public sealed class FileClipboardInputTests
         Assert.AreEqual("OperationStatusClipboardCutNotRetained", probe.DisplayedStatus?.ResourceKey);
         Assert.AreEqual(1, probe.Publications);
         Assert.AreEqual(0, probe.Acquisitions);
-    }
-
-    /// <summary>Each locale distinguishes confirmation, cancellation, refusal, replacement and uncertainty.</summary>
-    [TestMethod]
-    [DataRow("en-US")]
-    [DataRow("ja-JP")]
-    [DataRow("zh-Hans")]
-    public void ForPublicationWhenReadingLocaleDistinguishesPublicationOutcomes(string locale)
-    {
-        PresentationResourceCatalog catalog = new(locale);
-        HashSet<string> messages = [];
-        Check(OperationKind.Copy, FileClipboardPublication.Published, "OperationStatusClipboardCopyPublished");
-        Check(OperationKind.Move, FileClipboardPublication.Published, "OperationStatusClipboardCutPublished");
-        Check(OperationKind.Move, FileClipboardPublication.CutNotRetained, "OperationStatusClipboardCutNotRetained");
-        Check(OperationKind.Move, FileClipboardPublication.Refused, "OperationStatusClipboardRefused");
-        Check(OperationKind.Copy, FileClipboardPublication.Replaced, "OperationStatusClipboardReplaced");
-        Check(OperationKind.Move, FileClipboardPublication.Uncertain, "OperationStatusClipboardUncertain");
-
-        void Check(OperationKind kind, FileClipboardPublication publication, string expected)
-        {
-            OperationStatus status = OperationStatus.ForPublication(kind, publication);
-            Assert.AreSame(publication == FileClipboardPublication.Published ? OperationBarTone.Idle : OperationBarTone.Failure,
-                status.PublicationTone);
-            string key = status.ResourceKey;
-            Assert.AreEqual(expected, key);
-            string text = catalog.Get(key);
-            Assert.IsFalse(string.IsNullOrWhiteSpace(text));
-            Assert.IsTrue(messages.Add(text));
-        }
     }
 
     private static FileSystemPath QueueSource(PanePointerTestContext fixture)

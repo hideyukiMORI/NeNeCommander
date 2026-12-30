@@ -146,7 +146,8 @@ public sealed record OperationStatus
 
     private static OperationStatus ClipboardCopyPublished { get; } = new("OperationStatusClipboardCopyPublished");
     private static OperationStatus ClipboardCutPublished { get; } = new("OperationStatusClipboardCutPublished");
-    private static OperationStatus ClipboardCutNotRetained { get; } = new("OperationStatusClipboardCutNotRetained");
+    internal static OperationStatus ClipboardCutNotRetained { get; } = new("OperationStatusClipboardCutNotRetained");
+    internal static OperationStatus ExternalMoveUnsupported { get; } = new("OperationStatusExternalMoveUnsupported");
     private static OperationStatus ClipboardRefused { get; } = new("OperationStatusClipboardRefused");
     private static OperationStatus ClipboardReplaced { get; } = new("OperationStatusClipboardReplaced");
     private static OperationStatus ClipboardUncertain { get; } = new("OperationStatusClipboardUncertain");

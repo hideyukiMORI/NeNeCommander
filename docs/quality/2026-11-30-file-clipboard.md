@@ -5560,3 +5560,51 @@ pwsh -NoProfile -File "$trial/verify-events.ps1"
 pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
 git diff --cached --check
 ~~~
+
+## December 30 — Distinguish local Cut expiry from external Move
+
+Under ADR-0107 a Paste consumes the private batch before confirming its
+marker. If confirmation fails or the sequence is unstable, reuse the
+localized Cut cancellation notice asking for another Cut. A decoded
+external Move refused by the ordinary port now explains that the files
+must be cut in this window. A confirmed replacement Copy remains eligible.
+The two refusal sites keep the same conditions and return distinct
+request failures. Neither can grant a Move, downgrade it to Copy or
+authorize a retry. The live region recognizes a Paste rejection by its
+operation kind and still coalesces redraws of the same rejection.
+
+- Windows ownership, Move admission, sequence and origin checks covered
+  46 cases. One isolated Move test still expected InvalidOffer for the
+  changed sequence handled in 53c9caa. Require ClipboardChanged and
+  refusal of notification there. All seven cases of that method passed
+  including the revised case. The other 39 results stand.
+- The 22 input and resource cases passed across the selected scope.
+  CS-013 initially flagged the origin test method and input test class.
+  Separate the replay setup and move publication resource checks into
+  FileClipboardStatusTests. Check distinct messages for the refusal
+  reasons in each catalog. The affected seven origin and three resource
+  cases passed after the split. Final CS-013 findings were zero.
+  App and test Release builds passed with zero warnings and errors.
+- Private COM with mapped Cut and Paste on D-only NTFS passed 5/5.
+  Simulate uncertain ownership, unavailable sequence, changed sequence,
+  a change during confirmation and an external Move replacement.
+  The first four never acquired a fallback offer. All five refused Paste
+  and refused again after restoring the original sequence. Both source
+  identities and bytes survived. No destination file appeared.
+- In nonactivating offscreen WinUI at 800 × 600, compare two local
+  refusals, two external refusals, pending, local refusal and Copy with
+  ja-JP, en-US and zh-Hans resources. All 21 captions and ordered UI
+  Automation notifications matched. No extra events on redraw.
+
+The scope follows the changed refusal reasons and feedback. Transfer,
+clipboard access, publication and ownership policy are unchanged. No
+system clipboard, physical input, Explorer or speech was tested. The
+intermittent access issue and analysis of this revision remain open.
+
+~~~powershell
+$trial='D:/NeNeCommander/outputs/issue-561-cut-steps-20261230'
+Get-Content "$trial/commands.txt","$trial/probe-run.log"
+pwsh -NoProfile -File "$trial/verify-events.ps1"
+pwsh -NoProfile -File ./eng/measure-complexity.ps1 -Mode Inspect
+git diff --cached --check
+~~~

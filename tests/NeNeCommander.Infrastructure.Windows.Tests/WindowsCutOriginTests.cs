@@ -45,7 +45,8 @@ public sealed class WindowsCutOriginTests
         {
             if (scenario == "changed")
             {
-                Assert.AreSame(FilePasteRequest.InvalidOffer, offer.Creation);
+                Assert.AreSame(FilePasteRequest.ClipboardChanged, offer.Creation);
+                Assert.AreSame(PasteNotification.Refused, await offer.NotifyAsync(CancellationToken.None));
             }
             else
             {
@@ -56,10 +57,7 @@ public sealed class WindowsCutOriginTests
         }
         Assert.AreEqual(scenario is "earlier" or "republished" ? 2 : 3, source.Checks);
         // Returning to the earlier sequence cannot revive an origin lost on first acquisition.
-        source.Sequence = publishedSequence;
-        source.DuringCheck = null;
-        source.Scenario = "original";
-        source.Supplied = source.Current;
+        source.PrepareReplay(publishedSequence);
         await using IFilePasteOffer replay = await port.AcquireAsync(target, CancellationToken.None);
         _ = Assert.IsInstanceOfType<FileOperationRequestAccepted>(replay.Creation);
         Assert.IsNull(replay.CutOrigin);
@@ -165,6 +163,14 @@ public sealed class WindowsCutOriginTests
         internal int Checks { get; private set; }
 
         internal uint Sequence { get; set; } = 1;
+
+        internal void PrepareReplay(uint publishedSequence)
+        {
+            Sequence = publishedSequence;
+            DuringCheck = null;
+            Scenario = "original";
+            Supplied = Current;
+        }
 
         internal void PrepareAcquisition(string scenario, INativeWindowsFileOffer? earlier)
         {
