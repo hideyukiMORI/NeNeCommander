@@ -14,23 +14,41 @@ public sealed class AddressSuggestionTests
     /// <summary>Excludes remote, relative and malformed parents from speculative reads.</summary>
     [TestMethod]
     [DataRow(@"\\server\share\doc")]
-    [DataRow(@"\\wsl.localhost\Ubuntu\home\")]
+    [DataRow(@"\\wsl.localhost\Ubuntu")]
     [DataRow(@"D:folder\doc")]
     [DataRow(@"D:\..\test")]
     [DataRow(@"..\test")]
     [DataRow(@"C:\bad*\test")]
-    public void LocalParentWhenParentIsNotLocalReturnsNothing(string draft)
+    public void ObservationParentWhenParentIsNotAdmittedReturnsNothing(string draft)
     {
-        Assert.IsNull(AddressSuggestions.LocalParent(draft));
+        Assert.IsNull(AddressSuggestions.ObservationParent(draft));
     }
 
-    /// <summary>Parses only the direct parent of an incomplete local draft.</summary>
+    /// <summary>Matches WSL aliases without folding case in Linux path segments.</summary>
     [TestMethod]
-    public void LocalParentWhenAbsoluteReturnsOnlyTypedParent()
+    public void WslCandidatesMatchAliasesAndDistributionCaseButRespectLinuxCase()
     {
-        Assert.AreEqual(@"D:\", AddressSuggestions.LocalParent(@"D:\W")?.CanonicalText);
-        Assert.AreEqual(@"D:\Work", AddressSuggestions.LocalParent(@"D:\Work\")?.CanonicalText);
-        Assert.AreEqual(@"D:\Work", AddressSuggestions.LocalParent(@"D:\Work\doc")?.CanonicalText);
+        AddressCandidate home = Candidate(@"\\wsl.localhost\Ubuntu\home");
+        AddressCandidate nested = Candidate(@"\\wsl.localhost\Ubuntu\home\src");
+        AddressCandidate other = Candidate(@"\\wsl.localhost\Debian\home");
+        string draft = @"\\wsl$\ubuntu\h";
+        Assert.AreEqual(@"\\wsl.localhost\ubuntu\", AddressSuggestions.ObservationParent(draft)?.CanonicalText);
+        IReadOnlyList<AddressCandidate> rows = AddressSuggestions.Rank(draft, [nested, other, home]);
+        Assert.HasCount(1, rows);
+        Assert.AreSame(home, rows[0]);
+        Assert.AreEqual(@"ome\", home.Suffix(draft));
+        Assert.IsEmpty(AddressSuggestions.Rank(@"\\wsl.localhost\Ubuntu\Home\", [nested]));
+        Assert.AreSame(nested, AddressSuggestions.Rank(@"\\wsl.localhost\Ubuntu\home\", [nested])[0]);
+        Assert.IsTrue(AddressSuggestions.IsDistributionQuery(@"\\wsl$\ubu"));
+    }
+
+    /// <summary>Reads a local absolute parent without parsing a partial final name.</summary>
+    [TestMethod]
+    public void ObservationParentWhenAbsoluteReturnsOnlyTypedParent()
+    {
+        Assert.AreEqual(@"D:\", AddressSuggestions.ObservationParent(@"D:\W")?.CanonicalText);
+        Assert.AreEqual(@"D:\Work", AddressSuggestions.ObservationParent(@"D:\Work\")?.CanonicalText);
+        Assert.AreEqual(@"D:\Work", AddressSuggestions.ObservationParent(@"D:\Work\doc")?.CanonicalText);
     }
 
     /// <summary>Fuzzy results remain below literal matches and shorter gaps win.</summary>

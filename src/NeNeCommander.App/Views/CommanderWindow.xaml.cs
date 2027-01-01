@@ -57,7 +57,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private bool _stopping;
     private readonly CommanderSelectionView _selectionView;
 
-    internal CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible);
+    internal CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible) { Wsl = _addressView.Completion.Wsl };
 
     /// <summary>Initializes the shell with the sole keyboard mapping and pane coordination mechanisms.</summary>
     /// <param name="dependencies">Complete host dependencies supplied by the composition root.</param>
@@ -432,7 +432,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
         UserIntent forwarded = CreateForwardedIntent(intent);
         PaneFilterEditSubmission? leavingFilter = _filterView.CaptureExternalExit(forwarded);
-        if (!_selection.Host.Ordinary(forwarded, cancellationToken => RenderIntentAsync(forwarded, leavingFilter, cancellationToken)))
+        if (!_selection.Host.Ordinary(forwarded, token => _addressView.Completion.Wsl.NavigateAsync(
+            forwarded, () => RenderIntentAsync(forwarded, leavingFilter, token), token)))
         {
             _pointerMapper.Reset();
             _selection.Rendering.Render();

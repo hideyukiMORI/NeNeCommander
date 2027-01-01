@@ -22,19 +22,24 @@ public sealed class AddressEditorSession
     private readonly IDriveCatalog? _drives;
     private readonly IWslDistributionCatalog? _distributions;
 
+    internal IWslDistributionCatalog? Running { get; }
+
     /// <summary>Creates an editor for hosts with only snapshot suggestions.</summary>
     public AddressEditorSession()
     {
     }
 
-    /// <summary>Attaches the same bounded directory reader used by the panes.</summary>
-    public AddressEditorSession(IDirectoryReadPort reader, IDriveCatalog drives, IWslDistributionCatalog distributions)
+    /// <summary>Uses separate snapshots for registered and currently running distributions.</summary>
+    public AddressEditorSession(IDirectoryReadPort reader, IDriveCatalog drives,
+        IWslDistributionCatalog distributions, IWslDistributionCatalog running)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(drives);
+        ArgumentNullException.ThrowIfNull(distributions);
+        ArgumentNullException.ThrowIfNull(running);
         _reader = reader;
         _drives = drives;
-        ArgumentNullException.ThrowIfNull(distributions);
+        Running = running;
         _distributions = distributions;
     }
 
@@ -55,11 +60,11 @@ public sealed class AddressEditorSession
         return intent == UserIntent.FocusAddress ? active : (intent as AddressFocusSubmission)?.Side;
     }
 
-    internal async Task<DirectoryListing?> ObserveAsync(AddressEditorState expected, WindowsLocalPath parent, CancellationToken token)
+    internal async Task<DirectoryListing?> ObserveAsync(AddressEditorState expected, FileSystemPath parent, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(parent);
-        if (_reader is null || expected is AddressEditorClosed || !ReferenceEquals(expected, Current) || token.IsCancellationRequested)
+        if (parent is not (WindowsLocalPath or WslPath) || _reader is null || expected is AddressEditorClosed || !ReferenceEquals(expected, Current) || token.IsCancellationRequested)
         {
             return null;
         }

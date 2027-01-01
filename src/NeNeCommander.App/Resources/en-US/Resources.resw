@@ -419,6 +419,10 @@
   <data name="AddressGo" xml:space="preserve"><value>Go</value></data>
   <data name="AddressGoDraft" xml:space="preserve"><value>Go to path</value></data>
   <data name="AddressGoPicked" xml:space="preserve"><value>Go to selection</value></data>
+  <data name="WslStartStopped" xml:space="preserve"><value>This WSL distribution is stopped. Start it to access the folder?</value></data>
+  <data name="WslStartUnknown" xml:space="preserve"><value>The WSL status is unavailable. Continuing may start this distribution.</value></data>
+  <data name="WslStartApprove" xml:space="preserve"><value>Allow startup</value></data>
+  <data name="WslStartDeferred" xml:space="preserve"><value>WSL was not opened · Enter to try again</value></data>
   <data name="AddressUnavailable" xml:space="preserve"><value>Folder unavailable · You can still type a path</value></data>
   <data name="AddressEditorTitle.Text" xml:space="preserve"><value>Go to location</value></data>
   <data name="AddressEditorInput.AutomationProperties.Name" xml:space="preserve"><value>Absolute location</value></data>

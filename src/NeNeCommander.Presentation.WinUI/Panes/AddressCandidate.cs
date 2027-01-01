@@ -21,11 +21,27 @@ internal sealed record AddressCandidate
     internal StringComparison Comparison => Path is WslPath { LinuxPath.Length: > 1 }
         ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
+    private string WslSuffix(WslPath wsl, string draft)
+    {
+        if (wsl.LinuxPath.Length == 1 ? !AddressSuggestions.IsDistributionQuery(draft)
+            : !FileSystemPathIdentityComparer.Instance.Equals(wsl.Parent, AddressSuggestions.ObservationParent(draft)))
+        {
+            return string.Empty;
+        }
+        string query = draft[(draft.LastIndexOf('\\') + 1)..];
+        string leaf = wsl.LinuxPath.Length == 1 ? wsl.DistributionName : wsl.LinuxPath[(wsl.LinuxPath.LastIndexOf('/') + 1)..];
+        return leaf.StartsWith(query, Comparison) ? leaf[query.Length..] + "\\" : string.Empty;
+    }
+
     internal string Suffix(string draft)
     {
         if (draft.Length == 0)
         {
             return string.Empty;
+        }
+        if (Path is WslPath wsl && draft.Contains('\\'))
+        {
+            return WslSuffix(wsl, draft);
         }
         if (Detail is not null && !draft.Contains('\\'))
         {

@@ -84,10 +84,25 @@ internal sealed class AddressResultsView
         }
         else
         {
-            ((Button)_panel.Children[selected]).StartBringIntoView();
+            Reveal(selected);
         }
         UpdateGhost();
         _ = _input.DispatcherQueue.TryEnqueue(UpdateGhost);
+    }
+
+    private void Reveal(int selected)
+    {
+        Button row = (Button)_panel.Children[selected];
+        _scroll.UpdateLayout();
+        if (selected >= _panel.Children.Count || !ReferenceEquals(row, _panel.Children[selected]))
+        {
+            return;
+        }
+        double top = row.TransformToVisual(_panel).TransformPoint(default).Y;
+        double bottom = top + row.ActualHeight;
+        double viewport = _scroll.ViewportHeight;
+        double target = Math.Clamp(_scroll.VerticalOffset, Math.Min(top, bottom - viewport), top);
+        _ = _scroll.ChangeView(null, Math.Clamp(target, 0d, _scroll.ScrollableHeight), null, true);
     }
 
     private string Summary(IReadOnlyList<AddressCandidate> rows, int selected, string? message)

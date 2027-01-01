@@ -158,7 +158,7 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
                 capacity, DirectoryListing.EntryBoundaryLimit, settings.Display.HiddenItemVisibility, settings.PaneSortOrders.Right)),
             _gateway);
         WslDistributionCatalog distributions = new();
-        AddressEditorSession address = new(directoryReader, WindowsDriveCatalog.ForAddress(ioExecutionBoundary), distributions);
+        AddressEditorSession address = new(directoryReader, WindowsDriveCatalog.ForAddress(ioExecutionBoundary), distributions, WslDistributionCatalog.Running());
         LocationsSession locations = new(new WindowsDriveCatalog(ioExecutionBoundary), distributions);
         TransientScopeOwners scopes = new(new PaneScopeOwners(address, locations, new PaneFilterSession()), new SelectionSession(new WindowsDescendantSearchPort(ioExecutionBoundary)), new WindowAdjustmentSession(), new KeyboardHelpSession());
         CommanderSession session = new(panes, settingsSession, scopes, new CommanderBookmarkCommands(panes, settingsSession));

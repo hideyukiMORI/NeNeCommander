@@ -51,17 +51,24 @@ internal sealed class AddressSuggestions
 
     internal AddressRoots? Roots { get; set; }
 
-    internal WindowsLocalPath? Request(string draft)
+    internal FileSystemPath? Request(string draft)
     {
-        return draft != _origin && LocalParent(draft) is WindowsLocalPath parent &&
+        return draft != _origin && ObservationParent(draft) is FileSystemPath parent &&
             !_listed.Contains(parent, FileSystemPathIdentityComparer.Instance) ? parent : null;
     }
 
-    internal static WindowsLocalPath? LocalParent(string draft)
+    internal static FileSystemPath? ObservationParent(string draft)
     {
         int end = draft.LastIndexOf('\\') + 1;
-        return end >= 3 && draft[1] == ':' && FileSystemPath.Parse(draft[..end]) is PathParseSuccess success
-            ? success.Path as WindowsLocalPath : null;
+        return end >= 3 && FileSystemPath.Parse(draft[..end]) is PathParseSuccess { Path: WindowsLocalPath or WslPath } success
+            ? success.Path : null;
+    }
+
+    internal static bool IsDistributionQuery(string draft)
+    {
+        string server = draft[..(draft.LastIndexOf('\\') + 1)];
+        return server.Equals(@"\\wsl.localhost\", StringComparison.OrdinalIgnoreCase) ||
+            server.Equals(@"\\wsl$\", StringComparison.OrdinalIgnoreCase);
     }
 
     internal IReadOnlyList<AddressCandidate> Match(string draft, DirectoryListing? extra)
@@ -71,9 +78,9 @@ internal sealed class AddressSuggestions
             return Roots?.Rows ?? [];
         }
         string search = draft == _origin && !draft.EndsWith('\\') ? draft + "\\" : draft;
-        IEnumerable<AddressCandidate> candidates = Roots is not null && !draft.Contains('\\')
+        IEnumerable<AddressCandidate> candidates = Roots is not null && (!draft.Contains('\\') || IsDistributionQuery(draft))
             ? Roots.Rows.Concat(_known) : _known;
-        if (extra is not null && FileSystemPathIdentityComparer.Instance.Equals(extra.Location, LocalParent(draft)))
+        if (extra is not null && FileSystemPathIdentityComparer.Instance.Equals(extra.Location, ObservationParent(draft)))
         {
             candidates = candidates.Concat(Folders(extra.Entries.Where(entry =>
                 _visibility == HiddenItemVisibility.Shown || entry.Metadata.Visibility == EntryVisibility.Normal)));
@@ -86,7 +93,13 @@ internal sealed class AddressSuggestions
         int split = draft.LastIndexOf('\\') + 1;
         string parent = draft[..split];
         string query = draft[split..];
-        return candidates.Select(item => (Item: item, Score: Score(item, parent, query)))
+        WslPath? wsl = ObservationParent(draft) as WslPath;
+        if (IsDistributionQuery(draft))
+        {
+            candidates = candidates.Where(item => item.Path is WslPath { LinuxPath.Length: 1 });
+            parent = string.Empty;
+        }
+        return candidates.Select(item => (Item: item, Score: Score(item, parent, query, wsl)))
             .Where(pair => pair.Score >= 0)
             .OrderBy(pair => pair.Score)
             .Select(pair => pair.Item)
@@ -94,8 +107,13 @@ internal sealed class AddressSuggestions
             .Take(Limit).ToArray();
     }
 
-    private static int Score(AddressCandidate item, string parent, string query)
+    private static int Score(AddressCandidate item, string parent, string query, WslPath? wsl)
     {
+        if (wsl is not null)
+        {
+            return item.Path is WslPath child && FileSystemPathIdentityComparer.Instance.Equals(child.Parent, wsl)
+                ? MatchName(child.LinuxPath.AsSpan(child.LinuxPath.LastIndexOf('/') + 1), query, StringComparison.Ordinal) : -1;
+        }
         string location = item.Path.CanonicalText;
         StringComparison comparison = item.Comparison;
         if (!location.StartsWith(parent, comparison) || location.Length <= parent.Length)

@@ -34,6 +34,24 @@ public sealed class WslDistributionProcessTests
         Assert.IsFalse(startInfo.UseShellExecute);
     }
 
+    /// <summary>The running check adds only the fixed filter, never a path or distribution name.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-009")]
+    public void RunningCatalogUsesOnlyFixedQuietRunningList()
+    {
+        ProcessStartInfo info = WslDistributionProcess.CreateRunningStartInfo();
+        Assert.AreEqual("wsl.exe", info.FileName);
+        Assert.HasCount(3, info.ArgumentList);
+        Assert.AreEqual("--list", info.ArgumentList[0]);
+        Assert.AreEqual("--quiet", info.ArgumentList[1]);
+        Assert.AreEqual("--running", info.ArgumentList[2]);
+        Assert.IsFalse(info.UseShellExecute);
+        Assert.IsTrue(info.CreateNoWindow);
+        Assert.IsTrue(info.RedirectStandardOutput);
+        Assert.IsTrue(info.RedirectStandardError);
+    }
+
     /// <summary>Proves process text is accepted only through the fixed character boundary.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

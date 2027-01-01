@@ -23,6 +23,8 @@ internal sealed class CommanderKeyboardRoute
         _deferModalConfirm = deferModalConfirm;
     }
 
+    internal WslStartGuard? Wsl { get; init; }
+
     internal ApplicationShortcutHost? Applications { get; set; }
 
     internal void LauncherKey(object _, KeyRoutedEventArgs args)
@@ -44,6 +46,10 @@ internal sealed class CommanderKeyboardRoute
 
     internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
+        if (Wsl is { IsOpen: true })
+        {
+            return;
+        }
         if (_callbacks.Stopped())
         {
             args.Handled = true;
@@ -55,6 +61,11 @@ internal sealed class CommanderKeyboardRoute
             LauncherKey(this, args);
             return;
         }
+        RouteKey(args, clipboard, focused);
+    }
+
+    private void RouteKey(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
+    {
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, _callbacks.Context());
         bool consumesFocus = _bookmarks.ObserveInput(input);
         if (_callbacks.Composing() || _bookmarks.HasOpenSelector)
@@ -90,6 +101,10 @@ internal sealed class CommanderKeyboardRoute
 
     internal void CharacterReceived(CharacterReceivedRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
+        if (Wsl is { IsOpen: true })
+        {
+            return;
+        }
         if (_callbacks.Stopped())
         {
             args.Handled = true;

@@ -8,6 +8,7 @@ using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Windowing;
+using NeNeCommander.Application.Wsl;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Sessions;
@@ -49,8 +50,11 @@ public sealed class CommanderSession
     /// <summary>Lists roots for an empty draft without changing the Locations picker.</summary>
     public Func<AddressEditorState, CancellationToken, Task<LocationsState>> AddressRoots => _scopes.AddressEditor.RootsAsync;
 
-    /// <summary>Observes one local parent only while the captured editor is current.</summary>
-    public Func<AddressEditorState, WindowsLocalPath, CancellationToken, Task<DirectoryListing?>> AddressObservation => _scopes.AddressEditor.ObserveAsync;
+    /// <summary>Lists running WSL names without touching a distribution's files.</summary>
+    public IWslDistributionCatalog? RunningDistributions => _scopes.AddressEditor.Running;
+
+    /// <summary>Observes one local or WSL parent only while the captured editor is current.</summary>
+    public Func<AddressEditorState, FileSystemPath, CancellationToken, Task<DirectoryListing?>> AddressObservation => _scopes.AddressEditor.ObserveAsync;
 
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());

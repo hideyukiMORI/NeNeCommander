@@ -19,7 +19,7 @@ public sealed class AddressObservationTests
     public async Task ObserveAsyncWhenEditorChangesDiscardsOutstandingListing()
     {
         ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
-        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog());
+        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog(), new ScriptedWslDistributionCatalog());
         WindowsLocalPath parent = Parent();
         AddressEditorState first = Open(session, parent);
         TaskCompletionSource<DirectoryReadOutcome> pending = reader.EnqueuePending();
@@ -39,7 +39,7 @@ public sealed class AddressObservationTests
     public async Task ObserveAsyncWhenParentIsCurrentNeverChangesEditor()
     {
         ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
-        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog());
+        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog(), new ScriptedWslDistributionCatalog());
         WindowsLocalPath parent = Parent();
         Assert.IsNull(await session.ObserveAsync(session.Current, parent, CancellationToken.None));
         AddressEditorState first = Open(session, parent);
@@ -62,7 +62,7 @@ public sealed class AddressObservationTests
         WslPath ubuntu = (WslPath)Assert.IsInstanceOfType<PathParseSuccess>(
             FileSystemPath.Parse(@"\\wsl.localhost\Ubuntu")).Path;
         ScriptedWslDistributionCatalog wsl = ScriptedWslDistributionCatalog.Completed(WslDistributionCatalogOutcome.Succeeded([ubuntu]));
-        AddressEditorSession session = new(reader, drives, wsl);
+        AddressEditorSession session = new(reader, drives, wsl, new ScriptedWslDistributionCatalog());
         _ = Assert.IsInstanceOfType<LocationsClosed>(await session.RootsAsync(session.Current, CancellationToken.None));
         AddressEditorState first = Open(session, Parent());
         Task<LocationsState> pending = session.RootsAsync(first, CancellationToken.None);
@@ -78,6 +78,26 @@ public sealed class AddressObservationTests
         Assert.AreSame(next, session.Current);
     }
 
+    /// <summary>The same read port receives only local or typed WSL requests, never an ordinary share.</summary>
+    [TestMethod]
+    public async Task ObserveAsyncAdmitsWslAndRefusesNetworkShares()
+    {
+        ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
+        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(),
+            new ScriptedWslDistributionCatalog(), new ScriptedWslDistributionCatalog());
+        AddressEditorState current = Open(session, Parent());
+        FileSystemPath remote = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"\\server\share")).Path;
+        Assert.IsNull(await session.ObserveAsync(current, remote, CancellationToken.None));
+        Assert.IsEmpty(reader.Requests);
+        FileSystemPath home = Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"\\wsl$\Ubuntu\home")).Path;
+        DirectoryListing listing = Listing(home);
+        reader.Enqueue(DirectoryReadOutcome.Succeeded(listing, null));
+        Assert.AreSame(listing, await session.ObserveAsync(current, home, CancellationToken.None));
+        Assert.HasCount(1, reader.Requests);
+        Assert.AreSame(home, reader.Requests[0].Location);
+        Assert.AreSame(current, session.Current);
+    }
+
     private static AddressEditorState Open(AddressEditorSession session, WindowsLocalPath parent)
     {
         return session.Open(new AddressEditAdmitted(new AddressEditing(PaneSide.Left, parent)));
@@ -88,7 +108,7 @@ public sealed class AddressObservationTests
         return (WindowsLocalPath)Assert.IsInstanceOfType<PathParseSuccess>(FileSystemPath.Parse(@"D:\Studio")).Path;
     }
 
-    private static DirectoryListing Listing(WindowsLocalPath parent)
+    private static DirectoryListing Listing(FileSystemPath parent)
     {
         return Assert.IsInstanceOfType<DirectoryListingAccepted>(
             DirectoryListing.Create(parent, [], DirectoryListingCompleteness.Complete, 0)).Listing;

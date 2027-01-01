@@ -419,6 +419,10 @@
   <data name="AddressGo" xml:space="preserve"><value>移動</value></data>
   <data name="AddressGoDraft" xml:space="preserve"><value>入力先へ移動</value></data>
   <data name="AddressGoPicked" xml:space="preserve"><value>選択先へ移動</value></data>
+  <data name="WslStartStopped" xml:space="preserve"><value>この WSL ディストリビューションは停止中です。起動してフォルダーを開きますか？</value></data>
+  <data name="WslStartUnknown" xml:space="preserve"><value>WSL の稼働状態を確認できません。続けると起動する場合があります。</value></data>
+  <data name="WslStartApprove" xml:space="preserve"><value>起動を許可</value></data>
+  <data name="WslStartDeferred" xml:space="preserve"><value>WSL は開いていません · Enter で再確認</value></data>
   <data name="AddressUnavailable" xml:space="preserve"><value>フォルダーを確認できません · 直接入力できます</value></data>
   <data name="AddressEditorTitle.Text" xml:space="preserve"><value>パスを入力して移動</value></data>
   <data name="AddressEditorInput.AutomationProperties.Name" xml:space="preserve"><value>移動先の絶対パス</value></data>

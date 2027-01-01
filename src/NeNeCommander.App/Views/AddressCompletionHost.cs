@@ -19,7 +19,7 @@ internal sealed class AddressCompletionHost
 {
     private readonly AsyncWorkOwner _work;
     private readonly Func<CommanderSnapshot> _snapshot;
-    private readonly Func<AddressEditorState, WindowsLocalPath, CancellationToken, Task<DirectoryListing?>> _observe;
+    private readonly Func<AddressEditorState, FileSystemPath, CancellationToken, Task<DirectoryListing?>> _observe;
     private readonly Func<AddressEditorState, CancellationToken, Task<LocationsState>> _discover;
     private readonly Func<string, string> _localize;
     private bool _rootsRequested;
@@ -29,7 +29,7 @@ internal sealed class AddressCompletionHost
     private AddressEditorPresentation? _editor;
     private AddressSuggestions? _catalog;
     private DirectoryListing? _cached;
-    private WindowsLocalPath? _pending;
+    private FileSystemPath? _pending;
     private bool _suspended;
     private int _selected = -1;
     private IReadOnlyList<AddressCandidate> _rows = [];
@@ -43,6 +43,7 @@ internal sealed class AddressCompletionHost
         _discover = dependencies.Services.Session.AddressRoots;
         _localize = resources.GetString;
         _input = (TextBox)overlay.FindName("AddressEditorInput");
+        Wsl = new WslStartGuard(overlay, dependencies.Services.Session, _localize, () => Submission);
         _view = new AddressResultsView(overlay, resources, Accept);
         _timer = overlay.DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(110);
@@ -50,6 +51,8 @@ internal sealed class AddressCompletionHost
         _input.TextChanged += (_, _) => Changed();
         _input.SelectionChanged += (_, _) => SelectionChanged();
     }
+
+    internal WslStartGuard Wsl { get; }
 
     internal string Submission => _selected >= 0 && CurrentDraft
         ? _rows[_selected].Path.CanonicalText : _input.Text;
@@ -61,6 +64,7 @@ internal sealed class AddressCompletionHost
         _editor = editor;
         _catalog = new AddressSuggestions(_snapshot());
         _rootsRequested = false;
+        Wsl.ResetPreview();
         _suspended = false;
         Refresh();
     }
@@ -125,7 +129,11 @@ internal sealed class AddressCompletionHost
         {
             _pending = null;
         }
-        _rootsRequested |= _draft.Length == 0;
+        _rootsRequested |= _draft.Length == 0 || AddressSuggestions.IsDistributionQuery(_draft);
+        if (_draft.Length == 0)
+        {
+            Wsl.ResetPreview();
+        }
         _rows = _catalog.Match(_draft, _cached);
         if (_draft.Length == 0)
         {
@@ -138,7 +146,8 @@ internal sealed class AddressCompletionHost
         }
     }
 
-    private bool NeedsRoots => _rootsRequested && _catalog?.Roots is null && !_draft.Contains('\\');
+    private bool CanMatchRoots => !_draft.Contains('\\') || AddressSuggestions.IsDistributionQuery(_draft);
+    private bool NeedsRoots => _rootsRequested && _catalog?.Roots is null && CanMatchRoots;
 
     private void Tick(DispatcherQueueTimer sender, object args)
     {
@@ -150,7 +159,7 @@ internal sealed class AddressCompletionHost
                 return;
             }
         }
-        else if (_editor is not null && _pending is WindowsLocalPath parent)
+        else if (_editor is not null && _pending is FileSystemPath parent)
         {
             AddressEditorPresentation editor = _editor;
             if (!_work.TryStart(token => ObserveAsync(editor, parent, token)) && _work.Fault is null)
@@ -170,7 +179,7 @@ internal sealed class AddressCompletionHost
         }
         AddressRoots roots = new(open, _localize);
         _catalog.Roots = roots;
-        if (!CurrentDraft || _draft.Contains('\\'))
+        if (!CurrentDraft || !CanMatchRoots)
         {
             return;
         }
@@ -180,10 +189,24 @@ internal sealed class AddressCompletionHost
         Paint();
     }
 
-    private async Task ObserveAsync(AddressEditorPresentation editor, WindowsLocalPath parent, CancellationToken token)
+    private async Task ObserveAsync(AddressEditorPresentation editor, FileSystemPath parent, CancellationToken token)
     {
+        bool Active()
+        {
+            return ReferenceEquals(_editor, editor) && CurrentDraft && _pending == parent;
+        }
+        if (parent is WslPath path && !await Wsl.PreviewAsync(path, Active, token))
+        {
+            if (Active())
+            {
+                _pending = null;
+                _timer.Stop();
+                Paint("WslStartDeferred");
+            }
+            return;
+        }
         DirectoryListing? result = await _observe(editor.SourceState, parent, token);
-        if (_catalog is null || !ReferenceEquals(_editor, editor) || !CurrentDraft || _pending != parent || token.IsCancellationRequested)
+        if (_catalog is null || !Active() || token.IsCancellationRequested)
         {
             return;
         }
@@ -253,6 +276,7 @@ internal sealed class AddressCompletionHost
         {
             return;
         }
+        Wsl.ResetPreview();
         _input.Text = candidate.Completion;
         _ = _input.Focus(FocusState.Programmatic);
         _input.Select(_input.Text.Length, 0);
@@ -262,6 +286,7 @@ internal sealed class AddressCompletionHost
     internal async Task<WorkDrainState> StopAsync(Func<Task<WorkDrainState>> drain)
     {
         Close();
+        Wsl.Stop();
         _timer.Tick -= Tick;
         Task<WorkDrainState> observations = _work.StopAsync();
         WorkDrainState rest = await drain();

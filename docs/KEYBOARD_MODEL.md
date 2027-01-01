@@ -158,6 +158,12 @@ A faint suffix previews only a prefix match at the end of the input. Fuzzy match
 appear as rows. Repeating `Ctrl+L` selects the native text. Enter on an empty field
 opens the selected root when available. With text present, Enter submits the exact draft
 unless a row was explicitly selected with an arrow. Invalid input remains editable.
+The active row scrolls fully into view. For WSL, Tab or a click on a root,
+or typing a WSL parent followed by a backslash, requests direct child suggestions.
+The distribution name ignores case. Linux folder names preserve case.
+Both Ctrl+L and Ctrl+G ask before accessing a stopped distribution or one
+whose status is unknown. Escape in that confirmation returns to the same
+input or picker. Enter on the draft can request permission again.
 Escape or an outside scrim tap cancels the captured state and returns focus to its file list.
 Native focus changes and temporary window deactivation preserve the draft. IME composition keeps
 its Enter/Escape until composition ends. Startup and leaving the bookmark manager still restore
