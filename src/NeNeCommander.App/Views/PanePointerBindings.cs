@@ -10,13 +10,15 @@ namespace NeNeCommander.App.Views;
 internal sealed record PanePointerBindings
 {
     internal PanePointerBindings(PanePointerMapper mapper, Action<UserIntent> forward,
-        Func<FrameworkElement, Point, UserIntent, Action?> requestContext)
+        Func<FrameworkElement, Point, UserIntent, Action?> requestContext, PaneDragHost drag)
     {
         RequestContext = requestContext;
+        Drag = drag;
         Mapper = mapper;
         Forward = forward;
     }
 
+    internal PaneDragHost Drag { get; }
     internal PanePointerMapper Mapper { get; }
 
     internal Action<UserIntent> Forward { get; }

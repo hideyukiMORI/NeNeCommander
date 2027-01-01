@@ -1304,7 +1304,6 @@
                             x:Name="SettingsClose"
                             views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="SettingsClose.Content"
                             AutomationProperties.AutomationId="SettingsClose"
-                            Click="OnSettingsClose"
                             HorizontalAlignment="Right" />
                     </Grid>
                 </Grid>

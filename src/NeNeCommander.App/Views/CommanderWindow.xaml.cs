@@ -45,6 +45,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private readonly CommandPaletteView _paletteView;
     private readonly CommandMenuView _contextView;
     private readonly OperationBarView _operationView;
+    private readonly PanePointerBindings _pointer;
     private readonly CommanderPaneView _leftPaneView;
     private readonly CommanderPaneView _rightPaneView;
     private readonly EntryMetadataFormat _metadataFormat;
@@ -96,12 +97,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _operationView = new OperationBarView(WindowFrame, _resources, ForwardIntent);
         _clipboardInput = CreateClipboardInput(getClipboard);
         _contextView = new CommandMenuView(InputSurface, _resources, ForwardIntent, ReturnPointerFocus);
-        PanePointerBindings pointer = new(_pointerMapper, ForwardIntent, _contextView.Request);
-        _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, pointer);
-        _rightPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Right, pointer);
+        _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
+        _pointer = new PanePointerBindings(_pointerMapper, ForwardIntent, _contextView.Request, CreateDragHost(dependencies.DefectObserver));
+        _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, _pointer);
+        _rightPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Right, _pointer);
         _renderedScheme = dependencies.Services.Session.Current.Settings.Settings.Display.ColorScheme;
         _placementAdapter.Initialize(_session.Current.Settings.Settings.WindowPlacement);
-        _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
         _selectionView = new CommanderSelectionView(InputSurface, _resources, _selection,
             new CommanderSelectionViewActions(this, FocusFileList, ForwardIntent));
     }
@@ -405,6 +406,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
     }
 
+    private PaneDragHost CreateDragHost(Action<Exception> defectObserver)
+    {
+        return new PaneDragHost(_session.Drag, _selection.Host.Ordinary,
+            (intent, token) => RenderIntentAsync(intent, null, token), defectObserver);
+    }
+
     private void ForwardIntent(UserIntent intent)
     {
         if (intent is not PaneInteraction)
@@ -452,26 +459,18 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         CommandPaletteView.BindTitleToolTip(sender);
     }
 
-    private void OnSettingsClose(object _, RoutedEventArgs args)
-    {
-        ForwardIntent(UserIntent.Escape);
-    }
-
     private void OnSettingsShowHiddenChanged(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.ShowHiddenChanged(sender);
     }
 
     private void OnSettingsShowKeyHintsChanged(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.ShowKeyHintsChanged(sender);
     }
 
     private void OnSettingsLanguageChecked(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.LanguageChecked(sender);
     }
 
@@ -487,7 +486,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _selectionView.Retire();
         InputSurface.IsHitTestVisible = false;
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
-        return _selection.Host.StopAsync(() => _session.StopAsync(placement, this));
+        return _pointer.Drag.StopAsync(() => _selection.Host.StopAsync(() => _session.StopAsync(placement, this)));
     }
 
     private KeyboardContext GetKeyboardContext()

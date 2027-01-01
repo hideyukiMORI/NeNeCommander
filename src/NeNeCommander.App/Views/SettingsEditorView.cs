@@ -56,6 +56,7 @@ internal sealed class SettingsEditorView
         _keyboard = new SettingsKeyboardView(
             [_showHidden, _showKeyHints, _languages, _schemeButton, _close],
             () => root.XamlRoot);
+        _close.Click += (_, _) => _forward(UserIntent.Escape);
         _close.Loaded += OnCloseLoaded;
         _overlay.PreviewKeyDown += OnOverlayKeyDown;
         _overlay.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnOverlayPointerPressed), true);

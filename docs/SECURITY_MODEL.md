@@ -183,6 +183,15 @@ Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 
+Under [ADR-0111](adr/0111-file-drag-lifetime.md), PaneDropTests covers
+ADV-004/005 for stale source or destination, changed identity, mixed
+providers, cycles and replay. The Windows drag adapter measures a complete
+local storage-item batch using the existing file-drop bounds. Windows may
+materialize the native list before the application checks it. The public
+Copy offer does not grant a Move. Only an active private gesture with
+unchanged source evidence can reach the gateway as Move. Never infer
+deletion authority from the reported result of a native drag.
+
 ADV-016 covers the bounded in-memory DROPFILES import in #561.
 WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
 provider-aware duplicates and the exact size/count/path boundaries. The input

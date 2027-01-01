@@ -159,6 +159,11 @@ internal sealed class PaneOperationSession
         return result;
     }
 
+    internal Task PrepareDragAsync(PaneDrag drag, CancellationToken cancellationToken)
+    {
+        return drag.PrepareAsync(_gateway, cancellationToken);
+    }
+
     internal Task<DualPaneSnapshot> PasteAsync(
         IFileClipboardPort port, IDualPaneProgressObserver observer, CancellationToken cancellationToken)
     {
