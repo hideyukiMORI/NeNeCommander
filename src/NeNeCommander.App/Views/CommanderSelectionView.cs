@@ -49,6 +49,16 @@ internal sealed class CommanderSelectionView
             OpenPicker(opening.Source);
             return true;
         }
+        if (intent == UserIntent.ToggleFollowingPreview)
+        {
+            _composition.Host.ToggleFollowingPreview();
+            if (_composition.Host.FollowingPreview)
+            {
+                ShowPane(null);
+            }
+            _composition.Rendering.Render();
+            return true;
+        }
         if (intent == UserIntent.OpenPanePreview)
         {
             OpenPane();
@@ -75,11 +85,16 @@ internal sealed class CommanderSelectionView
         {
             return;
         }
+        ShowPane(receipt);
+        _composition.Rendering.Render();
+    }
+
+    private void ShowPane(PanePreviewReceipt? receipt)
+    {
         _pane?.Retire();
         Grid root = (Grid)_paneTemplate.LoadContent();
         _pane = new PanePreviewView(root, _composition, _content,
             new PanePreviewBinding(_paneDock, _paneRow, receipt, _actions.Focus));
-        _composition.Rendering.Render();
     }
 
     internal void Render(CommanderSnapshot snapshot, DualPanePresentation? presentation)

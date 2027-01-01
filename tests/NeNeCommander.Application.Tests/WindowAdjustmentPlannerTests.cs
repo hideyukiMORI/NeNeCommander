@@ -13,6 +13,31 @@ public sealed class WindowAdjustmentPlannerTests
 {
     private static readonly WindowBounds Desktop = WindowBounds.Create(0, 0, 1920, 1040);
 
+    /// <summary>Centering uses the current work area and leaves any spare pixel on the right and bottom.</summary>
+    [TestMethod]
+    public void PlanWhenCenteringOnAnOffsetDisplayPreservesPhysicalSize()
+    {
+        WindowBounds area = WindowBounds.Create(-1900, -100, 1861, 1039);
+        WindowPlacement placement = Restored(WindowBounds.Create(-1100, 50, 800, 600), 1.5, area, Desktop, area);
+
+        AssertMovedTo(placement, WindowAdjustmentAction.Center, -1370, 119);
+        AssertMovedTo(Restored(area, 1.25, area), WindowAdjustmentAction.Center, area.Left, area.Top);
+    }
+
+    /// <summary>Rejects oversized windows and invalid desktop edges instead of resizing or wrapping.</summary>
+    [TestMethod]
+    [DataRow(0, 0, 801, 600)]
+    [DataRow(0, 0, 800, 601)]
+    [DataRow(int.MaxValue - 799, 0, 400, 300)]
+    [DataRow(0, int.MaxValue - 599, 400, 300)]
+    public void PlanWhenCenterCannotFitRefuses(int left, int top, int width, int height)
+    {
+        WindowBounds area = WindowBounds.Create(left, top, 800, 600);
+        WindowPlacement placement = Restored(WindowBounds.Create(0, 0, width, height), 1, area);
+
+        AssertRefused(placement, WindowAdjustmentAction.Center, WindowAdjustmentRefusal.CenterDoesNotFit);
+    }
+
     /// <summary>Proves one step is 32 device-independent pixels at every supported display scale.</summary>
     [TestMethod]
     [DataRow(1.0, 32)]
@@ -403,6 +428,7 @@ public sealed class WindowAdjustmentPlannerTests
             WindowAdjustmentAction.MoveDown,
             WindowAdjustmentAction.MoveUp,
             WindowAdjustmentAction.MoveRight,
+            WindowAdjustmentAction.Center,
             WindowAdjustmentAction.Enlarge,
             WindowAdjustmentAction.Shrink,
             WindowAdjustmentAction.Maximize,
@@ -420,6 +446,7 @@ public sealed class WindowAdjustmentPlannerTests
             WindowAdjustmentAction.MoveDown,
             WindowAdjustmentAction.MoveUp,
             WindowAdjustmentAction.MoveRight,
+            WindowAdjustmentAction.Center,
             WindowAdjustmentAction.Enlarge,
             WindowAdjustmentAction.Shrink,
             WindowAdjustmentAction.PreviousDisplay,

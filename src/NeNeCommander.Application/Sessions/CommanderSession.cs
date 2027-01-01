@@ -36,11 +36,8 @@ public sealed class CommanderSession
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(scopes);
         ArgumentNullException.ThrowIfNull(bookmarks);
-        if (!bookmarks.MatchesOwners(panes, settings))
-        {
+        _bookmarks = bookmarks.MatchesOwners(panes, settings) ? bookmarks :
             throw new ArgumentException("Bookmark coordination must share the commander owners.", nameof(bookmarks));
-        }
-        _bookmarks = bookmarks;
         Clipboard = new CommanderClipboardCommands(panes, AnotherScopeOwnsInput);
         _panes = panes;
         _settings = settings;
@@ -53,6 +50,9 @@ public sealed class CommanderSession
 
     /// <summary>Gets the file clipboard commands bound to this session and its pane owner.</summary>
     public CommanderClipboardCommands Clipboard { get; }
+
+    /// <summary>Gets the window-local file gesture owner.</summary>
+    public CommanderDragCommands Drag => field ??= new CommanderDragCommands(_panes, AnotherScopeOwnsInput);
 
     /// <summary>Reads one pane location unless another interaction owns modal input.</summary>
     public async Task<CommanderSnapshot> NavigateAsync(
@@ -110,7 +110,7 @@ public sealed class CommanderSession
         SettingsEditorState editor = _settings.Current.Editor;
         if (editor == SettingsEditorState.Open || editor is ColorSchemePickerOpen)
         {
-            _ = _settings.HandleEditorIntentAsync(intent, observer, CancellationToken.None);
+            await _settings.SubmitEditorAsync(intent, observer).ConfigureAwait(false);
             return Current;
         }
         return editor == SettingsEditorState.Bookmarks

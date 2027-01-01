@@ -1,3 +1,4 @@
+using NeNeCommander.Application.Settings;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -5,6 +6,20 @@ namespace NeNeCommander.Presentation.WinUI.Input;
 
 internal static class KeyboardInputTranslator
 {
+    internal static AppShortcut? TranslateShortcut(VirtualKey key, VirtualKeyModifiers modifiers)
+    {
+        string? prefix = modifiers switch
+        {
+            VirtualKeyModifiers.None or VirtualKeyModifiers.Control or VirtualKeyModifiers.Menu or
+                VirtualKeyModifiers.Shift or VirtualKeyModifiers.Windows => null,
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu => "Ctrl+Alt",
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift => "Ctrl+Shift",
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu | VirtualKeyModifiers.Shift => "Ctrl+Alt+Shift",
+            _ => null,
+        };
+        return AppShortcut.FromKey(prefix, (int)key);
+    }
+
     internal static KeyboardInput TranslateKeyData(
         int virtualKey,
         KeyRepeatState repeatState,
@@ -81,6 +96,7 @@ internal static class KeyboardInputTranslator
             'h' => KeyboardKey.H,
             'j' => KeyboardKey.J,
             'k' => KeyboardKey.K,
+            'c' when context == KeyboardContext.WindowAdjustment && modifier == KeyboardModifier.None => KeyboardKey.C,
             'm' => KeyboardKey.M,
             'n' => KeyboardKey.N,
             'w' or '' => KeyboardKey.W,
@@ -140,7 +156,7 @@ internal static class KeyboardInputTranslator
     internal static bool RequiresShiftState(int virtualKey, KeyboardContext context)
     {
         return virtualKey == (int)VirtualKey.F10 || (context == KeyboardContext.FileList &&
-            virtualKey is (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.PageUp or
+            virtualKey is (int)VirtualKey.F4 or (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.PageUp or
                 (int)VirtualKey.PageDown or (int)VirtualKey.Home or (int)VirtualKey.End);
     }
 

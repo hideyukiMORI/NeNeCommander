@@ -25,7 +25,7 @@ public sealed class SelectionTranslationTests
     [DynamicData(nameof(Contexts))]
     public void RequiresShiftStateWhenContextVariesPreservesOtherOwners(KeyboardContext context)
     {
-        foreach (VirtualKey key in new[] { VirtualKey.Up, VirtualKey.Down, VirtualKey.PageUp, VirtualKey.PageDown, VirtualKey.Home, VirtualKey.End })
+        foreach (VirtualKey key in new[] { VirtualKey.F4, VirtualKey.Up, VirtualKey.Down, VirtualKey.PageUp, VirtualKey.PageDown, VirtualKey.Home, VirtualKey.End })
         {
             Assert.AreEqual(context == KeyboardContext.FileList, KeyboardInputTranslator.RequiresShiftState((int)key, context));
         }

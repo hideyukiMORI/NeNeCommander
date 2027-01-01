@@ -34,6 +34,7 @@ internal static class WindowAdjustmentKeyMap
         new(KeyboardKey.Minus, KeyboardModifier.None, WindowAdjustmentKeyAction.Shrink, WindowAdjustmentHintGroup.Shrink),
         new(KeyboardKey.M, KeyboardModifier.None, WindowAdjustmentKeyAction.Maximize, WindowAdjustmentHintGroup.Maximize),
         new(KeyboardKey.R, KeyboardModifier.None, WindowAdjustmentKeyAction.Restore, WindowAdjustmentHintGroup.Restore),
+        new(KeyboardKey.C, KeyboardModifier.None, WindowAdjustmentKeyAction.Center, WindowAdjustmentHintGroup.Center),
         new(KeyboardKey.Escape, KeyboardModifier.None, WindowAdjustmentKeyAction.Leave, WindowAdjustmentHintGroup.Leave),
         new(KeyboardKey.W, KeyboardModifier.Control, WindowAdjustmentKeyAction.Leave, null),
         new(KeyboardKey.PageUp, KeyboardModifier.None, WindowAdjustmentKeyAction.PreviousHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
@@ -68,6 +69,7 @@ internal static class WindowAdjustmentKeyMap
         return repeatState == KeyRepeatState.Repeated &&
             (action == WindowAdjustmentKeyAction.Maximize ||
                 action == WindowAdjustmentKeyAction.Restore ||
+                action == WindowAdjustmentKeyAction.Center ||
                 action == WindowAdjustmentKeyAction.Leave ||
                 action == WindowAdjustmentKeyAction.PreviousDisplay ||
                 action == WindowAdjustmentKeyAction.NextDisplay);

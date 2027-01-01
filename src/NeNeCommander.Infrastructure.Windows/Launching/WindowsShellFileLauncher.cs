@@ -32,6 +32,9 @@ public sealed class WindowsShellFileLauncher : IFileLauncher
     private const int ShellPathLengthLimit = 260;
 
     private readonly WindowsLocalIoExecutionBoundary _executionBoundary;
+
+    /// <summary>Gets the read-only import boundary for application registration.</summary>
+    public WindowsShortcutSources Shortcuts => new(_executionBoundary);
     private readonly Func<ProcessStartInfo, IDisposable?> _start;
     private readonly WindowsShellItemSelection _selection;
 
@@ -77,6 +80,31 @@ public sealed class WindowsShellFileLauncher : IFileLauncher
             : IsSupportedTarget(target)
                 ? _executionBoundary.ExecuteShellAsync(() => _selection.Reveal(target, cancellationToken))
                 : Task.FromResult(FileLaunchOutcome.Failed(FileLaunchFailureKind.ProviderUnavailable));
+    }
+
+    internal Task<Process?> StartRegisteredAsync(
+        NeNeCommander.Application.Settings.RegisteredApp app, CancellationToken cancellationToken)
+    {
+        string path = app.Path.CanonicalText;
+        return WindowsPackageActivation.IsPackagePath(path)
+            ? _executionBoundary.ExecuteShellAsync(() => WindowsPackageActivation.Start(path, cancellationToken))
+            : StartDesktopAsync(app, cancellationToken);
+    }
+
+    private Task<Process?> StartDesktopAsync(
+        NeNeCommander.Application.Settings.RegisteredApp app, CancellationToken cancellationToken)
+    {
+        return _executionBoundary.ExecuteAsync(() =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ProcessStartInfo start = new()
+            {
+                FileName = app.Path.CanonicalText,
+                WorkingDirectory = app.Path.Parent!.CanonicalText,
+                UseShellExecute = false,
+            };
+            return _start(start) as Process;
+        });
     }
 
     internal static ProcessStartInfo CreateStartInfo(

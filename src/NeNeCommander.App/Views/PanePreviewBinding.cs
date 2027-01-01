@@ -5,10 +5,10 @@ using NeNeCommander.Application.Sessions;
 
 namespace NeNeCommander.App.Views;
 
-// Native placement and focus callback travel with the immutable admission receipt.
+// A fixed dock owns one receipt. A following dock has no fixed target.
 internal sealed class PanePreviewBinding
 {
-    internal PanePreviewBinding(ContentControl dock, RowDefinition row, PanePreviewReceipt receipt, Action<PaneSide?> focus)
+    internal PanePreviewBinding(ContentControl dock, RowDefinition row, PanePreviewReceipt? receipt, Action<PaneSide?> focus)
     {
         Dock = dock;
         Row = row;
@@ -18,6 +18,6 @@ internal sealed class PanePreviewBinding
 
     internal ContentControl Dock { get; }
     internal RowDefinition Row { get; }
-    internal PanePreviewReceipt Receipt { get; }
+    internal PanePreviewReceipt? Receipt { get; }
     internal Action<PaneSide?> Focus { get; }
 }

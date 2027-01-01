@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Input;
+using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Search;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Presentation.WinUI.Lifecycle;
@@ -78,6 +79,7 @@ internal sealed class CommanderSelectionHost
         {
             return null;
         }
+        EndFollowing();
         try
         {
             _lanes.InvalidatePreview();
@@ -155,11 +157,75 @@ internal sealed class CommanderSelectionHost
         return _lanes.OfferPreview(request) && IsContentCurrent(request);
     }
 
+    internal PaneSide ActiveSide => _commander.Current.Panes.ActiveSide;
+
+    internal bool FollowingPreview { get; private set; }
+
+    internal void ToggleFollowingPreview()
+    {
+        AssertContext();
+        if (FollowingPreview)
+        {
+            EndFollowing();
+            if (_lanes.PreviewRequest is PanePreviewRequest)
+            {
+                _lanes.InvalidatePreview();
+            }
+            return;
+        }
+        _pane.CompleteSuccessfulRun();
+        if (WorkersAvailable && _commander.Selection.PanePreviewContextAvailable)
+        {
+            FollowingPreview = true;
+            _pane.Settled += OnPaneSettled;
+            RefreshFollowingPreview();
+        }
+    }
+
+    private void EndFollowing()
+    {
+        FollowingPreview = false;
+        _pane.Settled -= OnPaneSettled;
+    }
+
+    private void OnPaneSettled()
+    {
+        if (FollowingPreview && _stop is null)
+        {
+            SelectionWorkFaults faults = new();
+            faults.Capture(InvalidateView);
+            if (faults.HasFailures)
+            {
+                EndFollowing();
+                _rendering.Defect(faults.CreateFailure());
+            }
+        }
+    }
+
+    internal void RefreshFollowingPreview()
+    {
+        AssertContext();
+        if (FollowingPreview && CurrentPanePreview is null)
+        {
+            _ = OfferPanePreview();
+        }
+    }
+
     internal bool RequestPanePreview()
     {
         AssertContext();
         _pane.CompleteSuccessfulRun();
         Reconcile();
+        if (!OfferPanePreview())
+        {
+            return false;
+        }
+        EndFollowing();
+        return true;
+    }
+
+    private bool OfferPanePreview()
+    {
         if (!WorkersAvailable || _commander.Selection.CapturePanePreview() is not PanePreviewReceipt receipt)
         {
             return false;
@@ -177,6 +243,7 @@ internal sealed class CommanderSelectionHost
         {
             return false;
         }
+        EndFollowing();
         _lanes.InvalidatePreview();
         return true;
     }
@@ -261,6 +328,7 @@ internal sealed class CommanderSelectionHost
         SelectionWorkFaults faults = new();
         TaskCompletionSource<Task<WorkDrainState>> admitted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _stop = StopCoreAsync(admitted.Task, faults, finalize);
+        EndFollowing();
         _commander.Selection.StopSelection();
         _lanes.RetireProjection();
         admitted.SetResult(faults.DrainAsync(_pane.StopAsync, _lanes.DrainAsync));

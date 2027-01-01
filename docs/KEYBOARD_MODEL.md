@@ -38,6 +38,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `Shift+Home` / `Shift+End` | replace the anchored range to the first/last visible entry |
 | produced `/` | edit the active pane name filter over its loaded visible entries |
 | `F3` | open search and preview over the active pane's currently visible items (ADR-0097 bounded trial) |
+| `Shift+F4` | toggle live preview of the active file list without moving keyboard focus |
 | `F4` | explicitly preview the exact focused ordinary-pane entry through the shared content lane |
 | `Ctrl+H` | toggle hidden and system entries in the active pane |
 | `Ctrl+F3` | sort the active pane by name; again reverses the direction, from another key starts ascending |
@@ -415,7 +416,8 @@ ownership before applying focus. Header and absent-content receipts preserve the
 content/activity/model identities while replacing the snapshot wrapper.
 
 Raw F10 retains explicit Shift distinction in every context: Shift+F10 opens context
-under ADR-0091. ADR-0093 adds Shift distinction for Up/Down/PageUp/PageDown/Home/End
+under ADR-0091. Shift+F4 is distinguished in FileList for following preview.
+ADR-0093 adds Shift distinction for Up/Down/PageUp/PageDown/Home/End
 only in FileList, and for produced a/A/U+0001 only in FileList. Shift with Control/Alt
 remains undeclared, so Ctrl+Shift+A cannot select all. Other contexts, virtual keys
 and produced characters retain their Control/Alt mapping, including uppercase G,
@@ -540,6 +542,12 @@ interrupt before the delayed validation returns. A late positive answer
 cannot revive the action. F3 continues to select the visible list.
 
 ## Explicit ordinary-pane preview (ADR-0097 trial)
+
+Shift+F4 from FileList toggles following in the same dock. The list keeps focus.
+Moving the cursor or switching sides replaces the target after the pane settles.
+The dock clears while there is no eligible target. It never follows into another
+input owner. Closing it, opening F3 or switching to plain F4 turns following off.
+Holding the shortcut cannot toggle it again. This choice lasts only in this window.
 
 F4 from FileList opens a read-only dock for the exact focused visible entry. It does
 not use all marked files and never follows a later focus automatically. The existing

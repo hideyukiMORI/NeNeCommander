@@ -16,6 +16,9 @@
     <Thickness x:Key="SpacingKeyCap">5,1</Thickness>
     <Thickness x:Key="SpacingNameEntry">8,0</Thickness>
     <Thickness x:Key="SpacingBookmarkRegionHeader">0,4</Thickness>
+    <x:Double x:Key="DensityPaneDividerWidth">9</x:Double>
+    <x:Double x:Key="DensityPaneDividerLine">1</x:Double>
+    <x:Double x:Key="DensityPaneMinimumWidth">240</x:Double>
     <x:Double x:Key="SpacingPaneGap">3</x:Double>
     <x:Double x:Key="SpacingRowGap">10</x:Double>
     <x:Double x:Key="SpacingPaneHeaderGap">10</x:Double>

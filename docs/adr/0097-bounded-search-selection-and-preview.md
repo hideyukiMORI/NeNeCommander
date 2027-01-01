@@ -8,6 +8,23 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 The bounded connection trial below is accepted; historical proposal text does not authorize later expansion or final visual design.
 
+## Opt-in following preview — Issue #657, January 1, 2027
+
+The requested extension to the ordinary pane trial permits following only after
+an explicit Shift+F4 in the file list. This replaces the no-following decision
+only for that mode. Plain F4 still captures one item. Follow is window-local,
+off at startup and never persisted. Shift+F4, the dock close action, opening
+the picker or opening a fixed preview ends it.
+
+The existing selection host owns the mode. After pane work settles, the ordinary
+render cycle can request the current focus through the same receipt validation
+and latest-only lane. During changes or ownership loss the dock has no target
+and clears its contents. An empty list does not silently switch off following.
+No read is admitted by the view, and no polling, speculative read, new renderer,
+file launch, extra provider or increase in limits is authorized. The file list
+keeps keyboard focus when the dock appears. Verify replacement, cancellation,
+focus and shutdown with the existing pane and preview boundaries.
+
 ## Accepted connection trial — December 7, 2026
 
 hide explicitly requested connecting the unfinished work after ADR-0099. The design

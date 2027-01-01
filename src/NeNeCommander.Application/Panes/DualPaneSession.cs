@@ -179,6 +179,9 @@ public sealed class DualPaneSession
             _ when intent == UserIntent.Escape &&
                 _otherPaneNavigation is OtherPaneNavigationPending pending && CanAbandonOtherPaneRead(pending) =>
                 ReportAfterAsync(SessionOf(pending.Side).HandleAsync(intent, cancellationToken)),
+            PaneDrop drop => drop.Take(Current) is FileOperationRequestAccepted request
+                ? _operations.StartAsync(drop.Kind, request, observer, cancellationToken)
+                : Task.FromResult(Current),
             _ when intent == UserIntent.Move =>
                 TransferAsync(OperationKind.Move, MoveRequest.Create, observer, cancellationToken),
             _ when intent == UserIntent.Copy =>
@@ -308,6 +311,11 @@ public sealed class DualPaneSession
             awaiting.Request.Sources,
             PermanentDeletionConfirmation.CreateFor(awaiting.Request));
         return _operations.StartAsync(OperationKind.Delete, confirmed, observer, cancellationToken);
+    }
+
+    internal Task PrepareDragAsync(PaneDrag drag, CancellationToken cancellationToken)
+    {
+        return _operations.PrepareDragAsync(drag, cancellationToken);
     }
 
     internal Task StopClipboardAsync()

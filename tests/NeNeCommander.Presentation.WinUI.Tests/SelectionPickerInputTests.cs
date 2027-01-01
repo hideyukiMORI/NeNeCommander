@@ -22,6 +22,20 @@ public sealed class SelectionPickerInputTests
         _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.Map(KeyboardMappingTestContext.Input(KeyboardKey.F3, KeyboardContext.TextEntry)));
     }
 
+    /// <summary>Shift+F4 toggles once and cannot repeat as plain F4 after Shift is released.</summary>
+    [TestMethod]
+    public void MapWhenFollowingPreviewIsToggledGuardsThePhysicalPress()
+    {
+        KeyboardIntentMapper mapper = KeyboardMappingTestContext.CreateMapper();
+        KeyboardInput input = KeyboardMappingTestContext.Input(KeyboardKey.F4, KeyboardModifier.Shift);
+        KeyboardMappingTestContext.AssertMaps(mapper, input, UserIntent.ToggleFollowingPreview);
+        _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(KeyboardInput.Create(
+            KeyboardKey.F4, KeyboardModifier.Shift, KeyRepeatState.Repeated, KeyboardContext.FileList)));
+        _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(
+            KeyboardMappingTestContext.Repeated(KeyboardKey.F4, KeyboardContext.FileList)));
+        KeyboardMappingTestContext.AssertMaps(mapper, KeyboardMappingTestContext.Input(KeyboardKey.F4), UserIntent.OpenPanePreview);
+    }
+
     /// <summary>F4 uses the shared preview entry without taking Ctrl+F4 or text-editor input.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]

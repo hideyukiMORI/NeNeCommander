@@ -290,7 +290,11 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>現在のサイズでは画面の作業領域に収まらないため、中央に配置できません。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>ウィンドウ調整</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Win+Z でスナップ レイアウトを選択</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移動</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>拡大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>縮小</value></data>
@@ -841,6 +845,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>境界を左へ</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>境界を右へ</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>左右を均等に</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>ペインの境界</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>左右にドラッグして幅を調整します。ダブルクリックで均等に戻します。</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>前のディスプレイ</value></data>
@@ -1120,6 +1130,59 @@
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>追従プレビューの切り替え</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>追従プレビュー（アクティブなペイン）</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>アプリとホットキー</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>Commander の呼び出し・復帰（全アプリ共通）</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ 新しく登録</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>実行先（.exe、.lnk、ストア版のフォルダー）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>このアプリのキー（ファイル一覧で使用）</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>冪等起動（起動済みならその窓を使う）</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>新規起動時に配置を適用</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>起動済みでも配置を適用</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>モニター（座標は作業領域基準、DIP）</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>3秒後に前面のアプリから位置とサイズを取得</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>幅</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>高さ</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>登録先のアプリに切り替えてください。残り秒数</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>位置とサイズを取得しました。保存で確定します。</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>対象の窓を確認できません。配置は変更していません。</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>登録はまだありません。下の欄にドロップするか、アプリを選んでください。</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>この登録を削除する</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>ここにアプリ（.exe）またはショートカット（.lnk）を1つドロップ</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>ストアアプリから選ぶ</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>対応するストアアプリが見つかりません。</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>取り込めません。引数のないローカルの .lnk または .exe を1つ指定してください。ストア版は一覧から選べます。</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>実行先を特定できません。ローカルの .exe、引数のない .lnk、またはストアアプリを指定してください。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>この組み合わせは使えません。Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift と英数字または F1～F11 を押してください。</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>登録済みのアプリを選択しました。変更があれば保存してください。</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。上の一覧から選んで編集してください。</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>実行先とキーを確認して「保存」を押してください。</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>保存しました。ファイル一覧でキーを押すとアプリを呼び出せます。</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>登録を削除しました。</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>一覧から削除</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>閉じる</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>実行ファイル、キー、配置を確認してください。配置にはモニターと4つの数値が必要です。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>同じキーが別の登録で使われています。違う組み合わせを押してください。</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>アプリの確認または起動に失敗しました。</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>対象の窓を確認できませんでした。</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>対象の窓にフォーカスを移せませんでした。</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>保存した配置を適用できませんでした。</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F9）</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift のいずれかと、英数字または F1～F11 を同時に押してください。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>キーを受け付けました。「保存」で確定します。</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>解除</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>キーをクリアしました。「保存」で確定します。</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander の呼び出しキーを保存しました。</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>戻り先のウィンドウがありません。</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>登録アプリを呼び出しています…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>前の呼び出しが終わるまでお待ちください。</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>ストアアプリを起動できません。登録先が現在のバージョンと一致するか確認してください。</value></data>
 </root>

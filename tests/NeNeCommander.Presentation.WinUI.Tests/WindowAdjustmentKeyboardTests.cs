@@ -130,6 +130,8 @@ public sealed class WindowAdjustmentKeyboardTests
     [TestMethod]
     public void TranslateCharacterDataWhenModeCharacterArrivesReturnsItsKey()
     {
+        AssertCharacter('c', KeyboardKey.C);
+        AssertCharacter('C', KeyboardKey.Other);
         AssertCharacter('m', KeyboardKey.M);
         AssertCharacter('w', KeyboardKey.W);
         AssertCharacter('+', KeyboardKey.Plus);
@@ -219,7 +221,7 @@ public sealed class WindowAdjustmentKeyboardTests
         }
     }
 
-    /// <summary>Proves movement and help paging repeat while maximize, restore, transfer and leave do not.</summary>
+    /// <summary>Proves movement and help paging repeat while center, maximize, restore, transfer and leave do not.</summary>
     [TestMethod]
     public void MapWhenModeKeyRepeatsAcceptsMovementAndHelpPaging()
     {
@@ -342,8 +344,9 @@ public sealed class WindowAdjustmentKeyboardTests
         Assert.AreEqual("KeyLabelH", bindings[0].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelLeft", bindings[1].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelPlus", bindings[12].KeyLabelResourceKey);
-        Assert.AreEqual("KeyLabelEscape", bindings[16].KeyLabelResourceKey);
-        Assert.AreEqual("KeyLabelCtrlW", bindings[17].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelC", bindings[16].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelEscape", bindings[17].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelCtrlW", bindings[18].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelUnmapped", controlH.KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelUnmapped", altW.KeyLabelResourceKey);
     }
@@ -367,6 +370,7 @@ public sealed class WindowAdjustmentKeyboardTests
             (WindowAdjustmentKeyAction.Restore, WindowAdjustmentAction.Restore),
             (WindowAdjustmentKeyAction.PreviousDisplay, WindowAdjustmentAction.PreviousDisplay),
             (WindowAdjustmentKeyAction.NextDisplay, WindowAdjustmentAction.NextDisplay),
+            (WindowAdjustmentKeyAction.Center, WindowAdjustmentAction.Center),
             (WindowAdjustmentKeyAction.Leave, null),
             (WindowAdjustmentKeyAction.PreviousHelpPage, null),
             (WindowAdjustmentKeyAction.NextHelpPage, null),
@@ -378,7 +382,7 @@ public sealed class WindowAdjustmentKeyboardTests
         }
         CollectionAssert.AreEquivalent(AllKeyActions(), expected.Select(pair => pair.Key).ToArray());
         Assert.HasCount(
-            10,
+            11,
             AllKeyActions().Select(action => action.WindowAction).OfType<WindowAdjustmentAction>().Distinct());
     }
 

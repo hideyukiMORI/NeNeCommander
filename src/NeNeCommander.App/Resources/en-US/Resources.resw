@@ -290,7 +290,11 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>Cannot center the window at its current size in this work area.</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>Window adjustment</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Press Win+Z to choose a snap layout</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>Move</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>Enlarge</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>Shrink</value></data>
@@ -841,6 +845,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>Move divider left</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>Move divider right</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>Equal pane widths</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>Pane divider</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>Drag left or right to resize the panes. Double-click for equal widths.</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>Previous display</value></data>
@@ -1120,6 +1130,59 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>Toggle live preview</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>Live preview of the active pane</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>Apps and hotkey</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>Toggle Commander (global)</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>Registered apps</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>+ New application</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>Target (.exe, .lnk or Store installation folder)</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>App shortcut (in the file list)</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>Reuse a running instance</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>Apply placement on launch</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>Apply placement when reusing</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>Monitor (work area coordinates, DIP)</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>Capture foreground window in 3 seconds</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>Switch to the app. Seconds remaining</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>Placement captured. Save to confirm.</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>Could not verify the target window. Placement is unchanged.</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>No apps yet. Drop a file below or choose an app.</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>Confirm removal</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>Drop one application (.exe) or shortcut (.lnk) here</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>Choose a Store app</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>No supported Store apps found.</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>Drop one local .exe or .lnk without arguments. For Store apps use the picker.</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>Choose a local .exe, a shortcut without arguments, or a supported Store app.</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>Use Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with a letter, digit or F1–F11.</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>Selected the existing registration. Save any edits.</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>This app is registered. Select it in the list to edit.</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>Check the path and key, then press Save.</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>Saved. Use the shortcut in the file list.</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>Registration removed.</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Save</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>Close</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>Check the path, shortcut and placement. Placement needs a monitor and four numbers.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>That shortcut is already assigned. Press another combination.</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>Hotkey unavailable. Choose a different chord.</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>Could not save. Previous registrations remain active.</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>Could not check or launch the application.</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>The application window was not found.</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>Could not focus the requested window.</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>The saved placement could not be applied.</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F9)</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>Press Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift together with a letter, digit or F1–F11.</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>Shortcut captured. Save to apply it.</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>Shortcut cleared. Save to apply.</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander hotkey saved.</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>There is no previous window to return to.</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>Opening the registered app…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>Wait for the previous request to finish.</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>Could not activate the Store app. Check that its path matches the installed version.</value></data>
 </root>

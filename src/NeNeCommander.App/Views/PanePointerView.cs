@@ -68,6 +68,16 @@ internal sealed class PanePointerView
         }
     }
 
+    internal void SelectDragRow(PaneRow row, PanePointerSurface? surface)
+    {
+        if (_rendered is not null)
+        {
+            Forward(surface is not null
+                ? _bindings.Mapper.MapSurfaceTap(_side, _rendered, surface, PanePointerModifier.None)
+                : _bindings.Mapper.MapRowTap(_side, _rendered, row, PanePointerModifier.None));
+        }
+    }
+
     private void OnListTapped(object sender, TappedRoutedEventArgs args)
     {
         _bindings.Mapper.Reset();
@@ -156,7 +166,7 @@ internal sealed class PanePointerView
         }
     }
 
-    private static DependencyObject? FindPassiveTarget(DependencyObject? source, DependencyObject root)
+    internal static DependencyObject? FindPassiveTarget(DependencyObject? source, DependencyObject root)
     {
         while (source is not null)
         {

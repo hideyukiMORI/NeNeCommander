@@ -23,6 +23,8 @@ internal sealed class CommanderKeyboardRoute
         _deferModalConfirm = deferModalConfirm;
     }
 
+    internal ApplicationShortcutHost? Applications { get; set; }
+
     internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
         if (_callbacks.Stopped())
@@ -37,6 +39,15 @@ internal sealed class CommanderKeyboardRoute
             clipboard.Reset();
             _mapper.ObserveNativeInput(input);
             _bookmarks.ObserveNativeInput(input);
+            return;
+        }
+        // Clipboard operations need a specific realized row. The launcher needs only file-list input ownership.
+        if (!consumesFocus &&
+            Applications?.TryInvoke(input, WinUiKeyboardInputTranslator.ApplicationKey(args)) == true)
+        {
+            clipboard.Reset();
+            _mapper.ObserveNativeInput(input);
+            args.Handled = true;
             return;
         }
         clipboard.ObservePreview(input, focused);

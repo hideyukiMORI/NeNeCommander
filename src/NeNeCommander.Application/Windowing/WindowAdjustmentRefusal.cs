@@ -45,6 +45,9 @@ public abstract record WindowAdjustmentRefusal
     /// <summary>Gets refusal when both transfer rectangles cannot respect minimum and coordinate limits.</summary>
     public static WindowAdjustmentRefusal TargetCannotFit { get; } = new TargetCannotFitCase();
 
+    /// <summary>Gets refusal when the current work area cannot hold the unchanged window.</summary>
+    public static WindowAdjustmentRefusal CenterDoesNotFit { get; } = new CenterDoesNotFitCase();
+
     private WindowAdjustmentRefusal()
     {
     }
@@ -120,6 +123,13 @@ public abstract record WindowAdjustmentRefusal
     }
 
     private sealed record TargetCannotFitCase : WindowAdjustmentRefusal
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record CenterDoesNotFitCase : WindowAdjustmentRefusal
     {
         private protected override void RestrictDerivation()
         {

@@ -29,6 +29,9 @@ public sealed record KeyBinding
                 [KeyboardKey.R] = "KeyLabelCtrlR",
                 [KeyboardKey.U] = "KeyLabelCtrlU",
                 [KeyboardKey.W] = "KeyLabelCtrlW",
+                [KeyboardKey.Left] = "KeyLabelCtrlLeft",
+                [KeyboardKey.Right] = "KeyLabelCtrlRight",
+                [KeyboardKey.Home] = "KeyLabelCtrlHome",
                 [KeyboardKey.F3] = "KeyLabelCtrlF3",
                 [KeyboardKey.F4] = "KeyLabelCtrlF4",
                 [KeyboardKey.F5] = "KeyLabelCtrlF5",
@@ -46,6 +49,7 @@ public sealed record KeyBinding
             },
             [KeyboardModifier.Shift] = new Dictionary<KeyboardKey, string>
             {
+                [KeyboardKey.F4] = "KeyLabelShiftF4",
                 [KeyboardKey.F10] = "KeyLabelShiftF10",
                 [KeyboardKey.Down] = "KeyLabelShiftDown",
                 [KeyboardKey.Up] = "KeyLabelShiftUp",
