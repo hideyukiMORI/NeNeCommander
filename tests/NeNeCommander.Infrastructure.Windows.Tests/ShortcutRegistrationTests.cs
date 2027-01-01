@@ -13,6 +13,22 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class ShortcutRegistrationTests
 {
+    /// <summary>Never activate a package by its filename alone or guess between two application IDs.</summary>
+    [TestMethod]
+    public void ResolveWhenPackageIdentityIsMissingOrAmbiguousRejects()
+    {
+        const string Folder = @"C:\Program Files\WindowsApps\Package_1.0";
+        const string Path = Folder + @"\Example.exe";
+        InstalledDesktopApp first = new("Example", Folder, Path, "Package!First");
+        InstalledDesktopApp second = new("Example", Folder, Path, "Package!Second");
+        Assert.IsTrue(WindowsPackageActivation.IsPackagePath(Path));
+        Assert.IsFalse(WindowsPackageActivation.IsPackagePath(@"C:\Programs\Example.exe"));
+        Assert.AreEqual("Package!First", WindowsPackageActivation.Resolve(Folder + @"\EXAMPLE.exe", [first]));
+        Assert.IsNull(WindowsPackageActivation.Resolve(@"C:\Programs\Example.exe", [first]));
+        Assert.IsNull(WindowsPackageActivation.Resolve(Path, [first, second]));
+        Assert.IsNull(WindowsPackageActivation.Resolve(Path, []));
+    }
+
     /// <summary>Checks create, edit and delete through independent store reads.</summary>
     [TestMethod]
     public async Task WriteAsyncWhenRegistrationChangesReopensEachPublishedListAsync()

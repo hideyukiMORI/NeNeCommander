@@ -1168,4 +1168,8 @@
   <data name="ShortcutClear" xml:space="preserve"><value>清除</value></data>
   <data name="ShortcutCleared" xml:space="preserve"><value>已清除快捷键。请保存以生效。</value></data>
   <data name="ShortcutToggleSaved" xml:space="preserve"><value>已保存 Commander 全局热键。</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>没有可返回的窗口。</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>正在打开已注册的应用…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>请等待上一次调用完成。</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>无法启动商店应用。请检查注册路径是否与已安装的版本一致。</value></data>
 </root>

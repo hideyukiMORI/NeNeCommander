@@ -15,11 +15,12 @@ namespace NeNeCommander.Infrastructure.Windows.Launching;
 /// <summary>Desktop application declared by a package installed for the current user.</summary>
 public sealed record InstalledDesktopApp
 {
-    private InstalledDesktopApp(string name, string folder, string executable)
+    internal InstalledDesktopApp(string name, string folder, string executable, string applicationId)
     {
         Name = name;
         Folder = folder;
         Executable = executable;
+        ApplicationId = applicationId;
     }
 
     /// <summary>Gets the display name used in the picker.</summary>
@@ -30,6 +31,8 @@ public sealed record InstalledDesktopApp
 
     /// <summary>Gets the admitted executable from this installation.</summary>
     public string Executable { get; }
+
+    internal string ApplicationId { get; }
 
     internal static IReadOnlyList<InstalledDesktopApp> Find(CancellationToken token)
     {
@@ -109,7 +112,7 @@ public sealed record InstalledDesktopApp
         {
             string? relative = (string?)node.Attribute("Executable");
             if ((string?)node.Attribute("EntryPoint") != "Windows.FullTrustApplication" ||
-                (string?)node.Attribute("Id") is not string app || string.IsNullOrEmpty(relative) ||
+                (string?)node.Attribute("Id") is not { Length: > 0 } app || string.IsNullOrEmpty(relative) ||
                 !relative.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || Path.IsPathRooted(relative))
             {
                 continue;
@@ -120,7 +123,7 @@ public sealed record InstalledDesktopApp
             {
                 string name = package.DisplayName;
                 choices.Add(new InstalledDesktopApp(string.IsNullOrWhiteSpace(name) ? app : name,
-                    folder, executable));
+                    folder, executable, package.Id.FamilyName + "!" + app));
             }
         }
     }

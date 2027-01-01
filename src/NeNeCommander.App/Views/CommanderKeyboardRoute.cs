@@ -41,7 +41,8 @@ internal sealed class CommanderKeyboardRoute
             _bookmarks.ObserveNativeInput(input);
             return;
         }
-        if (!consumesFocus && focused is not null &&
+        // Clipboard operations need a specific realized row. The launcher needs only file-list input ownership.
+        if (!consumesFocus &&
             Applications?.TryInvoke(input, WinUiKeyboardInputTranslator.ApplicationKey(args)) == true)
         {
             clipboard.Reset();

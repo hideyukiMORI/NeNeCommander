@@ -1730,6 +1730,14 @@
                 x:Name="OperationContent"
                 AutomationProperties.LabeledBy="{Binding ElementName=OperationStatus}"
                 Spacing="{StaticResource SpacingOperationBarGap}">
+                <TextBlock
+                    x:Name="ApplicationNotice"
+                    AutomationProperties.AutomationId="ApplicationNotice"
+                    AutomationProperties.LiveSetting="Polite"
+                    FontSize="{StaticResource TypographyBodySize}"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
                 <views:KeyHintWrapPanel x:Name="OperationInformation" Visibility="Collapsed">
                     <Grid
                         x:Name="OperationStatusGroup"
@@ -2391,6 +2399,5 @@
             </ContentControl.Resources>
         </ContentControl>
     </Grid>
-        <InfoBar x:Name="ApplicationNotice" Grid.RowSpan="4" VerticalAlignment="Top" Severity="Warning" />
     </Grid>
 </Window>

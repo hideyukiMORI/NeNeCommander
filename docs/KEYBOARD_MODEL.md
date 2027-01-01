@@ -18,13 +18,22 @@ Backspace or Delete clears the field. The Commander hotkey also has a Clear
 button. Each registered app still needs a shortcut.
 The global shortcut starts disabled. While Commander runs it activates the
 window, then returns to the remembered foreground window on the next press.
-Manual deactivation retires that return target. Clear the field and save to
+Manual deactivation retires that return target. When Commander is activated by
+mouse afterward, the next toggle reports the missing return window in the
+footer. It cannot select an unrelated window. Clear the field and save to
 unregister it. A registration conflict leaves the previous binding in place.
 
 In the file list, the same chord family can select a registered executable.
 The single keyboard route consults KeyboardIntentMapper after composition
 and focus checks. It skips native text editing and right Alt (AltGr).
+The shortcut belongs to the file-list context even if no row has been realized.
 The catalog rejects collisions with the global binding and duplicate apps.
+Commander shows a brief footer notice on invocation or failure. A WindowsApps
+desktop executable must match exactly one current package application before
+activation. An unsuccessful activation never falls back to a second launch.
+Launcher notices and rejected operations expire after five seconds. Redrawing
+the same rejected request does not restart its timer. Partial results and
+pending confirmations stay visible.
 The editor stages changes in memory until Save. Placement uses monitor-relative
 DIPs. To capture it, enter the path and key, start the three-second countdown,
 then activate the matching normal window. Inspect the rectangle before saving.

@@ -16,7 +16,7 @@ public sealed class WindowsForegroundToggle
     private readonly Subclass _route;
     private readonly uint _shellMessage;
     private readonly nint _receiver;
-    private readonly Action _refused;
+    private readonly Action<string> _refused;
     private readonly nint _callback;
     private int _next = 0x3200;
     private int _current;
@@ -31,7 +31,7 @@ public sealed class WindowsForegroundToggle
     private delegate nint Subclass(nint window, uint message, nuint word, nint data);
 
     /// <summary>Subscribes to the owner window without observing other keyboard input.</summary>
-    public WindowsForegroundToggle(nint owner, Action refused, Func<AppShortcut, bool> record)
+    public WindowsForegroundToggle(nint owner, Action<string> refused, Func<AppShortcut, bool> record)
     {
         ArgumentNullException.ThrowIfNull(refused);
         ArgumentNullException.ThrowIfNull(record);
@@ -88,7 +88,7 @@ public sealed class WindowsForegroundToggle
     {
         if (id != 0 && UnregisterHotKey(_receiver, id) == 0)
         {
-            _refused();
+            _refused("AppFocusDenied");
         }
     }
 
@@ -136,9 +136,13 @@ public sealed class WindowsForegroundToggle
             bool valid = target != 0 && _watching &&
                 GetWindowThreadProcessId(target, out uint process) == _previousThread && process == _previousProcess;
             ClearReturn();
-            if (!valid || !Focus(target))
+            if (!valid)
             {
-                _refused();
+                _refused("AppReturnMissing");
+            }
+            else if (!Focus(target))
+            {
+                _refused("AppFocusDenied");
             }
             return;
         }
@@ -147,7 +151,7 @@ public sealed class WindowsForegroundToggle
         if (!Focus(_owner))
         {
             ClearReturn();
-            _refused();
+            _refused("AppFocusDenied");
         }
     }
 

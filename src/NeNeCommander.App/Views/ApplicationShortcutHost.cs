@@ -23,7 +23,9 @@ internal sealed class ApplicationShortcutHost
     private readonly AsyncWorkOwner _work;
     private readonly ViewTextResources _text;
     private readonly Button _button;
-    private readonly InfoBar _status;
+    private readonly TextBlock _status;
+    private readonly LiveStatusText _notice;
+    private readonly FooterDeadline _deadline;
     private ShortcutEditor? _editor;
     private ShortcutCatalog _current;
     private bool _stopped;
@@ -41,10 +43,12 @@ internal sealed class ApplicationShortcutHost
         FrameworkElement root = (FrameworkElement)window.Content;
         _text = (ViewTextResources)root.Resources["ViewTextResources"];
         _button = (Button)root.FindName("SettingsApplications");
-        _status = (InfoBar)root.FindName("ApplicationNotice");
+        _status = (TextBlock)root.FindName("ApplicationNotice");
+        _notice = new LiveStatusText(_status);
+        _deadline = new FooterDeadline(_status.DispatcherQueue, ClearNotice);
         _button.Click += Open;
         _toggle = new WindowsForegroundToggle(WinRT.Interop.WindowNative.GetWindowHandle(window),
-            () => Notify("AppFocusDenied"), chord => _editor?.RecordCurrent(chord) == true);
+            Notify, chord => _editor?.RecordCurrent(chord) == true);
         if (_toggle.Reserve(_current.Toggle))
         {
             _toggle.Commit(_current.Toggle);
@@ -114,17 +118,22 @@ internal sealed class ApplicationShortcutHost
         {
             return false;
         }
-        if (input.RepeatState == KeyRepeatState.Initial)
+        if (input.RepeatState == KeyRepeatState.Initial && !_work.TryStart(token => ActivateAsync(app, token)))
         {
-            _ = _work.TryStart(token => ActivateAsync(app, token));
+            Notify("AppBusy");
         }
         return true;
     }
 
     private async Task ActivateAsync(RegisteredApp app, CancellationToken token)
     {
+        Notify("AppStarting");
         string? refusal = await _apps.InvokeAsync(app, token);
-        if (refusal is not null)
+        if (refusal is null)
+        {
+            ClearNotice();
+        }
+        else
         {
             Notify(refusal);
         }
@@ -134,14 +143,23 @@ internal sealed class ApplicationShortcutHost
     {
         if (!_stopped)
         {
-            _status.Message = _text.GetString(key);
-            _status.IsOpen = true;
+            _status.Visibility = Visibility.Visible;
+            _notice.RenderNewResult(_text.GetString(key));
+            _deadline.Start();
         }
+    }
+
+    private void ClearNotice()
+    {
+        _deadline.Cancel();
+        _notice.RenderSilently(string.Empty);
+        _status.Visibility = Visibility.Collapsed;
     }
 
     internal Task<WorkDrainState> StopAsync()
     {
         _stopped = true;
+        ClearNotice();
         _window.Activated -= Activated;
         _button.Click -= Open;
         _toggle.Stop();

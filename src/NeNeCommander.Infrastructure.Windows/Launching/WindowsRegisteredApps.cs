@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Settings;
@@ -45,14 +46,18 @@ public sealed class WindowsRegisteredApps
         {
             cancellationToken.ThrowIfCancellationRequested();
             string path = app.Path.CanonicalText;
-            HashSet<uint> candidates = app.Options.Reuse ? FindProcesses(path) : [];
-            using Process? started = candidates.Count == 0
-                ? await _launcher.StartRegisteredAsync(app, cancellationToken) : null;
-            if (started is not null)
-            {
-                _ = candidates.Add((uint)started.Id);
-            }
-            return await AwaitWindowAsync(app, candidates, started, cancellationToken);
+            HashSet<uint> candidates = FindProcesses(path);
+            return app.Options.Reuse && candidates.Count > 0
+                ? await AwaitWindowAsync(app, candidates, null, cancellationToken)
+                : await StartOnceAsync(app, candidates, cancellationToken);
+        }
+        catch (COMException)
+        {
+            return "AppPackageFailed";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return "AppCallFailed";
         }
         catch (Win32Exception)
         {
@@ -66,6 +71,18 @@ public sealed class WindowsRegisteredApps
         {
             return "AppCallFailed";
         }
+    }
+
+    private async Task<string?> StartOnceAsync(RegisteredApp app, HashSet<uint> candidates, CancellationToken cancellationToken)
+    {
+        using Process? started = await _launcher.StartRegisteredAsync(app, cancellationToken);
+        if (started is null)
+        {
+            return WindowsPackageActivation.IsPackagePath(app.Path.CanonicalText) ? "AppPackageFailed" : "AppCallFailed";
+        }
+        uint id = (uint)started.Id;
+        return candidates.Contains(id) ? "AppWindowMissing"
+            : await AwaitWindowAsync(app, [id], started, cancellationToken);
     }
 
     private static async Task<string?> AwaitWindowAsync(RegisteredApp app, HashSet<uint> candidates,

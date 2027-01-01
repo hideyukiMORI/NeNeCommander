@@ -85,6 +85,15 @@ public sealed class WindowsShellFileLauncher : IFileLauncher
     internal Task<Process?> StartRegisteredAsync(
         NeNeCommander.Application.Settings.RegisteredApp app, CancellationToken cancellationToken)
     {
+        string path = app.Path.CanonicalText;
+        return WindowsPackageActivation.IsPackagePath(path)
+            ? _executionBoundary.ExecuteShellAsync(() => WindowsPackageActivation.Start(path, cancellationToken))
+            : StartDesktopAsync(app, cancellationToken);
+    }
+
+    private Task<Process?> StartDesktopAsync(
+        NeNeCommander.Application.Settings.RegisteredApp app, CancellationToken cancellationToken)
+    {
         return _executionBoundary.ExecuteAsync(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();

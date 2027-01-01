@@ -9,6 +9,25 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class ApplicationKeyTests
 {
+    /// <summary>A shifted number in a pane resolves to the app while text and modal surfaces retain ownership.</summary>
+    [TestMethod]
+    public void MapApplicationWhenShiftedNumberMatchesAppUsesTheFullChord()
+    {
+        RegisteredApp? app = RegisteredApp.Create(@"C:\Sample.exe", "Ctrl+Shift+8", new LaunchOptions(), null);
+        Assert.IsNotNull(app);
+        ShortcutCatalog? catalog = ShortcutCatalog.Create("Ctrl+Shift+9", [app]);
+        Assert.IsNotNull(catalog);
+        AppShortcut? chord = KeyboardInputTranslator.TranslateShortcut(VirtualKey.Number8,
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift);
+        KeyboardInput list = KeyboardInputTranslator.TranslateKeyData((int)VirtualKey.Number8,
+            KeyRepeatState.Initial, KeyboardContext.FileList, KeyboardModifier.Control);
+        Assert.AreSame(app, KeyboardIntentMapper.MapApplication(list, chord, catalog));
+        Assert.IsNull(KeyboardIntentMapper.MapApplication(list, catalog.Toggle, catalog));
+        KeyboardInput modal = KeyboardInputTranslator.TranslateKeyData((int)VirtualKey.Number8,
+            KeyRepeatState.Initial, KeyboardContext.Settings, KeyboardModifier.Control);
+        Assert.IsNull(KeyboardIntentMapper.MapApplication(modal, chord, catalog));
+    }
+
     /// <summary>Capture and invocation use the same exact modifiers even with the same base key.</summary>
     [TestMethod]
     public void MapApplicationWhenModifiersChangeUsesOnlyTheMatchingChord()
