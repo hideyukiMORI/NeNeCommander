@@ -187,7 +187,7 @@
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>起動時に隠し項目を表示する</value></data>
   <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>次回起動時から適用します。今の表示は変わりません。</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>配色</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>閉じる  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>保存済み</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>保存中…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>未保存</value></data>
@@ -1230,4 +1230,13 @@
   <data name="LauncherRow" xml:space="preserve"><value>行選択</value></data>
   <data name="LauncherDeleteFocus" xml:space="preserve"><value>削除に移動</value></data>
   <data name="LauncherDiscardFocus" xml:space="preserve"><value>破棄に移動</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>隠し項目</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>キー案内</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>閉じる</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>開く</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>切り替えました。</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ 右のモニターに切り替えました。</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← 左のモニターに切り替えました。</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 上のモニターに切り替えました。</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 下のモニターに切り替えました。</value></data>
 </root>

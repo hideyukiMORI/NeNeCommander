@@ -187,7 +187,7 @@
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>Show hidden items at startup</value></data>
   <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>Applies on next launch. Current panes stay as they are.</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>Color scheme</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>Close  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>Saved</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>Saving…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>Not saved</value></data>
@@ -1230,4 +1230,13 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="LauncherRow" xml:space="preserve"><value>Row</value></data>
   <data name="LauncherDeleteFocus" xml:space="preserve"><value>Focus Remove</value></data>
   <data name="LauncherDiscardFocus" xml:space="preserve"><value>Focus Discard</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>Hidden items</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>Key hints</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>Open</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>Switched to the app.</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ Switched to the display on the right.</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← Switched to the display on the left.</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ Switched to the display above.</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ Switched to the display below.</value></data>
 </root>

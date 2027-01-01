@@ -60,7 +60,7 @@ public sealed class KeyboardBindingTests
         Assert.HasCount(29, KeyboardIntentMapper.BindingsFor(KeyboardContext.NavigationSurface));
         Assert.HasCount(6, KeyboardIntentMapper.BindingsFor(KeyboardContext.Locations));
         Assert.HasCount(10, KeyboardIntentMapper.BindingsFor(KeyboardContext.KeyboardHelp));
-        Assert.HasCount(7, KeyboardIntentMapper.BindingsFor(KeyboardContext.Settings));
+        Assert.HasCount(11, KeyboardIntentMapper.BindingsFor(KeyboardContext.Settings));
         Assert.HasCount(0, KeyboardIntentMapper.BindingsFor(KeyboardContext.WindowAdjustment));
         Assert.HasCount(2, KeyboardIntentMapper.BindingsFor(KeyboardContext.Modal));
         Assert.HasCount(1, KeyboardIntentMapper.BindingsFor(KeyboardContext.TextEntry));

@@ -33,6 +33,31 @@ internal sealed class RegisteredDisplay
                 ? new RegisteredDisplay(info, dpi) : null;
     }
 
+    internal static string ActivationNotice(nint commander, nint target)
+    {
+        nint source = MonitorFromWindow(commander, 0);
+        nint destination = MonitorFromWindow(target, 0);
+        return source != destination && Read(source) is RegisteredDisplay from && Read(destination) is RegisteredDisplay to
+            ? Direction(to.Center(1) - from.Center(1), to.Center(2) - from.Center(2))
+            : "AppActivated";
+    }
+
+    // Twice the center coordinate avoids rounding on odd-sized or negative virtual screens.
+    private long Center(int axis)
+    {
+        return (long)_info[axis] + _info[axis + 2];
+    }
+
+    internal static string Direction(long x, long y)
+    {
+        return (x, y) switch
+        {
+            (0, 0) => "AppActivated",
+            _ when Math.Abs(x) >= Math.Abs(y) => x > 0 ? "AppActivatedRight" : "AppActivatedLeft",
+            _ => y > 0 ? "AppActivatedBelow" : "AppActivatedAbove",
+        };
+    }
+
     internal static AppPlacement? Capture(nint window)
     {
         // WINDOWPLACEMENT: length, flags, show state, two points and normal bounds.

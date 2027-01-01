@@ -141,13 +141,7 @@ public sealed class KeyboardIntentMapper
         new(KeyboardContext.Locations, KeyboardKey.Up, KeyboardModifier.None, UserIntent.MovePrevious),
         new(KeyboardContext.Locations, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
         new(KeyboardContext.Locations, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
-        new(KeyboardContext.Settings, KeyboardKey.J, KeyboardModifier.None, UserIntent.MoveNext),
-        new(KeyboardContext.Settings, KeyboardKey.Down, KeyboardModifier.None, UserIntent.MoveNext),
-        new(KeyboardContext.Settings, KeyboardKey.K, KeyboardModifier.None, UserIntent.MovePrevious),
-        new(KeyboardContext.Settings, KeyboardKey.Up, KeyboardModifier.None, UserIntent.MovePrevious),
-        new(KeyboardContext.Settings, KeyboardKey.Space, KeyboardModifier.None, UserIntent.Confirm),
-        new(KeyboardContext.Settings, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
-        new(KeyboardContext.Settings, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
+        .. LauncherKeyboard.SettingsBindings,
         new(KeyboardContext.KeyboardHelp, KeyboardKey.J, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.KeyboardHelp, KeyboardKey.Down, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.KeyboardHelp, KeyboardKey.K, KeyboardModifier.None, UserIntent.MovePrevious),
@@ -417,12 +411,7 @@ public sealed class KeyboardIntentMapper
                 : new KeyboardConsumed();
     }
 
-    /// <summary>
-    /// Maps one key while the settings editor owns input (ADR-0077). A declared key with its declared
-    /// modifier yields its intent and a repeated activation is consumed, so a held <c>Space</c> or
-    /// <c>Enter</c> changes a setting at most once. An undeclared key passes through, so <c>Tab</c> and
-    /// the native controls keep their own keyboard behavior.
-    /// </summary>
+    /// <summary>Settings bindings plus the launcher's explicit Tab cycle.</summary>
     internal static IReadOnlyList<KeyBinding> LauncherBindings => LauncherKeyboard.Bindings;
 
     internal KeyboardMappingOutcome MapLauncher(KeyboardInput input)

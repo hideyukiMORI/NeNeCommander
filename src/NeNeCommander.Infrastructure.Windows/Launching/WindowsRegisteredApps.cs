@@ -38,6 +38,15 @@ public sealed class WindowsRegisteredApps
             ? placement : null;
     }
 
+    /// <summary>Describes a completed switch without retaining or moving the destination window.</summary>
+    public static string ActivationNotice(RegisteredApp app, nint commander)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        nint target = GetForegroundWindow();
+        return commander != 0 && Matches(target, app, out _) && GetForegroundWindow() == target
+            ? RegisteredDisplay.ActivationNotice(commander, target) : "AppActivated";
+    }
+
     /// <summary>Activates or launches once and reports a distinct placement refusal.</summary>
     public async Task<string?> InvokeAsync(RegisteredApp app, CancellationToken cancellationToken)
     {

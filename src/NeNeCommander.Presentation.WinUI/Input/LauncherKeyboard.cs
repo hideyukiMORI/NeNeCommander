@@ -6,16 +6,27 @@ using NeNeCommander.Presentation.WinUI.Settings;
 
 namespace NeNeCommander.Presentation.WinUI.Input;
 
-/// <summary>Settings movement and activation with launcher-local group navigation.</summary>
+/// <summary>Settings movement and activation with the launcher Tab cycle.</summary>
 internal static class LauncherKeyboard
 {
-    internal static IReadOnlyList<KeyBinding> Bindings { get; } = Array.AsReadOnly<KeyBinding>(
+    internal static IReadOnlyList<KeyBinding> SettingsBindings { get; } = Array.AsReadOnly<KeyBinding>(
     [
-        .. KeyboardIntentMapper.BindingsFor(KeyboardContext.Settings),
         new(KeyboardContext.Settings, KeyboardKey.H, KeyboardModifier.None, UserIntent.MovePrevious),
         new(KeyboardContext.Settings, KeyboardKey.Left, KeyboardModifier.None, UserIntent.MovePrevious),
         new(KeyboardContext.Settings, KeyboardKey.L, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.Settings, KeyboardKey.Right, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.J, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.Down, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.K, KeyboardModifier.None, UserIntent.MovePrevious),
+        new(KeyboardContext.Settings, KeyboardKey.Up, KeyboardModifier.None, UserIntent.MovePrevious),
+        new(KeyboardContext.Settings, KeyboardKey.Space, KeyboardModifier.None, UserIntent.Confirm),
+        new(KeyboardContext.Settings, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
+        new(KeyboardContext.Settings, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
+    ]);
+
+    internal static IReadOnlyList<KeyBinding> Bindings { get; } = Array.AsReadOnly<KeyBinding>(
+    [
+        .. SettingsBindings,
         new(KeyboardContext.Settings, KeyboardKey.Tab, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.Settings, KeyboardKey.Tab, KeyboardModifier.Shift, UserIntent.MovePrevious),
     ]);

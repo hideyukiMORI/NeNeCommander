@@ -138,9 +138,14 @@ internal sealed class ApplicationShortcutHost
     {
         Notify("AppStarting");
         string? refusal = await _apps.InvokeAsync(app, token);
+        if (_stopped)
+        {
+            return;
+        }
         if (refusal is null)
         {
-            ClearNotice();
+            string key = WindowsRegisteredApps.ActivationNotice(app, WinRT.Interop.WindowNative.GetWindowHandle(_window));
+            Notify(key, ShortcutEditor.FileName(app.Path.CanonicalText));
         }
         else
         {
@@ -150,10 +155,16 @@ internal sealed class ApplicationShortcutHost
 
     private void Notify(string key)
     {
+        Notify(key, null);
+    }
+
+    private void Notify(string key, string? application)
+    {
         if (!_stopped)
         {
             _status.Visibility = Visibility.Visible;
-            _notice.RenderNewResult(_text.GetString(key));
+            string message = _text.GetString(key);
+            _notice.RenderNewResult(application is null ? message : application + "   " + message);
             _deadline.Start();
         }
     }

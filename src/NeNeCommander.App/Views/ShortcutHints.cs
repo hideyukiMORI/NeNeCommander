@@ -1,4 +1,3 @@
-using System.Linq;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -12,11 +11,13 @@ internal sealed class ShortcutHints
 {
     private readonly ShortcutEditor _editor;
     private readonly ShortcutDialog _shell;
+    private readonly SettingsHints _hints;
     private Border? _ring;
 
     internal ShortcutHints(ShortcutEditor editor, ShortcutDialog shell)
     {
         _editor = editor;
+        _hints = new SettingsHints(editor.Label);
         _shell = shell;
     }
 
@@ -36,37 +37,10 @@ internal sealed class ShortcutHints
         }
         string next = Caption(stops.Destination(KeyboardKey.Tab, UserIntent.MoveNext));
         string previous = Caption(stops.Destination(KeyboardKey.Tab, UserIntent.MovePrevious));
-        string tab = Key(KeyboardKey.Tab) + " → " + next;
-        string reverse = _editor.Label("LauncherReverseTab") + " → " + previous;
-        _shell.Destination.Text = tab;
-        ToolTipService.SetToolTip(_shell.Destination, tab + "\n" + reverse);
-        _shell.Guide.Text = text.IsEditing ? _editor.Label("LauncherEditing") + "    " + Key(KeyboardKey.Escape) +
-            " " + _editor.Label("LauncherFinish") : Guide(current);
-        AutomationProperties.SetHelpText(current, _shell.Guide.Text + "   " + tab + "   " + reverse);
-    }
-
-    private string Guide(Control current)
-    {
-        string vertical = Key(KeyboardKey.J) + Key(KeyboardKey.K) + " " + Key(KeyboardKey.Down) + Key(KeyboardKey.Up);
-        string groups = Key(KeyboardKey.H) + Key(KeyboardKey.L) + " " + Key(KeyboardKey.Left) + Key(KeyboardKey.Right);
-        string action = current switch
-        {
-            ListView => "LauncherEdit",
-            TextBox field when field.Header is not null => "LauncherInput",
-            TextBox => "LauncherNext",
-            CheckBox => "LauncherSwitch",
-            ToggleButton => "LauncherSwitch",
-            _ => "LauncherActivate",
-        };
-        return vertical + "  " + _editor.Label(current is ListView ? "LauncherRow" : "LauncherMove") + "    " + groups + "  " +
-            _editor.Label("LauncherGroup") + "    " + Key(KeyboardKey.Enter) + " " + _editor.Label(action);
-    }
-
-    private string Key(KeyboardKey key)
-    {
-        KeyBinding binding = KeyboardIntentMapper.LauncherBindings.First(item =>
-            item.Key == key && item.Modifier == KeyboardModifier.None);
-        return _editor.Label(binding.KeyLabelResourceKey);
+        string tab = _hints.DescribeTab(_shell.Destination, next, previous);
+        _shell.Guide.Text = text.IsEditing ? _editor.Label("LauncherEditing") + "    " + _hints.Key(KeyboardKey.Escape) +
+            " " + _editor.Label("LauncherFinish") : _hints.Guide(current);
+        AutomationProperties.SetHelpText(current, _shell.Guide.Text + "   " + tab);
     }
 
     private string Caption(Control? control)

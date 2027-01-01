@@ -207,14 +207,17 @@ context is `Settings` (ADR-0077), declared in the canonical table of `KeyboardIn
 
 | Input | Intent |
 |---|---|
-| `j` or `Down` | focus the next item; the focus stops at the last item |
-| `k` or `Up` | focus the previous item; the focus stops at the first item |
-| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker, or close |
+| `j`, `Down`, `l` or `Right` | focus the next item and stop at the last item |
+| `k`, `Up`, `h` or `Left` | focus the previous item and stop at the first item |
+| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker or launcher, or close |
 | `Escape` | close the editor |
 
 The items are, in order, the hidden-at-launch check box, the footer-key-hint check box, the four
 language options (System, Japanese, English, Simplified Chinese), the current-theme button,
-and the close button. Theme search and candidates belong to the separate settings-owned
+the launcher button and the close button. The guide shows movement and the current Enter
+action alongside the next Tab destination. Its tooltip also names the reverse destination.
+Native Tab order groups the language options into a single stop. Returning from the
+launcher restores keyboard focus to its button. Theme search and candidates belong to the separate settings-owned
 picker described under KBD-005. The footer preference (ADR-0082) changes immediately and saves through
 the same settings queue. Turning it off retains F1 and confirmation/name-entry Enter/Escape hints;
 all commands, warnings, results, progress and other surfaces keep their existing behavior.

@@ -187,7 +187,7 @@
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>启动时显示隐藏项目</value></data>
   <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>下次启动时生效。当前视图保持不变。</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>配色方案</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>关闭</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>关闭  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>已保存</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>正在保存…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>未保存</value></data>
@@ -1230,4 +1230,13 @@
   <data name="LauncherRow" xml:space="preserve"><value>选行</value></data>
   <data name="LauncherDeleteFocus" xml:space="preserve"><value>移到移除按钮</value></data>
   <data name="LauncherDiscardFocus" xml:space="preserve"><value>移到放弃按钮</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>隐藏项</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>按键提示</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>关闭</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>打开</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>已切换到应用。</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ 已切换到右侧显示器。</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← 已切换到左侧显示器。</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 已切换到上方显示器。</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 已切换到下方显示器。</value></data>
 </root>
