@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Presentation.WinUI.Panes;
 
@@ -12,12 +14,13 @@ namespace NeNeCommander.Presentation.WinUI.Panes;
 /// </summary>
 public sealed record PaneRow
 {
-    internal PaneRow(DirectoryEntry entry, PaneRowMark mark, EntryMetadataFormat format)
+    internal PaneRow(DirectoryEntry entry, PaneRowMark mark, EntryMetadataFormat format, IReadOnlySet<FileSystemPath>? selection = null)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(mark);
         ArgumentNullException.ThrowIfNull(format);
         Entry = entry;
+        IsSelected = selection?.Contains(entry.Path) ?? (mark == PaneRowMark.Selected);
         Mark = mark;
         Kind = PaneRowKind.For(entry.Kind);
         Visibility = PaneRowVisibility.For(entry.Metadata.Visibility);
@@ -27,9 +30,10 @@ public sealed record PaneRow
         ModifiedText = EntryMetadataFormatter.FormatModified(entry.Metadata.Modified, format);
     }
 
-    private PaneRow(PaneRow source, PaneRowMark mark)
+    private PaneRow(PaneRow source, PaneRowMark mark, IReadOnlySet<FileSystemPath>? selection)
     {
         Entry = source.Entry;
+        IsSelected = selection?.Contains(source.Entry.Path) ?? (mark == PaneRowMark.Selected);
         Mark = mark;
         Kind = source.Kind;
         Visibility = source.Visibility;
@@ -43,8 +47,26 @@ public sealed record PaneRow
     /// <summary>Gets the exact-name identifier scoped to the owning file list, independent of row order or mark.</summary>
     public string AutomationId => "FileListRow_" + Entry.Name;
 
+    /// <summary>Gets membership independently of which pane owns the cursor.</summary>
+    public bool IsSelected { get; }
+
     /// <summary>Gets the closed focus and selection mark.</summary>
     public PaneRowMark Mark { get; }
+
+    /// <summary>Gets the part of a name that can be elided in a narrow column.</summary>
+    public string NameStem => Entry.Name[..SuffixStart];
+
+    /// <summary>Gets the final extension, including its separator, when present.</summary>
+    public string NameSuffix => Entry.Name[SuffixStart..];
+
+    private int SuffixStart
+    {
+        get
+        {
+            int dot = Entry.Name.LastIndexOf('.');
+            return Kind.IsFile && dot > 0 && dot < Entry.Name.Length - 1 ? dot : Entry.Name.Length;
+        }
+    }
 
     /// <summary>Gets the closed rendering of the entry kind.</summary>
     public PaneRowKind Kind { get; }
@@ -68,9 +90,10 @@ public sealed record PaneRow
     /// </summary>
     /// <param name="mark">Closed mark the row now carries.</param>
     /// <returns>A row that differs from this one only in its mark.</returns>
-    internal PaneRow WithMark(PaneRowMark mark)
+    /// <param name="selection">Selection snapshot used to retain the check on the focused item.</param>
+    internal PaneRow WithMark(PaneRowMark mark, IReadOnlySet<FileSystemPath>? selection = null)
     {
         ArgumentNullException.ThrowIfNull(mark);
-        return new PaneRow(this, mark);
+        return new PaneRow(this, mark, selection);
     }
 }

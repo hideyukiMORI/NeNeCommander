@@ -200,7 +200,7 @@ internal sealed class SelectionPickerView
         _rows.SelectedItem = _state.Selected;
         _rows.IsTabStop = _state.Rows.Count > 0;
         _rendering = false;
-        _path.Text = _state.Selected?.Path ?? string.Empty;
+        PathCaption.SetFullPath(_path, _state.Selected?.Path);
         if (_state.Selected is SelectionPickerRow selected && !ReferenceEquals(selected, _previewed))
         {
             _previewed = selected;

@@ -65,7 +65,7 @@ internal sealed class PanePreviewView
             }
             return null;
         }
-        _path.Text = _composition.Host.CurrentPanePreview?.Entry.Path.CanonicalText ?? string.Empty;
+        PathCaption.SetFullPath(_path, _composition.Host.CurrentPanePreview?.Entry.Path.CanonicalText);
         _preview.Render(_composition.Host.Observe().Preview);
         return this;
     }

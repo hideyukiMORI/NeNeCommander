@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using NeNeCommander.Infrastructure.Windows.Launching;
 
@@ -29,7 +28,9 @@ internal sealed class ShortcutImportView
         Border zone = new()
         {
             AllowDrop = true,
-            Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["SurfacePaneBrush"],
+            Background = ShortcutEditor.BrushFor("SurfaceFieldBrush"),
+            BorderBrush = ShortcutEditor.BrushFor("FocusRingBrush"),
+            BorderThickness = (Thickness)Microsoft.UI.Xaml.Application.Current.Resources["BorderKeyCapThickness"],
             Padding = new Thickness(ShortcutEditor.Gap),
             Child = new TextBlock { Text = _editor.Label("ShortcutDrop"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
         };

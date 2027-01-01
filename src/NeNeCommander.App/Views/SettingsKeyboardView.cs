@@ -66,7 +66,7 @@ internal sealed class SettingsKeyboardView
             check.IsChecked = check.IsChecked is not true;
         }
         else if (item is ButtonBase button &&
-            Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(button) is
+            Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(button) is
                 Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider invoke)
         {
             invoke.Invoke();

@@ -93,7 +93,12 @@ internal sealed class OperationBarView
             _deadline.Cancel();
         }
         OperationStatus status = _warning.Hidden ? OperationStatus.Idle : presentation.OperationStatus;
-        RenderStatus(status, activity, _resources.GetString(status.ResourceKey));
+        string message = _resources.GetString(status.ResourceKey);
+        if (activity is OperationAwaitingConfirmation pending && pending.Request.Sources.Count == 1)
+        {
+            message = pending.Request.Sources[0].CanonicalText + "\r\n" + message;
+        }
+        RenderStatus(status, activity, message);
         AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
         RenderTone(_warning.Hidden ? OperationBarTone.Idle : presentation.Tone);
         RenderDetail(_warning.Hidden ? OperationDetail.None : presentation.Detail);
@@ -101,6 +106,9 @@ internal sealed class OperationBarView
         {
             _operationKeyHints.ItemsSource = presentation.KeyHints;
         }
+        Find<TextBlock>("ConfirmationCountLabel").Visibility = activity is OperationAwaitingConfirmation ? Visibility.Visible : Visibility.Collapsed;
+        _operationKeyHints.Visibility = activity is OperationAwaitingConflict or OperationAwaitingConfirmation
+            ? Visibility.Collapsed : Visibility.Visible;
         RenderNameEntry(presentation.NameEntry);
         RenderInformationVisibility();
         FocusNameEntry();
@@ -165,7 +173,8 @@ internal sealed class OperationBarView
 
     private void RenderTone(OperationBarTone tone)
     {
-        _operationBar.Background = ResolveBrush(tone.SurfaceBrushResourceKey);
+        _operationBar.Background = ResolveBrush(OperationBarTone.Idle.SurfaceBrushResourceKey);
+        _information.Background = ResolveBrush(tone.SurfaceBrushResourceKey);
         _operationBar.BorderBrush = ResolveBrush(tone.BorderBrushResourceKey);
         Brush foreground = ResolveBrush(tone.ForegroundBrushResourceKey);
         _operationStatus.Foreground = foreground;

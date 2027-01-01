@@ -120,7 +120,7 @@ internal sealed class CommanderPaneView
 
     private void RenderContents(PanePresentation presentation, PaneFrame frame)
     {
-        _address.Text = presentation.AddressText;
+        PathCaption.SetFullPath(_address, presentation.AddressText);
         if (!ReferenceEquals(_fileList.ItemsSource, presentation.Rows))
         {
             _fileList.ItemsSource = presentation.Rows;

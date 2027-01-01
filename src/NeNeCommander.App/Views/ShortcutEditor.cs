@@ -5,7 +5,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Infrastructure.Windows.Launching;
 using NeNeCommander.Presentation.WinUI.Lifecycle;
@@ -19,11 +22,12 @@ internal sealed class ShortcutEditor
     private readonly ListView _items = new() { MaxHeight = Gap * 14 };
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button _remove = new();
-    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Visible, IsTabStop = false };
     private readonly Grid _body = new() { RowSpacing = Gap };
     private Func<ShortcutCatalog, CancellationToken, Task<string?>> _save = null!;
     private bool _saving;
     private bool _closing;
+    private readonly TextBlock _mode = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox _path = new();
     private readonly ShortcutRecorder _key;
     private readonly CheckBox _reuse = new();
@@ -48,6 +52,8 @@ internal sealed class ShortcutEditor
         {
             XamlRoot = root,
             Title = Label("ShortcutEditor"),
+            Background = BrushFor("SurfacePaneBrush"),
+            PrimaryButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["AccentButtonStyle"],
             PrimaryButtonText = Label("ShortcutSave"),
             CloseButtonText = Label("ShortcutCancel"),
             Content = _body,
@@ -87,9 +93,19 @@ internal sealed class ShortcutEditor
         return _capture.TryStart(action);
     }
 
+    internal static Brush BrushFor(string name)
+    {
+        return (Brush)Microsoft.UI.Xaml.Application.Current.Resources[name];
+    }
+
     private void Build()
     {
+        _dialog.Resources["AccentButtonBackground"] = BrushFor("FocusRingBrush");
+        _dialog.Resources["AccentButtonForeground"] = BrushFor("SurfacePaneBrush");
         _items.Header = Label("ShortcutList");
+        AutomationProperties.SetName(_items, Label("ShortcutList"));
+        AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
+        _mode.Foreground = BrushFor("FocusRingBrush");
         _empty.Text = Label("ShortcutEmpty");
         Button add = new() { Content = Label("ShortcutAdd") };
         add.Click += (_, _) => Select(-1);
@@ -103,13 +119,19 @@ internal sealed class ShortcutEditor
         _remove.Content = Label("ShortcutRemove");
         _remove.Flyout = flyout;
         StackPanel actions = new() { Orientation = Orientation.Horizontal, Spacing = Gap, Children = { add, _remove } };
-        _form.Content = Form();
-        _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _form.Content = new StackPanel
+        {
+            Spacing = Gap,
+            Padding = (Thickness)Microsoft.UI.Xaml.Application.Current.Resources["SpacingScrollInset"],
+            Children =
+            {
+                new TextBlock { Text = Label("ShortcutManualSave"), TextWrapping = TextWrapping.Wrap },
+                _toggle.WithClearButton(), _items, _empty, actions, _mode, Form(),
+            },
+        };
         _body.RowDefinitions.Add(new RowDefinition());
         _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _body.Children.Add(new StackPanel { Spacing = Gap, Children = { _toggle.WithClearButton(), _items, _empty, actions } });
-        Grid.SetRow(_form, 1);
-        Grid.SetRow(_status, 2);
+        Grid.SetRow(_status, 1);
         _body.Children.Add(_form);
         _body.Children.Add(_status);
     }
@@ -121,9 +143,10 @@ internal sealed class ShortcutEditor
         _reuse.Content = Label("ShortcutReuse");
         _onStart.Content = Label("ShortcutNewPlacement");
         _onReuse.Content = Label("ShortcutReusePlacement");
-        Button capture = new() { Content = Label("ShortcutCapture") };
+        TextBlock placement = new() { Text = Label("ShortcutPlacement"), Foreground = BrushFor("FocusRingBrush") };
+        Button capture = new() { Content = new TextBlock { Text = Label("ShortcutCapture"), TextWrapping = TextWrapping.Wrap } };
         capture.Click += (_, _) => _ = _capture.TryStart(CaptureAsync);
-        foreach (UIElement child in new UIElement[] { new ShortcutImportView(this).Build(), _path, _key.Field, _reuse,
+        foreach (UIElement child in new UIElement[] { new ShortcutImportView(this).Build(), _path, _key.Field, _reuse, placement,
             _onStart, _onReuse, capture, _position.Build() })
         {
             panel.Children.Add(child);
@@ -138,7 +161,7 @@ internal sealed class ShortcutEditor
         foreach (RegisteredApp app in _saved)
         {
             string path = app.Path.CanonicalText;
-            TextBlock row = new() { Text = app.Shortcut.Label + "     " + FileName(path), TextTrimming = TextTrimming.CharacterEllipsis };
+            TextBlock row = new() { Text = FileName(path) + "     " + app.Shortcut.Label, TextTrimming = TextTrimming.CharacterEllipsis };
             ToolTipService.SetToolTip(row, path);
             _items.Items.Add(row);
         }
@@ -153,13 +176,17 @@ internal sealed class ShortcutEditor
     {
         _items.SelectedIndex = index;
         Load();
-        _ = _form.ChangeView(null, 0, null, true);
+        if (_form.IsLoaded)
+        {
+            _mode.StartBringIntoView();
+        }
     }
 
     private void Load()
     {
         _remove.IsEnabled = _items.SelectedIndex >= 0;
         RegisteredApp? entry = _items.SelectedIndex >= 0 && _items.SelectedIndex < _saved.Count ? _saved[_items.SelectedIndex] : null;
+        _mode.Text = entry is null ? Label("ShortcutNewApp") : Label("ShortcutEditApp") + "  " + FileName(entry.Path.CanonicalText);
         _path.Text = entry?.Path.CanonicalText ?? string.Empty;
         _key.Text = entry?.Shortcut.Label ?? string.Empty;
         _reuse.IsChecked = entry?.Options.Reuse ?? true;
