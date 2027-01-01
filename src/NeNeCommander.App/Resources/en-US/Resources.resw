@@ -1205,4 +1205,5 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="ShortcutLimit" xml:space="preserve"><value>You can register up to 36 apps.</value></data>
   <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>Set a target and shortcut before capturing a window.</value></data>
   <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ Select    Enter or click to edit    Tab for actions</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F8)</value></data>
 </root>

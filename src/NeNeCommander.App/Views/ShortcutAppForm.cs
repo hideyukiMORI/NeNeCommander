@@ -48,7 +48,7 @@ internal sealed class ShortcutAppForm
         Body = new StackPanel
         {
             Spacing = ShortcutEditor.Gap,
-            Children = { Path, _import.Build(), _key.Field, options, _more },
+            Children = { Path, _import.Build(), _key.Body, options, _more },
         };
     }
 

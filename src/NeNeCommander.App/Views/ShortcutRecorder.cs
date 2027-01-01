@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NeNeCommander.App.Input;
@@ -14,17 +15,33 @@ internal sealed class ShortcutRecorder
     internal ShortcutRecorder(ShortcutEditor editor, string header)
     {
         _editor = editor;
-        Field.Header = editor.Label(header);
-        Field.PlaceholderText = editor.Label("ShortcutPress");
+        string label = editor.Label(header);
+        AutomationProperties.SetName(Field, label);
+        Border ring = new()
+        {
+            Child = Field,
+            BorderThickness = (Thickness)Microsoft.UI.Xaml.Application.Current.Resources["BorderNameEntryThickness"],
+            CornerRadius = (CornerRadius)Microsoft.UI.Xaml.Application.Current.Resources["RadiusNameEntry"],
+        };
+        Body = new StackPanel
+        {
+            Spacing = ShortcutEditor.Gap,
+            Children = { new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, ring },
+        };
+        Field.PlaceholderText = editor.Label(header == "ShortcutToggle" ? "ShortcutTogglePress" : "ShortcutPress");
         Field.GotFocus += (_, _) =>
         {
+            ring.BorderBrush = ShortcutEditor.BrushFor("FocusRingBrush");
             if (editor.Message.Length == 0)
             {
                 editor.Report("ShortcutListening");
             }
         };
+        Field.LostFocus += (_, _) => ring.BorderBrush = null;
         Field.PreviewKeyDown += OnKey;
     }
+
+    internal StackPanel Body { get; }
 
     internal TextBox Field { get; } = new() { IsReadOnly = true, IsTabStop = true };
 
@@ -42,7 +59,7 @@ internal sealed class ShortcutRecorder
         Button clear = new() { Content = _editor.Label("ShortcutClear"), VerticalAlignment = VerticalAlignment.Bottom };
         clear.Click += (_, _) => Clear();
         Grid.SetColumn(clear, 1);
-        row.Children.Add(Field);
+        row.Children.Add(Body);
         row.Children.Add(clear);
         return row;
     }

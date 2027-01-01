@@ -10,10 +10,11 @@ internal sealed class ShortcutDialog
 {
     private readonly ShortcutEditor _editor;
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsTabStop = false };
+    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Visible, IsTabStop = false };
     private readonly ContentControl _content = new() { IsTabStop = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private Action? _focus;
     private bool _closing;
+    private bool _conflict;
     private FrameworkElement? _busyPage;
     private Control? _previous;
 
@@ -31,6 +32,12 @@ internal sealed class ShortcutDialog
         };
         Dialog.Resources["AccentButtonBackground"] = ShortcutEditor.BrushFor("FocusRingBrush");
         Dialog.Resources["AccentButtonForeground"] = ShortcutEditor.BrushFor("SurfacePaneBrush");
+        foreach (string state in new[] { string.Empty, "PointerOver", "Pressed" })
+        {
+            Dialog.Resources["CheckBoxCheckBackgroundFillChecked" + state] = ShortcutEditor.BrushFor("FocusRingBrush");
+            Dialog.Resources["CheckBoxCheckBackgroundStrokeChecked" + state] = ShortcutEditor.BrushFor("FocusRingBrush");
+            Dialog.Resources["CheckBoxCheckGlyphForegroundChecked" + state] = ShortcutEditor.BrushFor("SurfacePaneBrush");
+        }
         _form.Loaded += (_, _) => Refocus();
         Dialog.PrimaryButtonClick += (_, args) =>
         {
@@ -62,6 +69,12 @@ internal sealed class ShortcutDialog
         }
     }
 
+    internal void SetKeyConflict(string result)
+    {
+        _conflict = result == "ShortcutConflict";
+        Dialog.IsPrimaryButtonEnabled = !_conflict && _busyPage is null;
+    }
+
     internal void Warn(string message)
     {
         Message = message;
@@ -89,6 +102,8 @@ internal sealed class ShortcutDialog
     internal void Show(string title, FrameworkElement page, string submit, Action focus)
     {
         _focus = focus;
+        _conflict = false;
+        Dialog.IsPrimaryButtonEnabled = _busyPage is null;
         Message = string.Empty;
         Dialog.Title = _editor.Label(title);
         Dialog.PrimaryButtonText = submit.Length == 0 ? string.Empty : _editor.Label(submit);
@@ -137,7 +152,7 @@ internal sealed class ShortcutDialog
     internal void Ready()
     {
         _content.IsEnabled = true;
-        Dialog.IsPrimaryButtonEnabled = true;
+        Dialog.IsPrimaryButtonEnabled = !_conflict;
         if (_busyPage == Page && !_closing)
         {
             _ = _previous?.Focus(FocusState.Keyboard);

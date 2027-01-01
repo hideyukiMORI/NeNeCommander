@@ -1205,4 +1205,5 @@
   <data name="ShortcutLimit" xml:space="preserve"><value>登録できるアプリは36件までです。</value></data>
   <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>取得する前に実行先と起動キーを指定してください。</value></data>
   <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 選択　Enter / クリックで編集　Tab で操作を移動</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F8）</value></data>
 </root>

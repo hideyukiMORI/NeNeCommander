@@ -86,6 +86,10 @@ internal sealed class ShortcutEditor
 
     internal void Report(string key)
     {
+        if (key is "ShortcutConflict" or "ShortcutRecorded" or "ShortcutCleared")
+        {
+            _shell.SetKeyConflict(key);
+        }
         if (key is "ShortcutBadPath" or "ShortcutBadKey" or "ShortcutConflict" or "ShortcutDuplicate" or "ShortcutInvalid" or
             "ShortcutLimit" or "ShortcutUnavailable" or "ShortcutWriteFailed" or "ShortcutBadDrop" or "ShortcutWrongApp" or
             "ShortcutNoStore" or "ShortcutCaptureNeedsTarget")
@@ -142,6 +146,12 @@ internal sealed class ShortcutEditor
                     _ = _app.Path.Focus(FocusState.Keyboard);
                 }
             });
+        if (_index >= 0)
+        {
+            TextBlock title = new() { Text = DraftTitle(), TextTrimming = TextTrimming.CharacterEllipsis };
+            ToolTipService.SetToolTip(title, _current.Apps[_index].Path.CanonicalText);
+            Dialog.Title = title;
+        }
     }
 
     internal void EditToggle()
@@ -194,12 +204,26 @@ internal sealed class ShortcutEditor
         }
         else if (IsEditingApp ? _app.Dirty : _toggle.Text != (_current.Toggle?.Label ?? string.Empty))
         {
-            Confirm("ShortcutDiscardTitle", Label("ShortcutDiscardHelp"), "ShortcutDiscard", ListApps);
+            Confirm("ShortcutDiscardTitle", DraftTitle() + "\n\n" + Label("ShortcutDiscardHelp"), "ShortcutDiscard", ListApps);
         }
         else
         {
             ListApps();
         }
+    }
+
+    private string DraftTitle()
+    {
+        if (!IsEditingApp)
+        {
+            return Label("ShortcutGlobal");
+        }
+        if (_index < 0)
+        {
+            return Label("ShortcutNewApp");
+        }
+        RegisteredApp entry = _current.Apps[_index];
+        return Label("ShortcutEditApp") + "    " + entry.Shortcut.Label + "    " + FileName(entry.Path.CanonicalText);
     }
 
     private void ResumeDraft()

@@ -1205,4 +1205,5 @@
   <data name="ShortcutLimit" xml:space="preserve"><value>最多可注册 36 个应用。</value></data>
   <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>获取窗口位置前请指定目标和启动快捷键。</value></data>
   <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 选择　Enter 或单击编辑　Tab 切换操作</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>选中后按组合键（如 Ctrl+Shift+F8）</value></data>
 </root>
