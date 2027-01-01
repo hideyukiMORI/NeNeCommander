@@ -155,7 +155,8 @@ internal static class KeyboardInputTranslator
 
     internal static bool RequiresShiftState(int virtualKey, KeyboardContext context)
     {
-        return virtualKey == (int)VirtualKey.F10 || (context == KeyboardContext.FileList &&
+        return (virtualKey == (int)VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry)) ||
+            virtualKey == (int)VirtualKey.F10 || (context == KeyboardContext.FileList &&
             virtualKey is (int)VirtualKey.F4 or (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.PageUp or
                 (int)VirtualKey.PageDown or (int)VirtualKey.Home or (int)VirtualKey.End);
     }

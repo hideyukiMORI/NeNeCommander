@@ -50,8 +50,11 @@ internal sealed class ShortcutEditor
             Spacing = Gap,
             Children = { Note(Label("ShortcutGlobalHelp")), _toggle.WithClearButton() },
         };
+        Navigation = new ShortcutNavigation(this, _shell, _app, _toggle);
         ListApps();
     }
+
+    internal ShortcutNavigation Navigation { get; }
 
     internal WindowsShortcutSources Sources { get; private set; } = null!;
 
@@ -178,7 +181,7 @@ internal sealed class ShortcutEditor
     private void Confirm(string title, string message, string label, Action action)
     {
         _resume = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(Dialog.XamlRoot) as Control;
-        Button accept = new() { Content = Label(label) };
+        Button accept = new() { Content = Label(label), Tag = label == "ShortcutConfirm" ? "LauncherDeleteFocus" : "LauncherDiscardFocus" };
         accept.Click += (_, _) => action();
         Button cancel = new() { Content = Label("ShortcutKeep") };
         cancel.Click += (_, _) => Back();
@@ -236,6 +239,16 @@ internal sealed class ShortcutEditor
         {
             ShowApp(_resume ?? _app.Path);
         }
+        RestoreConflict();
+    }
+
+    private void RestoreConflict()
+    {
+        string text = IsEditingApp ? _app.Key.Text : _toggle.Text;
+        if (AppShortcut.Parse(text) is AppShortcut chord && Changes.Conflicts(chord, IsEditingApp ? _index : null))
+        {
+            Report("ShortcutConflict");
+        }
     }
 
     internal bool RecordCurrent(AppShortcut chord)
@@ -281,6 +294,7 @@ internal sealed class ShortcutEditor
         ShowApp(_app.Key);
         _app.Path.Select(path.Length, 0);
         Message = FileName(path) + "   " + Label("ShortcutReview");
+        RestoreConflict();
     }
 
     internal void Invalid(string key, Control field)

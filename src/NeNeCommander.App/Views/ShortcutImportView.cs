@@ -28,6 +28,8 @@ internal sealed class ShortcutImportView
         return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { store, _picker } };
     }
 
+    internal bool IsOpen => _picker.IsDropDownOpen;
+
     internal bool Dismiss()
     {
         if (!_picker.IsDropDownOpen)

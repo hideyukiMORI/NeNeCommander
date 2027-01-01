@@ -10,25 +10,68 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class LauncherEditorTests
 {
-    /// <summary>Only a fresh Escape dismisses one level, even across the return to Settings.</summary>
+    /// <summary>All declared navigation aliases agree and only Tab cycles at either edge.</summary>
     [TestMethod]
-    public void RouteWhenSettingsAreBehindLauncherLeavesNavigationNativeAndOwnsOneEscape()
+    public void LauncherMovesLikeSettingsAndKeepsItsOwnFocus()
     {
         KeyboardIntentMapper mapper = new(AdjustableClock.Create());
-        int backs = 0;
-        KeyboardKey[] native = [KeyboardKey.Tab, KeyboardKey.Space, KeyboardKey.Enter, KeyboardKey.Down, KeyboardKey.Up, KeyboardKey.J];
+        foreach (KeyBinding binding in KeyboardIntentMapper.LauncherBindings)
+        {
+            KeyboardInput input = KeyboardInput.Create(binding.Key, binding.Modifier, KeyRepeatState.Initial, KeyboardContext.Settings);
+            Assert.AreSame(binding.Intent, Assert.IsInstanceOfType<MappedKeyboardIntent>(mapper.MapLauncher(input)).Intent);
+        }
+        Assert.AreEqual(0, LauncherKeyboard.Destination(2, 3, KeyboardKey.Tab, UserIntent.MoveNext));
+        Assert.AreEqual(2, LauncherKeyboard.Destination(0, 3, KeyboardKey.Tab, UserIntent.MovePrevious));
+        Assert.AreEqual(2, LauncherKeyboard.Destination(2, 3, KeyboardKey.J, UserIntent.MoveNext));
+        Assert.AreEqual(0, LauncherKeyboard.Destination(0, 3, KeyboardKey.Up, UserIntent.MovePrevious));
+        Assert.AreEqual(-1, LauncherKeyboard.Destination(-1, 0, KeyboardKey.Tab, UserIntent.MoveNext));
+        Assert.IsTrue(LauncherKeyboard.MovesRow(KeyboardKey.K));
+        Assert.IsFalse(LauncherKeyboard.MovesRow(KeyboardKey.H));
+        Assert.IsFalse(LauncherKeyboard.MovesRow(KeyboardKey.Tab));
+    }
+
+    /// <summary>Editing, key recording, and held commands never move or dismiss a parent layer.</summary>
+    [TestMethod]
+    public void LauncherKeepsNativeTextAndConsumesRepeatedActivation()
+    {
+        KeyboardIntentMapper mapper = new(AdjustableClock.Create());
+        KeyboardKey[] native = [KeyboardKey.H, KeyboardKey.J, KeyboardKey.K, KeyboardKey.L, KeyboardKey.Up, KeyboardKey.Down, KeyboardKey.Space];
         foreach (KeyboardKey key in native)
         {
-            Assert.IsFalse(LauncherKeyboard.Route(mapper, Input(key, KeyRepeatState.Initial), () => backs++));
+            _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.MapLauncher(
+                KeyboardInput.Create(key, KeyboardModifier.None, KeyRepeatState.Initial, KeyboardContext.TextEntry)));
+            _ = Assert.IsInstanceOfType<KeyboardPassThrough>(mapper.MapLauncher(
+                KeyboardInput.Create(key, KeyboardModifier.Control, KeyRepeatState.Initial, KeyboardContext.Settings)));
         }
-        Assert.IsTrue(LauncherKeyboard.Route(mapper, Input(KeyboardKey.Enter, KeyRepeatState.Repeated), () => backs++));
-        KeyboardInput escape = Input(KeyboardKey.Escape, KeyRepeatState.Initial);
-        KeyboardInput held = Input(KeyboardKey.Escape, KeyRepeatState.Repeated);
-        Assert.IsTrue(LauncherKeyboard.Route(mapper, escape, () => backs++));
-        Assert.IsTrue(LauncherKeyboard.Route(mapper, held, () => backs++));
-        Assert.AreEqual(1, backs);
-        _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(held));
-        Assert.AreSame(UserIntent.Escape, Assert.IsInstanceOfType<MappedKeyboardIntent>(mapper.Map(escape)).Intent);
+        KeyboardKey[] activation = [KeyboardKey.Enter, KeyboardKey.Space, KeyboardKey.Escape];
+        foreach (KeyboardKey key in activation)
+        {
+            _ = mapper.MapLauncher(Input(key, KeyRepeatState.Initial));
+            _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.MapLauncher(Input(key, KeyRepeatState.Repeated)));
+        }
+        _ = Assert.IsInstanceOfType<KeyboardConsumed>(mapper.Map(Input(KeyboardKey.Escape, KeyRepeatState.Repeated)));
+        _ = Assert.IsInstanceOfType<MappedKeyboardIntent>(mapper.Map(Input(KeyboardKey.Escape, KeyRepeatState.Initial)));
+    }
+
+    /// <summary>Produced letters navigate, while modified chords remain recordable.</summary>
+    [TestMethod]
+    public void LauncherTranslatesCharactersAndReverseTab()
+    {
+        KeyboardIntentMapper mapper = new(AdjustableClock.Create());
+        foreach (char letter in "hjkl")
+        {
+            KeyboardInput input = KeyboardInputTranslator.TranslateCharacterData(
+                letter, KeyRepeatState.Initial, KeyboardContext.Settings, KeyboardModifier.None);
+            UserIntent intent = letter is 'h' or 'k' ? UserIntent.MovePrevious : UserIntent.MoveNext;
+            Assert.AreSame(intent, Assert.IsInstanceOfType<MappedKeyboardIntent>(mapper.MapLauncher(input)).Intent);
+        }
+        int tab = (int)Windows.System.VirtualKey.Tab;
+        Assert.IsTrue(KeyboardInputTranslator.RequiresShiftState(tab, KeyboardContext.Settings));
+        KeyboardInput reverse = KeyboardInputTranslator.TranslateKeyData(
+            tab, KeyRepeatState.Initial, KeyboardContext.Settings, KeyboardModifier.Shift);
+        Assert.AreSame(UserIntent.MovePrevious, Assert.IsInstanceOfType<MappedKeyboardIntent>(mapper.MapLauncher(reverse)).Intent);
+        Assert.AreEqual("Ctrl+Shift+J", KeyboardInputTranslator.TranslateShortcut(
+            Windows.System.VirtualKey.J, Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift)?.Label);
     }
 
     /// <summary>Saving or clearing the global toggle never applies the selected app draft.</summary>

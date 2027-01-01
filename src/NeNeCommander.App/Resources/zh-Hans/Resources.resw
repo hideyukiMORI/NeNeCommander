@@ -1206,4 +1206,28 @@
   <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>获取窗口位置前请指定目标和启动快捷键。</value></data>
   <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 选择　Enter 或单击编辑　Tab 切换操作</value></data>
   <data name="ShortcutTogglePress" xml:space="preserve"><value>选中后按组合键（如 Ctrl+Shift+F8）</value></data>
+  <data name="LauncherReverseTab" xml:space="preserve"><value>Shift+Tab</value></data>
+  <data name="LauncherEditing" xml:space="preserve"><value>正在输入</value></data>
+  <data name="LauncherFinish" xml:space="preserve"><value>结束输入</value></data>
+  <data name="LauncherEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="LauncherInput" xml:space="preserve"><value>输入</value></data>
+  <data name="LauncherNext" xml:space="preserve"><value>下一项</value></data>
+  <data name="LauncherSwitch" xml:space="preserve"><value>切换</value></data>
+  <data name="LauncherActivate" xml:space="preserve"><value>确认</value></data>
+  <data name="LauncherMove" xml:space="preserve"><value>移动</value></data>
+  <data name="LauncherGroup" xml:space="preserve"><value>分组</value></data>
+  <data name="LauncherPlacement" xml:space="preserve"><value>位置和大小</value></data>
+  <data name="LauncherPath" xml:space="preserve"><value>目标</value></data>
+  <data name="LauncherKey" xml:space="preserve"><value>启动键</value></data>
+  <data name="LauncherGlobal" xml:space="preserve"><value>全局热键</value></data>
+  <data name="LauncherReuse" xml:space="preserve"><value>复用窗口</value></data>
+  <data name="LauncherOnStart" xml:space="preserve"><value>启动时定位</value></data>
+  <data name="LauncherOnReuse" xml:space="preserve"><value>复用时定位</value></data>
+  <data name="LauncherCapture" xml:space="preserve"><value>获取位置</value></data>
+  <data name="LauncherMonitor" xml:space="preserve"><value>显示器</value></data>
+  <data name="LauncherListHelp" xml:space="preserve"><value>也可以单击一行进行编辑。</value></data>
+  <data name="LauncherBack" xml:space="preserve"><value>返回列表</value></data>
+  <data name="LauncherRow" xml:space="preserve"><value>选行</value></data>
+  <data name="LauncherDeleteFocus" xml:space="preserve"><value>移到移除按钮</value></data>
+  <data name="LauncherDiscardFocus" xml:space="preserve"><value>移到放弃按钮</value></data>
 </root>

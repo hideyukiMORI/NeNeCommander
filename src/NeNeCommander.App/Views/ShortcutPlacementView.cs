@@ -27,12 +27,13 @@ internal sealed class ShortcutPlacementView
 
     internal bool HasInput => Monitor.Text.Length != 0 || _bounds.Any(box => box.Text.Length != 0);
 
-    internal StackPanel Build()
+    internal StackPanel Build(ShortcutTextEntry text)
     {
-        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { Monitor, BoundsGrid() } };
+        Monitor.Tag = "LauncherMonitor";
+        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { text.Attach(Monitor), BoundsGrid(text) } };
     }
 
-    private Grid BoundsGrid()
+    private Grid BoundsGrid(ShortcutTextEntry text)
     {
         Grid grid = new() { ColumnSpacing = ShortcutEditor.Gap };
         string[] labels = ["X", "Y", _text.GetString("ShortcutWidth"), _text.GetString("ShortcutHeight")];
@@ -41,8 +42,9 @@ internal sealed class ShortcutPlacementView
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             TextBox box = _bounds[index];
             box.Header = labels[index];
-            Grid.SetColumn(box, index);
-            grid.Children.Add(box);
+            Border frame = text.Attach(box);
+            Grid.SetColumn(frame, index);
+            grid.Children.Add(frame);
         }
         return grid;
     }

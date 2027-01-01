@@ -10,7 +10,7 @@ internal sealed class ShortcutDialog
 {
     private readonly ShortcutEditor _editor;
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Visible, IsTabStop = false };
+    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsTabStop = false };
     private readonly ContentControl _content = new() { IsTabStop = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private Action? _focus;
     private bool _closing;
@@ -21,6 +21,7 @@ internal sealed class ShortcutDialog
     internal ShortcutDialog(ShortcutEditor editor, XamlRoot root)
     {
         _editor = editor;
+        _content.Margin = new Thickness(0, 0, ShortcutEditor.Gap, 0);
         _form.Content = _content;
         Dialog = new ContentDialog
         {
@@ -55,6 +56,12 @@ internal sealed class ShortcutDialog
     }
 
     internal ContentDialog Dialog { get; }
+
+    internal bool BusyNow => _busyPage is not null;
+
+    internal TextBlock Guide { get; } = new() { TextWrapping = TextWrapping.Wrap };
+
+    internal TextBlock Destination { get; } = new() { TextTrimming = TextTrimming.CharacterEllipsis };
 
     internal FrameworkElement Page => (FrameworkElement)_content.Content;
 
@@ -93,7 +100,19 @@ internal sealed class ShortcutDialog
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         body.RowDefinitions.Add(new RowDefinition());
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(_status, 1);
+        Grid hints = new() { ColumnSpacing = ShortcutEditor.Gap, Margin = new Thickness(0, ShortcutEditor.Gap, 0, 0) };
+        hints.ColumnDefinitions.Add(new ColumnDefinition());
+        hints.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Guide.Foreground = ShortcutEditor.BrushFor("TextKeyHintBrush");
+        Destination.Foreground = ShortcutEditor.BrushFor("FocusRingBrush");
+        Destination.MaxWidth = (double)Microsoft.UI.Xaml.Application.Current.Resources["DensityPaneMinimumWidth"];
+        Grid.SetRow(hints, 2);
+        Grid.SetColumn(Destination, 1);
+        hints.Children.Add(Guide);
+        hints.Children.Add(Destination);
+        body.Children.Add(hints);
         body.Children.Add(_form);
         body.Children.Add(_status);
         return body;
@@ -104,6 +123,8 @@ internal sealed class ShortcutDialog
         _focus = focus;
         _conflict = false;
         Dialog.IsPrimaryButtonEnabled = _busyPage is null;
+        Guide.Text = string.Empty;
+        Destination.Text = string.Empty;
         Message = string.Empty;
         Dialog.Title = _editor.Label(title);
         Dialog.PrimaryButtonText = submit.Length == 0 ? string.Empty : _editor.Label(submit);

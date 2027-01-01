@@ -1,25 +1,60 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using NeNeCommander.Application.Input;
+using NeNeCommander.Presentation.WinUI.Settings;
 
 namespace NeNeCommander.Presentation.WinUI.Input;
 
+/// <summary>Settings movement and activation with launcher-local group navigation.</summary>
 internal static class LauncherKeyboard
 {
-    internal static bool Route(KeyboardIntentMapper mapper, KeyboardInput input, Action back)
+    internal static IReadOnlyList<KeyBinding> Bindings { get; } = Array.AsReadOnly<KeyBinding>(
+    [
+        .. KeyboardIntentMapper.BindingsFor(KeyboardContext.Settings),
+        new(KeyboardContext.Settings, KeyboardKey.H, KeyboardModifier.None, UserIntent.MovePrevious),
+        new(KeyboardContext.Settings, KeyboardKey.Left, KeyboardModifier.None, UserIntent.MovePrevious),
+        new(KeyboardContext.Settings, KeyboardKey.L, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.Right, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.Tab, KeyboardModifier.None, UserIntent.MoveNext),
+        new(KeyboardContext.Settings, KeyboardKey.Tab, KeyboardModifier.Shift, UserIntent.MovePrevious),
+    ]);
+
+    internal static KeyboardMappingOutcome ForSettings(KeyboardInput input, KeyboardMappingOutcome declared)
     {
-        KeyboardInput native = KeyboardInput.Create(input.Key, input.Modifier, input.RepeatState, KeyboardContext.TextEntry);
-        KeyboardMappingOutcome outcome = mapper.Map(native);
-        mapper.ObserveNativeInput(native);
-        if (input.RepeatState == KeyRepeatState.Repeated &&
+        return declared is MappedKeyboardIntent mapped &&
+            mapped.Intent == UserIntent.Confirm &&
+            input.RepeatState == KeyRepeatState.Repeated
+                ? new KeyboardConsumed()
+                : declared;
+    }
+
+    internal static KeyboardMappingOutcome Map(KeyboardIntentMapper mapper, KeyboardInput input)
+    {
+        KeyboardMappingOutcome outcome = mapper.Map(input);
+        mapper.ObserveNativeInput(input);
+        if (input.Context == KeyboardContext.Settings && input.RepeatState == KeyRepeatState.Repeated &&
             (input.Key == KeyboardKey.Escape || input.Key == KeyboardKey.Enter || input.Key == KeyboardKey.Space))
         {
-            return true;
+            return new KeyboardConsumed();
         }
-        if (outcome is MappedKeyboardIntent mapped && mapped.Intent == UserIntent.Escape)
+        if (outcome is not KeyboardPassThrough || (input.Context != KeyboardContext.Settings && input.Key != KeyboardKey.Tab))
         {
-            back();
-            return true;
+            return outcome;
         }
-        return outcome is KeyboardConsumed;
+        KeyBinding? binding = Bindings.FirstOrDefault(item => item.Key == input.Key && item.Modifier == input.Modifier);
+        return binding is null ? outcome : new MappedKeyboardIntent(binding.Intent);
+    }
+
+    internal static bool MovesRow(KeyboardKey key)
+    {
+        return key == KeyboardKey.J || key == KeyboardKey.K || key == KeyboardKey.Up || key == KeyboardKey.Down;
+    }
+
+    internal static int Destination(int current, int count, KeyboardKey key, UserIntent intent)
+    {
+        int next = SettingsFocusOrder.Move(current, count, intent);
+        return key != KeyboardKey.Tab || next != current || count == 0
+            ? next : intent == UserIntent.MovePrevious ? count - 1 : 0;
     }
 }

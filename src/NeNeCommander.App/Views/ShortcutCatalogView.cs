@@ -21,12 +21,14 @@ internal sealed class ShortcutCatalogView
         _heading.Foreground = ShortcutEditor.BrushFor("FocusRingBrush");
         _hint.Foreground = ShortcutEditor.BrushFor("TextKeyHintBrush");
         _empty.Text = editor.Label("ShortcutEmpty");
+        ToolTipService.SetToolTip(_items, editor.Label("LauncherListHelp"));
         _items.MaxHeight = ShortcutEditor.Gap * 25;
         _items.ItemClick += (_, args) => editor.Edit(_items.Items.IndexOf(args.ClickedItem));
         AutomationProperties.SetName(_items, editor.Label("ShortcutList"));
         Add.Content = editor.Label("ShortcutAdd");
         Add.Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["AccentButtonStyle"];
         Add.Click += (_, _) => editor.Edit(-1);
+        Toggle.Tag = "LauncherGlobal";
         Toggle.Click += (_, _) => editor.EditToggle();
         Grid header = new() { Children = { _heading, Add } };
         _heading.VerticalAlignment = VerticalAlignment.Center;
@@ -52,7 +54,8 @@ internal sealed class ShortcutCatalogView
         _items.Items.Clear();
         _empty.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
         _items.Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        _hint.Text = _editor.Label(count == 0 ? "ShortcutFirst" : "ShortcutNavigation");
+        _hint.Text = _editor.Label("ShortcutFirst");
+        _hint.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (RegisteredApp entry in catalog.Apps)
         {
             _items.Items.Add(Row(entry));
@@ -64,11 +67,7 @@ internal sealed class ShortcutCatalogView
     {
         if (_items.SelectedItem is not null)
         {
-            _ = _items.Focus(FocusState.Keyboard);
-            _items.ScrollIntoView(_items.SelectedItem);
-            _items.UpdateLayout();
-            Control control = _items.ContainerFromIndex(_items.SelectedIndex) as Control ?? _items;
-            _ = control.Focus(FocusState.Keyboard);
+            ShortcutStops.FocusList(_items);
             return;
         }
         _ = Add.Focus(FocusState.Keyboard);

@@ -81,11 +81,13 @@ internal sealed class ApplicationShortcutHost
         {
             token.ThrowIfCancellationRequested();
             Editor.Dialog.PreviewKeyDown += _window.KeyboardRoute.LauncherKey;
+            Editor.Dialog.CharacterReceived += _window.KeyboardRoute.LauncherCharacter;
             await Editor.ShowAsync(_sources, SaveAsync);
         }
         finally
         {
             Editor.Dialog.PreviewKeyDown -= _window.KeyboardRoute.LauncherKey;
+            Editor.Dialog.CharacterReceived -= _window.KeyboardRoute.LauncherCharacter;
             Editor = null;
             if (!_stopped && _button.IsLoaded)
             {

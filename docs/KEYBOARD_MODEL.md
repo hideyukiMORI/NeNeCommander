@@ -568,14 +568,24 @@ work has completed; the existing work owner still drains it at effect/stop bound
 
 ## Launcher inside Settings (ADR-0112 and ADR-0113 trial)
 
-The launcher owns input above Settings. It uses the existing TextEntry
-Escape mapping and native WinUI controls. Settings navigation, pane shortcuts
-and clipboard commands do not run through the dialog. Tab and Shift+Tab move
-between its controls. In the app list, use arrows to move and Enter or a click
-to edit. With no registrations, focus starts on Add app.
+The launcher owns input above Settings. KeyboardIntentMapper reuses
+Settings movement and activation. Pane shortcuts and clipboard commands
+cannot run through the dialog. With no registrations, focus starts on Add app.
 
-Add and Edit own one registration. Enter a target or choose a Store app,
-focus the shortcut field and press the chord. Dropping one supported item on
+- j/k or Down/Up move between controls. Inside the list they select rows
+  and stop at the first or last row. Enter, Space or a click edits the row.
+- h/l or Left/Right move between controls, treating the whole list as one
+  stop. Re-entering the list restores the selected row. Only Tab and
+  Shift+Tab cycle. The footer names the next Tab destination using the same
+  order as movement. Its tooltip and accessible help include the reverse target.
+- Enter or Space activates a control. On a path, monitor or coordinate,
+  enter text with Enter, Space or a click. While editing, text and arrows
+  belong to the field. Enter or Escape ends input in place. Tab ends input
+  and moves. Active IME composition and open pickers keep native input.
+- Focus a shortcut field and press the modified chord to record it.
+  Unmodified movement stays available. Enter advances to the next control.
+
+Add and Edit own one registration. Enter a target or choose a Store app. Dropping one supported item on
 the list opens a draft. Expand placement to capture or enter bounds. The
 Commander hotkey has its own editor and can be cleared independently.
 Only explicit registration, save or confirmed removal changes the catalog.

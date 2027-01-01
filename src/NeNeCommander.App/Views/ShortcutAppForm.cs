@@ -18,7 +18,6 @@ internal sealed class ShortcutAppForm
     private readonly CheckBox _onReuse = new();
     private readonly ShortcutPlacementView _position;
     private readonly ShortcutImportView _import;
-    private readonly Expander _more = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private string _original = string.Empty;
 
     internal ShortcutAppForm(ShortcutEditor editor, ViewTextResources text)
@@ -27,17 +26,21 @@ internal sealed class ShortcutAppForm
         _position = new ShortcutPlacementView(text);
         _key = new ShortcutRecorder(editor, "ShortcutKey");
         _import = new ShortcutImportView(editor);
+        Path.Tag = "LauncherPath";
+        _reuse.Tag = "LauncherReuse";
+        _onStart.Tag = "LauncherOnStart";
+        _onReuse.Tag = "LauncherOnReuse";
         Path.Header = editor.Label("ShortcutPath");
         _onStart.Content = new TextBlock { Text = editor.Label("ShortcutNewPlacement"), TextWrapping = TextWrapping.Wrap };
         _onReuse.Content = new TextBlock { Text = editor.Label("ShortcutReusePlacement"), TextWrapping = TextWrapping.Wrap };
-        _more.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        _more.Header = editor.Label("ShortcutPlacement");
-        _more.Content = Placement();
-        _more.SizeChanged += (_, args) =>
+        Placement.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        Placement.Header = editor.Label("ShortcutPlacement");
+        Placement.Content = BuildPlacement();
+        Placement.SizeChanged += (_, args) =>
         {
-            if (_more.IsExpanded && args.NewSize.Height > args.PreviousSize.Height)
+            if (Placement.IsExpanded && args.NewSize.Height > args.PreviousSize.Height)
             {
-                _more.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                Placement.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
             }
         };
         Remove.Content = editor.Label("ShortcutRemove");
@@ -48,9 +51,15 @@ internal sealed class ShortcutAppForm
         Body = new StackPanel
         {
             Spacing = ShortcutEditor.Gap,
-            Children = { Path, _import.Build(), _key.Body, options, _more },
+            Children = { Text.Attach(Path), _import.Build(), _key.Body, options, Placement },
         };
     }
+
+    internal ShortcutTextEntry Text { get; } = new();
+
+    internal bool PickerOpen => _import.IsOpen;
+
+    internal Expander Placement { get; } = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
 
     internal StackPanel Body { get; }
 
@@ -88,21 +97,25 @@ internal sealed class ShortcutAppForm
         return row;
     }
 
-    private StackPanel Placement()
+    private StackPanel BuildPlacement()
     {
-        Button capture = new() { Content = new TextBlock { Text = _editor.Label("ShortcutCapture"), TextWrapping = TextWrapping.Wrap } };
+        Button capture = new()
+        {
+            Content = new TextBlock { Text = _editor.Label("ShortcutCapture"), TextWrapping = TextWrapping.Wrap },
+            Tag = "LauncherCapture",
+        };
         capture.Click += (_, _) => _ = _editor.Begin(CaptureAsync);
         return new StackPanel
         {
-            Spacing = (double)Microsoft.UI.Xaml.Application.Current.Resources["SpacingKeyHintGap"],
-            Children = { Pair(_onStart, _onReuse), capture, _position.Build() },
+            Spacing = ShortcutEditor.Gap,
+            Children = { Pair(_onStart, _onReuse), capture, _position.Build(Text) },
         };
     }
 
     internal void Load(RegisteredApp? entry)
     {
         _import.Reset();
-        _more.IsExpanded = false;
+        Placement.IsExpanded = false;
         Remove.Visibility = entry is null ? Visibility.Collapsed : Visibility.Visible;
         Path.Text = entry?.Path.CanonicalText ?? string.Empty;
         _key.Text = entry?.Shortcut.Label ?? string.Empty;
@@ -163,7 +176,7 @@ internal sealed class ShortcutAppForm
         RegisteredApp? entry = RegisteredApp.Create(path, key.Label, options, placement);
         if (entry is null || (placement is null && _position.HasInput))
         {
-            _more.IsExpanded = true;
+            Placement.IsExpanded = true;
             _editor.Invalid("ShortcutInvalid", _position.Monitor);
         }
         return _position.HasInput && placement is null ? null : entry;

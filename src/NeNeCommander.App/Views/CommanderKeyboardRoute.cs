@@ -27,13 +27,19 @@ internal sealed class CommanderKeyboardRoute
 
     internal void LauncherKey(object _, KeyRoutedEventArgs args)
     {
-        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, KeyboardContext.TextEntry);
+        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, KeyboardContext.Settings);
+        args.Handled = RouteLauncher(input);
+    }
+
+    internal void LauncherCharacter(Microsoft.UI.Xaml.UIElement _, CharacterReceivedRoutedEventArgs args)
+    {
+        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, KeyboardContext.Settings);
         args.Handled = RouteLauncher(input);
     }
 
     internal bool RouteLauncher(KeyboardInput input)
     {
-        return Applications?.Editor is ShortcutEditor editor && LauncherKeyboard.Route(_mapper, input, editor.Back);
+        return Applications?.Editor is ShortcutEditor editor && editor.Navigation.Route(_mapper, input);
     }
 
     internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
@@ -92,6 +98,7 @@ internal sealed class CommanderKeyboardRoute
         if (Applications?.Editor is not null)
         {
             clipboard.Reset();
+            args.Handled = RouteLauncher(WinUiKeyboardInputTranslator.TranslateCharacter(args, KeyboardContext.Settings));
             return;
         }
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, _callbacks.Context());

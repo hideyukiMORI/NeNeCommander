@@ -274,7 +274,7 @@ public sealed class KeyboardIntentMapper
             KeyboardContext context when context == KeyboardContext.WindowAdjustment => WindowAdjustmentKeyMap.Map(input),
             KeyboardContext context when context == KeyboardContext.Locations => MapLocationsKey(input),
             KeyboardContext context when context == KeyboardContext.KeyboardHelp => MapKeyboardHelpKey(input),
-            KeyboardContext context when context == KeyboardContext.Settings => MapSettingsKey(input),
+            KeyboardContext context when context == KeyboardContext.Settings => LauncherKeyboard.ForSettings(input, MapDeclaredKey(input)),
             KeyboardContext context when context == KeyboardContext.CommandEntry => MapCommandEntryKey(input),
             KeyboardContext context when context == KeyboardContext.PaneFilter => MapPaneFilterKey(input),
             KeyboardContext context when BookmarkManagerKeyMap.Owns(context) => BookmarkManagerKeyMap.Map(input),
@@ -423,14 +423,11 @@ public sealed class KeyboardIntentMapper
     /// <c>Enter</c> changes a setting at most once. An undeclared key passes through, so <c>Tab</c> and
     /// the native controls keep their own keyboard behavior.
     /// </summary>
-    private static KeyboardMappingOutcome MapSettingsKey(KeyboardInput input)
+    internal static IReadOnlyList<KeyBinding> LauncherBindings => LauncherKeyboard.Bindings;
+
+    internal KeyboardMappingOutcome MapLauncher(KeyboardInput input)
     {
-        KeyboardMappingOutcome declared = MapDeclaredKey(input);
-        return declared is MappedKeyboardIntent mapped &&
-            mapped.Intent == UserIntent.Confirm &&
-            input.RepeatState == KeyRepeatState.Repeated
-                ? new KeyboardConsumed()
-                : declared;
+        return LauncherKeyboard.Map(this, input);
     }
 
     private static KeyboardMappingOutcome MapCommandEntryKey(KeyboardInput input)

@@ -55,7 +55,7 @@ internal sealed class SettingsKeyboardView
         return false;
     }
 
-    private static void Activate(Control? item)
+    internal static void Activate(Control? item)
     {
         if (item is RadioButton scheme)
         {

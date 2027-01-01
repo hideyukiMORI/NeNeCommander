@@ -1206,4 +1206,28 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>Set a target and shortcut before capturing a window.</value></data>
   <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ Select    Enter or click to edit    Tab for actions</value></data>
   <data name="ShortcutTogglePress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F8)</value></data>
+  <data name="LauncherReverseTab" xml:space="preserve"><value>Shift+Tab</value></data>
+  <data name="LauncherEditing" xml:space="preserve"><value>Editing</value></data>
+  <data name="LauncherFinish" xml:space="preserve"><value>Finish editing</value></data>
+  <data name="LauncherEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="LauncherInput" xml:space="preserve"><value>Type</value></data>
+  <data name="LauncherNext" xml:space="preserve"><value>Next</value></data>
+  <data name="LauncherSwitch" xml:space="preserve"><value>Toggle</value></data>
+  <data name="LauncherActivate" xml:space="preserve"><value>Select</value></data>
+  <data name="LauncherMove" xml:space="preserve"><value>Move</value></data>
+  <data name="LauncherGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="LauncherPlacement" xml:space="preserve"><value>Placement</value></data>
+  <data name="LauncherPath" xml:space="preserve"><value>Target</value></data>
+  <data name="LauncherKey" xml:space="preserve"><value>Launch key</value></data>
+  <data name="LauncherGlobal" xml:space="preserve"><value>Hotkey</value></data>
+  <data name="LauncherReuse" xml:space="preserve"><value>Reuse window</value></data>
+  <data name="LauncherOnStart" xml:space="preserve"><value>On launch</value></data>
+  <data name="LauncherOnReuse" xml:space="preserve"><value>On reuse</value></data>
+  <data name="LauncherCapture" xml:space="preserve"><value>Capture</value></data>
+  <data name="LauncherMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="LauncherListHelp" xml:space="preserve"><value>Click a row to edit it.</value></data>
+  <data name="LauncherBack" xml:space="preserve"><value>Back to list</value></data>
+  <data name="LauncherRow" xml:space="preserve"><value>Row</value></data>
+  <data name="LauncherDeleteFocus" xml:space="preserve"><value>Focus Remove</value></data>
+  <data name="LauncherDiscardFocus" xml:space="preserve"><value>Focus Discard</value></data>
 </root>

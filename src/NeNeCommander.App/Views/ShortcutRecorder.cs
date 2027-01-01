@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NeNeCommander.App.Input;
 using NeNeCommander.Application.Settings;
+using NeNeCommander.Presentation.WinUI.Input;
 using Windows.System;
 
 namespace NeNeCommander.App.Views;
@@ -15,6 +16,7 @@ internal sealed class ShortcutRecorder
     internal ShortcutRecorder(ShortcutEditor editor, string header)
     {
         _editor = editor;
+        Field.Tag = header == "ShortcutToggle" ? "LauncherGlobal" : "LauncherKey";
         string label = editor.Label(header);
         AutomationProperties.SetName(Field, label);
         Border ring = new()
@@ -31,13 +33,11 @@ internal sealed class ShortcutRecorder
         Field.PlaceholderText = editor.Label(header == "ShortcutToggle" ? "ShortcutTogglePress" : "ShortcutPress");
         Field.GotFocus += (_, _) =>
         {
-            ring.BorderBrush = ShortcutEditor.BrushFor("FocusRingBrush");
             if (editor.Message.Length == 0)
             {
                 editor.Report("ShortcutListening");
             }
         };
-        Field.LostFocus += (_, _) => ring.BorderBrush = null;
         Field.PreviewKeyDown += OnKey;
     }
 
@@ -86,6 +86,11 @@ internal sealed class ShortcutRecorder
         {
             return;
         }
+        AppShortcut? chord = WinUiKeyboardInputTranslator.ApplicationKey(args);
+        if (chord is null && PassCharacter(args))
+        {
+            return;
+        }
         args.Handled = true;
         if (args.KeyStatus.WasKeyDown || IsModifier(args.Key))
         {
@@ -96,7 +101,13 @@ internal sealed class ShortcutRecorder
             Clear();
             return;
         }
-        Record(WinUiKeyboardInputTranslator.ApplicationKey(args));
+        Record(chord);
+    }
+
+    private static bool PassCharacter(KeyRoutedEventArgs args)
+    {
+        return args.Key is not (VirtualKey.Back or VirtualKey.Delete) && !IsModifier(args.Key) &&
+            WinUiKeyboardInputTranslator.TranslateKey(args, KeyboardContext.Settings).Modifier == KeyboardModifier.None;
     }
 
     private static bool IsModifier(VirtualKey key)
