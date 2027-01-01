@@ -435,6 +435,10 @@ public sealed class WindowAdjustmentPlannerTests
             WindowAdjustmentAction.MoveRight,
             WindowAdjustmentAction.Center,
             WindowAdjustmentAction.Enlarge,
+            WindowAdjustmentAction.Narrow,
+            WindowAdjustmentAction.Widen,
+            WindowAdjustmentAction.Shorten,
+            WindowAdjustmentAction.Heighten,
             WindowAdjustmentAction.Shrink,
             WindowAdjustmentAction.PreviousDisplay,
             WindowAdjustmentAction.NextDisplay,
@@ -446,7 +450,7 @@ public sealed class WindowAdjustmentPlannerTests
         return WindowAdjustmentPlanner.Plan(InState(state), action, WindowTransferInput.NotRequested);
     }
 
-    private static WindowPlacement Constrained(int width, int height, int minimumWidth, int minimumHeight)
+    internal static WindowPlacement Constrained(int width, int height, int minimumWidth, int minimumHeight)
     {
         return WindowPlacement.Create(
             WindowBounds.Create(100, 100, width, height),
@@ -468,7 +472,7 @@ public sealed class WindowAdjustmentPlannerTests
             plan.Bounds);
     }
 
-    private static void AssertResizedTo(
+    internal static void AssertResizedTo(
         WindowPlacement placement,
         WindowAdjustmentAction action,
         int width,
@@ -481,7 +485,7 @@ public sealed class WindowAdjustmentPlannerTests
             plan.Bounds);
     }
 
-    private static void AssertRefused(
+    internal static void AssertRefused(
         WindowPlacement placement,
         WindowAdjustmentAction action,
         WindowAdjustmentRefusal expected)

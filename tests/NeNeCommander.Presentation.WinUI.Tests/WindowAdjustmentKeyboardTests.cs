@@ -232,6 +232,10 @@ public sealed class WindowAdjustmentKeyboardTests
             WindowAdjustmentKeyAction.MoveDown,
             WindowAdjustmentKeyAction.MoveUp,
             WindowAdjustmentKeyAction.MoveRight,
+            WindowAdjustmentKeyAction.Narrow,
+            WindowAdjustmentKeyAction.Widen,
+            WindowAdjustmentKeyAction.Shorten,
+            WindowAdjustmentKeyAction.Heighten,
             WindowAdjustmentKeyAction.Enlarge,
             WindowAdjustmentKeyAction.Shrink,
             WindowAdjustmentKeyAction.PreviousHelpPage,
@@ -364,6 +368,10 @@ public sealed class WindowAdjustmentKeyboardTests
             (WindowAdjustmentKeyAction.MoveDown, WindowAdjustmentAction.MoveDown),
             (WindowAdjustmentKeyAction.MoveUp, WindowAdjustmentAction.MoveUp),
             (WindowAdjustmentKeyAction.MoveRight, WindowAdjustmentAction.MoveRight),
+            (WindowAdjustmentKeyAction.Narrow, WindowAdjustmentAction.Narrow),
+            (WindowAdjustmentKeyAction.Widen, WindowAdjustmentAction.Widen),
+            (WindowAdjustmentKeyAction.Shorten, WindowAdjustmentAction.Shorten),
+            (WindowAdjustmentKeyAction.Heighten, WindowAdjustmentAction.Heighten),
             (WindowAdjustmentKeyAction.Enlarge, WindowAdjustmentAction.Enlarge),
             (WindowAdjustmentKeyAction.Shrink, WindowAdjustmentAction.Shrink),
             (WindowAdjustmentKeyAction.Maximize, WindowAdjustmentAction.Maximize),
@@ -382,7 +390,7 @@ public sealed class WindowAdjustmentKeyboardTests
         }
         CollectionAssert.AreEquivalent(AllKeyActions(), expected.Select(pair => pair.Key).ToArray());
         Assert.HasCount(
-            11,
+            15,
             AllKeyActions().Select(action => action.WindowAction).OfType<WindowAdjustmentAction>().Distinct());
     }
 

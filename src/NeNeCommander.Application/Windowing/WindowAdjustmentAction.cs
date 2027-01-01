@@ -69,8 +69,48 @@ public abstract record WindowAdjustmentAction
         }
     }
 
+    /// <summary>Gets the reduce width action.</summary>
+    public static WindowAdjustmentAction Narrow { get; } = new NarrowCase();
+
+    /// <summary>Gets the increase width action.</summary>
+    public static WindowAdjustmentAction Widen { get; } = new WidenCase();
+
+    /// <summary>Gets the reduce height action.</summary>
+    public static WindowAdjustmentAction Shorten { get; } = new ShortenCase();
+
+    /// <summary>Gets the increase height action.</summary>
+    public static WindowAdjustmentAction Heighten { get; } = new HeightenCase();
+
     private WindowAdjustmentAction()
     {
+    }
+
+    private sealed record NarrowCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record WidenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ShortenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record HeightenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
     }
 
     private sealed record MoveLeftAction : WindowAdjustmentAction

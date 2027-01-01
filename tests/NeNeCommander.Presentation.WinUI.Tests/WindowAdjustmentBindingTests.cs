@@ -36,10 +36,11 @@ public sealed class WindowAdjustmentBindingTests
             (KeyboardKey.W, KeyboardModifier.Control, WindowAdjustmentKeyAction.Leave, null),
             (KeyboardKey.PageUp, KeyboardModifier.None, WindowAdjustmentKeyAction.PreviousHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
             (KeyboardKey.PageDown, KeyboardModifier.None, WindowAdjustmentKeyAction.NextHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
+            .. AxisBindings(),
         ];
         IReadOnlyList<WindowAdjustmentKeyBinding> bindings = KeyboardIntentMapper.WindowAdjustmentBindings;
 
-        Assert.HasCount(32, bindings);
+        Assert.HasCount(40, bindings);
         for (int index = 0; index < expected.Length; index++)
         {
             Assert.AreSame(expected[index].Key, bindings[index].Key);
@@ -48,6 +49,21 @@ public sealed class WindowAdjustmentBindingTests
             Assert.AreSame(expected[index].Group, bindings[index].HintGroup);
         }
         AssertLayoutBindings(bindings, expected.Length);
+    }
+
+    private static (KeyboardKey, KeyboardModifier, WindowAdjustmentKeyAction, WindowAdjustmentHintGroup?)[] AxisBindings()
+    {
+        return
+        [
+            (KeyboardKey.H, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Narrow, WindowAdjustmentHintGroup.Width),
+            (KeyboardKey.Left, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Narrow, null),
+            (KeyboardKey.L, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Widen, WindowAdjustmentHintGroup.Width),
+            (KeyboardKey.Right, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Widen, null),
+            (KeyboardKey.K, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Shorten, WindowAdjustmentHintGroup.Height),
+            (KeyboardKey.Up, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Shorten, null),
+            (KeyboardKey.J, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Heighten, WindowAdjustmentHintGroup.Height),
+            (KeyboardKey.Down, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Heighten, null),
+        ];
     }
 
     private static void AssertLayoutBindings(IReadOnlyList<WindowAdjustmentKeyBinding> bindings, int offset)
@@ -64,8 +80,8 @@ public sealed class WindowAdjustmentBindingTests
         Assert.AreSame(WindowAdjustmentKeyAction.NextLayout, bindings[^2].Action);
         Assert.AreSame(KeyboardKey.Enter, bindings[^1].Key);
         Assert.AreSame(WindowAdjustmentKeyAction.ApplyLayout, bindings[^1].Action);
-        Assert.HasCount(25, bindings.Select(binding => binding.Action).Distinct());
-        Assert.HasCount(14, WindowAdjustmentKeyboardTests.AllKeyActions());
+        Assert.HasCount(29, bindings.Select(binding => binding.Action).Distinct());
+        Assert.HasCount(18, WindowAdjustmentKeyboardTests.AllKeyActions());
         Assert.HasCount(0, KeyboardIntentMapper.BindingsFor(KeyboardContext.WindowAdjustment));
     }
 

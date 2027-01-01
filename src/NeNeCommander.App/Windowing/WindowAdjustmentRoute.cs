@@ -92,18 +92,33 @@ internal sealed class WindowAdjustmentRoute
             }
             return;
         }
-        if (planned.Plan is WindowResizePlan resize && resize.InitialState == WindowPresenterState.Maximized &&
-            IsCurrent(planned.Owner))
+        if (!IsCurrent(planned.Owner))
         {
-            Apply(WindowAdjustmentPlan.Restore);
-            if (_adapter.Read().PresenterState != WindowPresenterState.Restored)
-            {
-                return;
-            }
+            return;
         }
-        if (IsCurrent(planned.Owner))
+        if (planned.Plan is WindowResizePlan resize && planned.Owner.Outcome is WindowActionPlanned { Action.Zone: not null })
         {
-            Apply(planned.Plan);
+            ConfirmPlacement(planned.Owner, resize);
+            return;
+        }
+        _ = Apply(planned.Plan);
+    }
+
+    private void ConfirmPlacement(WindowAdjustmentOpen owner, WindowResizePlan resize)
+    {
+        if (resize.InitialState == WindowPresenterState.Maximized &&
+            (!Apply(WindowAdjustmentPlan.Restore) || !IsCurrent(owner) || _adapter.Read().PresenterState != WindowPresenterState.Restored))
+        {
+            return;
+        }
+        if (!IsCurrent(owner) || !Apply(resize) || !IsCurrent(owner))
+        {
+            return;
+        }
+        WindowPlacement observed = _adapter.Read();
+        if (observed.PresenterState == WindowPresenterState.Restored && observed.Bounds == resize.Bounds && IsCurrent(owner))
+        {
+            Leave(owner);
         }
     }
 
@@ -140,11 +155,12 @@ internal sealed class WindowAdjustmentRoute
     /// like every other host defect. The session state is not rolled back, because the recorded
     /// outcome names the decision and not its effect.
     /// </summary>
-    private void Apply(WindowAdjustmentPlan plan)
+    private bool Apply(WindowAdjustmentPlan plan)
     {
         try
         {
             _adapter.Apply(plan);
+            return true;
         }
         catch (COMException defect)
         {
@@ -158,5 +174,6 @@ internal sealed class WindowAdjustmentRoute
         {
             _defectObserver(defect);
         }
+        return false;
     }
 }

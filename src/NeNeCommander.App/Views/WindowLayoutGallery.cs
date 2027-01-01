@@ -146,8 +146,9 @@ internal sealed class WindowLayoutGallery
             if (_selection.Current is WindowLayoutZone target)
             {
                 _place(target);
+                return true;
             }
-            return true;
+            return false;
         }
         if (!_selection.Navigate(action))
         {
@@ -174,7 +175,8 @@ internal sealed class WindowLayoutGallery
         Unmark();
         _selection.Clear();
         _guide.Text = _numbers[0] + "–" + _numbers[^1] + "  " + _resources.GetString("WindowLayoutChoose") +
-            "    " + Key(WindowAdjustmentKeyAction.NextLayout) + "  " + _resources.GetString("WindowLayoutNext");
+            "    " + Key(WindowAdjustmentKeyAction.NextLayout) + "  " + _resources.GetString("WindowLayoutNext") +
+            "    " + Key(WindowAdjustmentKeyAction.ApplyLayout) + "  " + _resources.GetString("WindowLayoutFinish");
     }
 
     private void Unmark()

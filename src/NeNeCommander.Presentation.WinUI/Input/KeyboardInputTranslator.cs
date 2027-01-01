@@ -116,9 +116,23 @@ internal static class KeyboardInputTranslator
             '7' => KeyboardKey.Seven,
             '8' => KeyboardKey.Eight,
             '9' => KeyboardKey.Nine,
-            _ => TranslateControlCharacter(character, context, modifier),
+            _ => TranslateModifiedCharacter(character, context, modifier),
         };
         return KeyboardInput.Create(key, modifier, repeatState, context);
+    }
+
+    private static KeyboardKey TranslateModifiedCharacter(char character, KeyboardContext context, KeyboardModifier modifier)
+    {
+        return context == KeyboardContext.WindowAdjustment && modifier == KeyboardModifier.Shift
+            ? character switch
+            {
+                'H' => KeyboardKey.H,
+                'J' => KeyboardKey.J,
+                'K' => KeyboardKey.K,
+                'L' => KeyboardKey.L,
+                _ => KeyboardKey.Other,
+            }
+            : TranslateControlCharacter(character, context, modifier);
     }
 
     private static KeyboardKey TranslateControlCharacter(char character, KeyboardContext context, KeyboardModifier modifier)
@@ -155,7 +169,9 @@ internal static class KeyboardInputTranslator
 
     internal static bool RequiresShiftState(int virtualKey, KeyboardContext context)
     {
-        return (virtualKey == (int)VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry)) ||
+        return (context == KeyboardContext.WindowAdjustment && virtualKey is
+            (int)VirtualKey.Left or (int)VirtualKey.Right or (int)VirtualKey.Up or (int)VirtualKey.Down) ||
+            (virtualKey == (int)VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry)) ||
             virtualKey == (int)VirtualKey.F10 || (context == KeyboardContext.FileList &&
             virtualKey is (int)VirtualKey.F4 or (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.PageUp or
                 (int)VirtualKey.PageDown or (int)VirtualKey.Home or (int)VirtualKey.End);
@@ -163,10 +179,11 @@ internal static class KeyboardInputTranslator
 
     internal static bool RequiresCharacterShiftState(char character, KeyboardContext context)
     {
-        return context == KeyboardContext.FileList && character is
+        return (context == KeyboardContext.WindowAdjustment && character is 'H' or 'J' or 'K' or 'L' or 'h' or 'j' or 'k' or 'l') ||
+            (context == KeyboardContext.FileList && character is
             'a' or 'A' or '\u0001' or 'c' or 'C' or '\u0003' or
             'x' or 'X' or '\u0018' or
-            'v' or 'V' or '\u0016';
+            'v' or 'V' or '\u0016');
     }
 
     internal static KeyboardModifier TranslateShiftModifierState(

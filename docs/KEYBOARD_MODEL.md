@@ -172,7 +172,7 @@ Direct shortcuts remain frozen while the palette owns input, and bookmark slots 
 |---|---|
 | `1` through `9` | preview a layout, starting in its first zone |
 | `Tab` | preview the next layout, cycling within the helper |
-| `Enter` | apply the highlighted zone and resume ordinary adjustment |
+| `Enter` | apply the highlighted zone and close on success, or finish manual adjustment when no zone is highlighted |
 | `c` | center the restored window in its current work area |
 | `h` or `Left` | move the window left by one adjustment step |
 | `j` or `Down` | move the window down by one adjustment step |
@@ -181,6 +181,8 @@ Direct shortcuts remain frozen while the palette owns input, and bookmark slots 
 | `p` or `Ctrl+Left` | move the visible normal window to the previous geometric display (ADR-0092) |
 | `n` or `Ctrl+Right` | move the visible normal window to the next geometric display (ADR-0092) |
 | `PageUp` / `PageDown` | scroll the mode explanation by half its visible height, clamped at both ends; does not move the window or leave the mode |
+| `Shift+H` / `Shift+L` or `Shift+Left` / `Shift+Right` | decrease / increase width only, keeping the top-left corner fixed |
+| `Shift+K` / `Shift+J` or `Shift+Up` / `Shift+Down` | decrease / increase height only, keeping the top-left corner fixed |
 | `+` | enlarge the window by one adjustment step in width and height, anchored at its top-left corner |
 | `-` | shrink the window by one adjustment step in width and height, anchored at its top-left corner |
 | `m` | maximize the window |
@@ -191,12 +193,16 @@ While a layout is highlighted, movement keys select a neighboring zone. On a
 single row or column, the other axis steps through the strip. Previewing does
 not change the window. Click a zone to apply it directly. Either input uses
 the same adjustment route on the current monitor's work area. Shared edges
-round to the same pixel. A maximized window restores before placement. After
-placement the helper stays open for fine adjustment. Escape leaves without
+round to the same pixel. A maximized window restores before placement. A click or
+Enter closes the helper once the restored bounds match the requested zone.
+A refused or unconfirmed placement keeps the helper available for retry.
+Single-axis resizing cancels the preview, repeats in the same steps as +/-
+and stops at the axis minimum or work-area length, allowing a final partial step.
+Manual steps remain in effect when the helper closes. Escape leaves without
 applying a pending choice. Windows still owns its native Snap flyout and
 Snap Assist through maximize hover or Win+Z.
 
-Letters, digits and `+` and `-` are produced characters with Control and Alt absent (KBD-003); `=` is not an alias. Auto-repeat is accepted for move, enlarge, and shrink; a repeated display-transfer key, layout number, `Tab`, `Enter`, `c`, `m`, `r`, `Escape`, or `Ctrl+W` is consumed without an action. Accepted display-transfer presses remain guarded across input-owner changes until the next initial event for that key. In the `WindowAdjustment` context a declared key yields its action; an event the translator does not identify, which includes the raw virtual-key event that precedes a produced character, passes through to the mode's focus sink, which handles nothing; and every identified key the mode does not declare, and every declared key under an undeclared modifier, is consumed, so no pane, editor, or native control receives it. `Tab` advances the layout preview without leaving the mode. The helper's hints are generated from the same table, one hint per group. Previous/next-display groups each show the letter and control-arrow cap; ordinary movement arrow aliases and `Ctrl+W` show no additional cap.
+Letters, digits and `+` and `-` are produced characters with Control and Alt absent (KBD-003); `=` is not an alias. Auto-repeat is accepted for move, enlarge, and shrink; a repeated display-transfer key, layout number, `Tab`, `Enter`, `c`, `m`, `r`, `Escape`, or `Ctrl+W` is consumed without an action. Accepted Enter and display-transfer presses remain guarded across input-owner changes until the next initial event for that key. In the `WindowAdjustment` context a declared key yields its action; an event the translator does not identify, which includes the raw virtual-key event that precedes a produced character, passes through to the mode's focus sink, which handles nothing; and every identified key the mode does not declare, and every declared key under an undeclared modifier, is consumed, so no pane, editor, or native control receives it. `Tab` advances the layout preview without leaving the mode. The helper's hints are generated from the same table, one hint per group. Previous/next-display groups each show the letter and control-arrow cap; ordinary movement arrow aliases and `Ctrl+W` show no additional cap.
 
 `Escape` keeps its order. The mode cannot open while a file operation is running or awaiting a decision, so cancelling a running operation still comes first; inside the mode `Escape` and `Ctrl+W` have one meaning, leaving the mode, and leaving has no revert because every applied step already happened on the desktop.
 

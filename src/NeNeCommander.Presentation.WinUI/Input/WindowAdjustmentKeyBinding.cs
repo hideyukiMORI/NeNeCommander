@@ -18,6 +18,18 @@ public sealed record WindowAdjustmentKeyBinding
         [KeyboardKey.Right] = "KeyLabelCtrlRight",
     };
 
+    private static readonly Dictionary<KeyboardKey, string> ShiftKeyLabels = new()
+    {
+        [KeyboardKey.H] = "KeyLabelShiftH",
+        [KeyboardKey.Left] = "KeyLabelShiftLeft",
+        [KeyboardKey.L] = "KeyLabelShiftL",
+        [KeyboardKey.Right] = "KeyLabelShiftRight",
+        [KeyboardKey.K] = "KeyLabelShiftK",
+        [KeyboardKey.Up] = "KeyLabelShiftUp",
+        [KeyboardKey.J] = "KeyLabelShiftJ",
+        [KeyboardKey.Down] = "KeyLabelShiftDown",
+    };
+
     internal WindowAdjustmentKeyBinding(
         KeyboardKey key,
         KeyboardModifier modifier,
@@ -50,7 +62,9 @@ public sealed record WindowAdjustmentKeyBinding
 
     private string SelectKeyLabelResource()
     {
-        return Modifier == KeyboardModifier.None
+        return Modifier == KeyboardModifier.Shift
+            ? ShiftKeyLabels.GetValueOrDefault(Key, "KeyLabelUnmapped")
+            : Modifier == KeyboardModifier.None
             ? Key.LabelResourceKey
             : Modifier == KeyboardModifier.Control && ControlKeyLabels.TryGetValue(Key, out string? label)
                 ? label

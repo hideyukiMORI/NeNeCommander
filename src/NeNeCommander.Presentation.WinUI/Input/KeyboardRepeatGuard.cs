@@ -29,7 +29,8 @@ internal sealed class KeyboardRepeatGuard
             MappedCommandPaletteAction palette => palette.Action == CommandPaletteKeyAction.Execute ||
                 palette.Action == CommandPaletteKeyAction.Cancel,
             MappedBookmarkManagerAction bookmark => !bookmark.Action.Repeats,
-            MappedWindowAdjustmentAction window => window.Action.WindowAction is { ChangesDisplay: true },
+            MappedWindowAdjustmentAction window => window.Action == WindowAdjustmentKeyAction.ApplyLayout ||
+                window.Action.WindowAction is { ChangesDisplay: true },
             MappedKeyboardFocusAction => true,
             MappedKeyboardIntent mapped => mapped.Intent == UserIntent.OpenContextMenu ||
                 mapped.Intent == UserIntent.OpenCurrentLocationInOtherPane ||

@@ -300,7 +300,7 @@
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>縮小</value></data>
   <data name="WindowAdjustmentHintMaximize" xml:space="preserve"><value>最大化</value></data>
   <data name="WindowAdjustmentHintRestore" xml:space="preserve"><value>元に戻す</value></data>
-  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>完了</value></data>
+  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>閉じる</value></data>
   <data name="WindowAdjustmentOutcomeIdle" xml:space="preserve"><value>入力待ち</value></data>
   <data name="WindowAdjustmentPlannedMoveLeft" xml:space="preserve"><value>左へ移動</value></data>
   <data name="WindowAdjustmentPlannedMoveDown" xml:space="preserve"><value>下へ移動</value></data>
@@ -312,7 +312,7 @@
   <data name="WindowAdjustmentPlannedRestore" xml:space="preserve"><value>元に戻す</value></data>
   <data name="WindowAdjustmentRefusedCaption" xml:space="preserve"><value>移動しません: タイトルバーが画面の外に出ます</value></data>
   <data name="WindowAdjustmentRefusedMaximumSize" xml:space="preserve"><value>拡大しません: 作業領域いっぱいです</value></data>
-  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>縮小しません: 最小サイズです</value></data>
+  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>ウィンドウの最小サイズを下回るため変更できません</value></data>
   <data name="WindowAdjustmentRefusedMaximized" xml:space="preserve"><value>適用しません: 最大化中です</value></data>
   <data name="WindowAdjustmentRefusedMinimized" xml:space="preserve"><value>適用しません: 最小化中です</value></data>
   <data name="WindowAdjustmentRefusedRestored" xml:space="preserve"><value>元に戻しません: すでに通常の状態です</value></data>
@@ -1239,11 +1239,24 @@
   <data name="AppActivatedLeft" xml:space="preserve"><value>← 左のモニターに切り替えました。</value></data>
   <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 上のモニターに切り替えました。</value></data>
   <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 下のモニターに切り替えました。</value></data>
-  <data name="WindowLayoutApplied" xml:space="preserve"><value>選択した領域に配置</value></data>
+  <data name="WindowLayoutUnconfirmed" xml:space="preserve"><value>配置を確認できません。領域を選び直してください</value></data>
+  <data name="WindowLayoutFinish" xml:space="preserve"><value>完了</value></data>
+  <data name="WindowAdjustmentHintWidth" xml:space="preserve"><value>幅を縮小 / 拡大</value></data>
+  <data name="WindowAdjustmentHintHeight" xml:space="preserve"><value>高さを縮小 / 拡大</value></data>
+  <data name="WindowAdjustmentPlannedNarrow" xml:space="preserve"><value>幅を縮小</value></data>
+  <data name="WindowAdjustmentPlannedWiden" xml:space="preserve"><value>幅を拡大</value></data>
+  <data name="WindowAdjustmentPlannedShorten" xml:space="preserve"><value>高さを縮小</value></data>
+  <data name="WindowAdjustmentPlannedHeighten" xml:space="preserve"><value>高さを拡大</value></data>
+  <data name="KeyLabelShiftH" xml:space="preserve"><value>Shift+H</value></data>
+  <data name="KeyLabelShiftL" xml:space="preserve"><value>Shift+L</value></data>
+  <data name="KeyLabelShiftK" xml:space="preserve"><value>Shift+K</value></data>
+  <data name="KeyLabelShiftJ" xml:space="preserve"><value>Shift+J</value></data>
+  <data name="KeyLabelShiftLeft" xml:space="preserve"><value>Shift+←</value></data>
+  <data name="KeyLabelShiftRight" xml:space="preserve"><value>Shift+→</value></data>
   <data name="WindowLayoutChoose" xml:space="preserve"><value>配置を選択</value></data>
   <data name="WindowLayoutNext" xml:space="preserve"><value>次の配置</value></data>
   <data name="WindowLayoutPick" xml:space="preserve"><value>/ 矢印で領域を選択</value></data>
-  <data name="WindowLayoutApply" xml:space="preserve"><value>配置</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>配置して閉じる</value></data>
   <data name="WindowZoneLeft" xml:space="preserve"><value>左</value></data>
   <data name="WindowZoneRight" xml:space="preserve"><value>右</value></data>
   <data name="WindowZoneMiddle" xml:space="preserve"><value>中央</value></data>

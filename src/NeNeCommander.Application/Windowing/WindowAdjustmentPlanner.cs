@@ -111,6 +111,13 @@ public static class WindowAdjustmentPlanner
             return PlanCenter(placement);
         }
         int step = StepOf(placement.SizeConstraint);
+        return ChangesWidth(action) || action == WindowAdjustmentAction.Shorten || action == WindowAdjustmentAction.Heighten
+            ? PlanAxis(placement, action, step)
+            : PlanRemainingGeometry(placement, action, step);
+    }
+
+    private static WindowAdjustmentPlan PlanRemainingGeometry(WindowPlacement placement, WindowAdjustmentAction action, int step)
+    {
         return action.Zone is WindowLayoutZone zone
             ? zone.Plan(placement, step)
             : action == WindowAdjustmentAction.Enlarge
@@ -209,6 +216,40 @@ public static class WindowAdjustmentPlanner
             }
         }
         return false;
+    }
+
+    private static bool ChangesWidth(WindowAdjustmentAction action)
+    {
+        return action == WindowAdjustmentAction.Narrow || action == WindowAdjustmentAction.Widen;
+    }
+
+    private static WindowAdjustmentPlan PlanAxis(WindowPlacement placement, WindowAdjustmentAction action, int step)
+    {
+        bool horizontal = ChangesWidth(action);
+        bool grow = action == WindowAdjustmentAction.Widen || action == WindowAdjustmentAction.Heighten;
+        WindowBounds bounds = placement.Bounds;
+        WindowBounds area = placement.WorkAreas.Current;
+        WindowSizeConstraint limit = placement.SizeConstraint;
+        int length = horizontal ? bounds.Width : bounds.Height;
+        int maximum = horizontal ? area.Width : area.Height;
+        int minimum = EffectiveMinimum(horizontal ? limit.PreferredMinimumWidth : limit.PreferredMinimumHeight, step);
+        if (grow && length >= maximum)
+        {
+            return new WindowRefusedPlan(WindowAdjustmentRefusal.AtMaximumSize);
+        }
+        if (!grow && length <= minimum)
+        {
+            return new WindowRefusedPlan(WindowAdjustmentRefusal.AtMinimumSize);
+        }
+        int target = grow ? (int)Math.Min(maximum, (long)length + step) : Math.Max(minimum, length - step);
+        return new WindowResizePlan(ResizeAxis(bounds, action, target));
+    }
+
+    private static WindowBounds ResizeAxis(WindowBounds bounds, WindowAdjustmentAction action, int target)
+    {
+        return ChangesWidth(action)
+            ? WindowBounds.Create(bounds.Left, bounds.Top, target, bounds.Height)
+            : WindowBounds.Create(bounds.Left, bounds.Top, bounds.Width, target);
     }
 
     /// <summary>

@@ -92,7 +92,7 @@ internal sealed class WindowAdjustmentView
             ScrollPage(expected, action);
             return;
         }
-        if (_layouts.Handle(action))
+        if (HandleLayout(expected, action))
         {
             return;
         }
@@ -101,18 +101,28 @@ internal sealed class WindowAdjustmentView
         {
             _route.Adjust(expected, windowAction);
         }
-        else if (action == WindowAdjustmentKeyAction.Leave)
+        else if (action == WindowAdjustmentKeyAction.Leave || action == WindowAdjustmentKeyAction.ApplyLayout)
         {
             _route.Leave(expected);
         }
         Render();
     }
 
+    private bool HandleLayout(WindowAdjustmentOpen expected, WindowAdjustmentKeyAction action)
+    {
+        bool handled = _layouts.Handle(action);
+        if (handled && action != WindowAdjustmentKeyAction.ApplyLayout && CanRenderOpen(expected))
+        {
+            _outcome.Visibility = Visibility.Collapsed;
+            AutomationProperties.SetHelpText(_sink, string.Empty);
+        }
+        return handled;
+    }
+
     private void Place(WindowLayoutZone zone)
     {
         if (_rendered is WindowAdjustmentOpen expected && CanRenderOpen(expected))
         {
-            _layouts.Clear();
             _route.Adjust(expected, WindowAdjustmentAction.Place(zone));
             Render();
         }

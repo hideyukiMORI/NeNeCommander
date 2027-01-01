@@ -40,12 +40,36 @@ public abstract record WindowAdjustmentHintGroup
     /// <summary>Gets the group for centering the window.</summary>
     public static WindowAdjustmentHintGroup Center { get; } = new CenterCase();
 
+    /// <summary>Gets the width adjustment hint.</summary>
+    public static WindowAdjustmentHintGroup Width { get; } = new WidthCase();
+
+    /// <summary>Gets the height adjustment hint.</summary>
+    public static WindowAdjustmentHintGroup Height { get; } = new HeightCase();
+
     private WindowAdjustmentHintGroup()
     {
     }
 
     /// <summary>Gets the localization resource key that names what the group's keys do.</summary>
     public abstract string LabelResourceKey { get; }
+
+    private sealed record WidthCase : WindowAdjustmentHintGroup
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "WindowAdjustmentHintWidth";
+    }
+
+    private sealed record HeightCase : WindowAdjustmentHintGroup
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "WindowAdjustmentHintHeight";
+    }
 
     private sealed record MoveGroup : WindowAdjustmentHintGroup
     {
