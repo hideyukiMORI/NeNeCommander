@@ -98,6 +98,10 @@ internal sealed class AddressEditorView
 
     internal bool Refocus(UserIntent intent)
     {
+        if (IsOpen && intent == UserIntent.Confirm && Completion.Submission.Length == 0)
+        {
+            return true;
+        }
         if (intent != UserIntent.FocusAddress || !IsOpen)
         {
             return false;

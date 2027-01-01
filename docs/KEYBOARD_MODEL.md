@@ -150,10 +150,13 @@ confirmed Copy and distinguish refusal, replacement and uncertainty.
 The two pane paths are always display-only `TextBlock` controls. `Ctrl+L` opens one path-input
 modal for the active pane through the existing address owner (ADR-0044, Issue #495). A click on
 a displayed path does not open editing. The open modal owns `AddressEntry`; [ADR-0114](adr/0114-address-completion.md)
-adds folder suggestions. Up/Down selects a row while focus stays in the editor.
+adds folder suggestions. Clear the field to list drives followed by WSL distributions
+in Ctrl+G order. The first root starts selected. Up/Down stops at either end of this list.
+Type a distribution name prefix to narrow the list. Focus stays in the editor.
 Tab or clicking a row fills the path for another level. Shift+Tab stays inside the editor.
 A faint suffix previews only a prefix match at the end of the input. Fuzzy matches
-appear as rows. Repeating `Ctrl+L` selects the native text. Enter submits the exact draft
+appear as rows. Repeating `Ctrl+L` selects the native text. Enter on an empty field
+opens the selected root when available. With text present, Enter submits the exact draft
 unless a row was explicitly selected with an arrow. Invalid input remains editable.
 Escape or an outside scrim tap cancels the captured state and returns focus to its file list.
 Native focus changes and temporary window deactivation preserve the draft. IME composition keeps

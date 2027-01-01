@@ -2,8 +2,10 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.Drives;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Wsl;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Sessions;
@@ -17,6 +19,8 @@ public sealed class AddressEditorSession
 {
     private readonly Lock _sync = new();
     private readonly IDirectoryReadPort? _reader;
+    private readonly IDriveCatalog? _drives;
+    private readonly IWslDistributionCatalog? _distributions;
 
     /// <summary>Creates an editor for hosts with only snapshot suggestions.</summary>
     public AddressEditorSession()
@@ -24,10 +28,26 @@ public sealed class AddressEditorSession
     }
 
     /// <summary>Attaches the same bounded directory reader used by the panes.</summary>
-    public AddressEditorSession(IDirectoryReadPort reader)
+    public AddressEditorSession(IDirectoryReadPort reader, IDriveCatalog drives, IWslDistributionCatalog distributions)
     {
         ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(drives);
         _reader = reader;
+        _drives = drives;
+        ArgumentNullException.ThrowIfNull(distributions);
+        _distributions = distributions;
+    }
+
+    internal async Task<LocationsState> RootsAsync(AddressEditorState expected, CancellationToken token)
+    {
+        if (_drives is null || _distributions is null || expected is AddressEditorClosed ||
+            !ReferenceEquals(Current, expected) || token.IsCancellationRequested)
+        {
+            return LocationsState.Closed;
+        }
+        LocationsState roots = await LocationsSession.DiscoverAsync(
+            CapturedSide(expected), _drives, _distributions, token).ConfigureAwait(false);
+        return ReferenceEquals(Current, expected) && !token.IsCancellationRequested ? roots : LocationsState.Closed;
     }
 
     internal static PaneSide? RequestedSide(UserIntent intent, PaneSide active)

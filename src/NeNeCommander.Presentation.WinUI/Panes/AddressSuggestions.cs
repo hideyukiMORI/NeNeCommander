@@ -49,6 +49,8 @@ internal sealed class AddressSuggestions
             .Select(entry => new AddressCandidate(entry.Path, entry.Name));
     }
 
+    internal AddressRoots? Roots { get; set; }
+
     internal WindowsLocalPath? Request(string draft)
     {
         return draft != _origin && LocalParent(draft) is WindowsLocalPath parent &&
@@ -64,8 +66,13 @@ internal sealed class AddressSuggestions
 
     internal IReadOnlyList<AddressCandidate> Match(string draft, DirectoryListing? extra)
     {
+        if (draft.Length == 0)
+        {
+            return Roots?.Rows ?? [];
+        }
         string search = draft == _origin && !draft.EndsWith('\\') ? draft + "\\" : draft;
-        IEnumerable<AddressCandidate> candidates = _known;
+        IEnumerable<AddressCandidate> candidates = Roots is not null && !draft.Contains('\\')
+            ? Roots.Rows.Concat(_known) : _known;
         if (extra is not null && FileSystemPathIdentityComparer.Instance.Equals(extra.Location, LocalParent(draft)))
         {
             candidates = candidates.Concat(Folders(extra.Entries.Where(entry =>
@@ -90,7 +97,7 @@ internal sealed class AddressSuggestions
     private static int Score(AddressCandidate item, string parent, string query)
     {
         string location = item.Path.CanonicalText;
-        StringComparison comparison = item.Path is WslPath ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        StringComparison comparison = item.Comparison;
         if (!location.StartsWith(parent, comparison) || location.Length <= parent.Length)
         {
             return -1;

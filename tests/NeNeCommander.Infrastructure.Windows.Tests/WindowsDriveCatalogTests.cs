@@ -197,6 +197,25 @@ public sealed class WindowsDriveCatalogTests
             () => new WindowsDriveSnapshot("C:\\", DriveType.Fixed, null!));
     }
 
+    /// <summary>Automatic suggestions keep the letter and type without reading nonlocal labels.</summary>
+    [TestMethod]
+    public async Task ListAsyncWhenAddressRequestsRootsDoesNotProbeNetworkOrMedia()
+    {
+        Assert.IsTrue(WindowsDriveCatalog.CanProbeAddressDrive(DriveType.Fixed));
+        Assert.IsFalse(WindowsDriveCatalog.CanProbeAddressDrive(DriveType.Removable));
+        Assert.IsFalse(WindowsDriveCatalog.CanProbeAddressDrive(DriveType.Network));
+        Assert.IsFalse(WindowsDriveCatalog.CanProbeAddressDrive(DriveType.CDRom));
+        ScriptedDriveEnumerator enumerator = new(
+        [
+            new WindowsDriveSnapshot(@"Z:\", DriveType.Network, WindowsDriveReadiness.Unprobed),
+            new WindowsDriveSnapshot(@"E:\", DriveType.Removable, WindowsDriveReadiness.Unprobed),
+        ]);
+        DriveCatalogSucceeded result = await ListAsync(enumerator);
+        Assert.AreSame(DriveKind.Network, result.Drives[0].Kind);
+        Assert.AreSame(DriveKind.Removable, result.Drives[1].Kind);
+        Assert.IsEmpty(enumerator.LabelReads);
+    }
+
     private static async Task<DriveCatalogSucceeded> ListAsync(ScriptedDriveEnumerator enumerator)
     {
         ManualIoScheduler scheduler = new();

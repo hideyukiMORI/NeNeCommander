@@ -46,6 +46,9 @@ public sealed class CommanderSession
         Selection = new CommanderSelectionCommands(this, panes, settings, scopes);
     }
 
+    /// <summary>Lists roots for an empty draft without changing the Locations picker.</summary>
+    public Func<AddressEditorState, CancellationToken, Task<LocationsState>> AddressRoots => _scopes.AddressEditor.RootsAsync;
+
     /// <summary>Observes one local parent only while the captured editor is current.</summary>
     public Func<AddressEditorState, WindowsLocalPath, CancellationToken, Task<DirectoryListing?>> AddressObservation => _scopes.AddressEditor.ObserveAsync;
 

@@ -17,6 +17,9 @@ internal sealed record AddressCandidate
     internal FileSystemPath Path { get; }
     internal string Name { get; }
     internal string Completion { get; }
+    internal string? Detail { get; init; }
+    internal StringComparison Comparison => Path is WslPath { LinuxPath.Length: > 1 }
+        ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
     internal string Suffix(string draft)
     {
@@ -24,8 +27,12 @@ internal sealed record AddressCandidate
         {
             return string.Empty;
         }
-        StringComparison comparison = Path is WslPath ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        if (Detail is not null && !draft.Contains('\\'))
+        {
+            string root = Name + "\\";
+            return root.StartsWith(draft, Comparison) ? root[draft.Length..] : string.Empty;
+        }
         string preview = draft.Contains('\\') || draft.Contains(':') ? Completion : Path.CanonicalText.Split('\\')[^1] + "\\";
-        return preview.StartsWith(draft, comparison) ? preview[draft.Length..] : string.Empty;
+        return preview.StartsWith(draft, Comparison) ? preview[draft.Length..] : string.Empty;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -52,6 +53,16 @@ internal sealed class AddressResultsView
         AutomationProperties.SetHelpText(_input, string.Empty);
     }
 
+    internal void ShowRoots(AddressRoots? roots, int selected)
+    {
+        Show(roots?.Rows ?? [], selected, Visibility.Collapsed, roots is null ? "LocationsLoading" : "LocationsEmpty");
+        if (roots is { Notice.Length: > 0 })
+        {
+            _summary.Text = roots.Rows.Count == 0 ? roots.Notice : _summary.Text + "  " + roots.Notice;
+            AutomationProperties.SetHelpText(_input, _summary.Text + "  " + _preview?.Completion);
+        }
+    }
+
     internal void Show(IReadOnlyList<AddressCandidate> rows, int selected, Visibility error, string? message)
     {
         _error.Visibility = error;
@@ -65,7 +76,7 @@ internal sealed class AddressResultsView
             _panel.Children.Add(Row(rows[i], i == current ? selected + 1 : -1));
         }
         _hints.ItemsSource = KeyHintPresenter.AddressHints(selected);
-        _summary.Text = Summary(rows.Count, selected, message);
+        _summary.Text = Summary(rows, selected, message);
         AutomationProperties.SetHelpText(_input, _summary.Text + "  " + _preview?.Completion);
         if (selected < 0)
         {
@@ -79,13 +90,14 @@ internal sealed class AddressResultsView
         _ = _input.DispatcherQueue.TryEnqueue(UpdateGhost);
     }
 
-    private string Summary(int count, int selected, string? message)
+    private string Summary(IReadOnlyList<AddressCandidate> rows, int selected, string? message)
     {
+        int count = rows.Count;
         if (count == 0)
         {
             return _resources.GetString(message ?? "AddressEmpty");
         }
-        string title = _resources.GetString("AddressFolders") + "  ";
+        string title = _resources.GetString(rows.Any(row => row.Detail is not null) ? "LocationsTitle.Text" : "AddressFolders") + "  ";
         return selected < 0 ? title + count : title + (selected + 1) + " / " + count;
     }
 
@@ -155,6 +167,10 @@ internal sealed class AddressResultsView
 
     private string ContextPath(AddressCandidate item)
     {
+        if (item.Detail is not null)
+        {
+            return item.Detail;
+        }
         string path = item.Path.CanonicalText;
         string parent = _draft[..(_draft.LastIndexOf('\\') + 1)];
         return path == item.Name || (parent.Length > 0 && path.StartsWith(parent, StringComparison.OrdinalIgnoreCase) &&

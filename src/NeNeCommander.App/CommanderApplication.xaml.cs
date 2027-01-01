@@ -157,7 +157,10 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
             CreatePaneSession(directoryReader, fileLauncher, PaneSessionConfiguration.Create(
                 capacity, DirectoryListing.EntryBoundaryLimit, settings.Display.HiddenItemVisibility, settings.PaneSortOrders.Right)),
             _gateway);
-        TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(directoryReader), new LocationsSession(new WindowsDriveCatalog(ioExecutionBoundary), new WslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(new WindowsDescendantSearchPort(ioExecutionBoundary)), new WindowAdjustmentSession(), new KeyboardHelpSession());
+        WslDistributionCatalog distributions = new();
+        AddressEditorSession address = new(directoryReader, WindowsDriveCatalog.ForAddress(ioExecutionBoundary), distributions);
+        LocationsSession locations = new(new WindowsDriveCatalog(ioExecutionBoundary), distributions);
+        TransientScopeOwners scopes = new(new PaneScopeOwners(address, locations, new PaneFilterSession()), new SelectionSession(new WindowsDescendantSearchPort(ioExecutionBoundary)), new WindowAdjustmentSession(), new KeyboardHelpSession());
         CommanderSession session = new(panes, settingsSession, scopes, new CommanderBookmarkCommands(panes, settingsSession));
         CommanderWindowDependencies dependencies = CommanderWindowDependencies.Create(
             keyboardIntentMapper,

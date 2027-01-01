@@ -26,6 +26,17 @@ public sealed class WindowsDriveCatalog : IDriveCatalog
     {
     }
 
+    /// <summary>Lists drive letters without probing network shares or removable media while typing.</summary>
+    public static WindowsDriveCatalog ForAddress(WindowsLocalIoExecutionBoundary executionBoundary)
+    {
+        return new WindowsDriveCatalog(executionBoundary, new WindowsDriveEnumerator(CanProbeAddressDrive));
+    }
+
+    internal static bool CanProbeAddressDrive(DriveType type)
+    {
+        return type == DriveType.Fixed;
+    }
+
     internal WindowsDriveCatalog(
         WindowsLocalIoExecutionBoundary executionBoundary,
         IWindowsDriveEnumerator enumerator)
@@ -80,7 +91,8 @@ public sealed class WindowsDriveCatalog : IDriveCatalog
     {
         return snapshot.Readiness == WindowsDriveReadiness.Ready
             ? DriveLocation.Create(root, Classify(snapshot.DriveType), ReadVolumeLabel(snapshot.Name))
-            : DriveLocation.Create(root, DriveKind.Unknown, null);
+            : DriveLocation.Create(root, snapshot.Readiness == WindowsDriveReadiness.Unprobed
+                ? Classify(snapshot.DriveType) : DriveKind.Unknown, null);
     }
 
     /// <summary>

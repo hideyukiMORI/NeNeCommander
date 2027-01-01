@@ -28,6 +28,13 @@ fill the path. Unmodified arrows change the candidate. Enter uses an explicitly
 chosen candidate or the draft. Escape discards the draft. Native text commands
 and other contexts keep their existing routes.
 
+On 2027-01-01 hide requested WSL distributions and drive letters on clearing
+the field. Reuse Ctrl+G discovery without opening the Locations scope. List
+drives followed by registered WSL names in Ctrl+G order. A short distribution
+name filters these cached roots. No WSL directory is read automatically.
+Only fixed drives are probed for readiness and labels. Select the first root.
+Tab or click fills the root, Enter submits it through the usual address route.
+
 A window-owned work lane coalesces requests, ignores obsolete observations and
 drains on shutdown. Candidate reads never replace a pane or change selection.
 A failed observation still permits direct text entry.

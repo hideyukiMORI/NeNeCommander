@@ -2,7 +2,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.Drives;
 using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Wsl;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Domain.Paths;
 
@@ -17,7 +19,7 @@ public sealed class AddressObservationTests
     public async Task ObserveAsyncWhenEditorChangesDiscardsOutstandingListing()
     {
         ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
-        AddressEditorSession session = new(reader);
+        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog());
         WindowsLocalPath parent = Parent();
         AddressEditorState first = Open(session, parent);
         TaskCompletionSource<DirectoryReadOutcome> pending = reader.EnqueuePending();
@@ -37,7 +39,7 @@ public sealed class AddressObservationTests
     public async Task ObserveAsyncWhenParentIsCurrentNeverChangesEditor()
     {
         ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
-        AddressEditorSession session = new(reader);
+        AddressEditorSession session = new(reader, new ScriptedDriveCatalog(), new ScriptedWslDistributionCatalog());
         WindowsLocalPath parent = Parent();
         Assert.IsNull(await session.ObserveAsync(session.Current, parent, CancellationToken.None));
         AddressEditorState first = Open(session, parent);
@@ -49,6 +51,31 @@ public sealed class AddressObservationTests
         Assert.IsNull(await session.ObserveAsync(first, parent, CancellationToken.None));
         Assert.AreSame(first, session.Current);
         Assert.HasCount(2, reader.Requests);
+    }
+
+    /// <summary>Only a live address owner can obtain roots, without asking for a directory.</summary>
+    [TestMethod]
+    public async Task RootsAsyncWhenDraftClosesIgnoresLateDriveResults()
+    {
+        ScriptedDirectoryReadPort reader = ScriptedDirectoryReadPort.Create();
+        ScriptedDriveCatalog drives = new();
+        WslPath ubuntu = (WslPath)Assert.IsInstanceOfType<PathParseSuccess>(
+            FileSystemPath.Parse(@"\\wsl.localhost\Ubuntu")).Path;
+        ScriptedWslDistributionCatalog wsl = ScriptedWslDistributionCatalog.Completed(WslDistributionCatalogOutcome.Succeeded([ubuntu]));
+        AddressEditorSession session = new(reader, drives, wsl);
+        _ = Assert.IsInstanceOfType<LocationsClosed>(await session.RootsAsync(session.Current, CancellationToken.None));
+        AddressEditorState first = Open(session, Parent());
+        Task<LocationsState> pending = session.RootsAsync(first, CancellationToken.None);
+        AddressEditorState next = Open(session, Parent());
+        DriveCatalogOutcome result = DriveCatalogOutcome.Succeeded([], 0);
+        drives.Complete(result);
+        _ = Assert.IsInstanceOfType<LocationsClosed>(await pending);
+        LocationsOpen listed = Assert.IsInstanceOfType<LocationsOpen>(await session.RootsAsync(next, CancellationToken.None));
+        Assert.AreSame(ubuntu, listed.Items[0].Location);
+        Assert.AreEqual(2, wsl.CallCount);
+        Assert.AreEqual(2, drives.CallCount);
+        Assert.IsEmpty(reader.Requests);
+        Assert.AreSame(next, session.Current);
     }
 
     private static AddressEditorState Open(AddressEditorSession session, WindowsLocalPath parent)

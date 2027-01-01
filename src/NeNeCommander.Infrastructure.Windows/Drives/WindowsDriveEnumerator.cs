@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -9,15 +10,27 @@ namespace NeNeCommander.Infrastructure.Windows.Drives;
 /// </summary>
 internal sealed class WindowsDriveEnumerator : IWindowsDriveEnumerator
 {
+    private readonly Func<DriveType, bool> _probe;
+
+    internal WindowsDriveEnumerator()
+        : this(static _ => true)
+    {
+    }
+
+    internal WindowsDriveEnumerator(Func<DriveType, bool> probe)
+    {
+        _probe = probe;
+    }
+
     IReadOnlyList<WindowsDriveSnapshot> IWindowsDriveEnumerator.Enumerate()
     {
         List<WindowsDriveSnapshot> drives = [];
         foreach (DriveInfo drive in DriveInfo.GetDrives())
         {
-            drives.Add(new WindowsDriveSnapshot(
-                drive.Name,
-                drive.DriveType,
-                drive.IsReady ? WindowsDriveReadiness.Ready : WindowsDriveReadiness.NotReady));
+            DriveType type = drive.DriveType;
+            WindowsDriveReadiness readiness = !_probe(type) ? WindowsDriveReadiness.Unprobed
+                : drive.IsReady ? WindowsDriveReadiness.Ready : WindowsDriveReadiness.NotReady;
+            drives.Add(new WindowsDriveSnapshot(drive.Name, type, readiness));
         }
         return drives.AsReadOnly();
     }
