@@ -35,6 +35,7 @@ public sealed class WindowAdjustmentModelTests
             WindowAdjustmentRefusal.DisplayInformationUnavailable,
             WindowAdjustmentRefusal.WindowIsHidden,
             WindowAdjustmentRefusal.TargetCannotFit,
+            WindowAdjustmentRefusal.CenterDoesNotFit,
         ];
 
         AssertClosedValueSet(typeof(WindowAdjustmentRefusal), reasons);

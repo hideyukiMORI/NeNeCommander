@@ -20,6 +20,7 @@ public static class WindowAdjustmentPresenter
         [WindowAdjustmentAction.Enlarge] = "WindowAdjustmentPlannedEnlarge",
         [WindowAdjustmentAction.Shrink] = "WindowAdjustmentPlannedShrink",
         [WindowAdjustmentAction.Maximize] = "WindowAdjustmentPlannedMaximize",
+        [WindowAdjustmentAction.Center] = "WindowAdjustmentPlannedCenter",
         [WindowAdjustmentAction.Restore] = "WindowAdjustmentPlannedRestore",
         [WindowAdjustmentAction.PreviousDisplay] = "WindowAdjustmentPlannedPreviousDisplay",
         [WindowAdjustmentAction.NextDisplay] = "WindowAdjustmentPlannedNextDisplay",
@@ -28,6 +29,7 @@ public static class WindowAdjustmentPresenter
     private static readonly Dictionary<WindowAdjustmentRefusal, string> RefusedLabels = new()
     {
         [WindowAdjustmentRefusal.CaptionWouldLeaveDesktop] = "WindowAdjustmentRefusedCaption",
+        [WindowAdjustmentRefusal.CenterDoesNotFit] = "WindowAdjustmentRefusedCenter",
         [WindowAdjustmentRefusal.AtMaximumSize] = "WindowAdjustmentRefusedMaximumSize",
         [WindowAdjustmentRefusal.AtMinimumSize] = "WindowAdjustmentRefusedMinimumSize",
         [WindowAdjustmentRefusal.WindowIsMaximized] = "WindowAdjustmentRefusedMaximized",

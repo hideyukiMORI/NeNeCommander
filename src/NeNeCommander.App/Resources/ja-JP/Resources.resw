@@ -290,6 +290,9 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>現在のサイズでは画面の作業領域に収まらないため、中央に配置できません。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>ウィンドウ調整</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移動</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>拡大</value></data>

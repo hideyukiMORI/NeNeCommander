@@ -55,6 +55,7 @@ public sealed class CommanderSessionWindowAdjustmentInteractionTests
         Assert.AreEqual(WindowBounds.Create(68, 100, 800, 600), fixture.Move(WindowAdjustmentAction.MoveLeft, restored));
         Assert.AreEqual(WindowBounds.Create(100, 132, 800, 600), fixture.Move(WindowAdjustmentAction.MoveDown, restored));
         Assert.AreEqual(WindowBounds.Create(100, 68, 800, 600), fixture.Move(WindowAdjustmentAction.MoveUp, restored));
+        Assert.AreEqual(WindowBounds.Create(560, 220, 800, 600), fixture.Move(WindowAdjustmentAction.Center, restored));
         Assert.AreEqual(WindowBounds.Create(132, 100, 800, 600), fixture.Move(WindowAdjustmentAction.MoveRight, restored));
         Assert.AreEqual(WindowBounds.Create(100, 100, 832, 632), fixture.Resize(WindowAdjustmentAction.Enlarge, restored));
         Assert.AreEqual(WindowBounds.Create(100, 100, 768, 568), fixture.Resize(WindowAdjustmentAction.Shrink, restored));

@@ -49,6 +49,9 @@ public abstract record WindowAdjustmentKeyAction
 
     /// <summary>Gets the view-only action that reads the next page of mode help.</summary>
     public static WindowAdjustmentKeyAction NextHelpPage { get; } = new NextHelpPageCase();
+    /// <summary>Gets the action that centers the window.</summary>
+    public static WindowAdjustmentKeyAction Center { get; } = new CenterCase();
+
     private WindowAdjustmentKeyAction()
     {
     }
@@ -173,5 +176,14 @@ public abstract record WindowAdjustmentKeyAction
         }
 
         public override WindowAdjustmentAction? WindowAction => null;
+    }
+
+    private sealed record CenterCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Center;
     }
 }

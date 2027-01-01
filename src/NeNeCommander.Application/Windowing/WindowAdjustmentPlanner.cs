@@ -104,12 +104,32 @@ public static class WindowAdjustmentPlanner
         WindowPlacement placement,
         WindowAdjustmentAction action)
     {
+        if (action == WindowAdjustmentAction.Center)
+        {
+            return PlanCenter(placement);
+        }
         int step = StepOf(placement.SizeConstraint);
         return action == WindowAdjustmentAction.Enlarge
             ? PlanEnlarge(placement, step)
             : action == WindowAdjustmentAction.Shrink
                 ? PlanShrink(placement, step)
                 : PlanMove(placement, action, step);
+    }
+
+    private static WindowAdjustmentPlan PlanCenter(WindowPlacement placement)
+    {
+        WindowBounds area = placement.WorkAreas.Current;
+        WindowBounds bounds = placement.Bounds;
+        int horizontal = area.Width - bounds.Width;
+        int vertical = area.Height - bounds.Height;
+        return horizontal < 0 || vertical < 0 ||
+            (long)area.Left + area.Width > int.MaxValue || (long)area.Top + area.Height > int.MaxValue
+            ? new WindowRefusedPlan(WindowAdjustmentRefusal.CenterDoesNotFit)
+            : new WindowMovePlan(WindowBounds.Create(
+                area.Left + (horizontal / 2),
+                area.Top + (vertical / 2),
+                bounds.Width,
+                bounds.Height));
     }
 
     /// <summary>

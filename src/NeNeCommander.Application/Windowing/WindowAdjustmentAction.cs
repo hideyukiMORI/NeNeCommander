@@ -42,6 +42,9 @@ public abstract record WindowAdjustmentAction
     /// <summary>Gets whether this action requires fresh transfer-only display facts.</summary>
     public bool ChangesDisplay => this == PreviousDisplay || this == NextDisplay;
 
+    /// <summary>Gets the action that centers the window in its work area without resizing it.</summary>
+    public static WindowAdjustmentAction Center { get; } = new CenterCase();
+
     private WindowAdjustmentAction()
     {
     }
@@ -103,6 +106,13 @@ public abstract record WindowAdjustmentAction
     }
 
     private sealed record NextDisplayCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record CenterCase : WindowAdjustmentAction
     {
         private protected override void RestrictDerivation()
         {

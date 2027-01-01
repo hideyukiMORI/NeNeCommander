@@ -290,6 +290,9 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>Cannot center the window at its current size in this work area.</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>Window adjustment</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>Move</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>Enlarge</value></data>

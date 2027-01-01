@@ -81,6 +81,7 @@ internal static class KeyboardInputTranslator
             'h' => KeyboardKey.H,
             'j' => KeyboardKey.J,
             'k' => KeyboardKey.K,
+            'c' when context == KeyboardContext.WindowAdjustment && modifier == KeyboardModifier.None => KeyboardKey.C,
             'm' => KeyboardKey.M,
             'n' => KeyboardKey.N,
             'w' or '' => KeyboardKey.W,

@@ -9,7 +9,7 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class WindowAdjustmentBindingTests
 {
-    /// <summary>Proves the dedicated table declares exactly twenty entries for thirteen actions in declaration order.</summary>
+    /// <summary>Proves the dedicated table declares the exact bindings in declaration order.</summary>
     [TestMethod]
     public void WindowAdjustmentBindingsWhenReadDeclareTheExactTable()
     {
@@ -31,6 +31,7 @@ public sealed class WindowAdjustmentBindingTests
             (KeyboardKey.Minus, KeyboardModifier.None, WindowAdjustmentKeyAction.Shrink, WindowAdjustmentHintGroup.Shrink),
             (KeyboardKey.M, KeyboardModifier.None, WindowAdjustmentKeyAction.Maximize, WindowAdjustmentHintGroup.Maximize),
             (KeyboardKey.R, KeyboardModifier.None, WindowAdjustmentKeyAction.Restore, WindowAdjustmentHintGroup.Restore),
+            (KeyboardKey.C, KeyboardModifier.None, WindowAdjustmentKeyAction.Center, WindowAdjustmentHintGroup.Center),
             (KeyboardKey.Escape, KeyboardModifier.None, WindowAdjustmentKeyAction.Leave, WindowAdjustmentHintGroup.Leave),
             (KeyboardKey.W, KeyboardModifier.Control, WindowAdjustmentKeyAction.Leave, null),
             (KeyboardKey.PageUp, KeyboardModifier.None, WindowAdjustmentKeyAction.PreviousHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
@@ -38,7 +39,7 @@ public sealed class WindowAdjustmentBindingTests
         ];
         IReadOnlyList<WindowAdjustmentKeyBinding> bindings = KeyboardIntentMapper.WindowAdjustmentBindings;
 
-        Assert.HasCount(20, bindings);
+        Assert.HasCount(21, bindings);
         for (int index = 0; index < expected.Length; index++)
         {
             Assert.AreSame(expected[index].Key, bindings[index].Key);
@@ -46,8 +47,8 @@ public sealed class WindowAdjustmentBindingTests
             Assert.AreSame(expected[index].Action, bindings[index].Action);
             Assert.AreSame(expected[index].Group, bindings[index].HintGroup);
         }
-        Assert.HasCount(13, bindings.Select(binding => binding.Action).Distinct());
-        Assert.HasCount(13, WindowAdjustmentKeyboardTests.AllKeyActions());
+        Assert.HasCount(14, bindings.Select(binding => binding.Action).Distinct());
+        Assert.HasCount(14, WindowAdjustmentKeyboardTests.AllKeyActions());
         Assert.HasCount(0, KeyboardIntentMapper.BindingsFor(KeyboardContext.WindowAdjustment));
     }
 

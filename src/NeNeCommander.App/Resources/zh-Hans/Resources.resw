@@ -290,6 +290,9 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>当前窗口尺寸超出工作区，无法居中。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>调整窗口</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移动</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>放大</value></data>
