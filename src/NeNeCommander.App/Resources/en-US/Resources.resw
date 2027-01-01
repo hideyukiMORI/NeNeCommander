@@ -294,7 +294,7 @@
   <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>Center</value></data>
   <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>Cannot center the window at its current size in this work area.</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>Window adjustment</value></data>
-  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Press Win+Z to choose a snap layout</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Click a zone to place the window   ·   Win+Z for Windows layouts</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>Move</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>Enlarge</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>Shrink</value></data>
@@ -1239,4 +1239,18 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="AppActivatedLeft" xml:space="preserve"><value>← Switched to the display on the left.</value></data>
   <data name="AppActivatedAbove" xml:space="preserve"><value>↑ Switched to the display above.</value></data>
   <data name="AppActivatedBelow" xml:space="preserve"><value>↓ Switched to the display below.</value></data>
+  <data name="WindowLayoutApplied" xml:space="preserve"><value>Placed in the selected zone</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>Choose layout</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>Next layout</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ arrows to select</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>Right</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>Top</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>Bottom</value></data>
 </root>

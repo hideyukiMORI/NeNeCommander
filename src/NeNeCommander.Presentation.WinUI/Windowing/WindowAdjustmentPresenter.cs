@@ -60,6 +60,7 @@ public static class WindowAdjustmentPresenter
     {
         return outcome switch
         {
+            WindowActionPlanned { Action.Zone: not null } => "WindowLayoutApplied",
             WindowActionPlanned planned => Declared(PlannedLabels, planned.Action),
             WindowActionRefused refused => Declared(RefusedLabels, refused.Reason),
             WindowTransferReported reported => TransferResourceKey(reported),

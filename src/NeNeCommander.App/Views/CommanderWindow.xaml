@@ -2289,12 +2289,13 @@
             Visibility="Collapsed">
             <Border
                 x:Name="WindowAdjustmentSurface"
+                MaxWidth="{StaticResource DensitySettingsModalMaxWidth}"
                 AutomationProperties.AutomationId="WindowAdjustmentSurface"
                 Background="{StaticResource SurfacePaneBrush}"
                 BorderBrush="{StaticResource FocusRingBrush}"
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
-                HorizontalAlignment="Center"
+                HorizontalAlignment="Stretch"
                 Margin="{StaticResource SpacingWindowOuter}"
                 Padding="{StaticResource SpacingOperationBar}"
                 VerticalAlignment="Top">
@@ -2354,11 +2355,15 @@
                                     FontSize="{StaticResource TypographyMonospaceSize}"
                                     Foreground="{StaticResource TextSecondaryBrush}"
                                     TextWrapping="Wrap" />
+                                <TextBlock x:Name="WindowLayoutGuide" Foreground="{StaticResource FocusRingBrush}"
+                                    TextWrapping="Wrap" />
+                                <Grid x:Name="WindowLayouts" ColumnSpacing="{StaticResource SpacingOperationDetailGap}"
+                                    RowSpacing="{StaticResource SpacingKeyHintGap}" />
                                 <TextBlock
                                     views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                     views:LocalizedText.TextKey="WindowAdjustmentSnapLayouts"
                                     FontSize="{StaticResource TypographyBodySize}"
-                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    Foreground="{StaticResource TextKeyHintBrush}"
                                     TextWrapping="Wrap" />
                                 <ItemsControl
                                     x:Name="WindowAdjustmentKeyHints"
@@ -2367,7 +2372,7 @@
                                     ItemTemplate="{StaticResource WindowAdjustmentKeyHintTemplate}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <StackPanel Spacing="{StaticResource SpacingKeyHintGap}" />
+                                            <views:KeyHintWrapPanel />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
@@ -2396,7 +2401,7 @@
                             ItemTemplate="{StaticResource WindowAdjustmentKeyHintTemplate}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Spacing="{StaticResource SpacingKeyHintGap}" />
+                                    <views:KeyHintWrapPanel />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>

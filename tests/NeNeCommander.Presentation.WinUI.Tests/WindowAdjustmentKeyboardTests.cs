@@ -289,7 +289,7 @@ public sealed class WindowAdjustmentKeyboardTests
     public void MapWhenUndeclaredKeystrokeArrivesInTheModeConsumesIt()
     {
         KeyboardIntentMapper mapper = CreateMapper();
-        IReadOnlyList<KeyboardKey> keys = AllKeys();
+        IReadOnlyList<KeyboardKey> keys = [.. AllKeys(), KeyboardKey.C, KeyboardKey.X, KeyboardKey.V];
         int consumed = 0;
 
         foreach (KeyboardKey key in keys.Where(key => key != KeyboardKey.Other))
@@ -309,13 +309,13 @@ public sealed class WindowAdjustmentKeyboardTests
             }
         }
 
-        Assert.HasCount(54, keys);
-        Assert.AreEqual((53 * 5) - 20, consumed);
+        Assert.HasCount(57, keys);
+        Assert.AreEqual(((keys.Count - 1) * AllModifiers().Length) - KeyboardIntentMapper.WindowAdjustmentBindings.Count, consumed);
         _ = Assert.IsInstanceOfType<KeyboardConsumed>(
             mapper.Map(Input(KeyboardKey.F8, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
-        _ = Assert.IsInstanceOfType<KeyboardConsumed>(
+        _ = Assert.IsInstanceOfType<MappedWindowAdjustmentAction>(
             mapper.Map(Input(KeyboardKey.Enter, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
-        _ = Assert.IsInstanceOfType<KeyboardConsumed>(
+        _ = Assert.IsInstanceOfType<MappedWindowAdjustmentAction>(
             mapper.Map(Input(KeyboardKey.Tab, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
         _ = Assert.IsInstanceOfType<KeyboardConsumed>(
             mapper.Map(Input(KeyboardKey.H, KeyboardModifier.Control, KeyboardContext.WindowAdjustment)));

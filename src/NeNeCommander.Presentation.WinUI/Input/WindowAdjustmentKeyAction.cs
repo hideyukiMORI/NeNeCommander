@@ -52,6 +52,36 @@ public abstract record WindowAdjustmentKeyAction
     /// <summary>Gets the action that centers the window.</summary>
     public static WindowAdjustmentKeyAction Center { get; } = new CenterCase();
 
+    internal static WindowAdjustmentKeyAction NextLayout { get; } = new NextLayoutCase();
+    internal static WindowAdjustmentKeyAction ApplyLayout { get; } = new ApplyLayoutCase();
+
+    internal abstract record LayoutInput : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction? WindowAction => null;
+    }
+
+    internal sealed record ChooseLayout : LayoutInput
+    {
+        internal ChooseLayout(int index)
+        {
+            Index = index;
+        }
+
+        internal int Index { get; }
+    }
+
+    private sealed record NextLayoutCase : LayoutInput
+    {
+    }
+
+    private sealed record ApplyLayoutCase : LayoutInput
+    {
+    }
+
     private WindowAdjustmentKeyAction()
     {
     }

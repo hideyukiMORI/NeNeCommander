@@ -45,6 +45,30 @@ public abstract record WindowAdjustmentAction
     /// <summary>Gets the action that centers the window in its work area without resizing it.</summary>
     public static WindowAdjustmentAction Center { get; } = new CenterCase();
 
+    /// <summary>Gets the requested region for an explicit layout selection.</summary>
+    public WindowLayoutZone? Zone => (this as LayoutCase)?.Region;
+
+    /// <summary>Requests placement in one of the built-in regions.</summary>
+    public static WindowAdjustmentAction Place(WindowLayoutZone zone)
+    {
+        System.ArgumentNullException.ThrowIfNull(zone);
+        return new LayoutCase(zone);
+    }
+
+    private sealed record LayoutCase : WindowAdjustmentAction
+    {
+        internal LayoutCase(WindowLayoutZone region)
+        {
+            Region = region;
+        }
+
+        internal WindowLayoutZone Region { get; }
+
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private WindowAdjustmentAction()
     {
     }

@@ -92,6 +92,15 @@ internal sealed class WindowAdjustmentRoute
             }
             return;
         }
+        if (planned.Plan is WindowResizePlan resize && resize.InitialState == WindowPresenterState.Maximized &&
+            IsCurrent(planned.Owner))
+        {
+            Apply(WindowAdjustmentPlan.Restore);
+            if (_adapter.Read().PresenterState != WindowPresenterState.Restored)
+            {
+                return;
+            }
+        }
         if (IsCurrent(planned.Owner))
         {
             Apply(planned.Plan);

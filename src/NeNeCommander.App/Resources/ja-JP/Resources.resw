@@ -294,7 +294,7 @@
   <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>中央に配置</value></data>
   <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>現在のサイズでは画面の作業領域に収まらないため、中央に配置できません。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>ウィンドウ調整</value></data>
-  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Win+Z でスナップ レイアウトを選択</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>領域をクリックして配置　 ·　 Windows 標準は Win+Z</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移動</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>拡大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>縮小</value></data>
@@ -1239,4 +1239,18 @@
   <data name="AppActivatedLeft" xml:space="preserve"><value>← 左のモニターに切り替えました。</value></data>
   <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 上のモニターに切り替えました。</value></data>
   <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 下のモニターに切り替えました。</value></data>
+  <data name="WindowLayoutApplied" xml:space="preserve"><value>選択した領域に配置</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>配置を選択</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>次の配置</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ 矢印で領域を選択</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>配置</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>左</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>右</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>中央</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>上</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>下</value></data>
 </root>

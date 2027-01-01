@@ -39,7 +39,7 @@ public static class WindowAdjustmentPlanner
     /// <summary>
     /// Returns the refusal the presenter state imposes on one action, or absence when the state
     /// admits it. <c>m</c> and <c>r</c> are idempotent commands, so each is refused exactly in the
-    /// state it would not change; every geometry action is refused in both non-normal states.
+    /// state it would not change; only an explicit layout may restore a maximized window before placing it.
     /// </summary>
     private static WindowAdjustmentRefusal? BlockingRefusal(
         WindowPresenterState state,
@@ -56,7 +56,9 @@ public static class WindowAdjustmentPlanner
         WindowPresenterState state,
         WindowAdjustmentAction action)
     {
-        return action == WindowAdjustmentAction.Maximize
+        return action.Zone is not null && state == WindowPresenterState.Maximized
+            ? null
+            : action == WindowAdjustmentAction.Maximize
             ? MaximizeRefusal(state)
             : action == WindowAdjustmentAction.Restore
                 ? RestoreRefusal(state)
@@ -109,8 +111,10 @@ public static class WindowAdjustmentPlanner
             return PlanCenter(placement);
         }
         int step = StepOf(placement.SizeConstraint);
-        return action == WindowAdjustmentAction.Enlarge
-            ? PlanEnlarge(placement, step)
+        return action.Zone is WindowLayoutZone zone
+            ? zone.Plan(placement, step)
+            : action == WindowAdjustmentAction.Enlarge
+                ? PlanEnlarge(placement, step)
             : action == WindowAdjustmentAction.Shrink
                 ? PlanShrink(placement, step)
                 : PlanMove(placement, action, step);
@@ -244,7 +248,7 @@ public static class WindowAdjustmentPlanner
     /// Returns the floor of one dimension: the declared preferred minimum when the presenter
     /// declares one, otherwise one step, so that no dimension can reach zero.
     /// </summary>
-    private static int EffectiveMinimum(int preferredMinimum, int step)
+    internal static int EffectiveMinimum(int preferredMinimum, int step)
     {
         return preferredMinimum > 0 ? preferredMinimum : step;
     }

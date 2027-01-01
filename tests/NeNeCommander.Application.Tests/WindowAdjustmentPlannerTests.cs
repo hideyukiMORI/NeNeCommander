@@ -422,20 +422,7 @@ public sealed class WindowAdjustmentPlannerTests
 
     internal static WindowAdjustmentAction[] AllActions()
     {
-        return
-        [
-            WindowAdjustmentAction.MoveLeft,
-            WindowAdjustmentAction.MoveDown,
-            WindowAdjustmentAction.MoveUp,
-            WindowAdjustmentAction.MoveRight,
-            WindowAdjustmentAction.Center,
-            WindowAdjustmentAction.Enlarge,
-            WindowAdjustmentAction.Shrink,
-            WindowAdjustmentAction.Maximize,
-            WindowAdjustmentAction.Restore,
-            WindowAdjustmentAction.PreviousDisplay,
-            WindowAdjustmentAction.NextDisplay,
-        ];
+        return [.. GeometryActions(), WindowAdjustmentAction.Maximize, WindowAdjustmentAction.Restore];
     }
 
     private static WindowAdjustmentAction[] GeometryActions()

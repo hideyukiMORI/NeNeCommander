@@ -39,6 +39,17 @@ internal static class WindowAdjustmentKeyMap
         new(KeyboardKey.W, KeyboardModifier.Control, WindowAdjustmentKeyAction.Leave, null),
         new(KeyboardKey.PageUp, KeyboardModifier.None, WindowAdjustmentKeyAction.PreviousHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
         new(KeyboardKey.PageDown, KeyboardModifier.None, WindowAdjustmentKeyAction.NextHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
+        new(KeyboardKey.One, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(0), null),
+        new(KeyboardKey.Two, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(1), null),
+        new(KeyboardKey.Three, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(2), null),
+        new(KeyboardKey.Four, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(3), null),
+        new(KeyboardKey.Five, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(4), null),
+        new(KeyboardKey.Six, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(5), null),
+        new(KeyboardKey.Seven, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(6), null),
+        new(KeyboardKey.Eight, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(7), null),
+        new(KeyboardKey.Nine, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(8), null),
+        new(KeyboardKey.Tab, KeyboardModifier.None, WindowAdjustmentKeyAction.NextLayout, null),
+        new(KeyboardKey.Enter, KeyboardModifier.None, WindowAdjustmentKeyAction.ApplyLayout, null),
     ]);
 
     /// <summary>
@@ -67,7 +78,8 @@ internal static class WindowAdjustmentKeyMap
         KeyRepeatState repeatState)
     {
         return repeatState == KeyRepeatState.Repeated &&
-            (action == WindowAdjustmentKeyAction.Maximize ||
+            (action is WindowAdjustmentKeyAction.LayoutInput ||
+                action == WindowAdjustmentKeyAction.Maximize ||
                 action == WindowAdjustmentKeyAction.Restore ||
                 action == WindowAdjustmentKeyAction.Center ||
                 action == WindowAdjustmentKeyAction.Leave ||

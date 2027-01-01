@@ -39,7 +39,7 @@ public sealed class WindowAdjustmentBindingTests
         ];
         IReadOnlyList<WindowAdjustmentKeyBinding> bindings = KeyboardIntentMapper.WindowAdjustmentBindings;
 
-        Assert.HasCount(21, bindings);
+        Assert.HasCount(32, bindings);
         for (int index = 0; index < expected.Length; index++)
         {
             Assert.AreSame(expected[index].Key, bindings[index].Key);
@@ -47,7 +47,24 @@ public sealed class WindowAdjustmentBindingTests
             Assert.AreSame(expected[index].Action, bindings[index].Action);
             Assert.AreSame(expected[index].Group, bindings[index].HintGroup);
         }
-        Assert.HasCount(14, bindings.Select(binding => binding.Action).Distinct());
+        AssertLayoutBindings(bindings, expected.Length);
+    }
+
+    private static void AssertLayoutBindings(IReadOnlyList<WindowAdjustmentKeyBinding> bindings, int offset)
+    {
+        KeyboardKey[] layouts = [KeyboardKey.One, KeyboardKey.Two, KeyboardKey.Three, KeyboardKey.Four, KeyboardKey.Five, KeyboardKey.Six, KeyboardKey.Seven, KeyboardKey.Eight, KeyboardKey.Nine];
+        for (int index = 0; index < layouts.Length; index++)
+        {
+            WindowAdjustmentKeyBinding binding = bindings[offset + index];
+            Assert.AreSame(layouts[index], binding.Key);
+            Assert.AreSame(KeyboardModifier.None, binding.Modifier);
+            Assert.AreEqual(index, Assert.IsInstanceOfType<WindowAdjustmentKeyAction.ChooseLayout>(binding.Action).Index);
+        }
+        Assert.AreSame(KeyboardKey.Tab, bindings[^2].Key);
+        Assert.AreSame(WindowAdjustmentKeyAction.NextLayout, bindings[^2].Action);
+        Assert.AreSame(KeyboardKey.Enter, bindings[^1].Key);
+        Assert.AreSame(WindowAdjustmentKeyAction.ApplyLayout, bindings[^1].Action);
+        Assert.HasCount(25, bindings.Select(binding => binding.Action).Distinct());
         Assert.HasCount(14, WindowAdjustmentKeyboardTests.AllKeyActions());
         Assert.HasCount(0, KeyboardIntentMapper.BindingsFor(KeyboardContext.WindowAdjustment));
     }

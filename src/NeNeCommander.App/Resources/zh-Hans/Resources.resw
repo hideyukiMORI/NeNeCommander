@@ -294,7 +294,7 @@
   <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>居中</value></data>
   <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>当前窗口尺寸超出工作区，无法居中。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>调整窗口</value></data>
-  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>按 Win+Z 选择贴靠布局</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>单击区域放置窗口   ·   Win+Z 打开系统布局</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移动</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>放大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>缩小</value></data>
@@ -1239,4 +1239,18 @@
   <data name="AppActivatedLeft" xml:space="preserve"><value>← 已切换到左侧显示器。</value></data>
   <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 已切换到上方显示器。</value></data>
   <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 已切换到下方显示器。</value></data>
+  <data name="WindowLayoutApplied" xml:space="preserve"><value>已放置到所选区域</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>选择布局</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>下一个布局</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ 方向键选择区域</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>应用</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>左</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>右</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>中间</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>上</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>下</value></data>
 </root>
