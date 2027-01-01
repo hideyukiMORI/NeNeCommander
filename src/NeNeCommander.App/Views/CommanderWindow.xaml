@@ -1259,6 +1259,7 @@
             Padding="{StaticResource SpacingWindowOuter}"
             Visibility="Collapsed"
             Canvas.ZIndex="10">
+            <Border Background="{ThemeResource SmokeFillColorDefaultBrush}" IsHitTestVisible="False" />
             <Border
                 AutomationProperties.AutomationId="SettingsModal"
                 Background="{StaticResource SurfacePaneBrush}"
@@ -1864,9 +1865,9 @@
                             views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConfirmationCountLabel" />
                         <TextBlock
                             x:Name="OperationDetailCount"
-                            AutomationProperties.AutomationId="OperationDetail" FontWeight="SemiBold"
+                            AutomationProperties.AutomationId="OperationDetail" FontWeight="Bold" VerticalAlignment="Center"
                             FontFamily="{StaticResource TypographyMonospaceFamily}"
-                            FontSize="{StaticResource TypographyMonospaceSize}"
+                            FontSize="{StaticResource TypographyDialogTitleSize}"
                             Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBlock
                             x:Name="OperationProgressSeparator"
@@ -2428,6 +2429,11 @@
                                             <ListView x:Name="SelectionPickerRows" SelectionMode="Single" IsItemClickEnabled="True"
                                                 AutomationProperties.AutomationId="SelectionPickerRows"
                                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerResults">
+                                        <ListView.ItemContainerStyle>
+                                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                                <Setter Property="Height" Value="{StaticResource DensityPickerRowHeight}" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
                                                 <ListView.ItemTemplate>
                                                     <DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Path}" /></DataTemplate>
                                                 </ListView.ItemTemplate>

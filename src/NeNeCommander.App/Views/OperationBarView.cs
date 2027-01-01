@@ -93,6 +93,17 @@ internal sealed class OperationBarView
             _deadline.Cancel();
         }
         OperationStatus status = _warning.Hidden ? OperationStatus.Idle : presentation.OperationStatus;
+        RenderActivityStatus(presentation, activity, status);
+        RenderDetail(_warning.Hidden ? OperationDetail.None : presentation.Detail);
+        RenderHints(presentation, activity);
+        RenderNameEntry(presentation.NameEntry);
+        RenderInformationVisibility();
+        FocusNameEntry();
+        _conflict.Render(presentation.ConflictModal);
+    }
+
+    private void RenderActivityStatus(DualPanePresentation presentation, OperationActivity activity, OperationStatus status)
+    {
         string message = _resources.GetString(status.ResourceKey);
         if (activity is OperationAwaitingConfirmation pending && pending.Request.Sources.Count == 1)
         {
@@ -105,7 +116,10 @@ internal sealed class OperationBarView
         {
             _operationBar.BorderBrush = ResolveBrush("StatusDangerBrush");
         }
-        RenderDetail(_warning.Hidden ? OperationDetail.None : presentation.Detail);
+    }
+
+    private void RenderHints(DualPanePresentation presentation, OperationActivity activity)
+    {
         if (!ReferenceEquals(_operationKeyHints.ItemsSource, presentation.KeyHints))
         {
             _operationKeyHints.ItemsSource = presentation.KeyHints;
@@ -113,10 +127,6 @@ internal sealed class OperationBarView
         Find<TextBlock>("ConfirmationCountLabel").Visibility = activity is OperationAwaitingConfirmation ? Visibility.Visible : Visibility.Collapsed;
         _operationKeyHints.Visibility = activity is OperationAwaitingConflict or OperationAwaitingConfirmation
             ? Visibility.Collapsed : Visibility.Visible;
-        RenderNameEntry(presentation.NameEntry);
-        RenderInformationVisibility();
-        FocusNameEntry();
-        _conflict.Render(presentation.ConflictModal);
     }
 
     private void RenderStatus(OperationStatus status, OperationActivity activity, string text)

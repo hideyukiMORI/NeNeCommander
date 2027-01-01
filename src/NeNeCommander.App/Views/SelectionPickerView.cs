@@ -91,6 +91,7 @@ internal sealed class SelectionPickerView
     {
         _root.Loaded += OnLoaded;
         _root.SizeChanged += OnSizeChanged;
+        _listRegion.SizeChanged += OnListSizeChanged;
         _query.TextChanged += OnQueryChanged;
         _query.TextCompositionStarted += OnCompositionStarted;
         _query.TextCompositionEnded += OnCompositionEnded;
@@ -98,6 +99,11 @@ internal sealed class SelectionPickerView
         _rows.ItemClick += OnItemClick;
         _cancel.Click += OnCancel;
         RowAutomationIdentity.Attach<SelectionPickerRow>(_rows, row => "SelectionPickerRow_" + row.Name, row => row.Path);
+    }
+
+    private void OnListSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        _rows.MaxHeight = RowViewport.Fit(args.NewSize.Height, "DensityPickerRowHeight");
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
@@ -176,6 +182,7 @@ internal sealed class SelectionPickerView
     internal void Retire()
     {
         _root.SizeChanged -= OnSizeChanged;
+        _listRegion.SizeChanged -= OnListSizeChanged;
         _root.Loaded -= OnLoaded;
         _visible = false;
         _root.Visibility = Visibility.Collapsed;

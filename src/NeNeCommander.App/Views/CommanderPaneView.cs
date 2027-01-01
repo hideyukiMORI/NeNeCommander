@@ -138,9 +138,7 @@ internal sealed class CommanderPaneView
 
     private void OnViewportChanged(object sender, SizeChangedEventArgs args)
     {
-        double height = (double)Microsoft.UI.Xaml.Application.Current.Resources["DensityRowHeight"];
-        double available = args.NewSize.Height;
-        _fileList.MaxHeight = available < height ? available : Math.Floor(available / height) * height;
+        _fileList.MaxHeight = RowViewport.Fit(args.NewSize.Height, "DensityRowHeight");
     }
 
     private void ReconcileSelection()
