@@ -16,7 +16,13 @@ internal sealed class ShortcutRecorder
         _editor = editor;
         Field.Header = editor.Label(header);
         Field.PlaceholderText = editor.Label("ShortcutPress");
-        Field.GotFocus += (_, _) => editor.Report("ShortcutListening");
+        Field.GotFocus += (_, _) =>
+        {
+            if (editor.Message.Length == 0)
+            {
+                editor.Report("ShortcutListening");
+            }
+        };
         Field.PreviewKeyDown += OnKey;
     }
 

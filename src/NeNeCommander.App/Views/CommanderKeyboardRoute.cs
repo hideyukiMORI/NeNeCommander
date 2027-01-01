@@ -25,11 +25,28 @@ internal sealed class CommanderKeyboardRoute
 
     internal ApplicationShortcutHost? Applications { get; set; }
 
+    internal void LauncherKey(object _, KeyRoutedEventArgs args)
+    {
+        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, KeyboardContext.TextEntry);
+        args.Handled = RouteLauncher(input);
+    }
+
+    internal bool RouteLauncher(KeyboardInput input)
+    {
+        return Applications?.Editor is ShortcutEditor editor && LauncherKeyboard.Route(_mapper, input, editor.Back);
+    }
+
     internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
         if (_callbacks.Stopped())
         {
             args.Handled = true;
+            return;
+        }
+        if (Applications?.Editor is not null)
+        {
+            clipboard.Reset();
+            LauncherKey(this, args);
             return;
         }
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, _callbacks.Context());
@@ -51,11 +68,7 @@ internal sealed class CommanderKeyboardRoute
             return;
         }
         clipboard.ObservePreview(input, focused);
-        KeyboardMappingOutcome outcome = _mapper.Map(input);
-        if (_deferModalConfirm())
-        {
-            outcome = KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome);
-        }
+        KeyboardMappingOutcome outcome = MapForControl(input);
         args.Handled = consumesFocus || _callbacks.Forward(outcome);
         if (!args.Handled && (input.RepeatState == KeyRepeatState.Initial || input.Key != KeyboardKey.Other))
         {
@@ -63,11 +76,22 @@ internal sealed class CommanderKeyboardRoute
         }
     }
 
+    private KeyboardMappingOutcome MapForControl(KeyboardInput input)
+    {
+        KeyboardMappingOutcome outcome = _mapper.Map(input);
+        return _deferModalConfirm() ? KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome) : outcome;
+    }
+
     internal void CharacterReceived(CharacterReceivedRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
         if (_callbacks.Stopped())
         {
             args.Handled = true;
+            return;
+        }
+        if (Applications?.Editor is not null)
+        {
+            clipboard.Reset();
             return;
         }
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, _callbacks.Context());

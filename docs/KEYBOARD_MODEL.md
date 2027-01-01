@@ -565,3 +565,23 @@ normal command precedence. Pane snapshots, active-side changes or another input 
 invalidate the dock. F3 replaces it through the shared content owner. Retired callbacks
 cannot dismiss a newer receipt or detach its image. Closing never claims held native
 work has completed; the existing work owner still drains it at effect/stop boundaries.
+
+## Launcher inside Settings (ADR-0112 and ADR-0113 trial)
+
+The launcher owns input above Settings. It uses the existing TextEntry
+Escape mapping and native WinUI controls. Settings navigation, pane shortcuts
+and clipboard commands do not run through the dialog. Tab and Shift+Tab move
+between its controls. In the app list, use arrows to move and Enter or a click
+to edit. With no registrations, focus starts on Add app.
+
+Add and Edit own one registration. Enter a target or choose a Store app,
+focus the shortcut field and press the chord. Dropping one supported item on
+the list opens a draft. Expand placement to capture or enter bounds. The
+Commander hotkey has its own editor and can be cleared independently.
+Only explicit registration, save or confirmed removal changes the catalog.
+
+Escape dismisses a picker or confirmation first. Leaving a changed draft
+asks before discarding it. Cancellation keeps the draft. Closing the list
+returns to the launcher button in Settings. A held Escape must never dismiss
+a second level. A successful edit focuses that row. Removal focuses its
+successor, the preceding row at the end, or Add app when the list is empty.

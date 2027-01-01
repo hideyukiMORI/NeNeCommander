@@ -1135,10 +1135,10 @@
   <data name="FollowingPreviewTitle" xml:space="preserve"><value>追従プレビュー　Shift+F4 で切り替え</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>プレビュー（読み取り専用）</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
-  <data name="ShortcutEditor" xml:space="preserve"><value>ランチャーとホットキー</value></data>
-  <data name="ShortcutToggle" xml:space="preserve"><value>Commander を呼び出す／元のウィンドウに戻る（全アプリ共通）</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>アプリランチャー</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>全アプリ共通のホットキー</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
-  <data name="ShortcutAdd" xml:space="preserve"><value>＋ 新規登録</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ アプリを追加</value></data>
   <data name="ShortcutPath" xml:space="preserve"><value>実行先のパス（.exe、.lnk、ストア版のフォルダー）</value></data>
   <data name="ShortcutKey" xml:space="preserve"><value>起動キー（Commander のファイル一覧で使用）</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>起動済みならそのウィンドウを使う</value></data>
@@ -1160,14 +1160,14 @@
   <data name="ShortcutBadPath" xml:space="preserve"><value>実行先を特定できません。ローカルの .exe、引数のない .lnk、またはストアアプリを指定してください。</value></data>
   <data name="ShortcutBadKey" xml:space="preserve"><value>この組み合わせは使えません。Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift と英数字または F1～F11 を押してください。</value></data>
   <data name="ShortcutExists" xml:space="preserve"><value>登録済みのアプリを選択しました。変更があれば保存してください。</value></data>
-  <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。上の一覧から選んで編集してください。</value></data>
-  <data name="ShortcutReview" xml:space="preserve"><value>実行先とキーを確認して「保存」を押してください。</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。一覧に戻って編集してください。</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>実行先と提案されたキーを確認してください。</value></data>
   <data name="ShortcutSaved" xml:space="preserve"><value>保存しました。ファイル一覧でキーを押すとアプリを呼び出せます。</value></data>
   <data name="ShortcutRemoved" xml:space="preserve"><value>登録を削除しました。</value></data>
-  <data name="ShortcutRemove" xml:space="preserve"><value>一覧から削除</value></data>
-  <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
-  <data name="ShortcutCancel" xml:space="preserve"><value>閉じる</value></data>
-  <data name="ShortcutInvalid" xml:space="preserve"><value>実行ファイル、キー、配置を確認してください。配置にはモニターと4つの数値が必要です。</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>登録を削除…</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>変更を保存</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>設定に戻る  (Esc)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>配置にはモニターと X・Y・幅・高さが必要です。</value></data>
   <data name="ShortcutConflict" xml:space="preserve"><value>同じキーが別の登録で使われています。違う組み合わせを押してください。</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
@@ -1177,17 +1177,32 @@
   <data name="AppPlacementFailed" xml:space="preserve"><value>保存した配置を適用できませんでした。</value></data>
   <data name="ShortcutPress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F9）</value></data>
   <data name="ShortcutListening" xml:space="preserve"><value>Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift のいずれかと英数字または F1～F11 を押します。</value></data>
-  <data name="ShortcutRecorded" xml:space="preserve"><value>キーを受け付けました。「保存」で確定します。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>キーを入力しました。確定するには保存してください。</value></data>
   <data name="ShortcutClear" xml:space="preserve"><value>解除</value></data>
-  <data name="ShortcutCleared" xml:space="preserve"><value>キーをクリアしました。「保存」で確定します。</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>キーを消去しました。</value></data>
   <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander の呼び出しキーを保存しました。</value></data>
   <data name="AppReturnMissing" xml:space="preserve"><value>戻り先のウィンドウがありません。</value></data>
   <data name="AppStarting" xml:space="preserve"><value>登録アプリを呼び出しています…</value></data>
   <data name="AppBusy" xml:space="preserve"><value>前の呼び出しが終わるまでお待ちください。</value></data>
   <data name="AppPackageFailed" xml:space="preserve"><value>ストアアプリを起動できません。登録先が現在のバージョンと一致するか確認してください。</value></data>
   <data name="ShortcutManualSave" xml:space="preserve"><value>この画面の変更は「保存」で確定します。</value></data>
-  <data name="ShortcutNewApp" xml:space="preserve"><value>新規登録　アプリを指定してキーを押す</value></data>
-  <data name="ShortcutEditApp" xml:space="preserve"><value>編集中</value></data>
+  <data name="ShortcutNewApp" xml:space="preserve"><value>アプリを追加</value></data>
+  <data name="ShortcutEditApp" xml:space="preserve"><value>アプリを編集</value></data>
   <data name="ShortcutPlacement" xml:space="preserve"><value>ウィンドウの位置とサイズ（任意）</value></data>
   <data name="ConfirmationCountLabel" xml:space="preserve"><value>対象件数</value></data>
+  <data name="ShortcutGlobal" xml:space="preserve"><value>Commander の呼び出しキー</value></data>
+  <data name="ShortcutGlobalHelp" xml:space="preserve"><value>ほかのアプリから Commander を呼び出し、もう一度押すと元のウィンドウに戻ります。</value></data>
+  <data name="ShortcutNone" xml:space="preserve"><value>未設定</value></data>
+  <data name="ShortcutFirst" xml:space="preserve"><value>「アプリを追加」で実行先と起動キーを登録できます。</value></data>
+  <data name="ShortcutRegister" xml:space="preserve"><value>アプリを登録</value></data>
+  <data name="ShortcutSaveKey" xml:space="preserve"><value>呼び出しキーを保存</value></data>
+  <data name="ShortcutBack" xml:space="preserve"><value>一覧に戻る  (Esc)</value></data>
+  <data name="ShortcutKeep" xml:space="preserve"><value>キャンセル  (Esc)</value></data>
+  <data name="ShortcutRemoveHelp" xml:space="preserve"><value>一覧からこの登録だけを削除します。アプリ本体は残ります。</value></data>
+  <data name="ShortcutDiscardTitle" xml:space="preserve"><value>変更を破棄しますか？</value></data>
+  <data name="ShortcutDiscardHelp" xml:space="preserve"><value>保存していない変更を破棄して、一覧に戻ります。</value></data>
+  <data name="ShortcutDiscard" xml:space="preserve"><value>変更を破棄</value></data>
+  <data name="ShortcutLimit" xml:space="preserve"><value>登録できるアプリは36件までです。</value></data>
+  <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>取得する前に実行先と起動キーを指定してください。</value></data>
+  <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 選択　Enter / クリックで編集　Tab で操作を移動</value></data>
 </root>

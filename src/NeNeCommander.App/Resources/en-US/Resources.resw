@@ -1135,10 +1135,10 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="FollowingPreviewTitle" xml:space="preserve"><value>Live preview · Shift+F4 to toggle</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>Preview (read-only)</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
-  <data name="ShortcutEditor" xml:space="preserve"><value>Launcher and hotkeys</value></data>
-  <data name="ShortcutToggle" xml:space="preserve"><value>Show Commander or return to the previous window (global)</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>App launcher</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>System-wide hotkey</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>Registered apps</value></data>
-  <data name="ShortcutAdd" xml:space="preserve"><value>＋ New app</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ Add app</value></data>
   <data name="ShortcutPath" xml:space="preserve"><value>Path to .exe, .lnk or Store app folder</value></data>
   <data name="ShortcutKey" xml:space="preserve"><value>Launch shortcut (in the Commander file list)</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>Reuse an open window if available</value></data>
@@ -1160,14 +1160,14 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="ShortcutBadPath" xml:space="preserve"><value>Choose a local .exe, a shortcut without arguments, or a supported Store app.</value></data>
   <data name="ShortcutBadKey" xml:space="preserve"><value>Use Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with a letter, digit or F1–F11.</value></data>
   <data name="ShortcutExists" xml:space="preserve"><value>Selected the existing registration. Save any edits.</value></data>
-  <data name="ShortcutDuplicate" xml:space="preserve"><value>This app is registered. Select it in the list to edit.</value></data>
-  <data name="ShortcutReview" xml:space="preserve"><value>Check the path and key, then press Save.</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>This app is already registered. Edit it from the list.</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>Review the target and suggested shortcut.</value></data>
   <data name="ShortcutSaved" xml:space="preserve"><value>Saved. Use the shortcut in the file list.</value></data>
   <data name="ShortcutRemoved" xml:space="preserve"><value>Registration removed.</value></data>
-  <data name="ShortcutRemove" xml:space="preserve"><value>Remove from list</value></data>
-  <data name="ShortcutSave" xml:space="preserve"><value>Save</value></data>
-  <data name="ShortcutCancel" xml:space="preserve"><value>Close</value></data>
-  <data name="ShortcutInvalid" xml:space="preserve"><value>Check the path, shortcut and placement. Placement needs a monitor and four numbers.</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>Remove registration…</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Save changes</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>Back to settings  (Esc)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>Placement requires a monitor, X, Y, width and height.</value></data>
   <data name="ShortcutConflict" xml:space="preserve"><value>That shortcut is already assigned. Press another combination.</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>Hotkey unavailable. Choose a different chord.</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>Could not save. Previous registrations remain active.</value></data>
@@ -1177,17 +1177,32 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="AppPlacementFailed" xml:space="preserve"><value>The saved placement could not be applied.</value></data>
   <data name="ShortcutPress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F9)</value></data>
   <data name="ShortcutListening" xml:space="preserve"><value>Press Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with a letter, number or F1–F11.</value></data>
-  <data name="ShortcutRecorded" xml:space="preserve"><value>Shortcut captured. Save to apply it.</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>Shortcut recorded. Save to apply it.</value></data>
   <data name="ShortcutClear" xml:space="preserve"><value>Clear</value></data>
-  <data name="ShortcutCleared" xml:space="preserve"><value>Shortcut cleared. Save to apply.</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>Shortcut cleared.</value></data>
   <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander hotkey saved.</value></data>
   <data name="AppReturnMissing" xml:space="preserve"><value>There is no previous window to return to.</value></data>
   <data name="AppStarting" xml:space="preserve"><value>Opening the registered app…</value></data>
   <data name="AppBusy" xml:space="preserve"><value>Wait for the previous request to finish.</value></data>
   <data name="AppPackageFailed" xml:space="preserve"><value>Could not activate the Store app. Check that its path matches the installed version.</value></data>
   <data name="ShortcutManualSave" xml:space="preserve"><value>Choose Save to apply changes in this window.</value></data>
-  <data name="ShortcutNewApp" xml:space="preserve"><value>New app · Choose an app and record its shortcut</value></data>
-  <data name="ShortcutEditApp" xml:space="preserve"><value>Editing</value></data>
+  <data name="ShortcutNewApp" xml:space="preserve"><value>Add an app</value></data>
+  <data name="ShortcutEditApp" xml:space="preserve"><value>Edit app</value></data>
   <data name="ShortcutPlacement" xml:space="preserve"><value>Window position and size (optional)</value></data>
   <data name="ConfirmationCountLabel" xml:space="preserve"><value>Items</value></data>
+  <data name="ShortcutGlobal" xml:space="preserve"><value>Commander hotkey</value></data>
+  <data name="ShortcutGlobalHelp" xml:space="preserve"><value>Bring Commander to the front from any app. Press again to return to the previous window.</value></data>
+  <data name="ShortcutNone" xml:space="preserve"><value>Not set</value></data>
+  <data name="ShortcutFirst" xml:space="preserve"><value>Choose Add app to set a target and a shortcut.</value></data>
+  <data name="ShortcutRegister" xml:space="preserve"><value>Register app</value></data>
+  <data name="ShortcutSaveKey" xml:space="preserve"><value>Save hotkey</value></data>
+  <data name="ShortcutBack" xml:space="preserve"><value>Back to list  (Esc)</value></data>
+  <data name="ShortcutKeep" xml:space="preserve"><value>Cancel  (Esc)</value></data>
+  <data name="ShortcutRemoveHelp" xml:space="preserve"><value>Only this registration will be removed. The app will stay installed.</value></data>
+  <data name="ShortcutDiscardTitle" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="ShortcutDiscardHelp" xml:space="preserve"><value>Return to the list without saving your changes.</value></data>
+  <data name="ShortcutDiscard" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="ShortcutLimit" xml:space="preserve"><value>You can register up to 36 apps.</value></data>
+  <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>Set a target and shortcut before capturing a window.</value></data>
+  <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ Select    Enter or click to edit    Tab for actions</value></data>
 </root>

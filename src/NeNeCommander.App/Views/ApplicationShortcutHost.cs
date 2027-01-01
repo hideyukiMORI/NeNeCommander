@@ -26,7 +26,6 @@ internal sealed class ApplicationShortcutHost
     private readonly TextBlock _status;
     private readonly LiveStatusText _notice;
     private readonly FooterDeadline _deadline;
-    private ShortcutEditor? _editor;
     private ShortcutCatalog _current;
     private bool _stopped;
 
@@ -48,7 +47,7 @@ internal sealed class ApplicationShortcutHost
         _deadline = new FooterDeadline(_status.DispatcherQueue, ClearNotice);
         _button.Click += Open;
         _toggle = new WindowsForegroundToggle(WinRT.Interop.WindowNative.GetWindowHandle(window),
-            Notify, chord => _editor?.RecordCurrent(chord) == true);
+            Notify, chord => Editor?.RecordCurrent(chord) == true);
         if (_toggle.Reserve(_current.Toggle))
         {
             _toggle.Commit(_current.Toggle);
@@ -59,6 +58,8 @@ internal sealed class ApplicationShortcutHost
         }
         window.Activated += Activated;
     }
+
+    internal ShortcutEditor? Editor { get; private set; }
 
     private void Activated(object sender, WindowActivatedEventArgs args)
     {
@@ -75,15 +76,21 @@ internal sealed class ApplicationShortcutHost
 
     private async Task EditAsync(CancellationToken token)
     {
-        _editor = new ShortcutEditor(_text, _current, _button.XamlRoot, _defect);
+        Editor = new ShortcutEditor(_text, _current, _button.XamlRoot, _defect);
         try
         {
             token.ThrowIfCancellationRequested();
-            await _editor.ShowAsync(_sources, SaveAsync);
+            Editor.Dialog.PreviewKeyDown += _window.KeyboardRoute.LauncherKey;
+            await Editor.ShowAsync(_sources, SaveAsync);
         }
         finally
         {
-            _editor = null;
+            Editor.Dialog.PreviewKeyDown -= _window.KeyboardRoute.LauncherKey;
+            Editor = null;
+            if (!_stopped && _button.IsLoaded)
+            {
+                _ = _button.Focus(FocusState.Keyboard);
+            }
         }
     }
 
@@ -163,7 +170,7 @@ internal sealed class ApplicationShortcutHost
         _window.Activated -= Activated;
         _button.Click -= Open;
         _toggle.Stop();
-        _editor?.Close();
+        Editor?.Close();
         return _work.StopAsync();
     }
 }

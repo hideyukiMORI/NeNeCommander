@@ -25,6 +25,28 @@ internal sealed class ShortcutImportView
     {
         Button store = new() { Content = _editor.Label("ShortcutStore"), HorizontalAlignment = HorizontalAlignment.Stretch };
         store.Click += (_, _) => _ = _editor.Begin(ChooseAsync);
+        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { store, _picker } };
+    }
+
+    internal bool Dismiss()
+    {
+        if (!_picker.IsDropDownOpen)
+        {
+            return false;
+        }
+        _picker.IsDropDownOpen = false;
+        return true;
+    }
+
+    internal void Reset()
+    {
+        _picker.IsDropDownOpen = false;
+        _picker.Visibility = Visibility.Collapsed;
+        _picker.SelectedIndex = -1;
+    }
+
+    internal Border DropZone()
+    {
         Border zone = new()
         {
             AllowDrop = true,
@@ -36,7 +58,7 @@ internal sealed class ShortcutImportView
         };
         zone.DragOver += Over;
         zone.Drop += Drop;
-        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { zone, store, _picker } };
+        return zone;
     }
 
     private static void Over(object sender, DragEventArgs args)
@@ -86,7 +108,14 @@ internal sealed class ShortcutImportView
         }
         else
         {
-            _picker.IsDropDownOpen = true;
+            _ = _picker.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_picker.IsLoaded && _picker.Visibility == Visibility.Visible && _editor.IsEditingApp)
+                {
+                    _ = _picker.Focus(FocusState.Keyboard);
+                    _picker.IsDropDownOpen = true;
+                }
+            });
         }
     }
 

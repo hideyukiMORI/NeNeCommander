@@ -9,21 +9,27 @@ namespace NeNeCommander.App.Views;
 internal sealed class ShortcutPlacementView
 {
     private readonly ViewTextResources _text;
-    private readonly TextBox _monitor = new();
     private readonly TextBox[] _bounds = [new(), new(), new(), new()];
 
     internal ShortcutPlacementView(ViewTextResources text)
     {
         _text = text;
-        _monitor.Header = text.GetString("ShortcutMonitor");
-        _monitor.PlaceholderText = @"\\.\DISPLAY1";
+        Monitor.Header = text.GetString("ShortcutMonitor");
+        Monitor.PlaceholderText = @"\\.\DISPLAY1";
     }
 
-    internal bool HasInput => _monitor.Text.Length != 0 || _bounds.Any(box => box.Text.Length != 0);
+    internal TextBox Monitor { get; } = new();
+
+    internal string Snapshot()
+    {
+        return Monitor.Text + "\0" + string.Join("\0", _bounds.Select(box => box.Text));
+    }
+
+    internal bool HasInput => Monitor.Text.Length != 0 || _bounds.Any(box => box.Text.Length != 0);
 
     internal StackPanel Build()
     {
-        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { _monitor, BoundsGrid() } };
+        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { Monitor, BoundsGrid() } };
     }
 
     private Grid BoundsGrid()
@@ -43,7 +49,7 @@ internal sealed class ShortcutPlacementView
 
     internal void Populate(AppPlacement? placement)
     {
-        _monitor.Text = placement?.Monitor ?? string.Empty;
+        Monitor.Text = placement?.Monitor ?? string.Empty;
         WindowBounds? bounds = placement?.Bounds;
         int?[] values = [bounds?.Left, bounds?.Top, bounds?.Width, bounds?.Height];
         for (int index = 0; index < values.Length; index++)
@@ -63,6 +69,6 @@ internal sealed class ShortcutPlacementView
             }
         }
         return values[2] > 0 && values[3] > 0
-            ? AppPlacement.Create(_monitor.Text.Trim(), WindowBounds.Create(values[0], values[1], values[2], values[3])) : null;
+            ? AppPlacement.Create(Monitor.Text.Trim(), WindowBounds.Create(values[0], values[1], values[2], values[3])) : null;
     }
 }
