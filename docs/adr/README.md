@@ -30,14 +30,19 @@ for supplemental reports and time-based expiry at integration and release.
 
 ## Proposed decisions
 
-[ADR-0106](0106-store-package-trial.md) proposes Store distribution under #640.
-The historical trial is superseded for candidate packaging by ADR-0109.
-Store distribution remains undecided.
+- [ADR-0111: Bind each file drag to one transfer](0111-file-drag-lifetime.md)
+- [ADR-0112: Register one foreground toggle per Commander host](0112-foreground-toggle.md)
+- [ADR-0113: Route a local shortcut to one registered application](0113-registered-application.md)
+
+[ADR-0106](0106-store-package-trial.md) records the historical local trial.
+[ADR-0109](0109-store-release-candidate.md) owns candidate packaging.
+See [project state](../PROJECT_STATE.md) for the release and Store listing.
 
 ## Reserved identifiers
 
-Number allocation includes all records below. ADR-0097 now accepts only its bounded
-current-visible-items connection trial; later source/design expansion remains proposed.
+Number allocation includes all records in this index. See
+[ADR-0097](0097-bounded-search-selection-and-preview.md) for the accepted
+visible-items, source-entry and ordinary-pane connection trials.
 
 ## Accepted decisions
 
@@ -136,7 +141,7 @@ current-visible-items connection trial; later source/design expansion remains pr
 - [ADR-0094: Filter loaded pane names through the existing visible-state owner](0094-pane-name-filter.md)
 - [ADR-0095: Overwrite confirmed file contents through the existing transfer gateway](0095-qualified-transfer-replacement.md)
 - [ADR-0096: Merge confirmed directory contents through the existing transfer gateway](0096-qualified-directory-merge.md)
-- [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — bounded connection trial; later expansion pending.
+- [ADR-0097: Bound picker generations and share selection and preview ownership](0097-bounded-search-selection-and-preview.md) — bounded connection trials.
 - [ADR-0098: Return one terminal drain state and keep run completion local](0098-terminal-drain-state-and-run-ownership.md)
 - [ADR-0099: Complete bounded work with impact-scoped evidence](0099-complete-bounded-work-with-impact-scoped-evidence.md)
 
