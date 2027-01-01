@@ -559,6 +559,29 @@ to reveal the item. Escape publishes cancellation through the existing
 interrupt before the delayed validation returns. A late positive answer
 cannot revive the action. F3 continues to select the visible list.
 
+## Registered apps and Commander hotkey (ADR-0112 and ADR-0113 trial)
+
+Open Settings with `Ctrl+,` and select **Apps and hotkey**. The list shows saved
+keys and executables. Select a row to edit it or confirm its removal. Choose
+**New application** to clear the form for another registration.
+
+- Drop one local executable or a shortcut without arguments onto the drop area.
+  If Windows cannot supply the item, paste its full path in **Target**.
+- For a packaged desktop app such as NeNe Nib, choose **Choose a Store app**.
+  A pasted installation folder also works when it identifies one supported
+  desktop executable. Registration stores its current executable path. If an
+  update moves it, edit the saved path or remove the old entry and select it again.
+- Choose a letter or digit. For example, `N` becomes `Ctrl+Alt+N`. The optional
+  Commander hotkey must use a different key. Review the path and press **Save**.
+  A failed write keeps the previous list and leaves the current input available.
+  Neither dropping an item nor saving the settings starts an application.
+
+Close the dialog and return to a file list to invoke an app. Reuse is enabled
+by default. To capture placement, start the countdown, switch to the matching
+window within three seconds and review the measurements. Choose when to apply
+them and save. The Commander hotkey can also be used from another application
+to switch to Commander and back.
+
 ## Explicit ordinary-pane preview (ADR-0097 trial)
 
 F4 from FileList opens a read-only dock for the exact focused visible entry. It does

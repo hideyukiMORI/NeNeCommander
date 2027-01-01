@@ -1,0 +1,68 @@
+using System.Globalization;
+using System.Linq;
+using Microsoft.UI.Xaml.Controls;
+using NeNeCommander.Application.Settings;
+using NeNeCommander.Application.Windowing;
+
+namespace NeNeCommander.App.Views;
+
+internal sealed class ShortcutPlacementView
+{
+    private readonly ViewTextResources _text;
+    private readonly TextBox _monitor = new();
+    private readonly TextBox[] _bounds = [new(), new(), new(), new()];
+
+    internal ShortcutPlacementView(ViewTextResources text)
+    {
+        _text = text;
+        _monitor.Header = text.GetString("ShortcutMonitor");
+        _monitor.PlaceholderText = @"\\.\DISPLAY1";
+    }
+
+    internal bool HasInput => _monitor.Text.Length != 0 || _bounds.Any(box => box.Text.Length != 0);
+
+    internal StackPanel Build()
+    {
+        return new StackPanel { Spacing = ShortcutEditor.Gap, Children = { _monitor, BoundsGrid() } };
+    }
+
+    private Grid BoundsGrid()
+    {
+        Grid grid = new() { ColumnSpacing = ShortcutEditor.Gap };
+        string[] labels = ["X", "Y", _text.GetString("ShortcutWidth"), _text.GetString("ShortcutHeight")];
+        for (int index = 0; index < _bounds.Length; index++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
+            TextBox box = _bounds[index];
+            box.Header = labels[index];
+            Grid.SetColumn(box, index);
+            grid.Children.Add(box);
+        }
+        return grid;
+    }
+
+    internal void Populate(AppPlacement? placement)
+    {
+        _monitor.Text = placement?.Monitor ?? string.Empty;
+        WindowBounds? bounds = placement?.Bounds;
+        int?[] values = [bounds?.Left, bounds?.Top, bounds?.Width, bounds?.Height];
+        for (int index = 0; index < values.Length; index++)
+        {
+            _bounds[index].Text = values[index]?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        }
+    }
+
+    internal AppPlacement? ReadPlacement()
+    {
+        int[] values = new int[4];
+        for (int index = 0; index < values.Length; index++)
+        {
+            if (!int.TryParse(_bounds[index].Text, NumberStyles.None, CultureInfo.InvariantCulture, out values[index]))
+            {
+                return null;
+            }
+        }
+        return values[2] > 0 && values[3] > 0
+            ? AppPlacement.Create(_monitor.Text.Trim(), WindowBounds.Create(values[0], values[1], values[2], values[3])) : null;
+    }
+}

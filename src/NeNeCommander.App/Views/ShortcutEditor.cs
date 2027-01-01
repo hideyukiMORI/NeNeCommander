@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NeNeCommander.Application.Settings;
-using NeNeCommander.Application.Windowing;
 using NeNeCommander.Infrastructure.Windows.Launching;
 using NeNeCommander.Presentation.WinUI.Lifecycle;
 
@@ -17,24 +16,31 @@ internal sealed class ShortcutEditor
 {
     private readonly ViewTextResources _text;
     private readonly TextBox _toggle = new();
-    private readonly ComboBox _items = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ListView _items = new() { MaxHeight = Gap * 14 };
+    private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Button _remove = new();
+    private readonly ScrollViewer _form = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly Grid _body = new() { RowSpacing = Gap };
+    private Func<ShortcutCatalog, CancellationToken, Task<string?>> _save = null!;
+    private bool _saving;
+    private bool _closing;
     private readonly TextBox _path = new();
     private readonly TextBox _key = new();
     private readonly CheckBox _reuse = new();
     private readonly CheckBox _onStart = new();
     private readonly CheckBox _onReuse = new();
-    private readonly TextBox _monitor = new();
-    private readonly TextBox[] _bounds = [new(), new(), new(), new()];
+    private readonly ShortcutPlacementView _position;
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly List<RegisteredApp> _draft;
+    private IReadOnlyList<RegisteredApp> _saved;
     private readonly ContentDialog _dialog;
     private readonly AsyncWorkOwner _capture;
 
     internal ShortcutEditor(ViewTextResources text, ShortcutCatalog current, XamlRoot root, Action<Exception> defect)
     {
         _text = text;
+        _position = new ShortcutPlacementView(text);
         _capture = new AsyncWorkOwner(defect);
-        _draft = [.. current.Apps];
+        _saved = current.Apps;
         _toggle.Text = current.Toggle?.Label ?? string.Empty;
         _dialog = new ContentDialog
         {
@@ -42,118 +48,132 @@ internal sealed class ShortcutEditor
             Title = Label("ShortcutEditor"),
             PrimaryButtonText = Label("ShortcutSave"),
             CloseButtonText = Label("ShortcutCancel"),
-            Content = new ScrollViewer { Content = Build(), VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+            Content = _body,
         };
+        Build();
+        _dialog.Closing += (_, args) => args.Cancel = _saving && !_closing;
         _items.SelectionChanged += (_, _) => Load();
-        _dialog.PrimaryButtonClick += Save;
-        Reload();
+        _dialog.PrimaryButtonClick += (sender, args) =>
+        {
+            args.Cancel = true;
+            _ = Begin(SaveAsync);
+        };
+        Reload(-1);
     }
 
-    internal ShortcutCatalog? Result { get; private set; }
+    internal WindowsShortcutSources Sources { get; private set; } = null!;
 
-    private string Label(string key)
+    internal string Label(string key)
     {
         return _text.GetString(key);
     }
 
-    private static double Gap => (double)Microsoft.UI.Xaml.Application.Current.Resources["SpacingOperationBarGap"];
+    internal static double Gap => (double)Microsoft.UI.Xaml.Application.Current.Resources["SpacingOperationBarGap"];
 
-    private StackPanel Build()
+    internal static string FileName(string path)
+    {
+        return path[(path.LastIndexOf('\\') + 1)..];
+    }
+
+    internal void Report(string key)
+    {
+        _status.Text = Label(key);
+    }
+
+    internal bool Begin(Func<CancellationToken, Task> action)
+    {
+        return _capture.TryStart(action);
+    }
+
+    private void Build()
+    {
+        _items.Header = Label("ShortcutList");
+        _empty.Text = Label("ShortcutEmpty");
+        Button add = new() { Content = Label("ShortcutAdd") };
+        add.Click += (_, _) => Select(-1);
+        Button confirm = new() { Content = Label("ShortcutConfirm") };
+        Flyout flyout = new() { Content = confirm };
+        confirm.Click += (_, _) =>
+        {
+            flyout.Hide();
+            _ = Begin(RemoveAsync);
+        };
+        _remove.Content = Label("ShortcutRemove");
+        _remove.Flyout = flyout;
+        StackPanel actions = new() { Orientation = Orientation.Horizontal, Spacing = Gap, Children = { add, _remove } };
+        _form.Content = Form();
+        _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _body.RowDefinitions.Add(new RowDefinition());
+        _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _body.Children.Add(new StackPanel { Spacing = Gap, Children = { _items, _empty, actions } });
+        Grid.SetRow(_form, 1);
+        Grid.SetRow(_status, 2);
+        _body.Children.Add(_form);
+        _body.Children.Add(_status);
+    }
+
+    private StackPanel Form()
     {
         StackPanel panel = new() { Spacing = Gap };
         _toggle.Header = Label("ShortcutToggle");
         _toggle.PlaceholderText = "Ctrl+Alt+C";
-        _items.Header = Label("ShortcutList");
         _path.Header = Label("ShortcutPath");
         _key.Header = Label("ShortcutKey");
-        _key.PlaceholderText = "Ctrl+Alt+N";
+        _key.PlaceholderText = "N  →  Ctrl+Alt+N";
         _reuse.Content = Label("ShortcutReuse");
         _onStart.Content = Label("ShortcutNewPlacement");
         _onReuse.Content = Label("ShortcutReusePlacement");
-        _monitor.Header = Label("ShortcutMonitor");
-        _monitor.PlaceholderText = @"\\.\DISPLAY1";
         Button capture = new() { Content = Label("ShortcutCapture") };
         capture.Click += (_, _) => _ = _capture.TryStart(CaptureAsync);
-        Button update = new() { Content = Label("ShortcutApply") };
-        update.Click += (_, _) => _ = Apply();
-        Button remove = new() { Content = Label("ShortcutRemove") };
-        remove.Click += (_, _) => Remove();
-        StackPanel actions = new() { Orientation = Orientation.Horizontal, Spacing = Gap, Children = { update, remove } };
-        foreach (UIElement child in new UIElement[] { _toggle, _items, _path, _key, _reuse, _onStart, _onReuse,
-            capture, _monitor, BoundsGrid(), actions, _status })
+        foreach (UIElement child in new UIElement[] { new ShortcutImportView(this).Build(), _path, _key, _reuse,
+            _toggle, _onStart, _onReuse, capture, _position.Build() })
         {
             panel.Children.Add(child);
         }
         return panel;
     }
 
-    private Grid BoundsGrid()
-    {
-        Grid grid = new() { ColumnSpacing = Gap };
-        string[] labels = ["X", "Y", Label("ShortcutWidth"), Label("ShortcutHeight")];
-        for (int index = 0; index < _bounds.Length; index++)
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition());
-            TextBox box = _bounds[index];
-            box.Header = labels[index];
-            Grid.SetColumn(box, index);
-            grid.Children.Add(box);
-        }
-        return grid;
-    }
-
-    private void Reload()
+    private void Reload(int index)
     {
         _items.Items.Clear();
-        _items.Items.Add(Label("ShortcutAdd"));
-        foreach (RegisteredApp app in _draft)
+        _empty.Visibility = _saved.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (RegisteredApp app in _saved)
         {
-            _items.Items.Add(app.Shortcut.Label + "   " + app.Path.CanonicalText);
+            string path = app.Path.CanonicalText;
+            TextBlock row = new() { Text = app.Shortcut.Label + "     " + FileName(path), TextTrimming = TextTrimming.CharacterEllipsis };
+            ToolTipService.SetToolTip(row, path);
+            _items.Items.Add(row);
         }
-        _items.SelectedIndex = 0;
+        Select(index);
+        if (index >= 0)
+        {
+            _items.ScrollIntoView(_items.Items[index]);
+        }
+    }
+
+    private void Select(int index)
+    {
+        _items.SelectedIndex = index;
         Load();
+        _ = _form.ChangeView(null, 0, null, true);
     }
 
     private void Load()
     {
-        RegisteredApp? entry = _items.SelectedIndex > 0 ? _draft[_items.SelectedIndex - 1] : null;
+        _remove.IsEnabled = _items.SelectedIndex >= 0;
+        RegisteredApp? entry = _items.SelectedIndex >= 0 && _items.SelectedIndex < _saved.Count ? _saved[_items.SelectedIndex] : null;
         _path.Text = entry?.Path.CanonicalText ?? string.Empty;
         _key.Text = entry?.Shortcut.Label ?? string.Empty;
         _reuse.IsChecked = entry?.Options.Reuse ?? true;
         _onStart.IsChecked = entry?.Options.PlaceNew ?? false;
         _onReuse.IsChecked = entry?.Options.PlaceExisting ?? false;
-        Populate(entry?.Placement);
+        _position.Populate(entry?.Placement);
         _status.Text = string.Empty;
-    }
-
-    private void Populate(AppPlacement? placement)
-    {
-        _monitor.Text = placement?.Monitor ?? string.Empty;
-        WindowBounds? bounds = placement?.Bounds;
-        int?[] values = [bounds?.Left, bounds?.Top, bounds?.Width, bounds?.Height];
-        for (int index = 0; index < values.Length; index++)
-        {
-            _bounds[index].Text = values[index]?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-        }
-    }
-
-    private AppPlacement? ReadPlacement()
-    {
-        int[] values = new int[4];
-        for (int index = 0; index < values.Length; index++)
-        {
-            if (!int.TryParse(_bounds[index].Text, NumberStyles.None, CultureInfo.InvariantCulture, out values[index]))
-            {
-                return null;
-            }
-        }
-        return values[2] > 0 && values[3] > 0
-            ? AppPlacement.Create(_monitor.Text.Trim(), WindowBounds.Create(values[0], values[1], values[2], values[3])) : null;
     }
 
     private async Task CaptureAsync(CancellationToken token)
     {
-        RegisteredApp? app = RegisteredApp.Create(_path.Text.Trim(), _key.Text.Trim(), new LaunchOptions(), null);
+        RegisteredApp? app = RegisteredApp.Create(_path.Text.Trim(), Chord(_key.Text), new LaunchOptions(), null);
         if (app is null)
         {
             _status.Text = Label("ShortcutInvalid");
@@ -169,7 +189,7 @@ internal sealed class ShortcutEditor
             string.Equals(app.Path.CanonicalText, _path.Text.Trim(), StringComparison.OrdinalIgnoreCase) &&
             WindowsRegisteredApps.Capture(app) is AppPlacement placement)
         {
-            Populate(placement);
+            _position.Populate(placement);
             _status.Text = Label("ShortcutCaptured");
         }
         else
@@ -178,32 +198,114 @@ internal sealed class ShortcutEditor
         }
     }
 
-    private void Remove()
+    private static string? Chord(string text)
     {
-        if (_items.SelectedIndex > 0)
+        string key = text.Trim();
+        return key.Length switch
         {
-            _draft.RemoveAt(_items.SelectedIndex - 1);
-        }
-        Reload();
+            0 => null,
+            1 => "Ctrl+Alt+" + key,
+            _ => key,
+        };
     }
 
-    private bool Apply()
+    private int Existing(string path)
     {
+        for (int index = 0; index < _saved.Count; index++)
+        {
+            if (string.Equals(_saved[index].Path.CanonicalText, path, StringComparison.OrdinalIgnoreCase))
+            {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    internal void Import(string? path)
+    {
+        if (path is null)
+        {
+            Report("ShortcutBadDrop");
+            return;
+        }
+        int index = Existing(path);
+        Select(index);
+        if (index >= 0)
+        {
+            Report("ShortcutExists");
+            return;
+        }
+        _path.Text = path;
+        string name = FileName(path);
+        foreach (char letter in name[..^4] + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        {
+            AppShortcut? key = AppShortcut.Parse(Chord(letter.ToString()));
+            if (key is not null && key != AppShortcut.Parse(Chord(_toggle.Text)) && !_saved.Any(item => item.Shortcut == key))
+            {
+                _key.Text = key.Label;
+                break;
+            }
+        }
+        Report("ShortcutReview");
+    }
+
+    private async Task SaveAsync(CancellationToken token)
+    {
+        StartSaving();
+        try
+        {
+            List<RegisteredApp> next = [.. _saved];
+            int index = _items.SelectedIndex;
+            if (index >= 0 || _path.Text.Length > 0 || _key.Text.Length > 0)
+            {
+                string? path = await Sources.ResolveAsync(_path.Text, token);
+                token.ThrowIfCancellationRequested();
+                if (path is null)
+                {
+                    Report("ShortcutBadPath");
+                    return;
+                }
+                _path.Text = path;
+                if (!TryApply(next, path, index))
+                {
+                    return;
+                }
+                index = index < 0 ? next.Count - 1 : index;
+            }
+            await PersistAsync(next, index, token);
+        }
+        finally
+        {
+            EndSaving();
+        }
+    }
+
+    private bool TryApply(List<RegisteredApp> next, string path, int index)
+    {
+        if (AppShortcut.Parse(Chord(_key.Text)) is not AppShortcut key)
+        {
+            Report("ShortcutBadKey");
+            return false;
+        }
+        int found = Existing(path);
+        if (found >= 0 && found != index)
+        {
+            Report("ShortcutDuplicate");
+            return false;
+        }
         LaunchOptions options = new()
         {
             Reuse = _reuse.IsChecked == true,
             PlaceNew = _onStart.IsChecked == true,
             PlaceExisting = _onReuse.IsChecked == true,
         };
-        AppPlacement? placement = ReadPlacement();
-        RegisteredApp? entry = RegisteredApp.Create(_path.Text.Trim(), _key.Text.Trim(), options, placement);
-        if (entry is null || (placement is null && (_monitor.Text.Length != 0 || _bounds.Any(box => box.Text.Length != 0))))
+        AppPlacement? placement = _position.ReadPlacement();
+        RegisteredApp? entry = RegisteredApp.Create(path, key.Label, options, placement);
+        if (entry is null || (placement is null && _position.HasInput))
         {
-            _status.Text = Label("ShortcutInvalid");
+            Report("ShortcutInvalid");
             return false;
         }
-        int index = _items.SelectedIndex - 1;
-        List<RegisteredApp> next = [.. _draft];
         if (index >= 0)
         {
             next[index] = entry;
@@ -212,46 +314,73 @@ internal sealed class ShortcutEditor
         {
             next.Add(entry);
         }
-        if (Catalog(next) is null)
-        {
-            _status.Text = Label("ShortcutConflict");
-            return false;
-        }
-        _draft.Clear();
-        _draft.AddRange(next);
-        Reload();
         return true;
     }
 
-    private ShortcutCatalog? Catalog(List<RegisteredApp> entries)
+    private async Task RemoveAsync(CancellationToken token)
     {
-        return ShortcutCatalog.Create(string.IsNullOrWhiteSpace(_toggle.Text) ? null : _toggle.Text.Trim(), entries);
-    }
-
-    private void Save(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-    {
-        if ((_items.SelectedIndex > 0 || _path.Text.Length > 0 || _key.Text.Length > 0) && !Apply())
+        if (_items.SelectedIndex < 0)
         {
-            args.Cancel = true;
             return;
         }
-        Result = Catalog(_draft);
-        if (Result is null)
+        StartSaving();
+        try
         {
-            _status.Text = Label("ShortcutConflict");
-            args.Cancel = true;
+            List<RegisteredApp> next = [.. _saved];
+            next.RemoveAt(_items.SelectedIndex);
+            await PersistAsync(next, -1, token);
+        }
+        finally
+        {
+            EndSaving();
         }
     }
 
-    internal async Task<ShortcutCatalog?> ShowAsync()
+    private void StartSaving()
     {
-        ContentDialogResult button = await _dialog.ShowAsync();
+        _saving = true;
+        _dialog.IsPrimaryButtonEnabled = false;
+        _dialog.IsEnabled = false;
+    }
+
+    private void EndSaving()
+    {
+        _saving = false;
+        _dialog.IsPrimaryButtonEnabled = true;
+        _dialog.IsEnabled = true;
+    }
+
+    private async Task PersistAsync(List<RegisteredApp> next, int index, CancellationToken token)
+    {
+        ShortcutCatalog? chosen = ShortcutCatalog.Create(Chord(_toggle.Text), next);
+        if (chosen is null)
+        {
+            Report("ShortcutConflict");
+            return;
+        }
+        if (await _save(chosen, token) is string error)
+        {
+            Report(error);
+            return;
+        }
+        bool removed = next.Count < _saved.Count;
+        _saved = chosen.Apps;
+        _toggle.Text = chosen.Toggle?.Label ?? string.Empty;
+        Reload(index);
+        Report(removed ? "ShortcutRemoved" : "ShortcutSaved");
+    }
+
+    internal async Task ShowAsync(WindowsShortcutSources sources, Func<ShortcutCatalog, CancellationToken, Task<string?>> save)
+    {
+        Sources = sources;
+        _save = save;
+        _ = await _dialog.ShowAsync();
         _ = await _capture.StopAsync();
-        return button == ContentDialogResult.Primary ? Result : null;
     }
 
     internal void Close()
     {
+        _closing = true;
         _dialog.Hide();
     }
 }

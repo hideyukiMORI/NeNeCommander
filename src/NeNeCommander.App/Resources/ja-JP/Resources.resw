@@ -1126,8 +1126,8 @@
   <data name="ShortcutToggle" xml:space="preserve"><value>Commander 呼び出し・復帰（空欄で解除）</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
   <data name="ShortcutAdd" xml:space="preserve"><value>＋ 新しく登録</value></data>
-  <data name="ShortcutPath" xml:space="preserve"><value>実行ファイルの絶対パス（.exe）</value></data>
-  <data name="ShortcutKey" xml:space="preserve"><value>一覧でのキー（Ctrl+Alt+英数字1文字）</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>実行先（.exe、.lnk、ストア版のフォルダー）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>アプリのキー（英数字1文字、Ctrl+Alt を自動追加）</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>冪等起動（起動済みならその窓を使う）</value></data>
   <data name="ShortcutNewPlacement" xml:space="preserve"><value>新規起動時に配置を適用</value></data>
   <data name="ShortcutReusePlacement" xml:space="preserve"><value>起動済みでも配置を適用</value></data>
@@ -1138,12 +1138,24 @@
   <data name="ShortcutSwitch" xml:space="preserve"><value>登録先のアプリに切り替えてください。残り秒数</value></data>
   <data name="ShortcutCaptured" xml:space="preserve"><value>位置とサイズを取得しました。保存で確定します。</value></data>
   <data name="ShortcutWrongApp" xml:space="preserve"><value>対象の窓を確認できません。配置は変更していません。</value></data>
-  <data name="ShortcutApply" xml:space="preserve"><value>一覧に反映</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>登録はまだありません。下の欄にドロップするか、アプリを選んでください。</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>この登録を削除する</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>ここにアプリ（.exe）またはショートカット（.lnk）を1つドロップ</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>ストアアプリから選ぶ</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>対応するストアアプリが見つかりません。</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>取り込めません。引数のないローカルの .lnk または .exe を1つ指定してください。ストア版は一覧から選べます。</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>実行先を特定できません。ローカルの .exe、引数のない .lnk、またはストアアプリを指定してください。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>アプリのキーを入力してください。例として N を入れると Ctrl+Alt+N になります。</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>登録済みのアプリを選択しました。変更があれば保存してください。</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。上の一覧から選んで編集してください。</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>実行先とキーを確認して「保存」を押してください。</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>保存しました。ファイル一覧でキーを押すとアプリを呼び出せます。</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>登録を削除しました。</value></data>
   <data name="ShortcutRemove" xml:space="preserve"><value>一覧から削除</value></data>
   <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
-  <data name="ShortcutCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>閉じる</value></data>
   <data name="ShortcutInvalid" xml:space="preserve"><value>実行ファイル、キー、配置を確認してください。配置にはモニターと4つの数値が必要です。</value></data>
-  <data name="ShortcutConflict" xml:space="preserve"><value>キーの形式や重複、同じパスの登録を確認してください。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>キーが重複しているか、呼び出しキーの形式が不正です。別の英数字1文字を指定してください。</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
   <data name="AppCallFailed" xml:space="preserve"><value>アプリの確認または起動に失敗しました。</value></data>

@@ -32,6 +32,9 @@ public sealed class WindowsShellFileLauncher : IFileLauncher
     private const int ShellPathLengthLimit = 260;
 
     private readonly WindowsLocalIoExecutionBoundary _executionBoundary;
+
+    /// <summary>Gets the read-only import boundary for application registration.</summary>
+    public WindowsShortcutSources Shortcuts => new(_executionBoundary);
     private readonly Func<ProcessStartInfo, IDisposable?> _start;
     private readonly WindowsShellItemSelection _selection;
 

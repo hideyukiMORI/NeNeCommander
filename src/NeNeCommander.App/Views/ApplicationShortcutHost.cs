@@ -16,6 +16,7 @@ internal sealed class ApplicationShortcutHost
 {
     private readonly CommanderWindow _window;
     private readonly CommanderSession _session;
+    private readonly WindowsShortcutSources _sources;
     private readonly WindowsRegisteredApps _apps;
     private readonly WindowsForegroundToggle _toggle;
     private readonly Action<Exception> _defect;
@@ -32,6 +33,7 @@ internal sealed class ApplicationShortcutHost
     {
         _window = window;
         _session = session;
+        _sources = launcher.Shortcuts;
         _apps = new WindowsRegisteredApps(launcher);
         _defect = defect;
         _work = new AsyncWorkOwner(defect);
@@ -70,16 +72,22 @@ internal sealed class ApplicationShortcutHost
     private async Task EditAsync(CancellationToken token)
     {
         _editor = new ShortcutEditor(_text, _current, _button.XamlRoot, _defect);
-        ShortcutCatalog? chosen = await _editor.ShowAsync();
-        _editor = null;
-        if (chosen is null || token.IsCancellationRequested)
+        try
         {
-            return;
+            token.ThrowIfCancellationRequested();
+            await _editor.ShowAsync(_sources, SaveAsync);
         }
-        if (!_toggle.Reserve(chosen.Toggle))
+        finally
         {
-            Notify("ShortcutUnavailable");
-            return;
+            _editor = null;
+        }
+    }
+
+    private async Task<string?> SaveAsync(ShortcutCatalog chosen, CancellationToken token)
+    {
+        if (_stopped || !_toggle.Reserve(chosen.Toggle))
+        {
+            return "ShortcutUnavailable";
         }
         try
         {
@@ -87,11 +95,11 @@ internal sealed class ApplicationShortcutHost
             if (!ReferenceEquals(after.Settings.Settings.Shortcuts, chosen) ||
                 after.Settings.Persistence != SettingsPersistenceState.Succeeded)
             {
-                Notify("ShortcutWriteFailed");
-                return;
+                return "ShortcutWriteFailed";
             }
             _current = chosen;
             _toggle.Commit(chosen.Toggle);
+            return null;
         }
         finally
         {

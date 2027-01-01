@@ -1126,8 +1126,8 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="ShortcutToggle" xml:space="preserve"><value>Toggle Commander (leave blank to disable)</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>Registered apps</value></data>
   <data name="ShortcutAdd" xml:space="preserve"><value>+ New application</value></data>
-  <data name="ShortcutPath" xml:space="preserve"><value>Full executable path (.exe)</value></data>
-  <data name="ShortcutKey" xml:space="preserve"><value>File list shortcut (Ctrl+Alt+letter or digit)</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>Target (.exe, .lnk or Store installation folder)</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>App key (one letter or digit, Ctrl+Alt added)</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>Reuse a running instance</value></data>
   <data name="ShortcutNewPlacement" xml:space="preserve"><value>Apply placement on launch</value></data>
   <data name="ShortcutReusePlacement" xml:space="preserve"><value>Apply placement when reusing</value></data>
@@ -1138,12 +1138,24 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="ShortcutSwitch" xml:space="preserve"><value>Switch to the app. Seconds remaining</value></data>
   <data name="ShortcutCaptured" xml:space="preserve"><value>Placement captured. Save to confirm.</value></data>
   <data name="ShortcutWrongApp" xml:space="preserve"><value>Could not verify the target window. Placement is unchanged.</value></data>
-  <data name="ShortcutApply" xml:space="preserve"><value>Update list</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>No apps yet. Drop a file below or choose an app.</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>Confirm removal</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>Drop one application (.exe) or shortcut (.lnk) here</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>Choose a Store app</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>No supported Store apps found.</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>Drop one local .exe or .lnk without arguments. For Store apps use the picker.</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>Choose a local .exe, a shortcut without arguments, or a supported Store app.</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>Enter a letter or digit. N sets Ctrl+Alt+N.</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>Selected the existing registration. Save any edits.</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>This app is registered. Select it in the list to edit.</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>Check the path and key, then press Save.</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>Saved. Use the shortcut in the file list.</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>Registration removed.</value></data>
   <data name="ShortcutRemove" xml:space="preserve"><value>Remove from list</value></data>
   <data name="ShortcutSave" xml:space="preserve"><value>Save</value></data>
-  <data name="ShortcutCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>Close</value></data>
   <data name="ShortcutInvalid" xml:space="preserve"><value>Check the path, shortcut and placement. Placement needs a monitor and four numbers.</value></data>
-  <data name="ShortcutConflict" xml:space="preserve"><value>Check shortcut format, duplicate keys and duplicate paths.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>Duplicate key or invalid toggle. Choose another letter or digit.</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>Hotkey unavailable. Choose a different chord.</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>Could not save. Previous registrations remain active.</value></data>
   <data name="AppCallFailed" xml:space="preserve"><value>Could not check or launch the application.</value></data>
