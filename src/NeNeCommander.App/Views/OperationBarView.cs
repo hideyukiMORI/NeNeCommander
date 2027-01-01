@@ -101,6 +101,10 @@ internal sealed class OperationBarView
         RenderStatus(status, activity, message);
         AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
         RenderTone(_warning.Hidden ? OperationBarTone.Idle : presentation.Tone);
+        if (activity is OperationAwaitingConfirmation)
+        {
+            _operationBar.BorderBrush = ResolveBrush("StatusDangerBrush");
+        }
         RenderDetail(_warning.Hidden ? OperationDetail.None : presentation.Detail);
         if (!ReferenceEquals(_operationKeyHints.ItemsSource, presentation.KeyHints))
         {

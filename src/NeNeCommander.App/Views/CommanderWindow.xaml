@@ -979,15 +979,16 @@
                             </Grid>
                         </Grid>
                     </Border>
-                    <ListView
-                        x:Name="LeftFileList"
-                        Grid.Row="1"
-                        AutomationProperties.AutomationId="LeftFileList"
-                        IsTabStop="True"
-                        ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
-                        ItemTemplate="{StaticResource PaneRowTemplate}"
-                        Padding="{StaticResource SpacingPaneList}"
-                        SelectionMode="Single" />
+                    <Grid x:Name="LeftRowsViewport" Grid.Row="1" Margin="{StaticResource SpacingPaneList}">
+                        <ListView
+                            x:Name="LeftFileList"
+                            AutomationProperties.AutomationId="LeftFileList"
+                            IsTabStop="True"
+                            ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
+                            ItemTemplate="{StaticResource PaneRowTemplate}"
+                            Padding="{StaticResource SpacingNone}"
+                            SelectionMode="Single" />
+                    </Grid>
                     <StackPanel x:Name="LeftFilterBar" Grid.Row="2" Visibility="Collapsed"
                         AutomationProperties.AutomationId="LeftFilterBar"
                         Margin="{StaticResource SpacingPaneHeader}" Spacing="{StaticResource SpacingKeyHintGap}">
@@ -1152,15 +1153,16 @@
                             </Grid>
                         </Grid>
                     </Border>
-                    <ListView
-                        x:Name="RightFileList"
-                        Grid.Row="1"
-                        AutomationProperties.AutomationId="RightFileList"
-                        IsTabStop="True"
-                        ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
-                        ItemTemplate="{StaticResource PaneRowTemplate}"
-                        Padding="{StaticResource SpacingPaneList}"
-                        SelectionMode="Single" />
+                    <Grid x:Name="RightRowsViewport" Grid.Row="1" Margin="{StaticResource SpacingPaneList}">
+                        <ListView
+                            x:Name="RightFileList"
+                            AutomationProperties.AutomationId="RightFileList"
+                            IsTabStop="True"
+                            ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
+                            ItemTemplate="{StaticResource PaneRowTemplate}"
+                            Padding="{StaticResource SpacingNone}"
+                            SelectionMode="Single" />
+                    </Grid>
                     <StackPanel x:Name="RightFilterBar" Grid.Row="2" Visibility="Collapsed"
                         AutomationProperties.AutomationId="RightFilterBar"
                         Margin="{StaticResource SpacingPaneHeader}" Spacing="{StaticResource SpacingKeyHintGap}">
@@ -1230,8 +1232,8 @@
             BorderThickness="{StaticResource BorderActivePaneThickness}"
             CornerRadius="{StaticResource RadiusPane}"
             HorizontalAlignment="Stretch"
-            Padding="{StaticResource SpacingOperationBar}"
-            VerticalAlignment="Stretch"
+            Padding="{StaticResource SpacingDialogInset}"
+            VerticalAlignment="Center"
             Visibility="Collapsed" />
 
         <Border
@@ -1858,11 +1860,11 @@
                         Spacing="{StaticResource SpacingKeyHintGap}" Orientation="Horizontal"
                         VerticalAlignment="Center"
                         Visibility="Collapsed">
-                        <TextBlock x:Name="ConfirmationCountLabel" Visibility="Collapsed" VerticalAlignment="Center"
+                        <TextBlock x:Name="ConfirmationCountLabel" FontWeight="Bold" Visibility="Collapsed" VerticalAlignment="Center"
                             views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConfirmationCountLabel" />
                         <TextBlock
                             x:Name="OperationDetailCount"
-                            AutomationProperties.AutomationId="OperationDetail"
+                            AutomationProperties.AutomationId="OperationDetail" FontWeight="SemiBold"
                             FontFamily="{StaticResource TypographyMonospaceFamily}"
                             FontSize="{StaticResource TypographyMonospaceSize}"
                             Foreground="{StaticResource TextPrimaryBrush}" />
@@ -1920,7 +1922,7 @@
                     VerticalAlignment="Center">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <views:KeyHintWrapPanel />
+                            <views:KeyHintWrapPanel Compact="True" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>

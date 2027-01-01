@@ -44,6 +44,9 @@ public sealed record PanePresentation
     /// <summary>Gets direct-entry counts for the displayed listing, or absence before a listing exists.</summary>
     internal PaneCounts? Counts => _source.Counts;
 
+    /// <summary>Gets whether the selection count deserves emphasis.</summary>
+    public bool HasSelection => Counts?.Selected > 0;
+
     /// <summary>Gets the status the pane shows.</summary>
     public PaneStatus Status => _header.Status;
 

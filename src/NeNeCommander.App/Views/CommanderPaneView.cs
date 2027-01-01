@@ -44,6 +44,7 @@ internal sealed class CommanderPaneView
         _status = Find<TextBlock>(prefix + "Status");
         _counts = Find<TextBlock>(prefix + "Counts");
         _fileList = Find<ListView>(prefix + "FileList");
+        Find<Grid>(prefix + "RowsViewport").SizeChanged += OnViewportChanged;
         RowAutomationIdentity.Attach<PaneRow>(_fileList, row => row.AutomationId, row => row.Entry.Name);
         _border = Find<Border>(prefix + "PaneBorder");
         _header = Find<Border>(prefix + "PaneHeader");
@@ -77,6 +78,7 @@ internal sealed class CommanderPaneView
         _status.Text = PaneStatusLine.Compose(
             presentation.Status, presentation.SortStatus, presentation.LocationStatus, _resources.GetString);
         _counts.Text = PaneCountsLine.Compose(presentation, _resources.GetString);
+        _counts.Foreground = ResolveBrush(presentation.HasSelection ? "SelectionMarkBrush" : "TextPrimaryBrush");
         ToolTipService.SetToolTip(_counts, _counts.Text);
     }
 
@@ -132,6 +134,13 @@ internal sealed class CommanderPaneView
         }
         RenderFrame(frame, _border, _header);
         RenderNumber(frame, _numberSurface, _number);
+    }
+
+    private void OnViewportChanged(object sender, SizeChangedEventArgs args)
+    {
+        double height = (double)Microsoft.UI.Xaml.Application.Current.Resources["DensityRowHeight"];
+        double available = args.NewSize.Height;
+        _fileList.MaxHeight = available < height ? available : Math.Floor(available / height) * height;
     }
 
     private void ReconcileSelection()

@@ -69,9 +69,11 @@ public sealed class PaneListingReuseTests
         Assert.AreSame(initial.Rows, updated.Rows);
         Assert.AreSame(other, updated.Rows[1]);
         Assert.AreSame(PaneRowMark.FocusInActivePane, updated.Rows[0].Mark);
+        Assert.IsTrue(updated.HasSelection);
         Assert.IsTrue(updated.Rows[0].IsSelected);
         PaneSnapshot cleared = await session.HandleAsync(UserIntent.ClearSelection, CancellationToken.None);
         PanePresentation restored = PaneListingPresenter.Present(cleared, PaneFrame.Active, TestMetadataFormats.Utc, updated);
+        Assert.IsFalse(restored.HasSelection);
         Assert.IsFalse(restored.Rows[0].IsSelected);
     }
 
