@@ -160,6 +160,19 @@ Do not create parallel `V2`, `Legacy`, `New`, `Alternative`, or temporary implem
 
 Select the scope from ADR-0061 and ADR-0099 before running tests. Documentation/comment-only work, including policy wording without an executable-check change, receives text/link/diff review and no automatic CI, build, product test, coverage or mutation. For a behavior change, build and test its owning code and directly affected consumers; use selected projects and filters. A substantial feature or shared contract requires the full gate only when focused evidence cannot establish the wider impact. Explain that impact in the PR. An executable tool/CI/check change uses that tool's positive/negative proof rather than unrelated product suites.
 
+For a documentation-only factual update, compare the final wording with its source
+(e.g. the tagged commit, merged PR, published listing or maintainer confirmation).
+Cite the source and what it establishes alongside the text, link and diff review
+in the existing PR evidence fields. If a claim lacks support, verify it, qualify it
+or leave it out. Do not dispatch CI to fill an evidence gap.
+
+With that review complete, **zero CI checks are expected**. An observed empty check
+list is sufficient for the CI portion of Ready and merge. Do not request a run,
+a synthetic status, a waiver or extra approval merely because the list is empty.
+A failed check or unavailable check data still requires resolution. Local commit
+hooks, review and protected squash integration still apply. If the same PR changes
+executable behavior, tooling or dependencies, verify those changes by impact.
+
 Select proof by what can change, including indirect consumers of changed contracts:
 
 | Actual impact | Select |

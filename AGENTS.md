@@ -46,7 +46,7 @@ Architectural decisions live under [docs/adr](docs/adr/README.md). Temporary exc
 2. Read the normative documents relevant to the requested change.
 3. Inspect the current tree and existing changes before editing; preserve unrelated work.
 4. State one usable outcome, its acceptance boundary, the invariant and the single canonical mechanism affected. Finish that unit before expanding into adjacent improvements.
-5. Add or update the affected behavior and conformance proof in the same change. Documentation-only work needs text/link/diff review, not product tests.
+5. Add or update the affected behavior and conformance proof in the same change. For documentation alone, review the text, links and diff. For factual updates, cite the supporting evidence in the PR. [Zero CI checks are expected](docs/DEVELOPMENT_WORKFLOW.md#verification) and do not block readiness or merge.
 6. Run affected behavior and dependency-impact tests. Before merge, verify the evidence required by the selected ADR-0061 scope; request the full canonical gate only when the wider impact requires it.
 7. For security-sensitive behavior, update and run the affected threat cases. Additional deep review is optional under ADR-0110. Do not run all-layer mutation for minor changes or tooling-only edits.
 8. Report the exact commands run, their result, and any remaining environmental proof that cannot run locally.
