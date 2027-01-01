@@ -291,6 +291,7 @@
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>ウィンドウ調整</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Win+Z でスナップ レイアウトを選択</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移動</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>拡大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>縮小</value></data>

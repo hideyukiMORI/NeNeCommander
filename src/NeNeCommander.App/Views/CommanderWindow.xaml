@@ -2277,6 +2277,12 @@
                                     FontSize="{StaticResource TypographyMonospaceSize}"
                                     Foreground="{StaticResource TextSecondaryBrush}"
                                     TextWrapping="Wrap" />
+                                <TextBlock
+                                    views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                                    views:LocalizedText.TextKey="WindowAdjustmentSnapLayouts"
+                                    FontSize="{StaticResource TypographyBodySize}"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
+                                    TextWrapping="Wrap" />
                                 <ItemsControl
                                     x:Name="WindowAdjustmentKeyHints"
                                     AutomationProperties.AccessibilityView="Raw"

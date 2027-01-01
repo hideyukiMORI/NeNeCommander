@@ -10,6 +10,24 @@ not turn red in the design handoff
 [`docs/design/2026-11-15-frameless-window-handoff.md`](../design/2026-11-15-frameless-window-handoff.md),
 and required that the top-right corner and the edges next to the buttons still resize the window.
 
+## January 1, 2027 amendment — Issue #655
+
+The maintainer has requested Snap layouts through the maximize button and
+window adjustment. This supersedes only the exclusion of maximize hover and
+client pointer handling for that button below. Keep the existing WinUI frame.
+Declare the actual middle button as the SDK Maximize region below the resize
+strip. Exclude the side buttons and all resize targets. Keep its XAML name,
+glyph and invocation path for accessibility. Do not subclass the window or
+simulate input. The sibling Win32 apps expose HTMAXBUTTON for the same purpose.
+
+Window adjustment advertises the system Win+Z command. Windows owns the
+available zones, including monitor and orientation differences, and selection.
+See [the Windows Snap contract](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu)
+and [the SDK region kinds](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.input.nonclientregionkind).
+The previous HTCLIENT observations are historical for the middle button.
+Verify the usable region at multiple scales and check hover, click, restore,
+system layout selection and resize edges on a dedicated desktop.
+
 ## Context
 
 The window used the system title bar and had no strip of its own. The two sibling applications are

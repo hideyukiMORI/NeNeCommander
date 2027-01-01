@@ -291,6 +291,7 @@
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>Window adjustment</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Press Win+Z to choose a snap layout</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>Move</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>Enlarge</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>Shrink</value></data>

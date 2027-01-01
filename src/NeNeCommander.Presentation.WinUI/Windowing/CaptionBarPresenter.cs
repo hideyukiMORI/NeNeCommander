@@ -18,6 +18,19 @@ public static class CaptionBarPresenter
     private const string ActiveTitle = "TextSecondaryBrush";
     private const string InactiveText = "TextHiddenBrush";
 
+    /// <summary>Gets the part of the physical middle button below the window's resize strip, if any.</summary>
+    /// <param name="button">Measured client-relative rectangle of the middle button.</param>
+    /// <param name="resizeBottom">Exclusive bottom of the top resize strip, zero when maximized.</param>
+    /// <returns>The rectangle reserved for the system maximize hit test, or absence if covered.</returns>
+    public static WindowBounds? MaximizeRegion(WindowBounds button, int resizeBottom)
+    {
+        ArgumentNullException.ThrowIfNull(button);
+        int top = Math.Max(button.Top, resizeBottom);
+        return top < button.Bottom
+            ? WindowBounds.Create(button.Left, top, button.Width, button.Bottom - top)
+            : null;
+    }
+
     /// <summary>Creates the caption bar presentation of one presenter state and window activity.</summary>
     /// <param name="state">Presenter state the window reports now.</param>
     /// <param name="activity">Activation the window reported last.</param>
