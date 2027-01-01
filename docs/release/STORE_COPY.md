@@ -1,22 +1,22 @@
-# NeNe Commander — Microsoft Store listing draft
+# NeNe Commander — Microsoft Store listing for 1.0.0
 
-Review material for [#640](../quality/2026-12-26-store-trial.md).
-The three listings describe the intended **first release**. Search and clipboard are
-integrated. Verify both in the installed build before submission.
-The [connected rehearsal](../quality/2026-12-26-store-trial.md#december-29--connected-packaging-rehearsal) included the shortcuts. Installed behavior is still unverified.
+The three language blocks below are the source copy for the initial submission.
+The maintainer confirmed certification and the [public listing](https://apps.microsoft.com/detail/9NVCD1269MQR)
+was observed on January 1, 2027. See the [release checkpoint](../PROJECT_STATE.md#current-checkpoint)
+and the [earlier packaging trial](../quality/2026-12-26-store-trial.md).
 
-## Partner Center preparation
+## First submission
 
-| Field | Working value and required check |
+| Field | Submitted value |
 | --- | --- |
-| Product | NeNe Commander · Store ID 9NVCD1269MQR · Hideyuki Mori. hide confirmed the reserved name contains one space. |
-| Languages | Japanese, English and Simplified Chinese. Match each listing to the language offered by Partner Center. Verify the Chinese package language zh-CN against the app resources zh-Hans on the installed build. |
-| Price and distribution | Approved by hide on 2026-12-30. Free, all eligible markets, discoverable. Publish automatically after certification. Verify the actual settings before submitting. |
-| Category | Suggest Utilities & tools for a file manager. Check the offered categories. Complete the age questionnaire for this app. |
-| Version | hide confirmed no prior package submissions. The first stable app version is 1.0.0 and the expected MSIX version is 1.0.0.0. |
-| Support | [Public issue tracker](https://github.com/hideyukiMORI/NeNeCommander/issues) for nonsensitive reports. Use the public issue tracker as for NeNe Nib. Do not ask users to post personal data. |
-| Privacy | Use the trilingual [privacy policy](../../PRIVACY.md). Check the public link while signed out before submission. |
-| First submission | Leave What's new empty. Use one plain-text field per block, one feature per line. Recheck every shortcut and platform claim. |
+| Product | NeNe Commander · Store ID 9NVCD1269MQR |
+| Languages | Japanese (ja-JP), English (en-US), Simplified Chinese (zh-CN). The app uses zh-Hans for Chinese. |
+| Distribution | Free, discoverable, all eligible markets, automatic publication after certification |
+| Category | Utilities & tools → File managers |
+| Version | App 1.0.0, MSIX 1.0.0.0, Windows 11 x64 |
+| Support | [Public issue tracker](https://github.com/hideyukiMORI/NeNeCommander/issues). Keep personal data out of public reports. |
+| Privacy | [Trilingual privacy policy](../../PRIVACY.md) |
+| What's new | Empty for the first submission |
 
 See [Microsoft's listing fields](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info)
 and [MSIX readiness checks](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).
@@ -137,31 +137,29 @@ NeNe Commander 是一款适用于 Windows 11 的双窗格文件管理器。你�
 
 ## Screenshots for the accepted build
 
-Use one disposable local sample set in each language. Capture the actual
-installed window with no personal paths or account names. Export desktop
-PNGs at least 1366 × 768 and inspect the first image at thumbnail size.
-Show the following five views in order. Use the same synthetic files across
-languages. Exclude diagnostic overlays, open confirmations and real content.
+The submitted set used five 1920 × 1081 desktop PNGs per language, captured
+from the extracted candidate with synthetic files. The exported listing data
+contained all 15 image references. These images do not verify installed behavior.
 
-1. Downloads and Project side by side, with two marked files and a visible destination.
-2. A filtered list showing a short query and matching names.
-3. F3 over the visible list with a selected text sample and its preview.
-4. F4 on a small original PNG from the ordinary list.
-5. The Search menu's subfolder results showing relative paths, with no preview.
+1. Two folders side by side
+2. Text preview
+3. Search
+4. PNG preview
+5. Keyboard help
 
 ## Privacy policy
 
 Use https://github.com/hideyukiMORI/NeNeCommander/blob/main/PRIVACY.md for
 all three languages. Review the installed settings location, removal behavior
-and clipboard behavior against this policy before submission. Update the
+and clipboard behavior against this policy for each release. Update the
 notice if the packaged build differs. See the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist).
 
-## Certification notes draft
+## Certification test guidance
 
 NeNe Commander is a desktop file manager. It uses runFullTrust for
 normal user-level Win32 file operations, Windows Shell integration and
 access to user-selected folders across two panes. It does not request
-an elevated token. The first trial declares no virtualization exemption.
+an elevated token. The first release declares no virtualization exemption.
 
 1. On Windows 11 x64, prepare two empty local folders and one disposable
    text file in the first folder. Use Ctrl+L and Tab to show both folders.
