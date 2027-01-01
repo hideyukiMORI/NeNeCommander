@@ -94,7 +94,7 @@ internal sealed class ShortcutAppForm
         capture.Click += (_, _) => _ = _editor.Begin(CaptureAsync);
         return new StackPanel
         {
-            Spacing = ShortcutEditor.Gap,
+            Spacing = (double)Microsoft.UI.Xaml.Application.Current.Resources["SpacingKeyHintGap"],
             Children = { Pair(_onStart, _onReuse), capture, _position.Build() },
         };
     }
