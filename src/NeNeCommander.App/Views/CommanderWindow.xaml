@@ -835,12 +835,28 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPaneGap}">
+        <Grid RowSpacing="{StaticResource SpacingPaneGap}">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition x:Name="PanePreviewRow" Height="0" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
+
+            <views:PaneDivider x:Name="Divider" Grid.Column="1" Width="{StaticResource DensityPaneDividerWidth}"
+                IsTabStop="False" AllowFocusOnInteraction="False" ManipulationMode="None"
+                AutomationProperties.AutomationId="PaneDivider"
+                views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                views:LocalizedText.NameKey="PaneDividerName" views:LocalizedText.HelpTextKey="PaneDividerHelp">
+                <views:PaneDivider.Template>
+                    <ControlTemplate TargetType="views:PaneDivider">
+                        <Grid Background="{StaticResource SurfaceWindowBrush}">
+                            <Border Width="{StaticResource DensityPaneDividerLine}" HorizontalAlignment="Center"
+                                Background="{StaticResource BorderSubtleBrush}" />
+                        </Grid>
+                    </ControlTemplate>
+                </views:PaneDivider.Template>
+            </views:PaneDivider>
 
             <Border
                 x:Name="LeftPaneBorder"
@@ -1008,7 +1024,7 @@
             <Border
                 x:Name="RightPaneBorder"
                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="RightPaneRegion.AutomationProperties.Name"
-                Grid.Column="1"
+                Grid.Column="2"
                 AutomationProperties.AutomationId="RightPaneBorder"
                 Background="{StaticResource SurfacePaneBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -1170,7 +1186,7 @@
                         TextWrapping="Wrap" />
                 </Grid>
             </Border>
-            <ContentControl x:Name="PanePreviewDock" Grid.Row="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+            <ContentControl x:Name="PanePreviewDock" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
                 IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Grid>
 

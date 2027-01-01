@@ -841,6 +841,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>Move divider left</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>Move divider right</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>Equal pane widths</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>Pane divider</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>Drag left or right to resize the panes. Double-click for equal widths.</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>Previous display</value></data>

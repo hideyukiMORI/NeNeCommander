@@ -839,6 +839,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>向左移动分隔条</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>向右移动分隔条</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>等分窗格</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>窗格分隔条</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>左右拖动可调整窗格宽度。双击可恢复等宽。</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>上一个显示器</value></data>

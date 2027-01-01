@@ -190,6 +190,36 @@ public abstract record UserIntent
     /// <summary>Gets the intent to focus the address input.</summary>
     public static UserIntent FocusAddress { get; } = new FocusAddressIntent();
 
+    /// <summary>Gets the layout intent that shifts the divider to the left.</summary>
+    public static UserIntent MoveDividerLeft { get; } = new MoveDividerLeftIntent();
+
+    private sealed record MoveDividerLeftIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    /// <summary>Gets the layout intent that shifts the divider to the right.</summary>
+    public static UserIntent MoveDividerRight { get; } = new MoveDividerRightIntent();
+
+    private sealed record MoveDividerRightIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    /// <summary>Gets the layout intent that restores equal pane widths.</summary>
+    public static UserIntent EqualizePanes { get; } = new EqualizePanesIntent();
+
+    private sealed record EqualizePanesIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     /// <summary>Gets the intent to refresh the active pane.</summary>
     public static UserIntent Refresh { get; } = new RefreshIntent();
 

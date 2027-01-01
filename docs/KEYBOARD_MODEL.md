@@ -139,6 +139,8 @@ confirmed Copy and distinguish refusal, replacement and uncertainty.
 | `Ctrl+,` | open the session-owned settings editor from the file list or navigation surface |
 | `Ctrl+P` | open the session-owned command palette from the file list or navigation surface |
 | `Ctrl+B` | open the session-owned bookmark manager from the file list or navigation surface |
+| `Ctrl+Left` / `Ctrl+Right` | shift the pane divider by five percentage points in the file list |
+| `Ctrl+Home` | restore equal pane widths in the file list |
 | `Ctrl+W` | open the session-owned window adjustment mode from the file list or navigation surface |
 | `Ctrl+G` | open the session-owned Locations picker of drives and WSL distribution roots from the file list or navigation surface |
 | `Ctrl+1` through `Ctrl+9` | navigate the active pane to the bookmark assigned to that fixed slot; an unassigned slot performs no read |
@@ -162,6 +164,15 @@ as `Ctrl+B` and `Ctrl+W`. Its existing twenty entries keep their order; Bookmark
 adjustment follow them, and Help follows Window adjustment (ADR-0076). A qualified selection closes
 the palette before opening the chosen scope.
 Direct shortcuts remain frozen while the palette owns input, and bookmark slots are not candidates.
+
+## Pane divider
+
+Dragging the divider and the file-list shortcuts adjust the same window-local
+width preference. Double-clicking it restores equal widths. Each pane keeps
+at least 240 DIP where possible. Below that combined width, both get half.
+A temporary squeeze preserves the requested ratio. Width changes do not select
+a side, move file focus or write settings. A new window starts with equal panes.
+The preview spans both panes. Window adjustment retains its display-transfer keys.
 
 ## Window adjustment mode
 

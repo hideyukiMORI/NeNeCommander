@@ -388,7 +388,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             _filterView.Forward(intent);
             return true;
         }
-        ForwardIntent(LocationsPresenter.Qualify(intent, _locationsView.Rendered));
+        if (!Divider.Forward(intent))
+        {
+            ForwardIntent(LocationsPresenter.Qualify(intent, _locationsView.Rendered));
+        }
         return true;
     }
 
