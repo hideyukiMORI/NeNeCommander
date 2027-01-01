@@ -421,6 +421,7 @@
   <data name="AddressGoPicked" xml:space="preserve"><value>Go to selection</value></data>
   <data name="WslStartStopped" xml:space="preserve"><value>This WSL distribution is stopped. Start it to access the folder?</value></data>
   <data name="WslStartUnknown" xml:space="preserve"><value>The WSL status is unavailable. Continuing may start this distribution.</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>You will return to path entry. Until you close it, this distribution can start again on access without another prompt.</value></data>
   <data name="WslStartApprove" xml:space="preserve"><value>Allow startup</value></data>
   <data name="WslStartDeferred" xml:space="preserve"><value>WSL was not opened · Enter to try again</value></data>
   <data name="AddressUnavailable" xml:space="preserve"><value>Folder unavailable · You can still type a path</value></data>

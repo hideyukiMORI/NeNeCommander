@@ -75,7 +75,7 @@ internal sealed class AddressResultsView
         {
             _panel.Children.Add(Row(rows[i], i == current ? selected + 1 : -1));
         }
-        _hints.ItemsSource = KeyHintPresenter.AddressHints(selected);
+        _hints.ItemsSource = KeyHintPresenter.AddressHints(selected, _preview);
         _summary.Text = Summary(rows, selected, message);
         AutomationProperties.SetHelpText(_input, _summary.Text + "  " + _preview?.Completion);
         if (selected < 0)
@@ -174,7 +174,7 @@ internal sealed class AddressResultsView
         if (mark >= 0)
         {
             KeyboardKey key = mark == 0 ? KeyboardKey.Tab : KeyboardKey.Enter;
-            string hint = _resources.GetString(mark == 0 ? "AddressComplete" : "AddressGo");
+            string hint = _resources.GetString(mark == 0 || item.IsDistributionRoot ? "AddressComplete" : "AddressGo");
             Add(row, 3, _resources.GetString(key.LabelResourceKey) + "  " + hint, "FocusRingBrush");
         }
         return row;

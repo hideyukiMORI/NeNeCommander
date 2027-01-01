@@ -421,6 +421,7 @@
   <data name="AddressGoPicked" xml:space="preserve"><value>選択先へ移動</value></data>
   <data name="WslStartStopped" xml:space="preserve"><value>この WSL ディストリビューションは停止中です。起動してフォルダーを開きますか？</value></data>
   <data name="WslStartUnknown" xml:space="preserve"><value>WSL の稼働状態を確認できません。続けると起動する場合があります。</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>許可するとパス入力に戻ります。この画面を閉じるまでは、停止しても次のアクセス時に確認なしで起動します。</value></data>
   <data name="WslStartApprove" xml:space="preserve"><value>起動を許可</value></data>
   <data name="WslStartDeferred" xml:space="preserve"><value>WSL は開いていません · Enter で再確認</value></data>
   <data name="AddressUnavailable" xml:space="preserve"><value>フォルダーを確認できません · 直接入力できます</value></data>

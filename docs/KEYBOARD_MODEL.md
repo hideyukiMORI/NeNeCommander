@@ -155,15 +155,18 @@ in Ctrl+G order. The first root starts selected. Up/Down stops at either end of 
 Type a distribution name prefix to narrow the list. Focus stays in the editor.
 Tab or clicking a row fills the path for another level. Shift+Tab stays inside the editor.
 A faint suffix previews only a prefix match at the end of the input. Fuzzy matches
-appear as rows. Repeating `Ctrl+L` selects the native text. Enter on an empty field
-opens the selected root when available. With text present, Enter submits the exact draft
-unless a row was explicitly selected with an arrow. Invalid input remains editable.
+appear as rows. Repeating `Ctrl+L` selects the native text. Enter on a selected WSL root fills its path
+and keeps the editor open. Enter on an empty field with a selected drive opens it.
+Otherwise Enter submits the draft or the folder selected with an arrow.
+Invalid input remains editable.
 The active row scrolls fully into view. For WSL, Tab or a click on a root,
 or typing a WSL parent followed by a backslash, requests direct child suggestions.
 The distribution name ignores case. Linux folder names preserve case.
-Both Ctrl+L and Ctrl+G ask before accessing a stopped distribution or one
-whose status is unknown. Escape in that confirmation returns to the same
-input or picker. Enter on the draft can request permission again.
+Ctrl+L asks once per distribution before accessing a stopped distribution or one
+whose status is unknown. Approval returns to path editing with the caret at the end.
+A later Enter confirms navigation. Approval lasts until the editor closes, including
+when the distribution stops again between reads. Ctrl+G checks independently and
+navigates directly on approval. Escape dismisses the question and keeps the caller open.
 Escape or an outside scrim tap cancels the captured state and returns focus to its file list.
 Native focus changes and temporary window deactivation preserve the draft. IME composition keeps
 its Enter/Escape until composition ends. Startup and leaving the bookmark manager still restore

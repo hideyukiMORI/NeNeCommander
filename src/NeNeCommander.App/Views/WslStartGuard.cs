@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,21 +18,29 @@ internal sealed class WslStartGuard
     private readonly FrameworkElement _owner;
     private readonly CommanderSession _session;
     private readonly Func<string, string> _localize;
-    private readonly Func<string> _submission;
+    private readonly (Func<string> Submission, Action<WslPath> Continue) _editor;
+    private readonly HashSet<string> _approved = new(StringComparer.OrdinalIgnoreCase);
     private ContentDialog? _dialog;
     private string? _declined;
     private bool _navigating;
     private bool _stopped;
 
-    internal WslStartGuard(FrameworkElement owner, CommanderSession session, Func<string, string> localize, Func<string> submission)
+    internal WslStartGuard(FrameworkElement owner, CommanderSession session, Func<string, string> localize,
+        (Func<string> Submission, Action<WslPath> Continue) editor)
     {
         _owner = owner;
         _session = session;
         _localize = localize;
-        _submission = submission;
+        _editor = editor;
     }
 
     internal bool IsOpen => _dialog is not null;
+
+    internal void EndEditing()
+    {
+        _approved.Clear();
+        ResetPreview();
+    }
 
     internal void ResetPreview()
     {
@@ -61,7 +70,7 @@ internal sealed class WslStartGuard
         {
             LocationSelection selection => ReferenceEquals(selection.ExpectedState, _session.Current.Scopes.Locations),
             AddressSubmission address => ReferenceEquals(address.ExpectedState, _session.Current.Scopes.AddressEditor)
-                && address.RawText == _submission(),
+                && address.RawText == _editor.Submission(),
             _ => false,
         };
     }
@@ -71,7 +80,7 @@ internal sealed class WslStartGuard
         _navigating = true;
         try
         {
-            if (await AllowAsync(target, () => Current(intent), token))
+            if (await AllowAsync(target, () => Current(intent), token, intent))
             {
                 await submit();
             }
@@ -96,7 +105,8 @@ internal sealed class WslStartGuard
         return allowed;
     }
 
-    private async Task<bool> AllowAsync(WslPath target, Func<bool> current, CancellationToken token)
+    private async Task<bool> AllowAsync(WslPath target, Func<bool> current, CancellationToken token,
+        UserIntent? navigation = null)
     {
         bool Active()
         {
@@ -106,12 +116,19 @@ internal sealed class WslStartGuard
         {
             return false;
         }
+        if (navigation is not LocationSelection && _approved.Contains(target.DistributionName))
+        {
+            return true;
+        }
         WslDistributionCatalogOutcome? snapshot = _session.RunningDistributions is IWslDistributionCatalog running
             ? await running.DiscoverAsync(token) : null;
-        if (!Active() || IsOpen || snapshot is WslDistributionCatalogCancelled)
-        {
-            return false;
-        }
+        return Active() && !IsOpen && snapshot is not WslDistributionCatalogCancelled &&
+            await ResolveAsync(target, snapshot, navigation, Active);
+    }
+
+    private async Task<bool> ResolveAsync(WslPath target, WslDistributionCatalogOutcome? snapshot,
+        UserIntent? navigation, Func<bool> active)
+    {
         string name = target.DistributionName;
         if (snapshot is WslDistributionCatalogSucceeded list &&
             list.Roots.Any(root => root.DistributionName.Equals(name, StringComparison.OrdinalIgnoreCase)))
@@ -119,7 +136,27 @@ internal sealed class WslStartGuard
             return true;
         }
         string message = snapshot is WslDistributionCatalogSucceeded ? "WslStartStopped" : "WslStartUnknown";
-        return await ConfirmAsync(name, message) && Active();
+        string prompt = _localize(message);
+        if (navigation is not LocationSelection)
+        {
+            prompt += "\n\n" + _localize("WslStartScope");
+        }
+        if (!await ConfirmAsync(name, prompt) || !active())
+        {
+            return false;
+        }
+        if (navigation is LocationSelection)
+        {
+            return true;
+        }
+        _ = _approved.Add(name);
+        _declined = null;
+        if (navigation is AddressSubmission)
+        {
+            _editor.Continue(target);
+            return false;
+        }
+        return true;
     }
 
     private async Task<bool> ConfirmAsync(string name, string message)
@@ -130,7 +167,7 @@ internal sealed class WslStartGuard
             RequestedTheme = _owner.ActualTheme,
             Background = (Microsoft.UI.Xaml.Media.Brush)Microsoft.UI.Xaml.Application.Current.Resources["SurfacePaneBrush"],
             Title = name,
-            Content = _localize(message),
+            Content = message,
             PrimaryButtonText = _localize("WslStartApprove"),
             CloseButtonText = _localize("ConflictCancel.Content"),
             DefaultButton = ContentDialogButton.Close,

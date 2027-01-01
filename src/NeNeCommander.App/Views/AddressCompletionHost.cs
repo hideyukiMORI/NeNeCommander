@@ -43,7 +43,7 @@ internal sealed class AddressCompletionHost
         _discover = dependencies.Services.Session.AddressRoots;
         _localize = resources.GetString;
         _input = (TextBox)overlay.FindName("AddressEditorInput");
-        Wsl = new WslStartGuard(overlay, dependencies.Services.Session, _localize, () => Submission);
+        Wsl = new WslStartGuard(overlay, dependencies.Services.Session, _localize, (() => Submission, ContinueAfterStart));
         _view = new AddressResultsView(overlay, resources, Accept);
         _timer = overlay.DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(110);
@@ -71,6 +71,7 @@ internal sealed class AddressCompletionHost
 
     internal void Close()
     {
+        Wsl.EndEditing();
         _editor = null;
         _catalog = null;
         _cached = null;
@@ -270,14 +271,37 @@ internal sealed class AddressCompletionHost
         return _selected < 0 ? (step > 0 ? 0 : _rows.Count - 1) : (_selected + step + _rows.Count) % _rows.Count;
     }
 
+    internal bool ConsumeConfirmation()
+    {
+        Changed();
+        if (CurrentDraft && _selected >= 0 && _rows[_selected].IsDistributionRoot)
+        {
+            Accept(_rows[_selected]);
+            return true;
+        }
+        return Submission.Length == 0;
+    }
+
+    private void ContinueAfterStart(WslPath target)
+    {
+        string text = _selected >= 0 || target.LinuxPath.Length == 1
+            ? new AddressCandidate(target, target.DistributionName).Completion : _input.Text;
+        Fill(text);
+    }
+
     private void Accept(AddressCandidate candidate)
     {
         if (!CurrentDraft || Find(candidate) < 0)
         {
             return;
         }
+        Fill(candidate.Completion);
+    }
+
+    private void Fill(string text)
+    {
         Wsl.ResetPreview();
-        _input.Text = candidate.Completion;
+        _input.Text = text;
         _ = _input.Focus(FocusState.Programmatic);
         _input.Select(_input.Text.Length, 0);
         Refresh();

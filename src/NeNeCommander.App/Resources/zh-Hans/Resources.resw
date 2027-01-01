@@ -421,6 +421,7 @@
   <data name="AddressGoPicked" xml:space="preserve"><value>转到所选路径</value></data>
   <data name="WslStartStopped" xml:space="preserve"><value>此 WSL 发行版已停止。是否启动以访问文件夹？</value></data>
   <data name="WslStartUnknown" xml:space="preserve"><value>无法确认 WSL 状态。继续操作可能会启动此发行版。</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>允许后将返回路径输入界面。关闭该界面前，若此发行版再次停止，下次访问时将自动启动，无需再次确认。</value></data>
   <data name="WslStartApprove" xml:space="preserve"><value>允许启动</value></data>
   <data name="WslStartDeferred" xml:space="preserve"><value>未打开 WSL · 按 Enter 重试</value></data>
   <data name="AddressUnavailable" xml:space="preserve"><value>无法读取文件夹 · 可直接输入路径</value></data>

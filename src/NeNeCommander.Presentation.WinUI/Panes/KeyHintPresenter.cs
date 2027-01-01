@@ -39,11 +39,13 @@ public static class KeyHintPresenter
         return hints.AsReadOnly();
     }
 
-    internal static IReadOnlyList<KeyHint> AddressHints(int selected)
+    internal static IReadOnlyList<KeyHint> AddressHints(int selected, AddressCandidate? candidate = null)
     {
+        string enter = selected < 0 ? "AddressGoDraft" :
+            candidate is { IsDistributionRoot: true } ? "AddressComplete" : "AddressGoPicked";
         return Present(KeyboardContext.AddressEntry, KeyHintVisibility.Shown)
             .Select(hint => hint.KeyLabelResourceKey == KeyboardKey.Enter.LabelResourceKey
-                ? new KeyHint(hint.KeyLabelResourceKey, selected < 0 ? "AddressGoDraft" : "AddressGoPicked", string.Empty)
+                ? new KeyHint(hint.KeyLabelResourceKey, enter, string.Empty)
                 : hint).ToArray();
     }
 

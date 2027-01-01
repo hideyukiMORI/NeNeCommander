@@ -33,16 +33,21 @@ the field. Reuse Ctrl+G discovery without opening the Locations scope. List
 drives followed by registered WSL names in Ctrl+G order. A short distribution
 name filters these cached roots. Listing names alone does not read a WSL directory.
 Only fixed drives are probed for readiness and labels. Select the first root.
-Tab or click fills the root, Enter submits it through the usual address route.
+Tab or click fills the root. Enter submits a selected drive, but fills a selected
+WSL root so the user can continue typing.
 
 On 2027-01-01 hide requested direct-child suggestions for running WSL
 distributions and confirmation before accessing a stopped one. Completing
 a root or typing a WSL parent with a trailing separator admits that one
 directory. The same check precedes a WSL submission in Ctrl+L and Ctrl+G.
 [ADR-0034](0034-wsl-distribution-catalog.md) now also allows a fixed
-`wsl.exe --list --quiet --running` snapshot. Only a matching running name
-permits silent access. A missing name or failed status query requires
-explicit permission. Cancel keeps the editor or picker open. Ordinary WSL
+`wsl.exe --list --quiet --running` snapshot. A matching running name permits access without granting future startup permission.
+Otherwise, ask for permission unless already explicitly granted for this distribution
+during the current address edit. On approval in Ctrl+L, continue editing even if
+Enter triggered the question. A later Enter can submit the completed path.
+The grant uses case-insensitive distribution identity and survives automatic stops
+between reads. Discard grants on editor close. Ctrl+G checks independently and
+navigates directly on approval. Cancel keeps the editor or picker open. Ordinary WSL
 directory access through the existing provider can start the distribution
 after approval. Never execute a command in the distribution. A running
 snapshot cannot prevent a stop between the status check and directory I/O.

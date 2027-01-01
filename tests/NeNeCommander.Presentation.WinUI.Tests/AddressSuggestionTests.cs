@@ -24,6 +24,20 @@ public sealed class AddressSuggestionTests
         Assert.IsNull(AddressSuggestions.ObservationParent(draft));
     }
 
+    /// <summary>Enter fills selected distributions. A filled path or selected child still supports navigation.</summary>
+    [TestMethod]
+    public void EnterHintDistinguishesADistributionFromItsChildren()
+    {
+        AddressCandidate root = Candidate(@"\\wsl$\Ubuntu");
+        AddressCandidate home = Candidate(@"\\wsl.localhost\Ubuntu\home");
+        Assert.IsTrue(root.IsDistributionRoot);
+        Assert.IsFalse(home.IsDistributionRoot);
+        Assert.AreEqual("AddressComplete", KeyHintPresenter.AddressHints(2, root)[3].IntentLabelResourceKey);
+        Assert.AreEqual("AddressGoDraft", KeyHintPresenter.AddressHints(-1, root)[3].IntentLabelResourceKey);
+        Assert.AreEqual("AddressGoPicked", KeyHintPresenter.AddressHints(0, home)[3].IntentLabelResourceKey);
+        Assert.AreEqual("AddressGoPicked", KeyHintPresenter.AddressHints(0, Candidate(@"C:\"))[3].IntentLabelResourceKey);
+    }
+
     /// <summary>Matches WSL aliases without folding case in Linux path segments.</summary>
     [TestMethod]
     public void WslCandidatesMatchAliasesAndDistributionCaseButRespectLinuxCase()

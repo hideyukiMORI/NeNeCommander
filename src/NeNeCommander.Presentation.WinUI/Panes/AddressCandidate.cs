@@ -18,6 +18,7 @@ internal sealed record AddressCandidate
     internal string Name { get; }
     internal string Completion { get; }
     internal string? Detail { get; init; }
+    internal bool IsDistributionRoot => Path is WslPath { LinuxPath.Length: 1 };
     internal StringComparison Comparison => Path is WslPath { LinuxPath.Length: > 1 }
         ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
