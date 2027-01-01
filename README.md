@@ -1,48 +1,65 @@
 # NeNe Commander
 
-NeNe Commander is a keyboard-first, dual-pane file manager for Windows 11 built with C#, .NET 10, and WinUI 3. It treats local Windows paths, UNC shares, and WSL distributions as explicit filesystem boundaries rather than interchangeable strings, and it keeps the real safety and capability differences between them visible instead of guessing.
+A keyboard-first, dual-pane file manager for **Windows 11 x64**. Keep the source folder
+and destination side by side, find a file by name, and preview it before you copy or move it.
 
-## Where the project stands
+**[Get NeNe Commander free from Microsoft Store](https://apps.microsoft.com/detail/9NVCD1269MQR)** · [Version 1.0.0 source](https://github.com/hideyukiMORI/NeNeCommander/tree/v1.0.0) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/hideyukiMORI/NeNeCommander/issues)
 
-The repository is in its implementation stage; production code is permitted. Most of the MVP scope named in the [project charter](docs/PROJECT_CHARTER.md) is on `main`:
+The interface is available in English, Japanese and Simplified Chinese. Use the Store
+to update a Store installation. The [older GitHub Preview](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6)
+is a standalone ZIP with a different feature set. The GitHub source archives contain source code.
 
-- Dual-pane navigation with Vim-first keys, an address input, per-pane history, selection, hidden-item display, and sorting by name, extension, size, or modification time, with each pane's order saved for the next launch. See the [keyboard model](docs/KEYBOARD_MODEL.md).
-- Copy, move, rename, new folder, and delete through one fail-closed file-operation gateway with provider-declared policies, observable progress, cancellation between steps, and `Escape` to abandon a loading read. Eligible Windows entries use guarded recycle-bin deletion; unsupported entries retain explicit permanent confirmation.
-- Session-owned transient surfaces: settings editor, command palette, bookmarks with fixed slots, window adjustment mode, and a Locations picker for drives and WSL distribution roots. The palette can open settings, Locations, Bookmarks and window adjustment through their existing commands.
-- Providers: Windows local paths (reads, mutations, transfers, launch), WSL distributions reached through `\\wsl.localhost` (reads, mutations and same- or cross-distribution transfers, Windows association launch for compatible names below 260 characters), UNC shares (directory reads and association launch for paths below 260 characters), and copy or move in both directions between a Windows local path and a WSL distribution.
+## First five minutes
 
-Main also includes qualified local NTFS content overwrite and directory merge, empty
-text-file creation, pointer/context-menu entry, visible-name filtering, a searchable
-theme picker and immediate interface-language switching. Each retains the same owners
-and provider-specific admission. UNC mutation and recursive search/content preview are
-not accepted features on main. Mapped network drives already have explicit read/status
-and mutation-refusal behavior; they are not treated as local NTFS.
+Open a source folder with `Ctrl+L`, switch panes with `Tab`, then open the destination.
+Return to the source, select a file and press `F5` to copy it to the other pane.
+If a name already exists, review the conflict before proceeding.
 
-hide reported completing the one-time ADR-0054 screen confirmation on 2026-11-19;
-see the [manual-check record](docs/quality/2026-11-19-manual-screen-and-f6-check.md) for
-its scope and limits. The current baseline, released-versus-main distinction and
-unfinished work are in [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md). Historical
-measurements and implementation checkpoints are linked from there rather than
-presented as today's work queue.
+| In the file list | Action |
+| --- | --- |
+| Arrow keys or `h` `j` `k` `l` | Navigate the active pane |
+| `Ctrl+G` / `Ctrl+B` | Choose a drive or WSL root / open bookmarks |
+| `/` | Filter the loaded names in this folder |
+| `F3` | Search the visible list and preview the highlighted result |
+| `F4` | Preview the focused text file or PNG. Press `Esc` to return |
+| `Ctrl+A` / `*` | Select all visible entries / invert selection |
+| `F5` / `F6` | Copy / move to the other pane |
+| `F2` / `F7` / `F8` | Rename / create a folder / delete with confirmation |
+| `Ctrl+P` / `F1` | Open the command palette / see all shortcuts |
+| `Ctrl+W` / `Ctrl+,` | Adjust the window / change settings, language or theme |
 
-## Beta packaging
+For a folder on a supported fixed local NTFS drive, choose **Search names in subfolders**
+from the Search menu. Enter opens the parent folder and selects the result. This search
+does not read file contents or open the file.
 
-The wrapping footer and normal key-hint setting are integrated. Off retains F1 and
-confirmation/name-entry guidance. Current settings use schema 6 with strict legacy
-reads and no migration writes; the [glossary](docs/GLOSSARY.md) owns the complete
-settings contract. The latest published beta and later main changes are distinguished
-in [project state](docs/PROJECT_STATE.md); a newer main commit is not a new release.
+## Working with File Explorer
 
-The Windows 11 x64 beta uses one unpackaged, self-contained folder distribution.
-See [publishing instructions](docs/release/PUBLISHING.md) and the
-[distribution guide](docs/release/README.txt). Preparing a ZIP does not declare
-that the separate release checks or public release have completed.
+- Use `Ctrl+C` and `Ctrl+V` to copy in either direction. Keep the source application open
+  until the copy finishes. If the clipboard is unavailable, check its contents before retrying.
+- `Ctrl+X` gives you one paste attempt in the same Commander session. After cancellation
+  or a partial move, check both folders before cutting again. External Cut and file drag
+  and drop are unavailable in 1.0.0.
+- Eligible local NTFS destinations support file overwrite and folder merge. Read the
+  [file operation and recovery guide](docs/release/README.txt) before overwriting files.
+
+## Storage support
+
+Windows local paths support navigation, file operations and opening files with their
+associated applications. UNC shares and mapped network drives are read-only in Commander.
+WSL features require a registered distribution and support transfers between Windows
+and WSL and between distributions. See the [filesystem boundaries](docs/FILESYSTEM_BOUNDARIES.md)
+for provider-specific limits and the [project state](docs/PROJECT_STATE.md) for work since 1.0.0.
+
+## For contributors
+
+NeNe Commander uses C#, .NET 10 and WinUI 3. Start with [AGENTS.md](AGENTS.md) and the
+[publishing procedure](docs/release/PUBLISHING.md) for build and distribution requirements.
 
 ## Repository layout
 
 - `src/` holds the five projects in dependency order: `Domain`, `Application`, `Infrastructure.Windows`, `Presentation.WinUI`, and the `App` host. Direction and ownership are law in the [architecture constitution](docs/ARCHITECTURE_CONSTITUTION.md) and the [project layout](docs/PROJECT_LAYOUT.md).
 - `tests/` mirrors each project and adds `Architecture.Tests`; behavioral, adversarial, coverage, and mutation proof are required by the [test strategy](docs/TEST_STRATEGY.md).
-- `eng/` is the executable gate: `check.ps1`, conformance and security proof, coverage thresholds, deep review, the live WSL tier, and the UI evidence harness.
+- `eng/` is the executable gate: `check.ps1`, conformance and security proof, coverage measurement, optional deep review, the live WSL tier, and the UI evidence harness.
 - `docs/` holds the normative documents, [architecture decision records](docs/adr/README.md), [waivers](docs/waivers/README.md), design handoffs, daily reports, and session handoffs.
 
 ## Start here
@@ -62,7 +79,7 @@ that the separate release checks or public release have completed.
 - Documentation/comment-only changes: review text/links/diff; no automatic CI or product tests. Local commit checks remain.
 - Ordinary implementation: affected build/behavior and boundary tests, plus local `pwsh -NoProfile -File ./eng/check.ps1 -Mode Commit`.
 - Substantial/shared changes: request `gh workflow run quality.yml --ref <candidate-branch>` when focused proof cannot establish the wider impact. It executes the full `pwsh -NoProfile -File ./eng/check.ps1`.
-- Necessary security integration/release: request `gh workflow run security-deep-review.yml --ref <candidate-branch>`. Deep review includes the full gate; do not also run quality for unchanged inputs. There is no periodic run. See [ADR-0061](docs/adr/0061-impact-scoped-verification.md).
+- Deep Review, CodeQL and separate audit reports are optional under [ADR-0110](docs/adr/0110-optional-review-evidence.md). Deep Review already runs the full gate. Reuse applicable evidence for unchanged inputs.
 - Live WSL tier: `pwsh -NoProfile -File ./eng/run-live-wsl-tests.ps1` with `NENE_COMMANDER_WSL_TEST_ROOT` pointing at an empty, dedicated directory inside a distribution; it is opt-in and owns all fixtures in that root and a separate Windows temporary root. Use an explicit `-Case` array of declared method names for affected cells only; the log and result must pass every selected cell. Omit `-Case` for the complete tier.
 - Windows UI release evidence: `eng/ui-evidence/Invoke-UiEvidence.ps1`, used for the hand-run confirmation of ADR-0054.
 - Live Windows recycle tier: `pwsh -NoProfile -File ./eng/run-live-recycle-tests.ps1 -Root D:/NeNeCommander/outputs/<task>/tmp`, using an existing dedicated non-link directory. It recycles and restores only owned fixtures through their exact callback receipts, checks the permanent-delete veto, and never enumerates or purges the user's recycle bin. An optional `-Case` array selects affected declared cells; omitted means all three.

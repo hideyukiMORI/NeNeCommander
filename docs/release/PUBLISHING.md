@@ -90,8 +90,10 @@ the ordinary development application's existing `bin` directory.
 [ADR-0109](../adr/0109-store-release-candidate.md) replaces the #640 trial
 switch and fixed version. The default ZIP still supports prereleases. An
 explicit candidate uses the same publish and Windows SDK 10.0.26100.0 x64
-MakeAppx. The first release requires accepted and integrated #536 and #561.
-The published beta remains ZIP-only. Version 1.0.0 is the first Store candidate.
+MakeAppx. [Version 1.0.0](../PROJECT_STATE.md#current-checkpoint) shipped with
+#536 and #561 as package 1.0.0.0. For an update, check the actual highest package
+version in Partner Center. The first-submission marker no longer applies to this
+product. The published GitHub beta remains ZIP-only.
 
 Prepare five ordinary files outside the checkout on a fixed local drive
 (up to 1 MiB each). Keep the inputs and resulting evidence private.
