@@ -31,8 +31,10 @@ internal sealed class KeyboardRepeatGuard
             MappedBookmarkManagerAction bookmark => !bookmark.Action.Repeats,
             MappedWindowAdjustmentAction window => window.Action == WindowAdjustmentKeyAction.ApplyLayout ||
                 window.Action.WindowAction is { ChangesDisplay: true },
+            MappedAddressAction address => address == MappedAddressAction.Complete,
             MappedKeyboardFocusAction => true,
-            MappedKeyboardIntent mapped => mapped.Intent == UserIntent.OpenContextMenu ||
+            MappedKeyboardIntent mapped => (input.Context == KeyboardContext.AddressEntry && input.Key == KeyboardKey.Enter) ||
+                mapped.Intent == UserIntent.OpenContextMenu ||
                 mapped.Intent == UserIntent.OpenCurrentLocationInOtherPane ||
                 mapped.Intent == UserIntent.SelectAll || mapped.Intent == UserIntent.InvertSelection ||
                 mapped.Intent == UserIntent.OpenPaneFilter || mapped.Intent == UserIntent.OpenSelectionPicker ||

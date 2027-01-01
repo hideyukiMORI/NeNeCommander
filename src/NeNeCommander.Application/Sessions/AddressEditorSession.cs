@@ -1,5 +1,7 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Domain.Paths;
@@ -14,6 +16,39 @@ namespace NeNeCommander.Application.Sessions;
 public sealed class AddressEditorSession
 {
     private readonly Lock _sync = new();
+    private readonly IDirectoryReadPort? _reader;
+
+    /// <summary>Creates an editor for hosts with only snapshot suggestions.</summary>
+    public AddressEditorSession()
+    {
+    }
+
+    /// <summary>Attaches the same bounded directory reader used by the panes.</summary>
+    public AddressEditorSession(IDirectoryReadPort reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        _reader = reader;
+    }
+
+    internal static PaneSide? RequestedSide(UserIntent intent, PaneSide active)
+    {
+        return intent == UserIntent.FocusAddress ? active : (intent as AddressFocusSubmission)?.Side;
+    }
+
+    internal async Task<DirectoryListing?> ObserveAsync(AddressEditorState expected, WindowsLocalPath parent, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(parent);
+        if (_reader is null || expected is AddressEditorClosed || !ReferenceEquals(expected, Current) || token.IsCancellationRequested)
+        {
+            return null;
+        }
+        DirectoryReadOutcome result = await _reader.ReadAsync(new AddressDirectoryRequest(parent), token).ConfigureAwait(false);
+        return result is DirectoryReadSucceeded success && !token.IsCancellationRequested &&
+            ReferenceEquals(expected, Current) && FileSystemPathIdentityComparer.Instance.Equals(parent, success.Listing.Location)
+                ? success.Listing : null;
+    }
+
     private AddressEditorState _state = AddressEditorState.Closed;
 
     /// <summary>Gets the current immutable address editor state.</summary>

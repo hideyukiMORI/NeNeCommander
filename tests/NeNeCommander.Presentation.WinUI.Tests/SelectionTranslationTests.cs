@@ -28,7 +28,7 @@ public sealed class SelectionTranslationTests
         foreach (VirtualKey key in new[] { VirtualKey.F4, VirtualKey.Up, VirtualKey.Down, VirtualKey.PageUp, VirtualKey.PageDown, VirtualKey.Home, VirtualKey.End })
         {
             bool tracked = context == KeyboardContext.FileList ||
-                (context == KeyboardContext.WindowAdjustment && key is VirtualKey.Up or VirtualKey.Down);
+                ((context == KeyboardContext.WindowAdjustment || context == KeyboardContext.AddressEntry) && key is VirtualKey.Up or VirtualKey.Down);
             Assert.AreEqual(tracked, KeyboardInputTranslator.RequiresShiftState((int)key, context));
         }
         Assert.IsTrue(KeyboardInputTranslator.RequiresShiftState((int)VirtualKey.F10, context));
@@ -36,7 +36,7 @@ public sealed class SelectionTranslationTests
             VirtualKey.Multiply, VirtualKey.Space, VirtualKey.Tab, VirtualKey.F7, VirtualKey.Application })
         {
             bool tracked = (context == KeyboardContext.WindowAdjustment && key is VirtualKey.Left or VirtualKey.Right) ||
-                (key == VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry));
+                (key == VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry || context == KeyboardContext.AddressEntry));
             Assert.AreEqual(tracked, KeyboardInputTranslator.RequiresShiftState((int)key, context));
         }
         Assert.IsFalse(KeyboardInputTranslator.RequiresShiftState(-1, context));
@@ -64,7 +64,9 @@ public sealed class SelectionTranslationTests
         KeyboardInput input = KeyboardInputTranslator.TranslateKeyData((int)key, KeyRepeatState.Initial, context, modifier);
         KeyboardMappingOutcome outcome = KeyboardMappingTestContext.CreateMapper().Map(input);
 
-        Assert.AreSame(KeyboardModifier.None, input.Modifier);
+        KeyboardModifier expected = context == KeyboardContext.AddressEntry && key is VirtualKey.Up or VirtualKey.Down
+            ? KeyboardModifier.Shift : KeyboardModifier.None;
+        Assert.AreSame(expected, input.Modifier);
         if (context == KeyboardContext.BookmarkSearch && key == VirtualKey.Down)
         {
             Assert.AreSame(BookmarkManagerKeyAction.LeaveSearch, Assert.IsInstanceOfType<MappedBookmarkManagerAction>(outcome).Action);

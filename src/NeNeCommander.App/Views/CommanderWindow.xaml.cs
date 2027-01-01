@@ -92,7 +92,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _captionBarView = CreateCaptionBar(dependencies.DefectObserver);
         _commandEntryView = CreateCommandEntry();
         _paletteView = new CommandPaletteView(CommandPaletteOverlay, _resources, ForwardIntent, FocusFileList);
-        _addressView = new AddressEditorView(AddressEditorOverlay, _resources, ForwardIntent, FocusFileList);
+        _addressView = AddressEditorView.Create(AddressEditorOverlay, _resources, dependencies, (ForwardIntent, FocusFileList));
         _filterView = new PaneFilterView(InputSurface, _resources, ForwardIntent, ReturnFilterFocus);
         _operationView = new OperationBarView(WindowFrame, _resources, ForwardIntent);
         _clipboardInput = CreateClipboardInput(getClipboard);
@@ -366,6 +366,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             MappedCommandPaletteAction paletteAction => _selectionView.OwnsPickerInput ? _selectionView.Forward(paletteAction.Action)
                 : _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
+            MappedAddressAction address => _addressView.Completion.Forward(address),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
             MappedFileClipboardAction clipboard => _clipboardInput.TryStart(clipboard, _selection.Pane, RenderAfterAsync),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
@@ -425,13 +426,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             return;
         }
-        if (_selectionView.Forward(intent))
+        if (_selectionView.Forward(intent) || _addressView.Refocus(intent))
         {
-            return;
-        }
-        if (intent == UserIntent.FocusAddress && _addressView.IsOpen)
-        {
-            _addressView.FocusAndSelectAll();
             return;
         }
         UserIntent forwarded = CreateForwardedIntent(intent);
@@ -489,7 +485,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _selectionView.Retire();
         InputSurface.IsHitTestVisible = false;
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
-        return _pointer.Drag.StopAsync(() => _selection.Host.StopAsync(() => _session.StopAsync(placement, this)));
+        return _addressView.Completion.StopAsync(() =>
+            _pointer.Drag.StopAsync(() => _selection.Host.StopAsync(() => _session.StopAsync(placement, this))));
     }
 
     private KeyboardContext GetKeyboardContext()

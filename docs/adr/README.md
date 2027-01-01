@@ -164,6 +164,8 @@ visible-items, source-entry and ordinary-pane connection trials.
 - [ADR-0112: Register one foreground toggle per Commander host](0112-foreground-toggle.md)
 - [ADR-0113: Route a local shortcut to one registered application](0113-registered-application.md)
 
+- [ADR-0114: Complete an address without navigating](0114-address-completion.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

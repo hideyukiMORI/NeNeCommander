@@ -32,7 +32,19 @@ public static class KeyHintPresenter
         {
             AddHint(hints, bindings, intent);
         }
+        if (context == KeyboardContext.AddressEntry)
+        {
+            hints.InsertRange(0, MappedAddressAction.Hints);
+        }
         return hints.AsReadOnly();
+    }
+
+    internal static IReadOnlyList<KeyHint> AddressHints(int selected)
+    {
+        return Present(KeyboardContext.AddressEntry, KeyHintVisibility.Shown)
+            .Select(hint => hint.KeyLabelResourceKey == KeyboardKey.Enter.LabelResourceKey
+                ? new KeyHint(hint.KeyLabelResourceKey, selected < 0 ? "AddressGoDraft" : "AddressGoPicked", string.Empty)
+                : hint).ToArray();
     }
 
     private static void AddHint(List<KeyHint> hints, IReadOnlyList<KeyBinding> bindings, UserIntent intent)

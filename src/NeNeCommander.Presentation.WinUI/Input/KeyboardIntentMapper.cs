@@ -268,6 +268,7 @@ public sealed class KeyboardIntentMapper
             KeyboardContext context when context == KeyboardContext.WindowAdjustment => WindowAdjustmentKeyMap.Map(input),
             KeyboardContext context when context == KeyboardContext.Locations => MapLocationsKey(input),
             KeyboardContext context when context == KeyboardContext.KeyboardHelp => MapKeyboardHelpKey(input),
+            KeyboardContext context when context == KeyboardContext.AddressEntry => MappedAddressAction.Map(input, MapDeclaredKey(input)),
             KeyboardContext context when context == KeyboardContext.Settings => LauncherKeyboard.ForSettings(input, MapDeclaredKey(input)),
             KeyboardContext context when context == KeyboardContext.CommandEntry => MapCommandEntryKey(input),
             KeyboardContext context when context == KeyboardContext.PaneFilter => MapPaneFilterKey(input),

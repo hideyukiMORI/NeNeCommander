@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Bookmarks;
 using NeNeCommander.Application.Commands;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Settings;
@@ -44,6 +45,9 @@ public sealed class CommanderSession
         _scopes = scopes;
         Selection = new CommanderSelectionCommands(this, panes, settings, scopes);
     }
+
+    /// <summary>Observes one local parent only while the captured editor is current.</summary>
+    public Func<AddressEditorState, WindowsLocalPath, CancellationToken, Task<DirectoryListing?>> AddressObservation => _scopes.AddressEditor.ObserveAsync;
 
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());
@@ -168,15 +172,9 @@ public sealed class CommanderSession
         {
             return Current;
         }
-        if (intent == UserIntent.FocusAddress)
+        if (AddressEditorSession.RequestedSide(intent, _panes.Current.ActiveSide) is PaneSide side)
         {
-            return await BeginAddressEditAsync(_panes.Current.ActiveSide, observer, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        if (intent is AddressFocusSubmission focusedAddress)
-        {
-            return await BeginAddressEditAsync(focusedAddress.Side, observer, cancellationToken)
-                .ConfigureAwait(false);
+            return await BeginAddressEditAsync(side, observer, cancellationToken).ConfigureAwait(false);
         }
         if (intent == UserIntent.OpenLocations)
         {

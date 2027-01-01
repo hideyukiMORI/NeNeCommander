@@ -58,6 +58,8 @@ public sealed class WindowsLocalDirectoryReader : IDirectoryReadPort
         ArgumentNullException.ThrowIfNull(request);
         return request switch
         {
+            AddressDirectoryRequest address => _executionBoundary.ExecuteAsync(
+                () => WindowsAddressListing.Read(address, _driveBoundary, _enumerator, cancellationToken)),
             DescendantParentReadRequest parent => _executionBoundary.ExecuteAsync(
                 () => WindowsDescendantParentListing.Read(parent, _driveBoundary, cancellationToken)),
             { Location: WindowsLocalPath location } => _executionBoundary.ExecuteAsync(

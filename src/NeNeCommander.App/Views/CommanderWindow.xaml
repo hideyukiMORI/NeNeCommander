@@ -1962,39 +1962,61 @@
                 Padding="{StaticResource SpacingDialogInset}"
                 TabFocusNavigation="Cycle"
                 VerticalAlignment="Center">
-                <StackPanel Spacing="{StaticResource SpacingOperationBarGap}">
+                <Grid RowSpacing="{StaticResource SpacingOperationBarGap}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <TextBlock
                         x:Name="AddressEditorTitle"
                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="AddressEditorTitle.Text"
                         FontSize="{StaticResource TypographyDialogTitleSize}"
                         FontWeight="Bold" />
-                    <TextBox
-                        x:Name="AddressEditorInput"
-                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="AddressEditorInput.AutomationProperties.Name"
-                        AutomationProperties.AutomationId="AddressEditorInput"
-                        FontFamily="{StaticResource TypographyMonospaceFamily}"
-                        FontSize="{StaticResource TypographyMonospaceSize}"
-                        IsSpellCheckEnabled="False"
-                        IsTextPredictionEnabled="False" />
-                    <TextBlock
+                    <Grid Grid.Row="1">
+                        <TextBox
+                            x:Name="AddressEditorInput"
+                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="AddressEditorInput.AutomationProperties.Name"
+                            AutomationProperties.AutomationId="AddressEditorInput"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}"
+                            FontSize="{StaticResource TypographyMonospaceSize}"
+                            IsSpellCheckEnabled="False"
+                            IsTextPredictionEnabled="False" />
+                        <Canvas IsHitTestVisible="False">
+                            <TextBlock x:Name="AddressGhost" AutomationProperties.AccessibilityView="Raw"
+                                FontFamily="{StaticResource TypographyMonospaceFamily}"
+                                FontSize="{StaticResource TypographyMonospaceSize}"
+                                Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </Canvas>
+                    </Grid>
+                    <TextBlock Grid.Row="2" x:Name="AddressSummary" AutomationProperties.LiveSetting="Polite"
+                        Foreground="{StaticResource TextKeyHintBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="2"
                         x:Name="AddressEditorStatus"
                         AutomationProperties.AutomationId="AddressEditorStatus"
                         AutomationProperties.LiveSetting="Polite"
                         Foreground="{StaticResource TextSecondaryBrush}"
                         TextWrapping="Wrap"
                         Visibility="Collapsed" />
-                    <ItemsControl
+                    <ScrollViewer Grid.Row="3" x:Name="AddressResults" IsTabStop="False"
+                        Height="{StaticResource DensityAddressResultsHeight}"
+                        VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                        <StackPanel x:Name="AddressCandidates" Spacing="{StaticResource SpacingPaneGap}" />
+                    </ScrollViewer>
+                    <ItemsControl Grid.Row="4"
                         x:Name="AddressEditorKeyHints"
                         AutomationProperties.AutomationId="AddressEditorKeyHints"
                         IsTabStop="False"
                         ItemTemplate="{StaticResource KeyHintTemplate}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingOperationDetailGap}" />
+                                <views:KeyHintWrapPanel />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                </StackPanel>
+                </Grid>
             </Border>
         </Grid>
 

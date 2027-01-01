@@ -56,9 +56,12 @@ public sealed class KeyHintPresenterTests
     {
         IReadOnlyList<KeyHint> hints = KeyHintPresenter.Present(KeyboardContext.AddressEntry, KeyHintVisibility.Hidden);
 
-        Assert.HasCount(2, hints);
-        AssertHint(hints[0], "KeyLabelEnter", "IntentLabelConfirm");
-        AssertHint(hints[1], "KeyLabelEscape", "IntentLabelEscape");
+        Assert.HasCount(5, hints);
+        AssertHint(hints[0], "KeyLabelUp", "AddressPrevious");
+        AssertHint(hints[1], "KeyLabelDown", "AddressNext");
+        AssertHint(hints[2], "KeyLabelTab", "AddressComplete");
+        AssertHint(hints[3], "KeyLabelEnter", "IntentLabelConfirm");
+        AssertHint(hints[4], "KeyLabelEscape", "IntentLabelEscape");
         AssertLabelsComeFromBindings(KeyboardContext.AddressEntry);
     }
 
@@ -129,6 +132,10 @@ public sealed class KeyHintPresenterTests
     private static void AssertLabelsComeFromBindings(KeyboardContext context)
     {
         HashSet<string> declaredLabels = [];
+        if (context == KeyboardContext.AddressEntry)
+        {
+            declaredLabels.UnionWith(MappedAddressAction.Hints.Select(hint => hint.KeyLabelResourceKey));
+        }
         foreach (KeyBinding binding in KeyboardIntentMapper.BindingsFor(context))
         {
             _ = declaredLabels.Add(binding.KeyLabelResourceKey);

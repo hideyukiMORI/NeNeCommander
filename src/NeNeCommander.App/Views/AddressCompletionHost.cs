@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.Sessions;
+using NeNeCommander.Domain.Paths;
+using NeNeCommander.Presentation.WinUI.Input;
+using NeNeCommander.Presentation.WinUI.Lifecycle;
+using NeNeCommander.Presentation.WinUI.Panes;
+
+namespace NeNeCommander.App.Views;
+
+/// <summary>Owns a single coalescing observation lane for the window's address editor.</summary>
+internal sealed class AddressCompletionHost
+{
+    private readonly AsyncWorkOwner _work;
+    private readonly Func<CommanderSnapshot> _snapshot;
+    private readonly Func<AddressEditorState, WindowsLocalPath, CancellationToken, Task<DirectoryListing?>> _observe;
+    private readonly DispatcherQueueTimer _timer;
+    private readonly AddressResultsView _view;
+    private readonly TextBox _input;
+    private AddressEditorPresentation? _editor;
+    private AddressSuggestions? _catalog;
+    private DirectoryListing? _cached;
+    private WindowsLocalPath? _pending;
+    private bool _suspended;
+    private int _selected = -1;
+    private IReadOnlyList<AddressCandidate> _rows = [];
+    private string _draft = string.Empty;
+
+    internal AddressCompletionHost(Grid overlay, ViewTextResources resources, CommanderWindowDependencies dependencies)
+    {
+        _work = new AsyncWorkOwner(dependencies.DefectObserver);
+        _snapshot = () => dependencies.Services.Session.Current;
+        _observe = dependencies.Services.Session.AddressObservation;
+        _input = (TextBox)overlay.FindName("AddressEditorInput");
+        _view = new AddressResultsView(overlay, resources, Accept);
+        _timer = overlay.DispatcherQueue.CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(110);
+        _timer.Tick += Tick;
+        _input.TextChanged += (_, _) => Changed();
+        _input.SelectionChanged += (_, _) => SelectionChanged();
+    }
+
+    internal string Submission => _selected >= 0 && CurrentDraft
+        ? _rows[_selected].Path.CanonicalText : _input.Text;
+
+    private bool CurrentDraft => !_suspended && _editor is not null && _input.Text == _draft;
+
+    internal void Open(AddressEditorPresentation editor)
+    {
+        _editor = editor;
+        _catalog = new AddressSuggestions(_snapshot());
+        _suspended = false;
+        Refresh();
+    }
+
+    internal void Close()
+    {
+        _editor = null;
+        _catalog = null;
+        _cached = null;
+        _draft = string.Empty;
+        Suspend();
+    }
+
+    internal void Suspend()
+    {
+        _timer.Stop();
+        _pending = null;
+        _suspended = true;
+        _rows = [];
+        _selected = -1;
+        _view.Clear();
+    }
+
+    internal void Resume()
+    {
+        _suspended = false;
+        Refresh();
+    }
+
+    private void Changed()
+    {
+        if (_editor is not null && !_suspended && _draft != _input.Text)
+        {
+            Refresh();
+        }
+    }
+
+    private void SelectionChanged()
+    {
+        if (CurrentDraft)
+        {
+            if (_selected >= 0 && (_input.SelectionLength != 0 || _input.SelectionStart != _draft.Length))
+            {
+                _selected = -1;
+                Paint();
+            }
+            _view.UpdateGhost();
+        }
+    }
+
+    private void Refresh()
+    {
+        if (_catalog is null || _suspended)
+        {
+            return;
+        }
+        _timer.Stop();
+        _draft = _input.Text;
+        _selected = -1;
+        _pending = _catalog.Request(_draft);
+        if (_pending is not null && FileSystemPathIdentityComparer.Instance.Equals(_pending, _cached?.Location))
+        {
+            _pending = null;
+        }
+        _rows = _catalog.Match(_draft, _cached);
+        Paint();
+        if (_pending is not null)
+        {
+            _timer.Start();
+        }
+    }
+
+    private void Tick(DispatcherQueueTimer sender, object args)
+    {
+        if (_editor is not null && _pending is WindowsLocalPath parent)
+        {
+            AddressEditorPresentation editor = _editor;
+            if (!_work.TryStart(token => ObserveAsync(editor, parent, token)) && _work.Fault is null)
+            {
+                return;
+            }
+        }
+        sender.Stop();
+    }
+
+    private async Task ObserveAsync(AddressEditorPresentation editor, WindowsLocalPath parent, CancellationToken token)
+    {
+        DirectoryListing? result = await _observe(editor.SourceState, parent, token);
+        if (_catalog is null || !ReferenceEquals(_editor, editor) || !CurrentDraft || _pending != parent || token.IsCancellationRequested)
+        {
+            return;
+        }
+        _pending = null;
+        _timer.Stop();
+        if (result is null)
+        {
+            Paint("AddressUnavailable");
+            return;
+        }
+        _cached = result;
+        AddressCandidate? chosen = _selected < 0 ? null : _rows[_selected];
+        _rows = _catalog.Match(_draft, _cached);
+        _selected = Find(chosen);
+        Paint();
+    }
+
+    private int Find(AddressCandidate? chosen)
+    {
+        for (int index = 0; index < _rows.Count; index++)
+        {
+            if (FileSystemPathIdentityComparer.Instance.Equals(_rows[index].Path, chosen?.Path))
+            {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    private void Paint(string? message = null)
+    {
+        bool invalid = _editor?.SourceState is AddressInputRejected rejected && rejected.RawText == _draft;
+        _view.Show(_rows, _selected, invalid ? Visibility.Visible : Visibility.Collapsed, message ?? (_pending is null ? null : "AddressLoading"));
+    }
+
+    internal bool Forward(MappedAddressAction action)
+    {
+        Changed();
+        if (!CurrentDraft || _rows.Count == 0)
+        {
+            return true;
+        }
+        if (action == MappedAddressAction.Complete)
+        {
+            Accept(_rows[Math.Max(0, _selected)]);
+            return true;
+        }
+        int step = action == MappedAddressAction.Next ? 1 : -1;
+        _selected = _selected < 0 ? (step > 0 ? 0 : _rows.Count - 1) : (_selected + step + _rows.Count) % _rows.Count;
+        Paint();
+        return true;
+    }
+
+    private void Accept(AddressCandidate candidate)
+    {
+        if (!CurrentDraft || Find(candidate) < 0)
+        {
+            return;
+        }
+        _input.Text = candidate.Completion;
+        _ = _input.Focus(FocusState.Programmatic);
+        _input.Select(_input.Text.Length, 0);
+        Refresh();
+    }
+
+    internal async Task<WorkDrainState> StopAsync(Func<Task<WorkDrainState>> drain)
+    {
+        Close();
+        _timer.Tick -= Tick;
+        Task<WorkDrainState> observations = _work.StopAsync();
+        WorkDrainState rest = await drain();
+        return WorkDrainState.Combine(await observations, rest);
+    }
+}

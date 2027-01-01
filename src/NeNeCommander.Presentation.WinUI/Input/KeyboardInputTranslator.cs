@@ -169,12 +169,18 @@ internal static class KeyboardInputTranslator
 
     internal static bool RequiresShiftState(int virtualKey, KeyboardContext context)
     {
-        return (context == KeyboardContext.WindowAdjustment && virtualKey is
+        return NeedsAddressShift(virtualKey, context) || (context == KeyboardContext.WindowAdjustment && virtualKey is
             (int)VirtualKey.Left or (int)VirtualKey.Right or (int)VirtualKey.Up or (int)VirtualKey.Down) ||
             (virtualKey == (int)VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry)) ||
             virtualKey == (int)VirtualKey.F10 || (context == KeyboardContext.FileList &&
             virtualKey is (int)VirtualKey.F4 or (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.PageUp or
                 (int)VirtualKey.PageDown or (int)VirtualKey.Home or (int)VirtualKey.End);
+    }
+
+    private static bool NeedsAddressShift(int virtualKey, KeyboardContext context)
+    {
+        return context == KeyboardContext.AddressEntry && virtualKey is
+            (int)VirtualKey.Up or (int)VirtualKey.Down or (int)VirtualKey.Tab;
     }
 
     internal static bool RequiresCharacterShiftState(char character, KeyboardContext context)
