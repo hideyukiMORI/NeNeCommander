@@ -9,6 +9,24 @@ namespace NeNeCommander.Application.Tests;
 [TestClass]
 public sealed class ShortcutSettingsTests
 {
+    /// <summary>Only complete supported chords have a stable, conflict-checked identity.</summary>
+    [TestMethod]
+    public void ParseWhenChordIsIncompleteReservedOrAmbiguousRefuses()
+    {
+        foreach (string invalid in new[] { "F9", "Ctrl+X", "Ctrl+Shift+", "Alt+F4", "Ctrl+Shift+F12", "Ctrl+Shift+F0",
+            "Ctrl+Shift+F01", "Ctrl+Shift+F1 ", "Ctrl+Shift+ß", "Ctrl+Alt+Delete", "Ctrl+Alt+Alt+F9", "Win+Shift+S" })
+        {
+            Assert.IsNull(AppShortcut.Parse(invalid), invalid);
+        }
+        Assert.AreEqual("Ctrl+Alt+Shift+F10", AppShortcut.Parse("ctrl+alt+shift+f10")?.Label);
+        Assert.AreEqual("Ctrl+Alt+N", AppShortcut.Parse("ctrl+alt+n")?.Label);
+        Assert.AreEqual("Ctrl+Shift+F1", AppShortcut.Parse("CTRL+SHIFT+f1")?.Label);
+        RegisteredApp? app = RegisteredApp.Create(@"C:\Example.exe", "Ctrl+Shift+F9", new LaunchOptions(), null);
+        Assert.IsNotNull(app);
+        Assert.IsNull(ShortcutCatalog.Create("ctrl+shift+f9", [app]));
+        Assert.IsNotNull(ShortcutCatalog.Create("Ctrl+Alt+F9", [app]));
+    }
+
     /// <summary>A failed replacement keeps the prior working chord.</summary>
     [TestMethod]
     public async Task SubmitEditorAsyncWhenReplacementFailsRestoresLastSavedCatalogAsync()

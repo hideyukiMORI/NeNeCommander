@@ -10,7 +10,8 @@ public sealed class WindowsForegroundToggle
 {
     private const uint HotKey = 0x0312;
     private const nuint WindowDestroyed = 2;
-    private const uint ControlAltNoRepeat = 0x4003;
+    private const uint NoRepeat = 0x4000;
+    private readonly Func<AppShortcut, bool> _record;
     private readonly nint _owner;
     private readonly Subclass _route;
     private readonly uint _shellMessage;
@@ -30,9 +31,11 @@ public sealed class WindowsForegroundToggle
     private delegate nint Subclass(nint window, uint message, nuint word, nint data);
 
     /// <summary>Subscribes to the owner window without observing other keyboard input.</summary>
-    public WindowsForegroundToggle(nint owner, Action refused)
+    public WindowsForegroundToggle(nint owner, Action refused, Func<AppShortcut, bool> record)
     {
         ArgumentNullException.ThrowIfNull(refused);
+        ArgumentNullException.ThrowIfNull(record);
+        _record = record;
         _owner = owner;
         _refused = refused;
         _route = Route;
@@ -52,7 +55,7 @@ public sealed class WindowsForegroundToggle
         {
             return true;
         }
-        if (_callback == 0 || _next >= 0xbfff || RegisterHotKey(_receiver, ++_next, ControlAltNoRepeat, chord.Key) == 0)
+        if (_callback == 0 || _next >= 0xbfff || RegisterHotKey(_receiver, ++_next, NoRepeat | ModifierFlags(chord), (uint)chord.Key) == 0)
         {
             return false;
         }
@@ -89,6 +92,22 @@ public sealed class WindowsForegroundToggle
         }
     }
 
+    internal static uint ModifierFlags(AppShortcut chord)
+    {
+        return chord.Modifiers switch
+        {
+            "Ctrl+Alt" => 3,
+            "Ctrl+Shift" => 6,
+            "Ctrl+Alt+Shift" => 7,
+            _ => throw new InvalidOperationException("Unknown application shortcut."),
+        };
+    }
+
+    internal static bool Matches(AppShortcut? chord, nint data)
+    {
+        return chord is not null && (data & 0xffff) == ModifierFlags(chord) && ((data >> 16) & 0xffff) == chord.Key;
+    }
+
     private nint Route(nint window, uint message, nuint word, nint data)
     {
         if (_watching && message == _shellMessage && word == WindowDestroyed && data == _previous)
@@ -97,9 +116,12 @@ public sealed class WindowsForegroundToggle
             return 0;
         }
         if (!_disposed && message == HotKey && _current != 0 && word == (nuint)_current &&
-            (data & 0xffff) == 3 && ((data >> 16) & 0xffff) == _key?.Key)
+            _key is AppShortcut key && Matches(key, data))
         {
-            Toggle();
+            if (GetForegroundWindow() != _owner || !_record(key))
+            {
+                Toggle();
+            }
             return 0;
         }
         return CallWindowProc(_callback, window, message, word, data);

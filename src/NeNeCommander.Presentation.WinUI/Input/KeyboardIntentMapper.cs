@@ -17,8 +17,8 @@ namespace NeNeCommander.Presentation.WinUI.Input;
 /// </summary>
 public sealed class KeyboardIntentMapper
 {
-    /// <summary>Resolves a qualified Ctrl+Alt letter or digit in the file-list context only.</summary>
-    public static RegisteredApp? MapApplication(KeyboardInput input, int key, ShortcutCatalog catalog)
+    /// <summary>Resolves a qualified application shortcut in the file-list context only.</summary>
+    public static RegisteredApp? MapApplication(KeyboardInput input, AppShortcut? key, ShortcutCatalog catalog)
     {
         return input?.ApplicationFor(key, catalog);
     }

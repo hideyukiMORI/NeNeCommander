@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Windowing;
+using NeNeCommander.Infrastructure.Windows.Launching;
 using NeNeCommander.Infrastructure.Windows.Settings;
 
 namespace NeNeCommander.Infrastructure.Windows.Tests;
@@ -11,6 +12,30 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class ShortcutDocumentTests
 {
+    /// <summary>Windows messages must match the persisted modifiers and virtual key exactly.</summary>
+    [TestMethod]
+    [DataRow("Ctrl+Alt+C", 3, 67)]
+    [DataRow("Ctrl+Shift+F9", 6, 120)]
+    [DataRow("Ctrl+Alt+Shift+F11", 7, 122)]
+    public void ValidateWhenHotkeyChangesPreservesNativeIdentity(string text, int flags, int key)
+    {
+        RegisteredApp? app = RegisteredApp.Create(@"C:\Example.exe", "Ctrl+Shift+1", new LaunchOptions(), null);
+        Assert.IsNotNull(app);
+        ShortcutCatalog? catalog = ShortcutCatalog.Create(text, [app]);
+        Assert.IsNotNull(catalog);
+        string document = Encoding.UTF8.GetString(SettingsDocumentSerializer.Serialize(UserSettings.Default.WithShortcuts(catalog)));
+        SettingsRead read = Assert.IsInstanceOfType<SettingsRead>(SettingsDocumentValidator.Validate(document));
+        AppShortcut? chord = read.Settings.Shortcuts.Toggle;
+        Assert.IsNotNull(chord);
+        Assert.AreEqual(text, chord.Label);
+        Assert.AreEqual(app, read.Settings.Shortcuts.Apps[0]);
+        Assert.AreEqual((uint)flags, WindowsForegroundToggle.ModifierFlags(chord));
+        Assert.IsTrue(WindowsForegroundToggle.Matches(chord, (key << 16) | flags));
+        Assert.IsFalse(WindowsForegroundToggle.Matches(chord, (key << 16) | (flags ^ 1)));
+        Assert.IsFalse(WindowsForegroundToggle.Matches(chord, ((key + 1) << 16) | flags));
+        Assert.IsFalse(WindowsForegroundToggle.Matches(null, (key << 16) | flags));
+    }
+
     /// <summary>All eight flag combinations are independent.</summary>
     [TestMethod]
     [DataRow(0)]

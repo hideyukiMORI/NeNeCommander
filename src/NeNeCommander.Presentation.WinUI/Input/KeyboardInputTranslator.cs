@@ -1,3 +1,4 @@
+using NeNeCommander.Application.Settings;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -5,6 +6,20 @@ namespace NeNeCommander.Presentation.WinUI.Input;
 
 internal static class KeyboardInputTranslator
 {
+    internal static AppShortcut? TranslateShortcut(VirtualKey key, VirtualKeyModifiers modifiers)
+    {
+        string? prefix = modifiers switch
+        {
+            VirtualKeyModifiers.None or VirtualKeyModifiers.Control or VirtualKeyModifiers.Menu or
+                VirtualKeyModifiers.Shift or VirtualKeyModifiers.Windows => null,
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu => "Ctrl+Alt",
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift => "Ctrl+Shift",
+            VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu | VirtualKeyModifiers.Shift => "Ctrl+Alt+Shift",
+            _ => null,
+        };
+        return AppShortcut.FromKey(prefix, (int)key);
+    }
+
     internal static KeyboardInput TranslateKeyData(
         int virtualKey,
         KeyRepeatState repeatState,

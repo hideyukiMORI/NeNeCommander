@@ -1,5 +1,6 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Input;
+using NeNeCommander.Application.Settings;
 using NeNeCommander.Presentation.WinUI.Input;
 using Windows.System;
 using Windows.UI.Core;
@@ -34,11 +35,22 @@ internal static class WinUiKeyboardInputTranslator
             KeyboardInputTranslator.RequiresCharacterShiftState(args.Character, context) ? GetShiftModifier() : GetModifier());
     }
 
-    internal static int ApplicationKey(KeyRoutedEventArgs args)
+    internal static AppShortcut? ApplicationKey(KeyRoutedEventArgs args)
     {
-        return Down(VirtualKey.Control) && Down(VirtualKey.Menu) && !Down(VirtualKey.Shift) &&
-            !Down(VirtualKey.LeftWindows) && !Down(VirtualKey.RightWindows) && !Down(VirtualKey.RightMenu)
-                ? (int)args.Key : 0;
+        if (!Down(VirtualKey.Control) || Down(VirtualKey.LeftWindows) || Down(VirtualKey.RightWindows) || Down(VirtualKey.RightMenu))
+        {
+            return null;
+        }
+        VirtualKeyModifiers modifiers = VirtualKeyModifiers.Control;
+        if (Down(VirtualKey.Menu))
+        {
+            modifiers |= VirtualKeyModifiers.Menu;
+        }
+        if (Down(VirtualKey.Shift))
+        {
+            modifiers |= VirtualKeyModifiers.Shift;
+        }
+        return KeyboardInputTranslator.TranslateShortcut(args.Key, modifiers);
     }
 
     private static bool Down(VirtualKey key)

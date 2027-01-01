@@ -44,7 +44,7 @@ internal sealed class ApplicationShortcutHost
         _status = (InfoBar)root.FindName("ApplicationNotice");
         _button.Click += Open;
         _toggle = new WindowsForegroundToggle(WinRT.Interop.WindowNative.GetWindowHandle(window),
-            () => Notify("AppFocusDenied"));
+            () => Notify("AppFocusDenied"), chord => _editor?.RecordCurrent(chord) == true);
         if (_toggle.Reserve(_current.Toggle))
         {
             _toggle.Commit(_current.Toggle);
@@ -107,7 +107,7 @@ internal sealed class ApplicationShortcutHost
         }
     }
 
-    internal bool TryInvoke(KeyboardInput input, int key)
+    internal bool TryInvoke(KeyboardInput input, AppShortcut? key)
     {
         RegisteredApp? app = KeyboardIntentMapper.MapApplication(input, key, _current);
         if (app is null || _stopped)

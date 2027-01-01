@@ -19,11 +19,12 @@ public sealed record KeyboardInput
         Context = context;
     }
 
-    internal RegisteredApp? ApplicationFor(int key, ShortcutCatalog catalog)
+    internal RegisteredApp? ApplicationFor(AppShortcut? chord, ShortcutCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        return Context == KeyboardContext.FileList && Modifier == KeyboardModifier.Other
-            ? catalog.Apps.FirstOrDefault(app => app.Shortcut.Key == key) : null;
+        return Context == KeyboardContext.FileList && chord is not null &&
+            (Modifier == KeyboardModifier.Other || (Modifier == KeyboardModifier.Control && chord.Modifiers == "Ctrl+Shift"))
+                ? catalog.Apps.FirstOrDefault(app => app.Shortcut == chord) : null;
     }
 
     /// <summary>Gets the layout-translated key identity.</summary>

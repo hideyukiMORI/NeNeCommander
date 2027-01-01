@@ -6,7 +6,16 @@ Keyboard input is translated only by `KeyboardIntentMapper`. Arrow and function-
 
 ## Application shortcuts
 
-Settings → Apps and hotkey accepts Ctrl+Alt plus one ASCII letter or digit.
+In Settings → Apps and hotkey, focus the Commander or app shortcut field and
+press the desired combination together. The field displays the complete shortcut.
+Use Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with A–Z, 0–9 or F1–F11. For example,
+Ctrl+Shift+F9 and Ctrl+Alt+F9 are distinct. Standalone keys, Windows-key
+combinations, right Alt and F12 are excluded from capture. Unsupported input
+leaves the field unchanged. A held key cannot repeatedly change the field.
+While recording in the foreground, the current Commander hotkey is routed
+to the focused recorder. Press Tab to move on, then Save to apply.
+Backspace or Delete clears the field. The Commander hotkey also has a Clear
+button. Each registered app still needs a shortcut.
 The global shortcut starts disabled. While Commander runs it activates the
 window, then returns to the remembered foreground window on the next press.
 Manual deactivation retires that return target. Clear the field and save to
@@ -571,8 +580,9 @@ keys and executables. Select a row to edit it or confirm its removal. Choose
   A pasted installation folder also works when it identifies one supported
   desktop executable. Registration stores its current executable path. If an
   update moves it, edit the saved path or remove the old entry and select it again.
-- Choose a letter or digit. For example, `N` becomes `Ctrl+Alt+N`. The optional
-  Commander hotkey must use a different key. Review the path and press **Save**.
+- Check the suggested shortcut or select the app shortcut field and press a
+  combination such as `Ctrl+Alt+N`. The Commander hotkey must be different.
+  Review the path and press **Save**.
   A failed write keeps the previous list and leaves the current input available.
   Neither dropping an item nor saving the settings starts an application.
 

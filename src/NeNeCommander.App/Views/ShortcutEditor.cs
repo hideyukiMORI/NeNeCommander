@@ -15,7 +15,7 @@ namespace NeNeCommander.App.Views;
 internal sealed class ShortcutEditor
 {
     private readonly ViewTextResources _text;
-    private readonly TextBox _toggle = new();
+    private readonly ShortcutRecorder _toggle;
     private readonly ListView _items = new() { MaxHeight = Gap * 14 };
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button _remove = new();
@@ -25,7 +25,7 @@ internal sealed class ShortcutEditor
     private bool _saving;
     private bool _closing;
     private readonly TextBox _path = new();
-    private readonly TextBox _key = new();
+    private readonly ShortcutRecorder _key;
     private readonly CheckBox _reuse = new();
     private readonly CheckBox _onStart = new();
     private readonly CheckBox _onReuse = new();
@@ -39,6 +39,8 @@ internal sealed class ShortcutEditor
     {
         _text = text;
         _position = new ShortcutPlacementView(text);
+        _toggle = new ShortcutRecorder(this, "ShortcutToggle");
+        _key = new ShortcutRecorder(this, "ShortcutKey");
         _capture = new AsyncWorkOwner(defect);
         _saved = current.Apps;
         _toggle.Text = current.Toggle?.Label ?? string.Empty;
@@ -105,7 +107,7 @@ internal sealed class ShortcutEditor
         _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _body.RowDefinitions.Add(new RowDefinition());
         _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _body.Children.Add(new StackPanel { Spacing = Gap, Children = { _items, _empty, actions } });
+        _body.Children.Add(new StackPanel { Spacing = Gap, Children = { _toggle.WithClearButton(), _items, _empty, actions } });
         Grid.SetRow(_form, 1);
         Grid.SetRow(_status, 2);
         _body.Children.Add(_form);
@@ -115,18 +117,14 @@ internal sealed class ShortcutEditor
     private StackPanel Form()
     {
         StackPanel panel = new() { Spacing = Gap };
-        _toggle.Header = Label("ShortcutToggle");
-        _toggle.PlaceholderText = "Ctrl+Alt+C";
         _path.Header = Label("ShortcutPath");
-        _key.Header = Label("ShortcutKey");
-        _key.PlaceholderText = "N  →  Ctrl+Alt+N";
         _reuse.Content = Label("ShortcutReuse");
         _onStart.Content = Label("ShortcutNewPlacement");
         _onReuse.Content = Label("ShortcutReusePlacement");
         Button capture = new() { Content = Label("ShortcutCapture") };
         capture.Click += (_, _) => _ = _capture.TryStart(CaptureAsync);
-        foreach (UIElement child in new UIElement[] { new ShortcutImportView(this).Build(), _path, _key, _reuse,
-            _toggle, _onStart, _onReuse, capture, _position.Build() })
+        foreach (UIElement child in new UIElement[] { new ShortcutImportView(this).Build(), _path, _key.Field, _reuse,
+            _onStart, _onReuse, capture, _position.Build() })
         {
             panel.Children.Add(child);
         }
@@ -173,7 +171,7 @@ internal sealed class ShortcutEditor
 
     private async Task CaptureAsync(CancellationToken token)
     {
-        RegisteredApp? app = RegisteredApp.Create(_path.Text.Trim(), Chord(_key.Text), new LaunchOptions(), null);
+        RegisteredApp? app = RegisteredApp.Create(_path.Text.Trim(), _key.Text, new LaunchOptions(), null);
         if (app is null)
         {
             _status.Text = Label("ShortcutInvalid");
@@ -198,15 +196,18 @@ internal sealed class ShortcutEditor
         }
     }
 
-    private static string? Chord(string text)
+    internal bool RecordCurrent(AppShortcut chord)
     {
-        string key = text.Trim();
-        return key.Length switch
-        {
-            0 => null,
-            1 => "Ctrl+Alt+" + key,
-            _ => key,
-        };
+        return !_saving && (_toggle.RecordCurrent(chord) || _key.RecordCurrent(chord));
+    }
+
+    internal void Recorded(ShortcutRecorder source, AppShortcut chord)
+    {
+        bool toggle = source == _toggle;
+        string other = toggle ? _key.Text : _toggle.Text;
+        bool used = _saved.Where((_, index) => toggle || index != _items.SelectedIndex)
+            .Any(item => item.Shortcut == chord);
+        Report(used || AppShortcut.Parse(other) == chord ? "ShortcutConflict" : "ShortcutRecorded");
     }
 
     private int Existing(string path)
@@ -239,8 +240,8 @@ internal sealed class ShortcutEditor
         string name = FileName(path);
         foreach (char letter in name[..^4] + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         {
-            AppShortcut? key = AppShortcut.Parse(Chord(letter.ToString()));
-            if (key is not null && key != AppShortcut.Parse(Chord(_toggle.Text)) && !_saved.Any(item => item.Shortcut == key))
+            AppShortcut? key = AppShortcut.Parse("Ctrl+Alt+" + letter);
+            if (key is not null && key != AppShortcut.Parse(_toggle.Text) && !_saved.Any(item => item.Shortcut == key))
             {
                 _key.Text = key.Label;
                 break;
@@ -282,7 +283,7 @@ internal sealed class ShortcutEditor
 
     private bool TryApply(List<RegisteredApp> next, string path, int index)
     {
-        if (AppShortcut.Parse(Chord(_key.Text)) is not AppShortcut key)
+        if (AppShortcut.Parse(_key.Text) is not AppShortcut key)
         {
             Report("ShortcutBadKey");
             return false;
@@ -352,7 +353,7 @@ internal sealed class ShortcutEditor
 
     private async Task PersistAsync(List<RegisteredApp> next, int index, CancellationToken token)
     {
-        ShortcutCatalog? chosen = ShortcutCatalog.Create(Chord(_toggle.Text), next);
+        ShortcutCatalog? chosen = ShortcutCatalog.Create(_toggle.Text.Length == 0 ? null : _toggle.Text, next);
         if (chosen is null)
         {
             Report("ShortcutConflict");
@@ -367,7 +368,7 @@ internal sealed class ShortcutEditor
         _saved = chosen.Apps;
         _toggle.Text = chosen.Toggle?.Label ?? string.Empty;
         Reload(index);
-        Report(removed ? "ShortcutRemoved" : "ShortcutSaved");
+        Report(removed ? "ShortcutRemoved" : index < 0 ? "ShortcutToggleSaved" : "ShortcutSaved");
     }
 
     internal async Task ShowAsync(WindowsShortcutSources sources, Func<ShortcutCatalog, CancellationToken, Task<string?>> save)

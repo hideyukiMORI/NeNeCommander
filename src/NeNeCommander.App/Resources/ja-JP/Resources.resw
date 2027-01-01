@@ -1123,11 +1123,11 @@
   <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
   <data name="ShortcutEditor" xml:space="preserve"><value>アプリとホットキー</value></data>
-  <data name="ShortcutToggle" xml:space="preserve"><value>Commander 呼び出し・復帰（空欄で解除）</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>Commander の呼び出し・復帰（全アプリ共通）</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
   <data name="ShortcutAdd" xml:space="preserve"><value>＋ 新しく登録</value></data>
   <data name="ShortcutPath" xml:space="preserve"><value>実行先（.exe、.lnk、ストア版のフォルダー）</value></data>
-  <data name="ShortcutKey" xml:space="preserve"><value>アプリのキー（英数字1文字、Ctrl+Alt を自動追加）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>このアプリのキー（ファイル一覧で使用）</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>冪等起動（起動済みならその窓を使う）</value></data>
   <data name="ShortcutNewPlacement" xml:space="preserve"><value>新規起動時に配置を適用</value></data>
   <data name="ShortcutReusePlacement" xml:space="preserve"><value>起動済みでも配置を適用</value></data>
@@ -1145,7 +1145,7 @@
   <data name="ShortcutNoStore" xml:space="preserve"><value>対応するストアアプリが見つかりません。</value></data>
   <data name="ShortcutBadDrop" xml:space="preserve"><value>取り込めません。引数のないローカルの .lnk または .exe を1つ指定してください。ストア版は一覧から選べます。</value></data>
   <data name="ShortcutBadPath" xml:space="preserve"><value>実行先を特定できません。ローカルの .exe、引数のない .lnk、またはストアアプリを指定してください。</value></data>
-  <data name="ShortcutBadKey" xml:space="preserve"><value>アプリのキーを入力してください。例として N を入れると Ctrl+Alt+N になります。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>この組み合わせは使えません。Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift と英数字または F1～F11 を押してください。</value></data>
   <data name="ShortcutExists" xml:space="preserve"><value>登録済みのアプリを選択しました。変更があれば保存してください。</value></data>
   <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。上の一覧から選んで編集してください。</value></data>
   <data name="ShortcutReview" xml:space="preserve"><value>実行先とキーを確認して「保存」を押してください。</value></data>
@@ -1155,11 +1155,17 @@
   <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
   <data name="ShortcutCancel" xml:space="preserve"><value>閉じる</value></data>
   <data name="ShortcutInvalid" xml:space="preserve"><value>実行ファイル、キー、配置を確認してください。配置にはモニターと4つの数値が必要です。</value></data>
-  <data name="ShortcutConflict" xml:space="preserve"><value>キーが重複しているか、呼び出しキーの形式が不正です。別の英数字1文字を指定してください。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>同じキーが別の登録で使われています。違う組み合わせを押してください。</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
   <data name="AppCallFailed" xml:space="preserve"><value>アプリの確認または起動に失敗しました。</value></data>
   <data name="AppWindowMissing" xml:space="preserve"><value>対象の窓を確認できませんでした。</value></data>
   <data name="AppFocusDenied" xml:space="preserve"><value>対象の窓にフォーカスを移せませんでした。</value></data>
   <data name="AppPlacementFailed" xml:space="preserve"><value>保存した配置を適用できませんでした。</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F9）</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift のいずれかと、英数字または F1～F11 を同時に押してください。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>キーを受け付けました。「保存」で確定します。</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>解除</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>キーをクリアしました。「保存」で確定します。</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander の呼び出しキーを保存しました。</value></data>
 </root>

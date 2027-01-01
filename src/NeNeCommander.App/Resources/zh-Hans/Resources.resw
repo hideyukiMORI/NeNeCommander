@@ -1123,11 +1123,11 @@
   <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
   <data name="ShortcutEditor" xml:space="preserve"><value>应用与热键</value></data>
-  <data name="ShortcutToggle" xml:space="preserve"><value>切换 Commander（留空禁用）</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>切换 Commander（全局）</value></data>
   <data name="ShortcutList" xml:space="preserve"><value>已注册的应用</value></data>
   <data name="ShortcutAdd" xml:space="preserve"><value>＋ 添加应用</value></data>
   <data name="ShortcutPath" xml:space="preserve"><value>目标（.exe、.lnk 或商店应用文件夹）</value></data>
-  <data name="ShortcutKey" xml:space="preserve"><value>应用按键（一个字母或数字，自动添加 Ctrl+Alt）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>此应用的快捷键（在文件列表中使用）</value></data>
   <data name="ShortcutReuse" xml:space="preserve"><value>复用正在运行的应用</value></data>
   <data name="ShortcutNewPlacement" xml:space="preserve"><value>启动时应用位置</value></data>
   <data name="ShortcutReusePlacement" xml:space="preserve"><value>复用时应用位置</value></data>
@@ -1145,7 +1145,7 @@
   <data name="ShortcutNoStore" xml:space="preserve"><value>找不到支持的商店应用。</value></data>
   <data name="ShortcutBadDrop" xml:space="preserve"><value>请拖放一个本地 .exe 或不带参数的 .lnk。商店应用请从列表选择。</value></data>
   <data name="ShortcutBadPath" xml:space="preserve"><value>请选择本地 .exe、不带参数的快捷方式或支持的商店应用。</value></data>
-  <data name="ShortcutBadKey" xml:space="preserve"><value>请输入字母或数字。例如 N 对应 Ctrl+Alt+N。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>请按 Ctrl+Shift、Ctrl+Alt 或 Ctrl+Alt+Shift 加字母、数字或 F1–F11。</value></data>
   <data name="ShortcutExists" xml:space="preserve"><value>已选择现有注册项。请保存更改。</value></data>
   <data name="ShortcutDuplicate" xml:space="preserve"><value>此应用已注册。请在上方列表中选择并编辑。</value></data>
   <data name="ShortcutReview" xml:space="preserve"><value>请确认路径和按键，然后保存。</value></data>
@@ -1155,11 +1155,17 @@
   <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
   <data name="ShortcutCancel" xml:space="preserve"><value>关闭</value></data>
   <data name="ShortcutInvalid" xml:space="preserve"><value>请检查路径、快捷键和位置。位置需要显示器和四个数值。</value></data>
-  <data name="ShortcutConflict" xml:space="preserve"><value>按键重复或切换热键无效。请选择其他字母或数字。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>该快捷键已被占用。请按其他组合键。</value></data>
   <data name="ShortcutUnavailable" xml:space="preserve"><value>热键不可用。请选择其他组合。</value></data>
   <data name="ShortcutWriteFailed" xml:space="preserve"><value>无法保存。保留原有注册。</value></data>
   <data name="AppCallFailed" xml:space="preserve"><value>无法检查或启动应用。</value></data>
   <data name="AppWindowMissing" xml:space="preserve"><value>未找到应用窗口。</value></data>
   <data name="AppFocusDenied" xml:space="preserve"><value>无法聚焦目标窗口。</value></data>
   <data name="AppPlacementFailed" xml:space="preserve"><value>无法应用保存的位置。</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>选中后按组合键（如 Ctrl+Shift+F9）</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>同时按 Ctrl+Shift、Ctrl+Alt 或 Ctrl+Alt+Shift 和字母、数字或 F1–F11。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>已记录快捷键。请保存以生效。</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>清除</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>已清除快捷键。请保存以生效。</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>已保存 Commander 全局热键。</value></data>
 </root>
