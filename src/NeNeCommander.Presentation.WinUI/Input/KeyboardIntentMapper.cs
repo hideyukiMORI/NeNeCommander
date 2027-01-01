@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Sessions;
+using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Time;
 using NeNeCommander.Presentation.WinUI.Panes;
 
@@ -16,6 +17,12 @@ namespace NeNeCommander.Presentation.WinUI.Input;
 /// </summary>
 public sealed class KeyboardIntentMapper
 {
+    /// <summary>Resolves a qualified Ctrl+Alt letter or digit in the file-list context only.</summary>
+    public static RegisteredApp? MapApplication(KeyboardInput input, int key, ShortcutCatalog catalog)
+    {
+        return input?.ApplicationFor(key, catalog);
+    }
+
     private static readonly TimeSpan ChordLifetime = TimeSpan.FromMilliseconds(750);
 
     /// <summary>
@@ -184,8 +191,7 @@ public sealed class KeyboardIntentMapper
     public static IReadOnlyList<KeyBinding> BindingsFor(KeyboardContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        List<KeyBinding> declared = [.. DeclaredBindings.Where(binding => binding.Context == context)];
-        return declared.AsReadOnly();
+        return Array.AsReadOnly<KeyBinding>([.. DeclaredBindings.Where(binding => binding.Context == context)]);
     }
 
     /// <summary>Gets the keys owned by the Presentation palette state in stable order.</summary>

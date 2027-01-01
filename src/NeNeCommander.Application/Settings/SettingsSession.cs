@@ -21,6 +21,7 @@ public sealed class SettingsSession
     private SettingsEditorState _editor;
     private SettingsPersistenceState _persistence;
     private UserSettings _settings;
+    private ShortcutCatalog _savedShortcuts;
     private Task _writeTail;
     private long _revision;
     private bool _stopped;
@@ -40,6 +41,7 @@ public sealed class SettingsSession
         _store = store;
         _defectObserver = defectObserver;
         _settings = initialOutcome is SettingsRead read ? read.Settings : UserSettings.Default;
+        _savedShortcuts = _settings.Shortcuts;
         _editor = SettingsEditorState.Closed;
         _persistence = initialOutcome is SettingsRejected rejected
             ? SettingsPersistenceState.StartupRejected(rejected.Kind)
@@ -127,6 +129,7 @@ public sealed class SettingsSession
         }
         return intent switch
         {
+            ShortcutSelection shortcuts => SaveShortcutsAsync(shortcuts.Catalog, observer, cancellationToken),
             ColorSchemeSelection selection =>
                 SelectColorSchemeAsync(selection.Scheme, observer, cancellationToken),
             LaunchHiddenItemVisibilitySelection selection =>
@@ -412,46 +415,43 @@ public sealed class SettingsSession
         }
     }
 
+    internal Task SubmitEditorAsync(UserIntent intent, ISettingsProgressObserver observer)
+    {
+        Task write = HandleEditorIntentAsync(intent, observer, CancellationToken.None);
+        return intent is ShortcutSelection ? write : Task.CompletedTask;
+    }
+
+    private Task SaveShortcutsAsync(ShortcutCatalog catalog, ISettingsProgressObserver observer, CancellationToken cancellationToken)
+    {
+        lock (_sync)
+        {
+            return _stopped || _editor != SettingsEditorState.Open || _persistence is SettingsPersistenceStartupRejected
+                ? Task.CompletedTask
+                : QueueWrite(_settings, observer, cancellationToken, catalog);
+        }
+    }
+
     private Task QueueWrite(
         UserSettings settings,
         ISettingsProgressObserver observer,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ShortcutCatalog? shortcuts = null)
     {
         if (_stopped)
         {
             throw new InvalidOperationException("Settings persistence cannot restart after shutdown.");
         }
-        _settings = settings;
+        _settings = settings.WithShortcuts(shortcuts ?? _settings.Shortcuts);
         _persistence = SettingsPersistenceState.Pending;
         long revision = ++_revision;
         Task predecessor = _writeTail;
         Task write = PersistAfterAsync(
             predecessor,
-            new QueuedRevision(settings, revision),
+            new QueuedRevision(_settings, revision),
             observer,
             cancellationToken);
-        _writeTail = ObserveCompletion(write);
+        _writeTail = SettingsWriteCompletion.Observe(write, _defectObserver);
         return write;
-    }
-
-    private Task ObserveCompletion(Task write)
-    {
-        TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        write.GetAwaiter().OnCompleted(() =>
-        {
-            try
-            {
-                if (write.Exception is AggregateException aggregate)
-                {
-                    _defectObserver(aggregate.GetBaseException());
-                }
-            }
-            finally
-            {
-                completion.SetResult();
-            }
-        });
-        return completion.Task;
     }
 
     private async Task PersistAfterAsync(
@@ -490,6 +490,14 @@ public sealed class SettingsSession
             if (revision == _revision)
             {
                 _persistence = persistence;
+                if (persistence == SettingsPersistenceState.Succeeded)
+                {
+                    _savedShortcuts = _settings.Shortcuts;
+                }
+                else
+                {
+                    _settings = _settings.WithShortcuts(_savedShortcuts);
+                }
             }
         }
     }

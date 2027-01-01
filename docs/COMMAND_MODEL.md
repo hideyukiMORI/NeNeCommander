@@ -165,6 +165,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 | qualified pane pointer mapping and accepted-gesture receipts | `PanePointerMapper`, dispatched through the existing CommanderSession/DualPaneSession/PaneSession route (ADR-0090) |
 | view-model notifications and commands | CommunityToolkit.Mvvm source generators |
 | expected operation results | canonical closed `OperationOutcome` model |
+| foreground toggle and registered applications | [ADR-0112](adr/0112-foreground-toggle.md) binds a host-owned Windows registration. [ADR-0113](adr/0113-registered-application.md) routes file-list shortcuts to an exact local executable via WindowsRegisteredApps and the existing WindowsShellFileLauncher. ShortcutSelection uses the settings editor and ordered queue. Documents with registrations use version 7. Empty catalogs retain the version 6 format. |
 | settings persistence and atomic complete-document write | `ISettingsStore` boundary coordinated by `SettingsSession` |
 | immediate interface language | `InterfaceLanguageSelection` through the existing settings modal/queue; the window-owned `ViewTextResources` applies the current choice to its sole explicit MRT context and existing localized controls, retaining the original System qualifier (ADR-0086, ADR-0088) |
 | settings modal ownership and intent routing | `CommanderSession` over `DualPaneSession` and `SettingsSession` |

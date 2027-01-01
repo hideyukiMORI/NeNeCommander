@@ -1122,4 +1122,32 @@
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>预览当前项目</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>应用与热键</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>切换 Commander（留空禁用）</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>已注册的应用</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ 添加应用</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>可执行文件完整路径 (.exe)</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>文件列表快捷键（Ctrl+Alt+字母或数字）</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>复用正在运行的应用</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>启动时应用位置</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>复用时应用位置</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>显示器（工作区坐标，DIP）</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>3 秒后获取前台窗口位置和大小</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>宽度</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>高度</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>请切换至目标应用。剩余秒数</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>已获取位置和大小。请保存确认。</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>无法确认目标窗口。位置未更改。</value></data>
+  <data name="ShortcutApply" xml:space="preserve"><value>更新列表</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>从列表删除</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>请检查路径、快捷键和位置。位置需要显示器和四个数值。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>请检查快捷键格式、重复键和路径。</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>热键不可用。请选择其他组合。</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>无法保存。保留原有注册。</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>无法检查或启动应用。</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>未找到应用窗口。</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>无法聚焦目标窗口。</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>无法应用保存的位置。</value></data>
 </root>

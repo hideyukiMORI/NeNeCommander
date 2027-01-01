@@ -54,7 +54,7 @@ internal sealed class SettingsEditorView
         _schemeName = Find<TextBlock>("SettingsSelectedSchemeText");
         _schemeButton.Click += OnChooseScheme;
         _keyboard = new SettingsKeyboardView(
-            [_showHidden, _showKeyHints, _languages, _schemeButton, _close],
+            [_showHidden, _showKeyHints, _languages, _schemeButton, Find<Button>("SettingsApplications"), _close],
             () => root.XamlRoot);
         _close.Loaded += OnCloseLoaded;
         _overlay.PreviewKeyDown += OnOverlayKeyDown;

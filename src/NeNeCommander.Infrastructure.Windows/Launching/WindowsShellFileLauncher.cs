@@ -79,6 +79,22 @@ public sealed class WindowsShellFileLauncher : IFileLauncher
                 : Task.FromResult(FileLaunchOutcome.Failed(FileLaunchFailureKind.ProviderUnavailable));
     }
 
+    internal Task<Process?> StartRegisteredAsync(
+        NeNeCommander.Application.Settings.RegisteredApp app, CancellationToken cancellationToken)
+    {
+        return _executionBoundary.ExecuteAsync(() =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ProcessStartInfo start = new()
+            {
+                FileName = app.Path.CanonicalText,
+                WorkingDirectory = app.Path.Parent!.CanonicalText,
+                UseShellExecute = false,
+            };
+            return _start(start) as Process;
+        });
+    }
+
     internal static ProcessStartInfo CreateStartInfo(
         FileSystemPath target,
         FileSystemPath workingDirectory)

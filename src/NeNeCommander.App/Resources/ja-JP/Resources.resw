@@ -1122,4 +1122,32 @@
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>アプリとホットキー</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>Commander 呼び出し・復帰（空欄で解除）</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ 新しく登録</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>実行ファイルの絶対パス（.exe）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>一覧でのキー（Ctrl+Alt+英数字1文字）</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>冪等起動（起動済みならその窓を使う）</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>新規起動時に配置を適用</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>起動済みでも配置を適用</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>モニター（座標は作業領域基準、DIP）</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>3秒後に前面のアプリから位置とサイズを取得</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>幅</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>高さ</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>登録先のアプリに切り替えてください。残り秒数</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>位置とサイズを取得しました。保存で確定します。</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>対象の窓を確認できません。配置は変更していません。</value></data>
+  <data name="ShortcutApply" xml:space="preserve"><value>一覧に反映</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>一覧から削除</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>保存</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>実行ファイル、キー、配置を確認してください。配置にはモニターと4つの数値が必要です。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>キーの形式や重複、同じパスの登録を確認してください。</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>アプリの確認または起動に失敗しました。</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>対象の窓を確認できませんでした。</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>対象の窓にフォーカスを移せませんでした。</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>保存した配置を適用できませんでした。</value></data>
 </root>

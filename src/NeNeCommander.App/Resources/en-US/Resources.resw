@@ -1122,4 +1122,32 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>Apps and hotkey</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>Toggle Commander (leave blank to disable)</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>Registered apps</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>+ New application</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>Full executable path (.exe)</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>File list shortcut (Ctrl+Alt+letter or digit)</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>Reuse a running instance</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>Apply placement on launch</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>Apply placement when reusing</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>Monitor (work area coordinates, DIP)</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>Capture foreground window in 3 seconds</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>Switch to the app. Seconds remaining</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>Placement captured. Save to confirm.</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>Could not verify the target window. Placement is unchanged.</value></data>
+  <data name="ShortcutApply" xml:space="preserve"><value>Update list</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Save</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>Check the path, shortcut and placement. Placement needs a monitor and four numbers.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>Check shortcut format, duplicate keys and duplicate paths.</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>Hotkey unavailable. Choose a different chord.</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>Could not save. Previous registrations remain active.</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>Could not check or launch the application.</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>The application window was not found.</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>Could not focus the requested window.</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>The saved placement could not be applied.</value></data>
 </root>

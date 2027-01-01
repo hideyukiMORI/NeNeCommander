@@ -4,6 +4,26 @@ Status: normative
 
 Keyboard input is translated only by `KeyboardIntentMapper`. Arrow and function-key aliases are entries in that mapper, not separate command implementations.
 
+## Application shortcuts
+
+Settings → Apps and hotkey accepts Ctrl+Alt plus one ASCII letter or digit.
+The global shortcut starts disabled. While Commander runs it activates the
+window, then returns to the remembered foreground window on the next press.
+Manual deactivation retires that return target. Clear the field and save to
+unregister it. A registration conflict leaves the previous binding in place.
+
+In the file list, the same chord family can select a registered executable.
+The single keyboard route consults KeyboardIntentMapper after composition
+and focus checks. It skips native text editing and right Alt (AltGr).
+The catalog rejects collisions with the global binding and duplicate apps.
+The editor stages changes in memory until Save. Placement uses monitor-relative
+DIPs. To capture it, enter the path and key, start the three-second countdown,
+then activate the matching normal window. Inspect the rectangle before saving.
+The three switches independently control reuse, placement on launch and
+placement on reuse. A single-instance app can decline a new window request.
+
+## Window input
+
 The App registers its single preview-key and character handlers on the window's root
 content. Clicking blank pane space can leave focus on the framework root scroll host,
 outside the inner pane surface; that focus still uses the same input route and current

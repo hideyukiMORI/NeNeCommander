@@ -1286,6 +1286,9 @@
                                 HorizontalContentAlignment="Left">
                                 <TextBlock x:Name="SettingsSelectedSchemeText" TextWrapping="Wrap" />
                             </Button>
+                            <Button x:Name="SettingsApplications" AutomationProperties.AutomationId="SettingsApplications"
+                                views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                                views:LocalizedText.ContentKey="ShortcutEditor" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </ScrollViewer>
                     <Grid Grid.Row="1" ColumnSpacing="{StaticResource SpacingOperationBarGap}">
@@ -2388,5 +2391,6 @@
             </ContentControl.Resources>
         </ContentControl>
     </Grid>
+        <InfoBar x:Name="ApplicationNotice" Grid.RowSpan="4" VerticalAlignment="Top" Severity="Warning" />
     </Grid>
 </Window>

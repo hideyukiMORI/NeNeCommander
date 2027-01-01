@@ -34,6 +34,18 @@ internal static class WinUiKeyboardInputTranslator
             KeyboardInputTranslator.RequiresCharacterShiftState(args.Character, context) ? GetShiftModifier() : GetModifier());
     }
 
+    internal static int ApplicationKey(KeyRoutedEventArgs args)
+    {
+        return Down(VirtualKey.Control) && Down(VirtualKey.Menu) && !Down(VirtualKey.Shift) &&
+            !Down(VirtualKey.LeftWindows) && !Down(VirtualKey.RightWindows) && !Down(VirtualKey.RightMenu)
+                ? (int)args.Key : 0;
+    }
+
+    private static bool Down(VirtualKey key)
+    {
+        return (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+    }
+
     private static KeyboardModifier GetModifier()
     {
         CoreVirtualKeyStates control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);

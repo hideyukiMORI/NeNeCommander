@@ -110,7 +110,7 @@ public sealed class CommanderSession
         SettingsEditorState editor = _settings.Current.Editor;
         if (editor == SettingsEditorState.Open || editor is ColorSchemePickerOpen)
         {
-            _ = _settings.HandleEditorIntentAsync(intent, observer, CancellationToken.None);
+            await _settings.SubmitEditorAsync(intent, observer).ConfigureAwait(false);
             return Current;
         }
         return editor == SettingsEditorState.Bookmarks
