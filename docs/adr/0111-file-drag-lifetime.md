@@ -1,6 +1,6 @@
 # ADR-0111: Bind each file drag to one transfer
 
-Status: proposed
+Status: accepted by hide on 2027-01-01 for the scope below
 
 Date: 2027-01-01
 
@@ -34,7 +34,7 @@ Clear hover on leave. Retire the offer on cancellation, completion or shutdown.
 
 Reject mixed modifiers, unsupported effects and ambiguous volume facts for
 implicit Move. Advertise only proven effects. Explicit Move cannot become Copy.
-The table proposes staged delivery. Bidirectional external Move stays open.
+Delivery is staged. Bidirectional external Move stays open.
 
 An incoming native offer can supply only a bounded complete local path batch.
 Reuse the Windows file-drop parser and release all borrowed data within the

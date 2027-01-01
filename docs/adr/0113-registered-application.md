@@ -1,6 +1,6 @@
 # ADR-0113: Route a local shortcut to one registered application
 
-Status: proposed
+Status: accepted by hide on 2027-01-01 for the scope below
 
 Date: 2027-01-01
 

@@ -28,11 +28,7 @@ individual disposition. Query and source scope are unchanged.
 [ADR-0110](0110-optional-review-evidence.md) supersedes all earlier requirements
 for supplemental reports and time-based expiry at integration and release.
 
-## Proposed decisions
-
-- [ADR-0111: Bind each file drag to one transfer](0111-file-drag-lifetime.md)
-- [ADR-0112: Register one foreground toggle per Commander host](0112-foreground-toggle.md)
-- [ADR-0113: Route a local shortcut to one registered application](0113-registered-application.md)
+## Historical trial
 
 [ADR-0106](0106-store-package-trial.md) records the historical local trial.
 [ADR-0109](0109-store-release-candidate.md) owns candidate packaging.
@@ -163,6 +159,10 @@ visible-items, source-entry and ordinary-pane connection trials.
 - [ADR-0109: Derive the Store candidate from the accepted x64 release](0109-store-release-candidate.md)
 
 - [ADR-0110: Retire mandatory supplemental reports and their expiry](0110-optional-review-evidence.md)
+
+- [ADR-0111: Bind each file drag to one transfer](0111-file-drag-lifetime.md)
+- [ADR-0112: Register one foreground toggle per Commander host](0112-foreground-toggle.md)
+- [ADR-0113: Route a local shortcut to one registered application](0113-registered-application.md)
 
 ## Superseded decisions
 

@@ -1,6 +1,6 @@
 # ADR-0112: Register one foreground toggle per Commander host
 
-Status: proposed
+Status: accepted by hide on 2027-01-01 for the scope below
 
 Date: 2027-01-01
 
