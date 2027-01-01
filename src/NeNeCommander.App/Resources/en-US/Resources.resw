@@ -1120,6 +1120,9 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>Toggle live preview</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>Live preview of the active pane</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
 </root>

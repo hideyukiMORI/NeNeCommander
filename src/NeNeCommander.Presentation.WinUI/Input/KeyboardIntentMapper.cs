@@ -26,6 +26,7 @@ public sealed class KeyboardIntentMapper
     private static readonly IReadOnlyList<KeyBinding> DeclaredBindings =
     [
         new(KeyboardContext.FileList, KeyboardKey.F3, KeyboardModifier.None, UserIntent.OpenSelectionPicker),
+        new(KeyboardContext.FileList, KeyboardKey.F4, KeyboardModifier.Shift, UserIntent.ToggleFollowingPreview),
         new(KeyboardContext.FileList, KeyboardKey.F4, KeyboardModifier.None, UserIntent.OpenPanePreview),
         new(KeyboardContext.SelectionPreview, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
         new(KeyboardContext.FileList, KeyboardKey.Slash, KeyboardModifier.None, UserIntent.OpenPaneFilter),
@@ -439,7 +440,7 @@ public sealed class KeyboardIntentMapper
             binding.Modifier == input.Modifier);
         return binding is null ? KeyboardFocusMap.Map(input)
             : (binding.Intent == UserIntent.OpenContextMenu || binding.Intent == UserIntent.OpenPaneFilter || binding.Intent == UserIntent.OpenSelectionPicker || binding.Intent == UserIntent.OpenPanePreview ||
-                binding.Intent == UserIntent.SelectAll ||
+                binding.Intent == UserIntent.ToggleFollowingPreview || binding.Intent == UserIntent.SelectAll ||
                 binding.Intent == UserIntent.InvertSelection) && input.RepeatState == KeyRepeatState.Repeated
                 ? new KeyboardConsumed() : new MappedKeyboardIntent(binding.Intent);
     }

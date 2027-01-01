@@ -254,7 +254,7 @@
                             MinHeight="{StaticResource DensityPanePreviewMinHeight}">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                            <TextBlock x:Name="PanePreviewHeading" FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                 views:LocalizedText.TextKey="PanePreviewTitle" />
                             <TextBlock Grid.Row="1" x:Name="PanePreviewPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                 ToolTipService.ToolTip="{Binding Text, ElementName=PanePreviewPath}" Foreground="{StaticResource TextSecondaryBrush}"

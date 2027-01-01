@@ -1120,6 +1120,9 @@
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>追従プレビューの切り替え</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>追従プレビュー（アクティブなペイン）</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
 </root>

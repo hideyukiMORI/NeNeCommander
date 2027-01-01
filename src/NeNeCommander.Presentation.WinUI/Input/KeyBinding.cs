@@ -46,6 +46,7 @@ public sealed record KeyBinding
             },
             [KeyboardModifier.Shift] = new Dictionary<KeyboardKey, string>
             {
+                [KeyboardKey.F4] = "KeyLabelShiftF4",
                 [KeyboardKey.F10] = "KeyLabelShiftF10",
                 [KeyboardKey.Down] = "KeyLabelShiftDown",
                 [KeyboardKey.Up] = "KeyLabelShiftUp",

@@ -1120,6 +1120,9 @@
   <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>预览当前项目</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>切换跟随预览</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>跟随预览（当前窗格）</value></data>
   <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
 </root>

@@ -70,6 +70,16 @@ public abstract record UserIntent
     /// <summary>Gets the host admission request to preview the exact ordinary focused entry.</summary>
     public static UserIntent OpenPanePreview { get; } = new OpenPanePreviewIntent();
 
+    /// <summary>Toggles a read-only preview that follows the active file list for this window.</summary>
+    public static UserIntent ToggleFollowingPreview { get; } = new ToggleFollowingPreviewIntent();
+
+    private sealed record ToggleFollowingPreviewIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record OpenPanePreviewIntent : UserIntent
     {
         private protected override void RestrictDerivation()
