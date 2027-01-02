@@ -1,25 +1,29 @@
 using System;
-using System.Linq;
 using NeNeCommander.Application.Panes;
-using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Presentation.WinUI.Input;
 
-/// <summary>Chooses one allowed effect. A null origin is always an external source.</summary>
+/// <summary>Chooses the action for a gesture. External offers can only copy.</summary>
 public static class PaneDragMapper
 {
-    /// <summary>Applies the supported drag modifiers without downgrading a requested Move.</summary>
-    public static OperationKind? Resolve(PaneDrag? origin, PaneDropTarget target, PanePointerModifier modifier)
+    /// <summary>Resolves an external gesture without inspecting the untrusted source paths.</summary>
+    public static OperationKind? External(PanePointerModifier modifier)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(modifier);
+        return modifier == PanePointerModifier.None || modifier == PanePointerModifier.Control
+            ? OperationKind.Copy : null;
+    }
+
+    /// <summary>Requires a fresh mounted-volume observation for an implicit local action.</summary>
+    public static OperationKind? Local(PanePointerModifier modifier, bool? sharesVolume)
+    {
+        ArgumentNullException.ThrowIfNull(modifier);
         return modifier switch
         {
             _ when modifier == PanePointerModifier.Control => OperationKind.Copy,
-            _ when modifier == PanePointerModifier.Shift => origin is null ? null : OperationKind.Move,
-            _ when modifier != PanePointerModifier.None => null,
-            _ when origin is not null && origin.Sources.All(source => source is WindowsLocalPath path &&
-                string.Equals(path.Drive, target.Directory.Drive, StringComparison.OrdinalIgnoreCase)) => OperationKind.Move,
-            _ => OperationKind.Copy,
+            _ when modifier == PanePointerModifier.Shift => OperationKind.Move,
+            _ when modifier != PanePointerModifier.None || sharesVolume is null => null,
+            _ => sharesVolume.Value ? OperationKind.Move : OperationKind.Copy,
         };
     }
 }

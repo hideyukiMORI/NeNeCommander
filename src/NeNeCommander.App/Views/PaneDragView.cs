@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NeNeCommander.App.Input;
 using NeNeCommander.Application.Panes;
+using NeNeCommander.Infrastructure.Windows.FileOperations;
 using NeNeCommander.Presentation.WinUI.Input;
 using NeNeCommander.Presentation.WinUI.Panes;
 
@@ -115,17 +116,37 @@ internal sealed class PaneDragView
                 ? PaneDropTarget.Capture(current, _side, ((hit as ListViewItem)?.Content as PaneRow)?.Entry) : null;
     }
 
+    private async Task<OperationKind?> ActionAsync(ListView list, DragEventArgs args, PaneDropTarget target, CancellationToken token)
+    {
+        PanePointerModifier modifier = WinUiPanePointerTranslator.GetModifier();
+        if (_host.Origin is not PaneDrag origin)
+        {
+            return PaneDragMapper.External(modifier);
+        }
+        bool? same = modifier == PanePointerModifier.None
+            ? await WindowsDragStorage.SharesVolumeAsync(origin, target, token) : null;
+        return !token.IsCancellationRequested && ReferenceEquals(origin, _host.Origin) &&
+            modifier == WinUiPanePointerTranslator.GetModifier() && target.SameAs(Resolve(list, args))
+                ? PaneDragMapper.Local(modifier, same) : null;
+    }
+
     private void Over(object sender, DragEventArgs args)
     {
         args.Handled = true;
         args.AcceptedOperation = DataPackageOperation.None;
         Clear();
+        _ = _host.Work.TryStart(token => OverAsync((ListView)sender, args, token));
+    }
+
+    private async Task OverAsync(ListView list, DragEventArgs args, CancellationToken token)
+    {
+        DragOperationDeferral deferral = args.GetDeferral();
         try
         {
-            if (Resolve((ListView)sender, args) is PaneDropTarget target &&
-                PaneDragMapper.Resolve(_host.Origin, target, WinUiPanePointerTranslator.GetModifier()) is OperationKind kind)
+            _hover = Resolve(list, args);
+            if (_hover is PaneDropTarget target &&
+                await ActionAsync(list, args, target, token) is OperationKind kind && ReferenceEquals(target, _hover))
             {
-                _hover = target;
                 _action = kind;
                 args.AcceptedOperation = DataPackageOperation.Copy;
                 args.DragUIOverride.IsGlyphVisible = false;
@@ -137,6 +158,10 @@ internal sealed class PaneDragView
         {
             Clear();
             args.AcceptedOperation = DataPackageOperation.None;
+        }
+        finally
+        {
+            deferral.Complete();
         }
     }
 
@@ -158,7 +183,7 @@ internal sealed class PaneDragView
             OperationKind? kind = _action;
             Clear();
             if (shown is not null && kind is not null && shown.SameAs(Resolve((ListView)sender, args)) &&
-                kind == PaneDragMapper.Resolve(_host.Origin, shown, WinUiPanePointerTranslator.GetModifier()) &&
+                kind == await ActionAsync((ListView)sender, args, shown, token) &&
                 await _host.DropAsync(args.DataView, shown, kind, token))
             {
                 args.AcceptedOperation = DataPackageOperation.Copy;

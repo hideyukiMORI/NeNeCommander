@@ -11,12 +11,53 @@ using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Domain.Paths;
+using NeNeCommander.Infrastructure.Windows.Drives;
+using NeNeCommander.Infrastructure.Windows.Execution;
 
 namespace NeNeCommander.Infrastructure.Windows.FileOperations;
 
 /// <summary>Translates between native storage items and bounded local Copy offers.</summary>
 public static class WindowsDragStorage
 {
+    /// <summary>Compares every local drag source with the target. Null means no reliable observation.</summary>
+    public static Task<bool?> SharesVolumeAsync(PaneDrag drag, PaneDropTarget target, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(drag);
+        ArgumentNullException.ThrowIfNull(target);
+        return ObserveAsync(drag.Sources, target.Directory, cancellationToken);
+    }
+
+    internal static Task<bool?> ObserveAsync(IReadOnlyList<FileSystemPath> sources,
+        WindowsLocalPath destination, CancellationToken cancellationToken)
+    {
+        WindowsLocalIoExecutionBoundary boundary = new();
+        return GuardAsync(() => boundary.ExecuteAsync(() => Compare(sources, destination, cancellationToken)), null);
+    }
+
+    private static bool? Compare(IReadOnlyList<FileSystemPath> sources,
+        WindowsLocalPath destination, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        WindowsDriveBoundary drives = new();
+        if (sources.Count == 0 || !drives.AdmitsLocal(destination) || !Directory.Exists(destination.CanonicalText) ||
+            (File.GetAttributes(destination.CanonicalText) & System.IO.FileAttributes.ReparsePoint) != 0)
+        {
+            return null;
+        }
+        bool same = true;
+        foreach (FileSystemPath source in sources)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (source is not WindowsLocalPath path || !drives.AdmitsLocal(path) ||
+                (File.GetAttributes(path.CanonicalText) & System.IO.FileAttributes.ReparsePoint) != 0)
+            {
+                return null;
+            }
+            same &= WindowsLocalVolumeIdentity.SharesVolume(path.CanonicalText, destination.CanonicalText);
+        }
+        return same;
+    }
+
     /// <summary>Publishes only complete batches. No native result can delete a source.</summary>
     public static Task<bool> PublishAsync(PaneDrag drag, DataPackage package, CancellationToken cancellationToken)
     {
