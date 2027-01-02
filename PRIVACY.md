@@ -6,7 +6,7 @@
 
 ### プライバシーポリシー
 
-最終更新日 2026年12月30日　発行者 Hideyuki Mori
+最終更新日 2027年1月2日　発行者 Hideyuki Mori
 
 この方針は Windows 版 NeNe Commander に適用されます。検索、プレビュー、
 ファイルのコピー・切り取りについては、各機能を備えた版での取り扱いを説明します。
@@ -26,7 +26,16 @@ NeNe Commander は、フォルダーの一覧表示、検索、プレビュー�
 候補を移動すると、ファイルを開く操作をしなくてもプレビューが切り替わります。配下の名前を検索するときは内容をプレビューしません。
 ローカルのファイル操作にアプリ専用のアカウントは必要ありません。
 
+追従プレビューを有効にすると、一覧で選択行を移すたびに対応ファイルの内容を読み取ることがあります。
+パス入力中は、候補を表示するために固定ディスクや稼働中の WSL の対象フォルダーを読み取ります。
+停止中または稼働状況が不明な WSL へのアクセスは、起動を許可してから行います。
+許可はその入力中の同じディストリビューションに限ります。
+
 ### 設定と復旧情報
+
+ランチャーを使うと、実行ファイルのパス、登録キー、再利用の指定、任意の画面と配置を
+ローカルに保存します。前面切替キーを設定すると、そのキーも保存し、起動中は Windows に登録します。
+設定から登録を変更・削除できます。
 
 Windows のユーザーごとに、表示言語、テーマ、並び順、ウィンドウ位置、
 ブックマークの名前・パス・分類などをローカルの設定ファイルに保存します。
@@ -46,6 +55,10 @@ Windows のユーザーごとに、表示言語、テーマ、並び順、ウィ
 不要と確認できたものは保存先の権限の範囲で削除できます。
 
 ### ほかのアプリや端末とのやり取り
+
+- ドラッグすると、Windows を通じて対象のファイルやフォルダーを受け渡します。
+  ほかのアプリとの間ではコピーのみを扱います。
+- ランチャーは対応アプリの一覧を取得し、呼び出しや配置のために実行先やウィンドウの情報を確認します。
 
 - ファイル一覧でコピーすると、対象のパスとコピーの指定を Windows のクリップボードに渡します。
   ほかのアプリもこの情報を取得でき、NeNe Commander の終了後も残る場合があります。
@@ -84,7 +97,7 @@ Microsoft Store からの入手や更新には [Microsoft のプライバシー�
 
 ### Privacy policy
 
-Last updated 30 December 2026 · Publisher Hideyuki Mori
+Last updated 2 January 2027 · Publisher Hideyuki Mori
 
 This policy applies to NeNe Commander for Windows. The sections about
 search, preview and file clipboard operations apply to versions that
@@ -107,7 +120,18 @@ the preview without opening a file. Subfolder name search does not preview
 file contents.
 You do not need an app account to work with local files.
 
+When following preview is on, moving through the list can read the contents
+of supported files. Path suggestions can read the current folder on a fixed
+drive or in a running WSL distribution. If WSL is stopped or its status is
+unknown, the app asks before starting it. Permission applies to that
+distribution for the current edit only.
+
 ### Settings and recovery
+
+The launcher saves executable paths, shortcuts, reuse preferences and
+optional display and window positions locally. If you choose a system-wide
+hotkey, the app saves it and registers it with Windows while running.
+You can change or clear these registrations in Settings.
 
 For each Windows user, a local settings file stores preferences such as language,
 theme, sort order and window position, along with bookmark names, paths and
@@ -130,6 +154,11 @@ current files. Protect anything needed for recovery. Once you have confirmed
 an item is no longer needed, you can delete it if your permissions allow.
 
 ### Other apps and devices
+
+- Dragging shares file or folder items through Windows. Transfers between
+  Commander and other apps support copying only.
+- The launcher can list supported installed apps and inspect executable
+  paths and windows to activate or position an app.
 
 - Copying from the file list places paths and a Copy instruction on the
   Windows clipboard. Other apps can read them and they may remain after
@@ -173,7 +202,7 @@ Changes to this policy are recorded in this public repository.
 
 ### 隐私政策
 
-最后更新日期 2026年12月30日　发布者 Hideyuki Mori
+最后更新日期 2027年1月2日　发布者 Hideyuki Mori
 
 本政策适用于 Windows 版 NeNe Commander。有关搜索、预览和文件剪贴板的说明适用于包含相应功能的版本。
 
@@ -191,7 +220,14 @@ NeNe Commander 在列出文件夹内容、搜索、预览、复制和移动文�
 切换搜索结果时，无需打开文件即可更换预览。搜索子文件夹中的名称时不会预览文件内容。
 操作本地文件无需注册应用账号。
 
+启用跟随预览后，在列表中移动焦点时，应用可能会读取支持的文件内容。
+为提供路径建议，应用可能读取固定磁盘或正在运行的 WSL 发行版中的相应文件夹。
+如果发行版已停止或状态未知，应用会先询问是否允许启动。授权仅对本次编辑中的该发行版有效。
+
 ### 设置与恢复信息
+
+启动器在本地保存可执行文件路径、快捷键、窗口复用选项以及可选的显示器和窗口位置。
+设置全局热键后，应用会保存该热键，并在运行期间向 Windows 注册。可在设置中更改或删除这些注册项。
 
 应用为每位 Windows 用户在本地设置文件中保存显示语言、主题、排序方式、窗口位置，
 以及书签的名称、路径和分类等信息。你可以在应用中查看、编辑和删除书签。
@@ -209,6 +245,9 @@ NeNe Commander 在列出文件夹内容、搜索、预览、复制和移动文�
 确认不再需要后，可在目标位置的权限范围内删除相应文件。
 
 ### 与其他应用和设备的交互
+
+- 拖放时，应用通过 Windows 传递文件或文件夹。与其他应用之间仅支持复制。
+- 启动器可列出支持的已安装应用，并在调用或定位窗口时检查可执行文件路径及窗口信息。
 
 - 在文件列表中复制文件时，应用会将路径和复制指令放入 Windows 剪贴板。
   其他应用可以读取这些信息。退出 NeNe Commander 后，这些信息仍可能保留。

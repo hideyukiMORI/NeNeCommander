@@ -12,6 +12,11 @@ internal abstract record WindowsDriveReadiness
     /// <summary>Gets the readiness of a volume without readable media, such as an empty card reader.</summary>
     internal static WindowsDriveReadiness NotReady { get; } = new NotReadyVolume();
 
+    /// <summary>The drive was listed without touching its media.</summary>
+    internal static WindowsDriveReadiness Unprobed { get; } = new UnprobedVolume();
+
+    private sealed record UnprobedVolume : WindowsDriveReadiness;
+
     private WindowsDriveReadiness()
     {
     }

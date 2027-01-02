@@ -14,6 +14,10 @@ Add the provider-neutral `IWslDistributionCatalog` in Application with one close
 
 Implement the port once as `WslDistributionCatalog` in Infrastructure.Windows. Its dedicated `WslDistributionProcess` invokes only `wsl.exe` with separate fixed `--list` and `--quiet` argument tokens, disables shell execution and window creation, redirects both streams, and decodes them as UTF-16. Each stream is limited to 64 KiB while reading, and at most 256 non-empty output lines are accepted. Each line passes through `FileSystemPath.Parse` and must be exactly a `WslPath` root. One invalid line, excess boundary, process or stream I/O failure, or nonzero exit returns a closed failure without a partial list.
 
+[ADR-0114](0114-address-completion.md) extends this invocation for the running
+snapshot with exactly one additional fixed token, `--running`. No name or
+address enters the process arguments.
+
 Cancellation registers termination only for the process started by that discovery call. Both redirected streams and process exit are awaited without cancellation after termination is requested; only then does the call publish `Cancelled`. An internal process-start seam exists solely so tests can start and terminate their own short-lived processes while production construction always uses the fixed start information.
 
 ## Rejected alternatives

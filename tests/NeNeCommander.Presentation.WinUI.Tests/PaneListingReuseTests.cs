@@ -42,6 +42,41 @@ public sealed class PaneListingReuseTests
         Assert.AreSame(PaneLocationStatus.NetworkDrive, updated.LocationStatus);
     }
 
+    /// <summary>Checks the independent selection mark while the cursor stays on one row.</summary>
+    [TestMethod]
+    public async Task PresentWhenSelectionChangesRetainsCursorAndFilename()
+    {
+        ScriptedDirectoryReadPort port = ScriptedDirectoryReadPort.Create();
+        DirectoryListing listing = PaneListingTestContext.CreateListing(
+            "C:\\projects",
+            [".env", "a.report.txt", "readme"],
+            DirectoryListingCompleteness.Complete,
+            0);
+        port.Enqueue(DirectoryReadOutcome.Succeeded(listing, null));
+        PaneSession session = PaneListingTestContext.CreateSession(port);
+        PaneSnapshot listed = await session.NavigateAsync(listing.Location, CancellationToken.None);
+        PanePresentation initial = PaneListingPresenter.Present(listed, PaneFrame.Active, TestMetadataFormats.Utc);
+        PaneRow first = initial.Rows[0];
+        PaneRow other = initial.Rows[1];
+        Assert.AreEqual(".env", first.NameStem);
+        Assert.AreEqual(string.Empty, first.NameSuffix);
+        Assert.AreEqual("a.report", other.NameStem);
+        Assert.AreEqual(".txt", other.NameSuffix);
+        Assert.AreEqual("readme", initial.Rows[2].NameStem);
+        Assert.IsFalse(first.IsSelected);
+        PaneSnapshot marked = await session.HandleAsync(UserIntent.ToggleSelection, CancellationToken.None);
+        PanePresentation updated = PaneListingPresenter.Present(marked, PaneFrame.Active, TestMetadataFormats.Utc, initial);
+        Assert.AreSame(initial.Rows, updated.Rows);
+        Assert.AreSame(other, updated.Rows[1]);
+        Assert.AreSame(PaneRowMark.FocusInActivePane, updated.Rows[0].Mark);
+        Assert.IsTrue(updated.HasSelection);
+        Assert.IsTrue(updated.Rows[0].IsSelected);
+        PaneSnapshot cleared = await session.HandleAsync(UserIntent.ClearSelection, CancellationToken.None);
+        PanePresentation restored = PaneListingPresenter.Present(cleared, PaneFrame.Active, TestMetadataFormats.Utc, updated);
+        Assert.IsFalse(restored.HasSelection);
+        Assert.IsFalse(restored.Rows[0].IsSelected);
+    }
+
     /// <summary>Proves focus movement replaces only the previous and current focus rows.</summary>
     [TestMethod]
     public async Task PresentWhenFocusMovesReplacesOnlyAffectedRows()

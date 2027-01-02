@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using NeNeCommander.Application.Windowing;
 using NeNeCommander.Infrastructure.Windows.Windowing;
+using NeNeCommander.Presentation.WinUI.Windowing;
 using Windows.Foundation;
 using Windows.Graphics;
 
@@ -28,6 +29,7 @@ internal sealed class AppWindowCaptionAdapter
     private readonly double _resizeBorder;
     private readonly double _resizeCorner;
     private XamlRoot? _observedRoot;
+    private FrameworkElement? _maximize;
 
     /// <summary>Initializes the adapter over one window and the two parts of its caption bar.</summary>
     /// <param name="window">The application window whose frame and presenter are used.</param>
@@ -70,8 +72,10 @@ internal sealed class AppWindowCaptionAdapter
     /// The subscriptions are never detached: the adapter, the window and its caption bar elements
     /// share one lifetime, and the process ends when that window closes (ADR-0071).
     /// </summary>
-    internal void Attach()
+    internal void Attach(FrameworkElement maximize)
     {
+        _maximize = maximize;
+        maximize.SizeChanged += OnPartSizeChanged;
         _window.TitleBar.ExtendsContentIntoTitleBar = true;
         Presenter.SetBorderAndTitleBar(true, false);
         _window.Changed += OnWindowChanged;
@@ -193,7 +197,7 @@ internal sealed class AppWindowCaptionAdapter
     /// <c>DensityCaptionResizeCorner</c> square make each top corner that square. The top edge has
     /// no system resize frame outside the window, so these declarations are the only top resize
     /// targets (NeNeNib's lesson: buttons must not cover them). A maximized window declares no
-    /// resize edge. The buttons stay ordinary client content below the strip. Rectangles are
+    /// resize edge. Only the middle button has a system hit target below the strip. Rectangles are
     /// client-relative physical pixels. Product code never reads the declarations back:
     /// <c>GetRegionRects</c> throws <c>E_POINTER</c> for a kind without one (ADR-0078).
     /// </summary>
@@ -208,14 +212,16 @@ internal sealed class AppWindowCaptionAdapter
         RectInt32 drag = PhysicalRect(_dragArea, scale);
         RectInt32 buttons = PhysicalRect(_buttons, scale);
         source.SetRegionRects(NonClientRegionKind.Caption, [drag]);
-        if (State == WindowPresenterState.Maximized)
+        bool maximized = State == WindowPresenterState.Maximized;
+        int edge = Physical(_resizeBorder, scale);
+        DeclareMaximize(source, scale, maximized ? 0 : drag.Y + edge);
+        if (maximized)
         {
             source.ClearRegionRects(NonClientRegionKind.TopBorder);
             source.ClearRegionRects(NonClientRegionKind.LeftBorder);
             source.ClearRegionRects(NonClientRegionKind.RightBorder);
             return;
         }
-        int edge = Physical(_resizeBorder, scale);
         int corner = Physical(_resizeCorner, scale);
         int right = buttons.X + buttons.Width;
         RectInt32 leftCorner = new(drag.X, drag.Y, corner, corner);
@@ -226,6 +232,23 @@ internal sealed class AppWindowCaptionAdapter
             [leftCorner, new RectInt32(drag.X, drag.Y, edge, drag.Height)]);
         source.SetRegionRects(NonClientRegionKind.RightBorder,
             [rightCorner, new RectInt32(right - edge, buttons.Y, edge, buttons.Height)]);
+    }
+
+    private void DeclareMaximize(InputNonClientPointerSource source, double scale, int resizeBottom)
+    {
+        if (_maximize is FrameworkElement button)
+        {
+            RectInt32 rect = PhysicalRect(button, scale);
+            if (rect.Width > 0 && rect.Height > 0 &&
+                CaptionBarPresenter.MaximizeRegion(WindowBounds.Create(rect.X, rect.Y, rect.Width, rect.Height),
+                    resizeBottom) is WindowBounds hit)
+            {
+                source.SetRegionRects(NonClientRegionKind.Maximize,
+                    [new RectInt32(hit.Left, hit.Top, hit.Width, hit.Height)]);
+                return;
+            }
+        }
+        source.ClearRegionRects(NonClientRegionKind.Maximize);
     }
 
     private static RectInt32 PhysicalRect(FrameworkElement element, double scale)

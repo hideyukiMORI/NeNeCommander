@@ -24,6 +24,8 @@ internal sealed class OperationBarView
     private readonly Path _operationNameEntryIcon;
     private readonly TextBlock _operationStatus;
     private readonly LiveStatusText _clipboardStatus;
+    private readonly OperationWarning _warning = new();
+    private readonly FooterDeadline _deadline;
     // Redraws reuse the same result. Do not retain a completed transfer's file list.
     private WeakReference<OperationActivity>? _lastPasteResult;
     private readonly Border _nameEntryFrame;
@@ -59,6 +61,8 @@ internal sealed class OperationBarView
         _operationNameEntryIcon = Find<Path>("OperationNameEntryIcon");
         _operationStatus = Find<TextBlock>("OperationStatus");
         _clipboardStatus = new LiveStatusText(_operationStatus);
+        _deadline = new FooterDeadline(root.DispatcherQueue, ExpireWarning);
+        _operationBar.Unloaded += (_, _) => _deadline.Cancel();
         _nameEntryFrame = Find<Border>("NameEntryFrame");
         _nameEntry = Find<TextBox>("NameEntry");
         _transferResultSegments = Find<Panel>("TransferResultSegments");
@@ -80,20 +84,49 @@ internal sealed class OperationBarView
 
     internal void Render(DualPanePresentation presentation, OperationActivity activity)
     {
-        OperationStatus status = presentation.OperationStatus;
-        string text = _resources.GetString(status.ResourceKey);
-        RenderStatus(status, activity, text);
-        AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
-        RenderTone(presentation.Tone);
-        RenderDetail(presentation.Detail);
-        if (!ReferenceEquals(_operationKeyHints.ItemsSource, presentation.KeyHints))
+        if (_warning.Observe(activity))
         {
-            _operationKeyHints.ItemsSource = presentation.KeyHints;
+            _deadline.Start();
         }
+        else if (!_warning.Active)
+        {
+            _deadline.Cancel();
+        }
+        OperationStatus status = _warning.Hidden ? OperationStatus.Idle : presentation.OperationStatus;
+        RenderActivityStatus(presentation, activity, status);
+        RenderDetail(_warning.Hidden ? OperationDetail.None : presentation.Detail);
+        RenderHints(presentation, activity);
         RenderNameEntry(presentation.NameEntry);
         RenderInformationVisibility();
         FocusNameEntry();
         _conflict.Render(presentation.ConflictModal);
+    }
+
+    private void RenderActivityStatus(DualPanePresentation presentation, OperationActivity activity, OperationStatus status)
+    {
+        string message = _resources.GetString(status.ResourceKey);
+        if (activity is OperationAwaitingConfirmation pending && pending.Request.Sources.Count == 1)
+        {
+            message = pending.Request.Sources[0].CanonicalText + "\r\n" + message;
+        }
+        RenderStatus(status, activity, message);
+        AutomationProperties.SetAutomationId(_operationContent, presentation.DeletionConfirmationAutomationId);
+        RenderTone(_warning.Hidden ? OperationBarTone.Idle : presentation.Tone);
+        if (activity is OperationAwaitingConfirmation)
+        {
+            _operationBar.BorderBrush = ResolveBrush("StatusDangerBrush");
+        }
+    }
+
+    private void RenderHints(DualPanePresentation presentation, OperationActivity activity)
+    {
+        if (!ReferenceEquals(_operationKeyHints.ItemsSource, presentation.KeyHints))
+        {
+            _operationKeyHints.ItemsSource = presentation.KeyHints;
+        }
+        Find<TextBlock>("ConfirmationCountLabel").Visibility = activity is OperationAwaitingConfirmation ? Visibility.Visible : Visibility.Collapsed;
+        _operationKeyHints.Visibility = activity is OperationAwaitingConflict or OperationAwaitingConfirmation
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void RenderStatus(OperationStatus status, OperationActivity activity, string text)
@@ -120,8 +153,23 @@ internal sealed class OperationBarView
         }
     }
 
+    private void ExpireWarning()
+    {
+        _warning.Expire();
+        _clipboardStatus.RenderSilently(string.Empty);
+        RenderTone(OperationBarTone.Idle);
+        RenderDetail(OperationDetail.None);
+        RenderInformationVisibility();
+    }
+
     internal void RenderPublication(OperationStatus status)
     {
+        _deadline.Cancel();
+        _warning.Expire();
+        if (status.PublicationTone == OperationBarTone.Failure)
+        {
+            _deadline.Start();
+        }
         _clipboardStatus.Render(_resources.GetString(status.ResourceKey));
         RenderTone(status.PublicationTone);
         RenderDetail(OperationDetail.None);
@@ -139,7 +187,8 @@ internal sealed class OperationBarView
 
     private void RenderTone(OperationBarTone tone)
     {
-        _operationBar.Background = ResolveBrush(tone.SurfaceBrushResourceKey);
+        _operationBar.Background = ResolveBrush(OperationBarTone.Idle.SurfaceBrushResourceKey);
+        _information.Background = ResolveBrush(tone.SurfaceBrushResourceKey);
         _operationBar.BorderBrush = ResolveBrush(tone.BorderBrushResourceKey);
         Brush foreground = ResolveBrush(tone.ForegroundBrushResourceKey);
         _operationStatus.Foreground = foreground;

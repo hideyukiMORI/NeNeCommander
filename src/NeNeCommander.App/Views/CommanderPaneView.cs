@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -43,12 +44,14 @@ internal sealed class CommanderPaneView
         _status = Find<TextBlock>(prefix + "Status");
         _counts = Find<TextBlock>(prefix + "Counts");
         _fileList = Find<ListView>(prefix + "FileList");
+        Find<Grid>(prefix + "RowsViewport").SizeChanged += OnViewportChanged;
         RowAutomationIdentity.Attach<PaneRow>(_fileList, row => row.AutomationId, row => row.Entry.Name);
         _border = Find<Border>(prefix + "PaneBorder");
         _header = Find<Border>(prefix + "PaneHeader");
         _numberSurface = Find<Border>(prefix + "PaneNumberSurface");
         _number = Find<TextBlock>(prefix + "PaneNumber");
         _pointer = new PanePointerView(_fileList, _header, side, pointer);
+        new PaneDragView(pointer.Drag, side, this, resources).Attach(_fileList);
         _parent = Find<Button>(prefix + "NavigateParent");
         _parent.Click += (_, _) => _pointer.NavigateParent();
         _fileList.SelectionChanged += (_, _) => ReconcileSelection();
@@ -75,7 +78,24 @@ internal sealed class CommanderPaneView
         _status.Text = PaneStatusLine.Compose(
             presentation.Status, presentation.SortStatus, presentation.LocationStatus, _resources.GetString);
         _counts.Text = PaneCountsLine.Compose(presentation, _resources.GetString);
+        _counts.Foreground = ResolveBrush(presentation.HasSelection ? "SelectionMarkBrush" : "TextPrimaryBrush");
         ToolTipService.SetToolTip(_counts, _counts.Text);
+    }
+
+    internal bool SelectDragRow(PaneRow row, DualPaneSnapshot current, PaneSide side)
+    {
+        if (_rendering || _rendered is null || !ReferenceEquals(_fileList.ItemsSource, _rendered.Rows) ||
+            !_rendered.Rows.Any(candidate => ReferenceEquals(candidate, row)) ||
+            current.Of(side).Content is not PaneContentListed listed)
+        {
+            return false;
+        }
+        bool selected = listed.State.Selection.Contains(row.Entry.Path);
+        if (!selected || current.ActiveSide != side)
+        {
+            _pointer.SelectDragRow(row, selected ? NeNeCommander.Presentation.WinUI.Input.PanePointerSurface.Header : null);
+        }
+        return true;
     }
 
     internal PanePresentation? FocusedFileList()
@@ -102,7 +122,7 @@ internal sealed class CommanderPaneView
 
     private void RenderContents(PanePresentation presentation, PaneFrame frame)
     {
-        _address.Text = presentation.AddressText;
+        PathCaption.SetFullPath(_address, presentation.AddressText);
         if (!ReferenceEquals(_fileList.ItemsSource, presentation.Rows))
         {
             _fileList.ItemsSource = presentation.Rows;
@@ -114,6 +134,11 @@ internal sealed class CommanderPaneView
         }
         RenderFrame(frame, _border, _header);
         RenderNumber(frame, _numberSurface, _number);
+    }
+
+    private void OnViewportChanged(object sender, SizeChangedEventArgs args)
+    {
+        _fileList.MaxHeight = RowViewport.Fit(args.NewSize.Height, "DensityRowHeight");
     }
 
     private void ReconcileSelection()

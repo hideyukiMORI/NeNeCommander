@@ -14,7 +14,7 @@ internal static class SettingsDocumentSerializer
         using (Utf8JsonWriter writer = new(output))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("schemaVersion", 6);
+            writer.WriteNumber("schemaVersion", settings.Shortcuts == ShortcutCatalog.Empty ? 6 : 7);
             writer.WriteBoolean(
                 "showHiddenItems",
                 settings.Display.HiddenItemVisibility == HiddenItemVisibility.Shown);
@@ -35,6 +35,10 @@ internal static class SettingsDocumentSerializer
             writer.WriteBoolean("showKeyHints", settings.Display.KeyHintVisibility == KeyHintVisibility.Shown);
             writer.WriteString("uiLanguage", settings.Display.InterfaceLanguage.Identifier);
             SettingsWindowPlacementCodec.Write(writer, settings.WindowPlacement);
+            if (settings.Shortcuts != ShortcutCatalog.Empty)
+            {
+                ShortcutSettingsCodec.Write(writer, settings.Shortcuts);
+            }
             writer.WriteEndObject();
         }
         return output.ToArray();

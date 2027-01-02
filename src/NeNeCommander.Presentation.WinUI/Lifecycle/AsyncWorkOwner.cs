@@ -58,6 +58,9 @@ public sealed class AsyncWorkOwner
         }
     }
 
+    // Notify only on the posted turn, never from inline cleanup inside an admission lock.
+    internal event Action? Settled;
+
     internal bool HasOwnedWork
     {
         get
@@ -181,7 +184,14 @@ public sealed class AsyncWorkOwner
             CompleteRun(run);
             return false;
         }
-        started.GetAwaiter().OnCompleted(() => CompleteRun(run));
+        started.GetAwaiter().OnCompleted(() =>
+        {
+            CompleteRun(run);
+            if (Settled is Action settled && !HasOwnedWork && Fault is null)
+            {
+                settled();
+            }
+        });
         return true;
     }
 

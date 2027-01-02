@@ -9,7 +9,7 @@ using Windows.UI.Core;
 
 namespace NeNeCommander.Presentation.WinUI.Tests;
 
-/// <summary>Proves Shift classification is bounded to selection keys in the file list.</summary>
+/// <summary>Proves each input owner requests Shift only for its declared keys.</summary>
 [TestClass]
 public sealed class SelectionTranslationTests
 {
@@ -20,20 +20,24 @@ public sealed class SelectionTranslationTests
             .Select(property => new object[] { Assert.IsInstanceOfType<KeyboardContext>(property.GetValue(null)) });
     }
 
-    /// <summary>Proves F10 retains its rule while only FileList navigation requests new Shift state.</summary>
+    /// <summary>Proves F10 retains its rule while navigation and window adjustments have distinct Shift rules.</summary>
     [TestMethod]
     [DynamicData(nameof(Contexts))]
     public void RequiresShiftStateWhenContextVariesPreservesOtherOwners(KeyboardContext context)
     {
-        foreach (VirtualKey key in new[] { VirtualKey.Up, VirtualKey.Down, VirtualKey.PageUp, VirtualKey.PageDown, VirtualKey.Home, VirtualKey.End })
+        foreach (VirtualKey key in new[] { VirtualKey.F4, VirtualKey.Up, VirtualKey.Down, VirtualKey.PageUp, VirtualKey.PageDown, VirtualKey.Home, VirtualKey.End })
         {
-            Assert.AreEqual(context == KeyboardContext.FileList, KeyboardInputTranslator.RequiresShiftState((int)key, context));
+            bool tracked = context == KeyboardContext.FileList ||
+                ((context == KeyboardContext.WindowAdjustment || context == KeyboardContext.AddressEntry) && key is VirtualKey.Up or VirtualKey.Down);
+            Assert.AreEqual(tracked, KeyboardInputTranslator.RequiresShiftState((int)key, context));
         }
         Assert.IsTrue(KeyboardInputTranslator.RequiresShiftState((int)VirtualKey.F10, context));
         foreach (VirtualKey key in new[] { VirtualKey.Left, VirtualKey.Right, VirtualKey.A, VirtualKey.G,
             VirtualKey.Multiply, VirtualKey.Space, VirtualKey.Tab, VirtualKey.F7, VirtualKey.Application })
         {
-            Assert.IsFalse(KeyboardInputTranslator.RequiresShiftState((int)key, context));
+            bool tracked = (context == KeyboardContext.WindowAdjustment && key is VirtualKey.Left or VirtualKey.Right) ||
+                (key == VirtualKey.Tab && (context == KeyboardContext.Settings || context == KeyboardContext.TextEntry || context == KeyboardContext.AddressEntry));
+            Assert.AreEqual(tracked, KeyboardInputTranslator.RequiresShiftState((int)key, context));
         }
         Assert.IsFalse(KeyboardInputTranslator.RequiresShiftState(-1, context));
     }
@@ -60,7 +64,9 @@ public sealed class SelectionTranslationTests
         KeyboardInput input = KeyboardInputTranslator.TranslateKeyData((int)key, KeyRepeatState.Initial, context, modifier);
         KeyboardMappingOutcome outcome = KeyboardMappingTestContext.CreateMapper().Map(input);
 
-        Assert.AreSame(KeyboardModifier.None, input.Modifier);
+        KeyboardModifier expected = context == KeyboardContext.AddressEntry && key is VirtualKey.Up or VirtualKey.Down
+            ? KeyboardModifier.Shift : KeyboardModifier.None;
+        Assert.AreSame(expected, input.Modifier);
         if (context == KeyboardContext.BookmarkSearch && key == VirtualKey.Down)
         {
             Assert.AreSame(BookmarkManagerKeyAction.LeaveSearch, Assert.IsInstanceOfType<MappedBookmarkManagerAction>(outcome).Action);
@@ -80,7 +86,11 @@ public sealed class SelectionTranslationTests
         {
             Assert.AreEqual(context == KeyboardContext.FileList, KeyboardInputTranslator.RequiresCharacterShiftState(character, context));
         }
-        foreach (char character in new[] { '*', 'G', 'g', 'j', '+', '\u0009', '\u0000', 'あ', '\u0301' })
+        foreach (char character in "hjklHJKL")
+        {
+            Assert.AreEqual(context == KeyboardContext.WindowAdjustment, KeyboardInputTranslator.RequiresCharacterShiftState(character, context));
+        }
+        foreach (char character in new[] { '*', 'G', 'g', '+', '\u0009', '\u0000', 'あ', '\u0301' })
         {
             Assert.IsFalse(KeyboardInputTranslator.RequiresCharacterShiftState(character, context));
         }

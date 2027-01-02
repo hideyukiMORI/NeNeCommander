@@ -56,7 +56,7 @@ internal sealed class CaptionBarView
             Attach(part);
         }
         _adapter.PresenterChanged += OnPresenterChanged;
-        _adapter.Attach();
+        _adapter.Attach(_maximize);
         Render();
     }
 

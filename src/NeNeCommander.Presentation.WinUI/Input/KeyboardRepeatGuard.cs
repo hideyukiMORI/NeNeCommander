@@ -29,12 +29,16 @@ internal sealed class KeyboardRepeatGuard
             MappedCommandPaletteAction palette => palette.Action == CommandPaletteKeyAction.Execute ||
                 palette.Action == CommandPaletteKeyAction.Cancel,
             MappedBookmarkManagerAction bookmark => !bookmark.Action.Repeats,
-            MappedWindowAdjustmentAction window => window.Action.WindowAction is { ChangesDisplay: true },
+            MappedWindowAdjustmentAction window => window.Action == WindowAdjustmentKeyAction.ApplyLayout ||
+                window.Action.WindowAction is { ChangesDisplay: true },
+            MappedAddressAction address => address == MappedAddressAction.Complete,
             MappedKeyboardFocusAction => true,
-            MappedKeyboardIntent mapped => mapped.Intent == UserIntent.OpenContextMenu ||
+            MappedKeyboardIntent mapped => (input.Context == KeyboardContext.AddressEntry && input.Key == KeyboardKey.Enter) ||
+                mapped.Intent == UserIntent.OpenContextMenu ||
                 mapped.Intent == UserIntent.OpenCurrentLocationInOtherPane ||
                 mapped.Intent == UserIntent.SelectAll || mapped.Intent == UserIntent.InvertSelection ||
                 mapped.Intent == UserIntent.OpenPaneFilter || mapped.Intent == UserIntent.OpenSelectionPicker ||
+                mapped.Intent == UserIntent.ToggleFollowingPreview ||
                 mapped.Intent == UserIntent.OpenPanePreview ||
                 input.Context == KeyboardContext.PaneFilter || input.Context == KeyboardContext.SelectionPreview,
             KeyboardPassThrough => IsNativeSingleShot(input),

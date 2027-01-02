@@ -4,6 +4,44 @@ Status: normative
 
 Keyboard input is translated only by `KeyboardIntentMapper`. Arrow and function-key aliases are entries in that mapper, not separate command implementations.
 
+## Application shortcuts
+
+In Settings → App launcher, focus the Commander or app shortcut field and
+press the desired combination together. The field displays the complete shortcut.
+Use Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with A–Z, 0–9 or F1–F11. For example,
+Ctrl+Shift+F9 and Ctrl+Alt+F9 are distinct. Standalone keys, Windows-key
+combinations, right Alt and F12 are excluded from capture. Unsupported input
+leaves the field unchanged. A held key cannot repeatedly change the field.
+While recording in the foreground, the current Commander hotkey is routed
+to the focused recorder. Press Tab to move on, then Save to apply.
+Backspace or Delete clears the field. The Commander hotkey also has a Clear
+button. Each registered app still needs a shortcut.
+The global shortcut starts disabled. While Commander runs it activates the
+window, then returns to the remembered foreground window on the next press.
+Manual deactivation retires that return target. When Commander is activated by
+mouse afterward, the next toggle reports the missing return window in the
+footer. It cannot select an unrelated window. Clear the field and save to
+unregister it. A registration conflict leaves the previous binding in place.
+
+In the file list, the same chord family can select a registered executable.
+The single keyboard route consults KeyboardIntentMapper after composition
+and focus checks. It skips native text editing and right Alt (AltGr).
+The shortcut belongs to the file-list context even if no row has been realized.
+The catalog rejects collisions with the global binding and duplicate apps.
+Commander shows a brief footer notice on invocation or failure. A WindowsApps
+desktop executable must match exactly one current package application before
+activation. An unsuccessful activation never falls back to a second launch.
+Launcher notices and rejected operations expire after five seconds. Redrawing
+the same rejected request does not restart its timer. Partial results and
+pending confirmations stay visible.
+The editor stages changes in memory until Save. Placement uses monitor-relative
+DIPs. To capture it, enter the path and key, start the three-second countdown,
+then activate the matching normal window. Inspect the rectangle before saving.
+The three switches independently control reuse, placement on launch and
+placement on reuse. A single-instance app can decline a new window request.
+
+## Window input
+
 The App registers its single preview-key and character handlers on the window's root
 content. Clicking blank pane space can leave focus on the framework root scroll host,
 outside the inner pane surface; that focus still uses the same input route and current
@@ -38,6 +76,7 @@ Text/IME, modal, repeat and shutdown guards continue to apply before dispatch.
 | `Shift+Home` / `Shift+End` | replace the anchored range to the first/last visible entry |
 | produced `/` | edit the active pane name filter over its loaded visible entries |
 | `F3` | open search and preview over the active pane's currently visible items (ADR-0097 bounded trial) |
+| `Shift+F4` | toggle live preview of the active file list without moving keyboard focus |
 | `F4` | explicitly preview the exact focused ordinary-pane entry through the shared content lane |
 | `Ctrl+H` | toggle hidden and system entries in the active pane |
 | `Ctrl+F3` | sort the active pane by name; again reverses the direction, from another key starts ascending |
@@ -93,7 +132,7 @@ roots, incompatible WSL names and excessive UNC/WSL lengths are refused before t
 
 The `gg` chord expires after 750 ms, measured through the injected monotonic clock. Whether a second key cancels the pending chord is decided by whether the current context declares that key with that modifier state: a declared second key cancels the pending chord and is then processed normally. A key the current context does not declare passes through without touching the chord; that includes the raw virtual-key event that precedes a produced character and keys that only another context declares, such as the window adjustment mode's `m`, `+`, and `-` in the file list. Auto-repeat is accepted for single-key movement and ignored for chord prefixes and destructive commands. When an initial Enter executes a palette candidate, the mapper consumes every repeated Enter from that physical press across later file-list, address-entry, and modal contexts. Other keys and context changes do not release that guard. The next initial Enter releases it and is mapped normally; an ordinary file-list Enter repeat remains unchanged when no palette guard is active.
 
-## File clipboard admission in Draft #633
+## File clipboard admission
 
 ADR-0104 and ADR-0107 reserve Ctrl+C, Ctrl+X and Ctrl+V for the focused
 file list. The Draft connects these through the existing window route.
@@ -139,6 +178,8 @@ confirmed Copy and distinguish refusal, replacement and uncertainty.
 | `Ctrl+,` | open the session-owned settings editor from the file list or navigation surface |
 | `Ctrl+P` | open the session-owned command palette from the file list or navigation surface |
 | `Ctrl+B` | open the session-owned bookmark manager from the file list or navigation surface |
+| `Ctrl+Left` / `Ctrl+Right` | shift the pane divider by five percentage points in the file list |
+| `Ctrl+Home` | restore equal pane widths in the file list |
 | `Ctrl+W` | open the session-owned window adjustment mode from the file list or navigation surface |
 | `Ctrl+G` | open the session-owned Locations picker of drives and WSL distribution roots from the file list or navigation surface |
 | `Ctrl+1` through `Ctrl+9` | navigate the active pane to the bookmark assigned to that fixed slot; an unassigned slot performs no read |
@@ -148,10 +189,24 @@ confirmed Copy and distinguish refusal, replacement and uncertainty.
 
 The two pane paths are always display-only `TextBlock` controls. `Ctrl+L` opens one path-input
 modal for the active pane through the existing address owner (ADR-0044, Issue #495). A click on
-a displayed path does not open editing. The open modal owns `AddressEntry`; native Tab/Shift+Tab
-cycle within its input controls, while noninteractive key hints are excluded from the tab order.
-Repeating `Ctrl+L` selects the current native text without replacing it. Enter submits the exact
-text to the existing parser/navigation route; invalid input remains in the modal with its error.
+a displayed path does not open editing. The open modal owns `AddressEntry`; [ADR-0114](adr/0114-address-completion.md)
+adds folder suggestions. Clear the field to list drives followed by WSL distributions
+in Ctrl+G order. The first root starts selected. Up/Down stops at either end of this list.
+Type a distribution name prefix to narrow the list. Focus stays in the editor.
+Tab or clicking a row fills the path for another level. Shift+Tab stays inside the editor.
+A faint suffix previews only a prefix match at the end of the input. Fuzzy matches
+appear as rows. Repeating `Ctrl+L` selects the native text. Enter on a selected WSL root fills its path
+and keeps the editor open. Enter on an empty field with a selected drive opens it.
+Otherwise Enter submits the draft or the folder selected with an arrow.
+Invalid input remains editable.
+The active row scrolls fully into view. For WSL, Tab or a click on a root,
+or typing a WSL parent followed by a backslash, requests direct child suggestions.
+The distribution name ignores case. Linux folder names preserve case.
+Ctrl+L asks once per distribution before accessing a stopped distribution or one
+whose status is unknown. Approval returns to path editing with the caret at the end.
+A later Enter confirms navigation. Approval lasts until the editor closes, including
+when the distribution stops again between reads. Ctrl+G checks independently and
+navigates directly on approval. Escape dismisses the question and keeps the caller open.
 Escape or an outside scrim tap cancels the captured state and returns focus to its file list.
 Native focus changes and temporary window deactivation preserve the draft. IME composition keeps
 its Enter/Escape until composition ends. Startup and leaving the bookmark manager still restore
@@ -163,12 +218,24 @@ adjustment follow them, and Help follows Window adjustment (ADR-0076). A qualifi
 the palette before opening the chosen scope.
 Direct shortcuts remain frozen while the palette owns input, and bookmark slots are not candidates.
 
+## Pane divider
+
+Dragging the divider and the file-list shortcuts adjust the same window-local
+width preference. Double-clicking it restores equal widths. Each pane keeps
+at least 240 DIP where possible. Below that combined width, both get half.
+A temporary squeeze preserves the requested ratio. Width changes do not select
+a side, move file focus or write settings. A new window starts with equal panes.
+The preview spans both panes. Window adjustment retains its display-transfer keys.
+
 ## Window adjustment mode
 
 `Ctrl+W` opens one persistent window adjustment mode (ADR-0050). It opens only when settings, bookmarks, the Locations picker, address editing, and the command palette are closed, no file operation is running or awaiting confirmation, name, or conflict, and no pane read or launch is in flight. While it is open the host's keyboard context is `WindowAdjustment`, which the mode owns through its own dedicated table rather than through `KeyboardIntentMapper.BindingsFor`:
 
 | Input | Action |
 |---|---|
+| `1` through `9` | preview a layout, starting in its first zone |
+| `Tab` | preview the next layout, cycling within the helper |
+| `Enter` | apply the highlighted zone and close on success, or finish manual adjustment when no zone is highlighted |
 | `h` or `Left` | move the window left by one adjustment step |
 | `j` or `Down` | move the window down by one adjustment step |
 | `k` or `Up` | move the window up by one adjustment step |
@@ -176,13 +243,29 @@ Direct shortcuts remain frozen while the palette owns input, and bookmark slots 
 | `p` or `Ctrl+Left` | move the visible normal window to the previous geometric display (ADR-0092) |
 | `n` or `Ctrl+Right` | move the visible normal window to the next geometric display (ADR-0092) |
 | `PageUp` / `PageDown` | scroll the mode explanation by half its visible height, clamped at both ends; does not move the window or leave the mode |
+| `Shift+H` / `Shift+L` or `Shift+Left` / `Shift+Right` | decrease / increase width only, keeping the top-left corner fixed |
+| `Shift+K` / `Shift+J` or `Shift+Up` / `Shift+Down` | decrease / increase height only, keeping the top-left corner fixed |
 | `+` | enlarge the window by one adjustment step in width and height, anchored at its top-left corner |
 | `-` | shrink the window by one adjustment step in width and height, anchored at its top-left corner |
 | `m` | maximize the window |
 | `r` | restore the window to its normal placement |
+| `c` | center the restored window in the current display work area without resizing. Leave any extra pixel at the right or bottom. Refuse if it cannot fit. |
 | `Escape` or `Ctrl+W` | leave the mode and return focus to the file list of the pane active at entry |
 
-Letters and `+` and `-` are produced characters with Control and Alt absent (KBD-003); `=` is not an alias. Auto-repeat is accepted for move, enlarge, and shrink; a repeated display-transfer key, `m`, `r`, `Escape`, or `Ctrl+W` is consumed without an action. Accepted display-transfer presses remain guarded across input-owner changes until the next initial event for that key. In the `WindowAdjustment` context a declared key yields its action; an event the translator does not identify, which includes the raw virtual-key event that precedes a produced character, passes through to the mode's focus sink, which handles nothing; and every identified key the mode does not declare, and every declared key under an undeclared modifier, is consumed, so no pane, editor, or native control receives it. `Tab` is consumed, so focus cannot leave the mode. The helper's hints are generated from the same table, one hint per group. Previous/next-display groups each show the letter and control-arrow cap; ordinary movement arrow aliases and `Ctrl+W` show no additional cap.
+While a layout is highlighted, movement keys select a neighboring zone. On a
+single row or column, the other axis steps through the strip. Previewing does
+not change the window. Click a zone to apply it directly. Either input uses
+the same adjustment route on the current monitor's work area. Shared edges
+round to the same pixel. A maximized window restores before placement. A click or
+Enter closes the helper once the restored bounds match the requested zone.
+A refused or unconfirmed placement keeps the helper available for retry.
+Single-axis resizing cancels the preview, repeats in the same steps as +/-
+and stops at the axis minimum or work-area length, allowing a final partial step.
+Manual steps remain in effect when the helper closes. Escape leaves without
+applying a pending choice. Windows still owns its native Snap flyout and
+Snap Assist through maximize hover or Win+Z.
+
+Letters, digits and `+` and `-` are produced characters with Control and Alt absent (KBD-003); `=` is not an alias. Auto-repeat is accepted for move, enlarge, and shrink; a repeated display-transfer key, layout number, `Tab`, `Enter`, `c`, `m`, `r`, `Escape`, or `Ctrl+W` is consumed without an action. Accepted Enter and display-transfer presses remain guarded across input-owner changes until the next initial event for that key. In the `WindowAdjustment` context a declared key yields its action; an event the translator does not identify, which includes the raw virtual-key event that precedes a produced character, passes through to the mode's focus sink, which handles nothing; and every identified key the mode does not declare, and every declared key under an undeclared modifier, is consumed, so no pane, editor, or native control receives it. `Tab` advances the layout preview without leaving the mode. The helper's hints are generated from the same table, one hint per group. Previous/next-display groups each show the letter and control-arrow cap; ordinary movement arrow aliases and `Ctrl+W` show no additional cap.
 
 `Escape` keeps its order. The mode cannot open while a file operation is running or awaiting a decision, so cancelling a running operation still comes first; inside the mode `Escape` and `Ctrl+W` have one meaning, leaving the mode, and leaving has no revert because every applied step already happened on the desktop.
 
@@ -206,14 +289,17 @@ context is `Settings` (ADR-0077), declared in the canonical table of `KeyboardIn
 
 | Input | Intent |
 |---|---|
-| `j` or `Down` | focus the next item; the focus stops at the last item |
-| `k` or `Up` | focus the previous item; the focus stops at the first item |
-| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker, or close |
+| `j`, `Down`, `l` or `Right` | focus the next item and stop at the last item |
+| `k`, `Up`, `h` or `Left` | focus the previous item and stop at the first item |
+| `Space` or `Enter` | toggle the focused check box, select the focused language, open the theme picker or launcher, or close |
 | `Escape` | close the editor |
 
 The items are, in order, the hidden-at-launch check box, the footer-key-hint check box, the four
 language options (System, Japanese, English, Simplified Chinese), the current-theme button,
-and the close button. Theme search and candidates belong to the separate settings-owned
+the launcher button and the close button. The guide shows movement and the current Enter
+action alongside the next Tab destination. Its tooltip also names the reverse destination.
+Native Tab order groups the language options into a single stop. Returning from the
+launcher restores keyboard focus to its button. Theme search and candidates belong to the separate settings-owned
 picker described under KBD-005. The footer preference (ADR-0082) changes immediately and saves through
 the same settings queue. Turning it off retains F1 and confirmation/name-entry Enter/Escape hints;
 all commands, warnings, results, progress and other surfaces keep their existing behavior.
@@ -415,7 +501,8 @@ ownership before applying focus. Header and absent-content receipts preserve the
 content/activity/model identities while replacing the snapshot wrapper.
 
 Raw F10 retains explicit Shift distinction in every context: Shift+F10 opens context
-under ADR-0091. ADR-0093 adds Shift distinction for Up/Down/PageUp/PageDown/Home/End
+under ADR-0091. Shift+F4 is distinguished in FileList for following preview.
+ADR-0093 adds Shift distinction for Up/Down/PageUp/PageDown/Home/End
 only in FileList, and for produced a/A/U+0001 only in FileList. Shift with Control/Alt
 remains undeclared, so Ctrl+Shift+A cannot select all. Other contexts, virtual keys
 and produced characters retain their Control/Alt mapping, including uppercase G,
@@ -539,7 +626,37 @@ to reveal the item. Escape publishes cancellation through the existing
 interrupt before the delayed validation returns. A late positive answer
 cannot revive the action. F3 continues to select the visible list.
 
+## Registered apps and Commander hotkey (ADR-0112 and ADR-0113)
+
+Open Settings with `Ctrl+,` and select **App launcher**. The list shows saved
+keys and executables. Select a row to edit it or confirm its removal. Choose
+**Add app** to open a separate registration form.
+
+- Drop one local executable or a shortcut without arguments onto the drop area.
+  If Windows cannot supply the item, paste its full path in the path field.
+- For a packaged desktop app such as NeNe Nib, choose **Choose a Store app**.
+  A pasted installation folder also works when it identifies one supported
+  desktop executable. Registration stores its current executable path. If an
+  update moves it, edit the saved path or remove the old entry and select it again.
+- Check the suggested shortcut or select the app shortcut field and press a
+  combination such as `Ctrl+Alt+N`. The Commander hotkey must be different.
+  Review the path and press **Save**.
+  A failed write keeps the previous list and leaves the current input available.
+  Neither dropping an item nor saving the settings starts an application.
+
+Close the dialog and return to a file list to invoke an app. Reuse is enabled
+by default. To capture placement, start the countdown, switch to the matching
+window within three seconds and review the measurements. Choose when to apply
+them and save. The Commander hotkey can also be used from another application
+to switch to Commander and back.
+
 ## Explicit ordinary-pane preview (ADR-0097 trial)
+
+Shift+F4 from FileList toggles following in the same dock. The list keeps focus.
+Moving the cursor or switching sides replaces the target after the pane settles.
+The dock clears while there is no eligible target. It never follows into another
+input owner. Closing it, opening F3 or switching to plain F4 turns following off.
+Holding the shortcut cannot toggle it again. This choice lasts only in this window.
 
 F4 from FileList opens a read-only dock for the exact focused visible entry. It does
 not use all marked files and never follows a later focus automatically. The existing
@@ -557,3 +674,33 @@ normal command precedence. Pane snapshots, active-side changes or another input 
 invalidate the dock. F3 replaces it through the shared content owner. Retired callbacks
 cannot dismiss a newer receipt or detach its image. Closing never claims held native
 work has completed; the existing work owner still drains it at effect/stop boundaries.
+
+## Launcher inside Settings (ADR-0112 and ADR-0113)
+
+The launcher owns input above Settings. KeyboardIntentMapper reuses
+Settings movement and activation. Pane shortcuts and clipboard commands
+cannot run through the dialog. With no registrations, focus starts on Add app.
+
+- j/k or Down/Up move between controls. Inside the list they select rows
+  and stop at the first or last row. Enter, Space or a click edits the row.
+- h/l or Left/Right move between controls, treating the whole list as one
+  stop. Re-entering the list restores the selected row. Only Tab and
+  Shift+Tab cycle. The footer names the next Tab destination using the same
+  order as movement. Its tooltip and accessible help include the reverse target.
+- Enter or Space activates a control. On a path, monitor or coordinate,
+  enter text with Enter, Space or a click. While editing, text and arrows
+  belong to the field. Enter or Escape ends input in place. Tab ends input
+  and moves. Active IME composition and open pickers keep native input.
+- Focus a shortcut field and press the modified chord to record it.
+  Unmodified movement stays available. Enter advances to the next control.
+
+Add and Edit own one registration. Enter a target or choose a Store app. Dropping one supported item on
+the list opens a draft. Expand placement to capture or enter bounds. The
+Commander hotkey has its own editor and can be cleared independently.
+Only explicit registration, save or confirmed removal changes the catalog.
+
+Escape dismisses a picker or confirmation first. Leaving a changed draft
+asks before discarding it. Cancellation keeps the draft. Closing the list
+returns to the launcher button in Settings. A held Escape must never dismiss
+a second level. A successful edit focuses that row. Removal focuses its
+successor, the preceding row at the end, or Add app when the list is empty.

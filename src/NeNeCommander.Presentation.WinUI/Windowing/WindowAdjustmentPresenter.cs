@@ -17,9 +17,14 @@ public static class WindowAdjustmentPresenter
         [WindowAdjustmentAction.MoveDown] = "WindowAdjustmentPlannedMoveDown",
         [WindowAdjustmentAction.MoveUp] = "WindowAdjustmentPlannedMoveUp",
         [WindowAdjustmentAction.MoveRight] = "WindowAdjustmentPlannedMoveRight",
+        [WindowAdjustmentAction.Narrow] = "WindowAdjustmentPlannedNarrow",
+        [WindowAdjustmentAction.Widen] = "WindowAdjustmentPlannedWiden",
+        [WindowAdjustmentAction.Shorten] = "WindowAdjustmentPlannedShorten",
+        [WindowAdjustmentAction.Heighten] = "WindowAdjustmentPlannedHeighten",
         [WindowAdjustmentAction.Enlarge] = "WindowAdjustmentPlannedEnlarge",
         [WindowAdjustmentAction.Shrink] = "WindowAdjustmentPlannedShrink",
         [WindowAdjustmentAction.Maximize] = "WindowAdjustmentPlannedMaximize",
+        [WindowAdjustmentAction.Center] = "WindowAdjustmentPlannedCenter",
         [WindowAdjustmentAction.Restore] = "WindowAdjustmentPlannedRestore",
         [WindowAdjustmentAction.PreviousDisplay] = "WindowAdjustmentPlannedPreviousDisplay",
         [WindowAdjustmentAction.NextDisplay] = "WindowAdjustmentPlannedNextDisplay",
@@ -28,6 +33,7 @@ public static class WindowAdjustmentPresenter
     private static readonly Dictionary<WindowAdjustmentRefusal, string> RefusedLabels = new()
     {
         [WindowAdjustmentRefusal.CaptionWouldLeaveDesktop] = "WindowAdjustmentRefusedCaption",
+        [WindowAdjustmentRefusal.CenterDoesNotFit] = "WindowAdjustmentRefusedCenter",
         [WindowAdjustmentRefusal.AtMaximumSize] = "WindowAdjustmentRefusedMaximumSize",
         [WindowAdjustmentRefusal.AtMinimumSize] = "WindowAdjustmentRefusedMinimumSize",
         [WindowAdjustmentRefusal.WindowIsMaximized] = "WindowAdjustmentRefusedMaximized",
@@ -58,6 +64,7 @@ public static class WindowAdjustmentPresenter
     {
         return outcome switch
         {
+            WindowActionPlanned { Action.Zone: not null } => "WindowLayoutUnconfirmed",
             WindowActionPlanned planned => Declared(PlannedLabels, planned.Action),
             WindowActionRefused refused => Declared(RefusedLabels, refused.Reason),
             WindowTransferReported reported => TransferResourceKey(reported),
@@ -69,6 +76,7 @@ public static class WindowAdjustmentPresenter
     {
         return outcome switch
         {
+            WindowActionPlanned { Action.Zone: not null } => "StatusWarningBrush",
             WindowActionPlanned => "TextPrimaryBrush",
             WindowActionRefused => "StatusWarningBrush",
             WindowTransferReported reported => reported.Effect == WindowTransferEffect.Observed ? "TextPrimaryBrush" : "StatusWarningBrush",

@@ -13,6 +13,7 @@ using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Wsl;
 using NeNeCommander.Domain.Paths;
 using NeNeCommander.Presentation.WinUI.Locations;
+using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.Presentation.WinUI.Tests;
 
@@ -52,6 +53,30 @@ public sealed class LocationsPresenterTests
         Assert.AreEqual(string.Empty, presentation.Texts.Drives);
         Assert.AreEqual(string.Empty, presentation.Texts.WslRoots);
         Assert.HasCount(4, presentation.KeyHints);
+    }
+
+    /// <summary>Clearing the address preserves picker order and lets a short name complete a WSL root.</summary>
+    [TestMethod]
+    public async Task AddressRootsKeepPickerOrderAndCompleteDistributionNamesAsync()
+    {
+        LocationsOpen open = await OpenAsync(
+            DriveCatalogOutcome.Succeeded(
+                [Drive("D:\\", DriveKind.Fixed, "Studio"), Drive("C:\\", DriveKind.Fixed, null)], 0),
+            Roots("Ubuntu"));
+        AddressRoots roots = new(open, Localize);
+
+        Assert.AreEqual(0, roots.Selected);
+        Assert.HasCount(3, roots.Rows);
+        for (int index = 0; index < open.Items.Count; index++)
+        {
+            Assert.AreSame(open.Items[index].Location, roots.Rows[index].Path);
+        }
+        Assert.AreEqual("Studio · Fixed", roots.Rows[0].Detail);
+        Assert.AreEqual("WSL", roots.Rows[2].Detail);
+        System.Collections.Generic.IReadOnlyList<AddressCandidate> matches = AddressSuggestions.Rank("ubu", roots.Rows);
+        Assert.HasCount(1, matches);
+        Assert.AreEqual("ntu\\", matches[0].Suffix("ubu"));
+        Assert.AreEqual(@"\\wsl.localhost\Ubuntu\", matches[0].Completion);
     }
 
     /// <summary>Proves the focus row follows the Application focus item.</summary>

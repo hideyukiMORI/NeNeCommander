@@ -23,13 +23,49 @@ internal sealed class CommanderKeyboardRoute
         _deferModalConfirm = deferModalConfirm;
     }
 
+    internal WslStartGuard? Wsl { get; init; }
+
+    internal ApplicationShortcutHost? Applications { get; set; }
+
+    internal void LauncherKey(object _, KeyRoutedEventArgs args)
+    {
+        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, KeyboardContext.Settings);
+        args.Handled = RouteLauncher(input);
+    }
+
+    internal void LauncherCharacter(Microsoft.UI.Xaml.UIElement _, CharacterReceivedRoutedEventArgs args)
+    {
+        KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, KeyboardContext.Settings);
+        args.Handled = RouteLauncher(input);
+    }
+
+    internal bool RouteLauncher(KeyboardInput input)
+    {
+        return Applications?.Editor is ShortcutEditor editor && editor.Navigation.Route(_mapper, input);
+    }
+
     internal void KeyDown(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
+        if (Wsl is { IsOpen: true })
+        {
+            return;
+        }
         if (_callbacks.Stopped())
         {
             args.Handled = true;
             return;
         }
+        if (Applications?.Editor is not null)
+        {
+            clipboard.Reset();
+            LauncherKey(this, args);
+            return;
+        }
+        RouteKey(args, clipboard, focused);
+    }
+
+    private void RouteKey(KeyRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
+    {
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateKey(args, _callbacks.Context());
         bool consumesFocus = _bookmarks.ObserveInput(input);
         if (_callbacks.Composing() || _bookmarks.HasOpenSelector)
@@ -39,12 +75,17 @@ internal sealed class CommanderKeyboardRoute
             _bookmarks.ObserveNativeInput(input);
             return;
         }
-        clipboard.ObservePreview(input, focused);
-        KeyboardMappingOutcome outcome = _mapper.Map(input);
-        if (_deferModalConfirm())
+        // Clipboard operations need a specific realized row. The launcher needs only file-list input ownership.
+        if (!consumesFocus &&
+            Applications?.TryInvoke(input, WinUiKeyboardInputTranslator.ApplicationKey(args)) == true)
         {
-            outcome = KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome);
+            clipboard.Reset();
+            _mapper.ObserveNativeInput(input);
+            args.Handled = true;
+            return;
         }
+        clipboard.ObservePreview(input, focused);
+        KeyboardMappingOutcome outcome = MapForControl(input);
         args.Handled = consumesFocus || _callbacks.Forward(outcome);
         if (!args.Handled && (input.RepeatState == KeyRepeatState.Initial || input.Key != KeyboardKey.Other))
         {
@@ -52,11 +93,27 @@ internal sealed class CommanderKeyboardRoute
         }
     }
 
+    private KeyboardMappingOutcome MapForControl(KeyboardInput input)
+    {
+        KeyboardMappingOutcome outcome = _mapper.Map(input);
+        return _deferModalConfirm() ? KeyboardIntentMapper.DeferModalConfirmToNativeControl(outcome) : outcome;
+    }
+
     internal void CharacterReceived(CharacterReceivedRoutedEventArgs args, FileClipboardInput clipboard, PanePresentation? focused)
     {
+        if (Wsl is { IsOpen: true })
+        {
+            return;
+        }
         if (_callbacks.Stopped())
         {
             args.Handled = true;
+            return;
+        }
+        if (Applications?.Editor is not null)
+        {
+            clipboard.Reset();
+            args.Handled = RouteLauncher(WinUiKeyboardInputTranslator.TranslateCharacter(args, KeyboardContext.Settings));
             return;
         }
         KeyboardInput input = WinUiKeyboardInputTranslator.TranslateCharacter(args, _callbacks.Context());

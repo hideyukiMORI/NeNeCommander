@@ -37,12 +37,39 @@ public abstract record WindowAdjustmentHintGroup
     /// <summary>Gets the hint that names paging through the mode's explanation.</summary>
     public static WindowAdjustmentHintGroup ScrollHelp { get; } = new ScrollHelpCase();
 
+    /// <summary>Gets the group for centering the window.</summary>
+    public static WindowAdjustmentHintGroup Center { get; } = new CenterCase();
+
+    /// <summary>Gets the width adjustment hint.</summary>
+    public static WindowAdjustmentHintGroup Width { get; } = new WidthCase();
+
+    /// <summary>Gets the height adjustment hint.</summary>
+    public static WindowAdjustmentHintGroup Height { get; } = new HeightCase();
+
     private WindowAdjustmentHintGroup()
     {
     }
 
     /// <summary>Gets the localization resource key that names what the group's keys do.</summary>
     public abstract string LabelResourceKey { get; }
+
+    private sealed record WidthCase : WindowAdjustmentHintGroup
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "WindowAdjustmentHintWidth";
+    }
+
+    private sealed record HeightCase : WindowAdjustmentHintGroup
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "WindowAdjustmentHintHeight";
+    }
 
     private sealed record MoveGroup : WindowAdjustmentHintGroup
     {
@@ -122,5 +149,14 @@ public abstract record WindowAdjustmentHintGroup
         }
 
         public override string LabelResourceKey => "WindowAdjustmentHintScrollHelp";
+    }
+
+    private sealed record CenterCase : WindowAdjustmentHintGroup
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override string LabelResourceKey => "WindowAdjustmentHintCenter";
     }
 }

@@ -1,4 +1,46 @@
-# NeNe Commander — Microsoft Store listing for 1.0.0
+# NeNe Commander — Microsoft Store listing
+
+## 1.1.0 update draft
+
+Use the following text in What's new for the corresponding language.
+The initial submission below remains the record of 1.0.0.
+
+### Japanese (ja-JP)
+
+~~~text
+・Ctrl+L でフォルダーの候補を表示し、Tab でパスを補完できます。WSL の起動を許可した後も、そのまま入力を続けられます。
+・Shift+F4 で、一覧を移動しながらテキストや PNG 画像をプレビューできます。
+・左右の幅を調整し、ファイルをドラッグして整理できます。エクスプローラーとのドラッグは双方向のコピーに対応します。
+・設定からよく使うアプリと呼び出しキーを登録できます。Ctrl+W では図からウィンドウの配置を選べます。
+~~~
+
+### English (en-US)
+
+~~~text
+• Press Ctrl+L for folder suggestions and Tab to complete a path. Keep typing after you allow a WSL distribution to start.
+• Press Shift+F4 to preview text and PNG images as you move through the file list.
+• Resize the panes and drag files to organize them. Drag between Commander and File Explorer to copy in either direction.
+• Register apps and shortcuts in Settings. Press Ctrl+W to choose a window layout from a diagram.
+~~~
+
+### Simplified Chinese (zh-CN)
+
+~~~text
+• 按 Ctrl+L 查看文件夹建议，按 Tab 补全路径。允许启动 WSL 发行版后，可以继续输入路径。
+• 按 Shift+F4，在浏览文件列表时跟随预览文本和 PNG 图片。
+• 调整左右窗格宽度，拖放文件进行整理。与文件资源管理器之间支持双向拖放复制。
+• 在设置中注册常用应用和快捷键。按 Ctrl+W 可通过示意图选择窗口布局。
+~~~
+
+### Update review
+
+Use the original smoke test below with disposable local files. Check settings
+and bookmarks after updating from 1.0.0. Try Ctrl+L and Tab on a folder,
+Shift+F4 on the text sample, Ctrl+W and a layout, and Ctrl-drag a new file
+between panes. Verify both copies. Use a trusted test executable for the
+optional launcher. Remove the test registration and clear its hotkey afterward.
+
+## Version 1.0.0
 
 The three language blocks below are the source copy for the initial submission.
 The maintainer confirmed certification and the [public listing](https://apps.microsoft.com/detail/9NVCD1269MQR)

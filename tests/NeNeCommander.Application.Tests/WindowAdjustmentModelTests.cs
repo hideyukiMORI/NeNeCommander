@@ -35,6 +35,7 @@ public sealed class WindowAdjustmentModelTests
             WindowAdjustmentRefusal.DisplayInformationUnavailable,
             WindowAdjustmentRefusal.WindowIsHidden,
             WindowAdjustmentRefusal.TargetCannotFit,
+            WindowAdjustmentRefusal.CenterDoesNotFit,
         ];
 
         AssertClosedValueSet(typeof(WindowAdjustmentRefusal), reasons);
@@ -45,7 +46,8 @@ public sealed class WindowAdjustmentModelTests
     [TestCategory("Adversarial")]
     public void ActionAndPresenterStateWhenEnumeratedAreExactlyTheDeclaredValues()
     {
-        AssertClosedValueSet(typeof(WindowAdjustmentAction), WindowAdjustmentPlannerTests.AllActions());
+        AssertClosedValueSet(typeof(WindowAdjustmentAction), WindowAdjustmentPlannerTests.AllActions(),
+            WindowAdjustmentAction.Place(WindowLayoutZone.Layouts[0][0]).GetType());
         AssertClosedValueSet(
             typeof(WindowPresenterState),
             [
@@ -92,10 +94,10 @@ public sealed class WindowAdjustmentModelTests
         Assert.AreNotEqual(WindowAdjustmentPlan.Maximize, WindowAdjustmentPlan.Restore);
     }
 
-    private static void AssertClosedValueSet<T>(Type root, IReadOnlyList<T> values)
+    private static void AssertClosedValueSet<T>(Type root, IReadOnlyList<T> values, params Type[] parameterized)
         where T : class
     {
-        Type[] cases = [.. values.Select(value => value.GetType())];
+        Type[] cases = [.. values.Select(value => value.GetType()), .. parameterized];
         AssertCases(root, cases);
         Assert.HasCount(values.Count, values.Distinct());
         PropertyInfo[] published = root.GetProperties(BindingFlags.Public | BindingFlags.Static);

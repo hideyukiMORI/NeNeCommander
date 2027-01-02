@@ -34,10 +34,30 @@ internal static class WindowAdjustmentKeyMap
         new(KeyboardKey.Minus, KeyboardModifier.None, WindowAdjustmentKeyAction.Shrink, WindowAdjustmentHintGroup.Shrink),
         new(KeyboardKey.M, KeyboardModifier.None, WindowAdjustmentKeyAction.Maximize, WindowAdjustmentHintGroup.Maximize),
         new(KeyboardKey.R, KeyboardModifier.None, WindowAdjustmentKeyAction.Restore, WindowAdjustmentHintGroup.Restore),
+        new(KeyboardKey.C, KeyboardModifier.None, WindowAdjustmentKeyAction.Center, WindowAdjustmentHintGroup.Center),
         new(KeyboardKey.Escape, KeyboardModifier.None, WindowAdjustmentKeyAction.Leave, WindowAdjustmentHintGroup.Leave),
         new(KeyboardKey.W, KeyboardModifier.Control, WindowAdjustmentKeyAction.Leave, null),
         new(KeyboardKey.PageUp, KeyboardModifier.None, WindowAdjustmentKeyAction.PreviousHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
         new(KeyboardKey.PageDown, KeyboardModifier.None, WindowAdjustmentKeyAction.NextHelpPage, WindowAdjustmentHintGroup.ScrollHelp),
+        new(KeyboardKey.H, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Narrow, WindowAdjustmentHintGroup.Width),
+        new(KeyboardKey.Left, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Narrow, null),
+        new(KeyboardKey.L, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Widen, WindowAdjustmentHintGroup.Width),
+        new(KeyboardKey.Right, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Widen, null),
+        new(KeyboardKey.K, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Shorten, WindowAdjustmentHintGroup.Height),
+        new(KeyboardKey.Up, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Shorten, null),
+        new(KeyboardKey.J, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Heighten, WindowAdjustmentHintGroup.Height),
+        new(KeyboardKey.Down, KeyboardModifier.Shift, WindowAdjustmentKeyAction.Heighten, null),
+        new(KeyboardKey.One, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(0), null),
+        new(KeyboardKey.Two, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(1), null),
+        new(KeyboardKey.Three, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(2), null),
+        new(KeyboardKey.Four, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(3), null),
+        new(KeyboardKey.Five, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(4), null),
+        new(KeyboardKey.Six, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(5), null),
+        new(KeyboardKey.Seven, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(6), null),
+        new(KeyboardKey.Eight, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(7), null),
+        new(KeyboardKey.Nine, KeyboardModifier.None, new WindowAdjustmentKeyAction.ChooseLayout(8), null),
+        new(KeyboardKey.Tab, KeyboardModifier.None, WindowAdjustmentKeyAction.NextLayout, null),
+        new(KeyboardKey.Enter, KeyboardModifier.None, WindowAdjustmentKeyAction.ApplyLayout, null),
     ]);
 
     /// <summary>
@@ -66,8 +86,10 @@ internal static class WindowAdjustmentKeyMap
         KeyRepeatState repeatState)
     {
         return repeatState == KeyRepeatState.Repeated &&
-            (action == WindowAdjustmentKeyAction.Maximize ||
+            (action is WindowAdjustmentKeyAction.LayoutInput ||
+                action == WindowAdjustmentKeyAction.Maximize ||
                 action == WindowAdjustmentKeyAction.Restore ||
+                action == WindowAdjustmentKeyAction.Center ||
                 action == WindowAdjustmentKeyAction.Leave ||
                 action == WindowAdjustmentKeyAction.PreviousDisplay ||
                 action == WindowAdjustmentKeyAction.NextDisplay);

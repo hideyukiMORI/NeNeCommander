@@ -1,7 +1,11 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
+using NeNeCommander.Application.Directories;
+using NeNeCommander.Application.Drives;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Wsl;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Sessions;
@@ -14,6 +18,62 @@ namespace NeNeCommander.Application.Sessions;
 public sealed class AddressEditorSession
 {
     private readonly Lock _sync = new();
+    private readonly IDirectoryReadPort? _reader;
+    private readonly IDriveCatalog? _drives;
+    private readonly IWslDistributionCatalog? _distributions;
+
+    internal IWslDistributionCatalog? Running { get; }
+
+    /// <summary>Creates an editor for hosts with only snapshot suggestions.</summary>
+    public AddressEditorSession()
+    {
+    }
+
+    /// <summary>Uses separate snapshots for registered and currently running distributions.</summary>
+    public AddressEditorSession(IDirectoryReadPort reader, IDriveCatalog drives,
+        IWslDistributionCatalog distributions, IWslDistributionCatalog running)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(drives);
+        ArgumentNullException.ThrowIfNull(distributions);
+        ArgumentNullException.ThrowIfNull(running);
+        _reader = reader;
+        _drives = drives;
+        Running = running;
+        _distributions = distributions;
+    }
+
+    internal async Task<LocationsState> RootsAsync(AddressEditorState expected, CancellationToken token)
+    {
+        if (_drives is null || _distributions is null || expected is AddressEditorClosed ||
+            !ReferenceEquals(Current, expected) || token.IsCancellationRequested)
+        {
+            return LocationsState.Closed;
+        }
+        LocationsState roots = await LocationsSession.DiscoverAsync(
+            CapturedSide(expected), _drives, _distributions, token).ConfigureAwait(false);
+        return ReferenceEquals(Current, expected) && !token.IsCancellationRequested ? roots : LocationsState.Closed;
+    }
+
+    internal static PaneSide? RequestedSide(UserIntent intent, PaneSide active)
+    {
+        return intent == UserIntent.FocusAddress ? active : (intent as AddressFocusSubmission)?.Side;
+    }
+
+    internal async Task<DirectoryListing?> ObserveAsync(AddressEditorState expected, FileSystemPath parent, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(parent);
+        if (parent is not (WindowsLocalPath or WslPath) || _reader is null || expected is AddressEditorClosed || !ReferenceEquals(expected, Current) || token.IsCancellationRequested)
+        {
+            return null;
+        }
+        DirectoryReadOutcome result = await _reader.ReadAsync(new AddressDirectoryRequest(parent), token).ConfigureAwait(false);
+        return result is DirectoryReadSucceeded success && !token.IsCancellationRequested &&
+            ReferenceEquals(expected, Current) && FileSystemPathIdentityComparer.Instance.Equals(parent, success.Listing.Location)
+                ? success.Listing : null;
+    }
+
     private AddressEditorState _state = AddressEditorState.Closed;
 
     /// <summary>Gets the current immutable address editor state.</summary>

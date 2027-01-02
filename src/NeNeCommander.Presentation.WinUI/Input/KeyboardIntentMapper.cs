@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Sessions;
+using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Time;
 using NeNeCommander.Presentation.WinUI.Panes;
 
@@ -16,6 +17,12 @@ namespace NeNeCommander.Presentation.WinUI.Input;
 /// </summary>
 public sealed class KeyboardIntentMapper
 {
+    /// <summary>Resolves a qualified application shortcut in the file-list context only.</summary>
+    public static RegisteredApp? MapApplication(KeyboardInput input, AppShortcut? key, ShortcutCatalog catalog)
+    {
+        return input?.ApplicationFor(key, catalog);
+    }
+
     private static readonly TimeSpan ChordLifetime = TimeSpan.FromMilliseconds(750);
 
     /// <summary>
@@ -26,6 +33,7 @@ public sealed class KeyboardIntentMapper
     private static readonly IReadOnlyList<KeyBinding> DeclaredBindings =
     [
         new(KeyboardContext.FileList, KeyboardKey.F3, KeyboardModifier.None, UserIntent.OpenSelectionPicker),
+        new(KeyboardContext.FileList, KeyboardKey.F4, KeyboardModifier.Shift, UserIntent.ToggleFollowingPreview),
         new(KeyboardContext.FileList, KeyboardKey.F4, KeyboardModifier.None, UserIntent.OpenPanePreview),
         new(KeyboardContext.SelectionPreview, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
         new(KeyboardContext.FileList, KeyboardKey.Slash, KeyboardModifier.None, UserIntent.OpenPaneFilter),
@@ -66,6 +74,9 @@ public sealed class KeyboardIntentMapper
         new(KeyboardContext.FileList, KeyboardKey.F6, KeyboardModifier.None, UserIntent.Move),
         new(KeyboardContext.FileList, KeyboardKey.F7, KeyboardModifier.None, UserIntent.CreateDirectory),
         new(KeyboardContext.FileList, KeyboardKey.F8, KeyboardModifier.None, UserIntent.Delete),
+        new(KeyboardContext.FileList, KeyboardKey.Left, KeyboardModifier.Control, UserIntent.MoveDividerLeft),
+        new(KeyboardContext.FileList, KeyboardKey.Right, KeyboardModifier.Control, UserIntent.MoveDividerRight),
+        new(KeyboardContext.FileList, KeyboardKey.Home, KeyboardModifier.Control, UserIntent.EqualizePanes),
         new(KeyboardContext.FileList, KeyboardKey.Up, KeyboardModifier.Alt, UserIntent.NavigateParent),
         new(KeyboardContext.FileList, KeyboardKey.Left, KeyboardModifier.Alt, UserIntent.NavigateBack),
         new(KeyboardContext.FileList, KeyboardKey.Right, KeyboardModifier.Alt, UserIntent.NavigateForward),
@@ -130,13 +141,7 @@ public sealed class KeyboardIntentMapper
         new(KeyboardContext.Locations, KeyboardKey.Up, KeyboardModifier.None, UserIntent.MovePrevious),
         new(KeyboardContext.Locations, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
         new(KeyboardContext.Locations, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
-        new(KeyboardContext.Settings, KeyboardKey.J, KeyboardModifier.None, UserIntent.MoveNext),
-        new(KeyboardContext.Settings, KeyboardKey.Down, KeyboardModifier.None, UserIntent.MoveNext),
-        new(KeyboardContext.Settings, KeyboardKey.K, KeyboardModifier.None, UserIntent.MovePrevious),
-        new(KeyboardContext.Settings, KeyboardKey.Up, KeyboardModifier.None, UserIntent.MovePrevious),
-        new(KeyboardContext.Settings, KeyboardKey.Space, KeyboardModifier.None, UserIntent.Confirm),
-        new(KeyboardContext.Settings, KeyboardKey.Enter, KeyboardModifier.None, UserIntent.Confirm),
-        new(KeyboardContext.Settings, KeyboardKey.Escape, KeyboardModifier.None, UserIntent.Escape),
+        .. LauncherKeyboard.SettingsBindings,
         new(KeyboardContext.KeyboardHelp, KeyboardKey.J, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.KeyboardHelp, KeyboardKey.Down, KeyboardModifier.None, UserIntent.MoveNext),
         new(KeyboardContext.KeyboardHelp, KeyboardKey.K, KeyboardModifier.None, UserIntent.MovePrevious),
@@ -184,8 +189,7 @@ public sealed class KeyboardIntentMapper
     public static IReadOnlyList<KeyBinding> BindingsFor(KeyboardContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        List<KeyBinding> declared = [.. DeclaredBindings.Where(binding => binding.Context == context)];
-        return declared.AsReadOnly();
+        return Array.AsReadOnly<KeyBinding>([.. DeclaredBindings.Where(binding => binding.Context == context)]);
     }
 
     /// <summary>Gets the keys owned by the Presentation palette state in stable order.</summary>
@@ -264,7 +268,8 @@ public sealed class KeyboardIntentMapper
             KeyboardContext context when context == KeyboardContext.WindowAdjustment => WindowAdjustmentKeyMap.Map(input),
             KeyboardContext context when context == KeyboardContext.Locations => MapLocationsKey(input),
             KeyboardContext context when context == KeyboardContext.KeyboardHelp => MapKeyboardHelpKey(input),
-            KeyboardContext context when context == KeyboardContext.Settings => MapSettingsKey(input),
+            KeyboardContext context when context == KeyboardContext.AddressEntry => MappedAddressAction.Map(input, MapDeclaredKey(input)),
+            KeyboardContext context when context == KeyboardContext.Settings => LauncherKeyboard.ForSettings(input, MapDeclaredKey(input)),
             KeyboardContext context when context == KeyboardContext.CommandEntry => MapCommandEntryKey(input),
             KeyboardContext context when context == KeyboardContext.PaneFilter => MapPaneFilterKey(input),
             KeyboardContext context when BookmarkManagerKeyMap.Owns(context) => BookmarkManagerKeyMap.Map(input),
@@ -407,20 +412,12 @@ public sealed class KeyboardIntentMapper
                 : new KeyboardConsumed();
     }
 
-    /// <summary>
-    /// Maps one key while the settings editor owns input (ADR-0077). A declared key with its declared
-    /// modifier yields its intent and a repeated activation is consumed, so a held <c>Space</c> or
-    /// <c>Enter</c> changes a setting at most once. An undeclared key passes through, so <c>Tab</c> and
-    /// the native controls keep their own keyboard behavior.
-    /// </summary>
-    private static KeyboardMappingOutcome MapSettingsKey(KeyboardInput input)
+    /// <summary>Settings bindings plus the launcher's explicit Tab cycle.</summary>
+    internal static IReadOnlyList<KeyBinding> LauncherBindings => LauncherKeyboard.Bindings;
+
+    internal KeyboardMappingOutcome MapLauncher(KeyboardInput input)
     {
-        KeyboardMappingOutcome declared = MapDeclaredKey(input);
-        return declared is MappedKeyboardIntent mapped &&
-            mapped.Intent == UserIntent.Confirm &&
-            input.RepeatState == KeyRepeatState.Repeated
-                ? new KeyboardConsumed()
-                : declared;
+        return LauncherKeyboard.Map(this, input);
     }
 
     private static KeyboardMappingOutcome MapCommandEntryKey(KeyboardInput input)
@@ -439,7 +436,7 @@ public sealed class KeyboardIntentMapper
             binding.Modifier == input.Modifier);
         return binding is null ? KeyboardFocusMap.Map(input)
             : (binding.Intent == UserIntent.OpenContextMenu || binding.Intent == UserIntent.OpenPaneFilter || binding.Intent == UserIntent.OpenSelectionPicker || binding.Intent == UserIntent.OpenPanePreview ||
-                binding.Intent == UserIntent.SelectAll ||
+                binding.Intent == UserIntent.ToggleFollowingPreview || binding.Intent == UserIntent.SelectAll ||
                 binding.Intent == UserIntent.InvertSelection) && input.RepeatState == KeyRepeatState.Repeated
                 ? new KeyboardConsumed() : new MappedKeyboardIntent(binding.Intent);
     }

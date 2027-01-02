@@ -92,6 +92,8 @@ read-only inline `TextBox` direction. The existing state and navigation owners s
   hints come from the existing canonical `AddressEntry` bindings. No history, completion,
   provider adapter, parser or second navigation mechanism is added.
 
+[ADR-0114](0114-address-completion.md) supersedes the exclusion of completion and the corresponding editor key handling for Issue #673.
+
 ## Rejected alternatives
 
 - Parsing or branching on path validity in code-behind: validation and provider meaning would

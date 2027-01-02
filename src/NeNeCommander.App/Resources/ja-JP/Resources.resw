@@ -79,15 +79,15 @@
   <data name="OperationStatusDirectoryCreated" xml:space="preserve"><value>ディレクトリを作成しました</value></data>
   <data name="OperationStatusCreateDirectoryCancelled" xml:space="preserve"><value>ディレクトリの作成を中止しました</value></data>
   <data name="OperationStatusCreateDirectoryRejected" xml:space="preserve"><value>ディレクトリの作成は変更前に拒否されました</value></data>
-  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>ディレクトリ名が無効です</value></data>
+  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>フォルダー名が無効です。F7 で入力し直してください。</value></data>
   <data name="OperationStatusRenaming" xml:space="preserve"><value>名前を変更しています…</value></data>
   <data name="OperationStatusRenameAwaitingName" xml:space="preserve"><value>選択中の項目の新しい名前を入力してください</value></data>
   <data name="OperationStatusRenamed" xml:space="preserve"><value>名前を変更しました</value></data>
   <data name="OperationStatusRenameCancelled" xml:space="preserve"><value>名前の変更を中止しました</value></data>
   <data name="OperationStatusRenameRejected" xml:space="preserve"><value>名前の変更は変更前に拒否されました</value></data>
-  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>新しい名前が無効です</value></data>
+  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>名前が無効です。F2 で入力し直してください。</value></data>
   <data name="OperationStatusDeleting" xml:space="preserve"><value>削除しています…</value></data>
-  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>選択した項目をこの Windows の場所から完全に削除します（ごみ箱には入りません）。Enter で実行、Escape で中止。件数:</value></data>
+  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>完全に削除します。ごみ箱には入りません。　Enter で完全削除　Esc で中止</value></data>
   <data name="OperationStatusDeleteSucceeded" xml:space="preserve"><value>削除が完了しました</value></data>
   <data name="OperationStatusDeleteCancelled" xml:space="preserve"><value>削除を中止しました</value></data>
   <data name="OperationStatusDeletePartiallyCompleted" xml:space="preserve"><value>削除は途中で停止しました</value></data>
@@ -183,11 +183,11 @@
   <data name="IntentLabelConfirm" xml:space="preserve"><value>実行</value></data>
   <data name="KeyLabelComma" xml:space="preserve"><value>,</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>設定</value></data>
-  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>変更は自動的に保存されます。閉じる、または Escape で変更は元に戻りません。</value></data>
+  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>このページは自動保存です。閉じても変更は残ります。</value></data>
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>起動時に隠し項目を表示する</value></data>
-  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>次回起動時の既定値を変更します。現在の各ペインの表示状態は変わりません。</value></data>
+  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>次回起動時から適用します。今の表示は変わりません。</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>配色</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>閉じる  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>保存済み</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>保存中…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>未保存</value></data>
@@ -290,13 +290,17 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>中央に配置</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>現在のサイズでは画面の作業領域に収まらないため、中央に配置できません。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>ウィンドウ調整</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>領域をクリックして配置　 ·　 Windows 標準は Win+Z</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移動</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>拡大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>縮小</value></data>
   <data name="WindowAdjustmentHintMaximize" xml:space="preserve"><value>最大化</value></data>
   <data name="WindowAdjustmentHintRestore" xml:space="preserve"><value>元に戻す</value></data>
-  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>完了</value></data>
+  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>閉じる</value></data>
   <data name="WindowAdjustmentOutcomeIdle" xml:space="preserve"><value>入力待ち</value></data>
   <data name="WindowAdjustmentPlannedMoveLeft" xml:space="preserve"><value>左へ移動</value></data>
   <data name="WindowAdjustmentPlannedMoveDown" xml:space="preserve"><value>下へ移動</value></data>
@@ -308,7 +312,7 @@
   <data name="WindowAdjustmentPlannedRestore" xml:space="preserve"><value>元に戻す</value></data>
   <data name="WindowAdjustmentRefusedCaption" xml:space="preserve"><value>移動しません: タイトルバーが画面の外に出ます</value></data>
   <data name="WindowAdjustmentRefusedMaximumSize" xml:space="preserve"><value>拡大しません: 作業領域いっぱいです</value></data>
-  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>縮小しません: 最小サイズです</value></data>
+  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>ウィンドウの最小サイズを下回るため変更できません</value></data>
   <data name="WindowAdjustmentRefusedMaximized" xml:space="preserve"><value>適用しません: 最大化中です</value></data>
   <data name="WindowAdjustmentRefusedMinimized" xml:space="preserve"><value>適用しません: 最小化中です</value></data>
   <data name="WindowAdjustmentRefusedRestored" xml:space="preserve"><value>元に戻しません: すでに通常の状態です</value></data>
@@ -402,9 +406,25 @@
   <data name="BookmarkHintToCategories" xml:space="preserve"><value>カテゴリへ</value></data>
   <data name="BookmarkStatusSavedSelection" xml:space="preserve"><value>ブックマークを更新しました。検索を解除し、その項目を選択しています。</value></data>
   <data name="BookmarkHelpCloseOrCancel" xml:space="preserve"><value>閉じる／編集中は取消</value></data>
-  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>設定:</value></data>
+  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>一覧の保存状態</value></data>
   <data name="SettingsShowKeyHints.Content" xml:space="preserve"><value>フッターにキー案内を表示</value></data>
   <data name="SettingsKeyHintExplanation.Text" xml:space="preserve"><value>オフにしても、F1 ヘルプと確認・名前入力の Enter／Esc は表示します。</value></data>
+  <data name="AddressPrevious" xml:space="preserve"><value>前の候補</value></data>
+  <data name="AddressNext" xml:space="preserve"><value>次の候補</value></data>
+  <data name="AddressClick" xml:space="preserve"><value>クリックで補完</value></data>
+  <data name="AddressComplete" xml:space="preserve"><value>補完</value></data>
+  <data name="AddressFolders" xml:space="preserve"><value>フォルダー候補</value></data>
+  <data name="AddressEmpty" xml:space="preserve"><value>候補なし · 絶対パスを直接入力できます</value></data>
+  <data name="AddressLoading" xml:space="preserve"><value>フォルダーを確認中…</value></data>
+  <data name="AddressGo" xml:space="preserve"><value>移動</value></data>
+  <data name="AddressGoDraft" xml:space="preserve"><value>入力先へ移動</value></data>
+  <data name="AddressGoPicked" xml:space="preserve"><value>選択先へ移動</value></data>
+  <data name="WslStartStopped" xml:space="preserve"><value>この WSL ディストリビューションは停止中です。起動してフォルダーを開きますか？</value></data>
+  <data name="WslStartUnknown" xml:space="preserve"><value>WSL の稼働状態を確認できません。続けると起動する場合があります。</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>許可するとパス入力に戻ります。この画面を閉じるまでは、停止しても次のアクセス時に確認なしで起動します。</value></data>
+  <data name="WslStartApprove" xml:space="preserve"><value>起動を許可</value></data>
+  <data name="WslStartDeferred" xml:space="preserve"><value>WSL は開いていません · Enter で再確認</value></data>
+  <data name="AddressUnavailable" xml:space="preserve"><value>フォルダーを確認できません · 直接入力できます</value></data>
   <data name="AddressEditorTitle.Text" xml:space="preserve"><value>パスを入力して移動</value></data>
   <data name="AddressEditorInput.AutomationProperties.Name" xml:space="preserve"><value>移動先の絶対パス</value></data>
   <data name="KeyLabelCtrlE" xml:space="preserve"><value>Ctrl+E</value></data>
@@ -418,7 +438,7 @@
     <value>表示言語</value>
   </data>
   <data name="SettingsLanguageExplanation.Text" xml:space="preserve">
-    <value>選ぶとすぐに表示言語が切り替わります。Windowsの地域書式やキーボード配列は変わりません。</value>
+    <value>すぐに切り替わります。地域書式とキー配列は変わりません。</value>
   </data>
   <data name="SettingsLanguageSystem" xml:space="preserve">
     <value>システムの言語に従う</value>
@@ -841,6 +861,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>境界を左へ</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>境界を右へ</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>左右を均等に</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>ペインの境界</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>左右にドラッグして幅を調整します。ダブルクリックで均等に戻します。</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>前のディスプレイ</value></data>
@@ -902,9 +928,9 @@
   </data>
   <data name="KeyLabelApps" xml:space="preserve"><value>メニュー</value></data>
   <data name="KeyLabelShiftF10" xml:space="preserve"><value>Shift+F10</value></data>
-  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>フォーカス項目: {0}</value></data>
+  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>開く・表示　{0}</value></data>
   <data name="CommandMenuSelectionFormat" xml:space="preserve"><value>選択項目: {0} 件</value></data>
-  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>フォーカス項目（選択なし）: {0}</value></data>
+  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>ファイル操作（カーソル行）　{0}</value></data>
   <data name="CommandMenuNewFormat" xml:space="preserve"><value>新規作成先: {0}</value></data>
   <data name="CommandMenuFolderFormat" xml:space="preserve"><value>現在のフォルダー: {0}</value></data>
   <data name="OpenFolderInRightPaneFormat" xml:space="preserve"><value>このフォルダーを右ペインで開く（{0}）</value></data>
@@ -1120,6 +1146,140 @@
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>カーソル項目のプレビュー</value></data>
-  <data name="PanePreviewTitle" xml:space="preserve"><value>カーソル項目の読み取り専用プレビュー</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>追従プレビューの切り替え</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>追従プレビュー　Shift+F4 で切り替え</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>プレビュー（読み取り専用）</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>プレビューを閉じる</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>アプリランチャー</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>全アプリ共通のホットキー</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>登録アプリ</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ アプリを追加</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>実行先のパス（.exe、.lnk、ストア版のフォルダー）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>起動キー（Commander のファイル一覧で使用）</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>起動済みならそのウィンドウを使う</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>新規起動時に配置を適用</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>起動済みでも配置を適用</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>モニター（座標は作業領域基準、DIP）</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>前面のアプリから位置とサイズを取得（3秒後）</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>幅</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>高さ</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>登録先のアプリに切り替えてください。残り秒数</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>位置とサイズを取得しました。保存で確定します。</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>対象の窓を確認できません。配置は変更していません。</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>登録アプリはありません。</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>この登録を削除する</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>.exe または .lnk をここにドロップ</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>ストアアプリから選ぶ</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>対応するストアアプリが見つかりません。</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>取り込めません。引数のないローカルの .lnk または .exe を1つ指定してください。ストア版は一覧から選べます。</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>実行先を特定できません。ローカルの .exe、引数のない .lnk、またはストアアプリを指定してください。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>この組み合わせは使えません。Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift と英数字または F1～F11 を押してください。</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>登録済みのアプリを選択しました。変更があれば保存してください。</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>同じ実行先が登録済みです。一覧に戻って編集してください。</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>実行先と提案されたキーを確認してください。</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>保存しました。ファイル一覧でキーを押すとアプリを呼び出せます。</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>登録を削除しました。</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>登録を削除…</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>変更を保存</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>設定に戻る  (Esc)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>配置にはモニターと X・Y・幅・高さが必要です。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>同じキーが別の登録で使われています。違う組み合わせを押してください。</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>ホットキーを登録できません。ほかのキーを選んでください。</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>設定を保存できません。以前の登録を維持します。</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>アプリの確認または起動に失敗しました。</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>対象の窓を確認できませんでした。</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>対象の窓にフォーカスを移せませんでした。</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>保存した配置を適用できませんでした。</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F9）</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>Ctrl+Shift、Ctrl+Alt、Ctrl+Alt+Shift のいずれかと英数字または F1～F11 を押します。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>キーを入力しました。確定するには保存してください。</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>解除</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>キーを消去しました。</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander の呼び出しキーを保存しました。</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>戻り先のウィンドウがありません。</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>登録アプリを呼び出しています…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>前の呼び出しが終わるまでお待ちください。</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>ストアアプリを起動できません。登録先が現在のバージョンと一致するか確認してください。</value></data>
+  <data name="ShortcutManualSave" xml:space="preserve"><value>この画面の変更は「保存」で確定します。</value></data>
+  <data name="ShortcutNewApp" xml:space="preserve"><value>アプリを追加</value></data>
+  <data name="ShortcutEditApp" xml:space="preserve"><value>アプリを編集</value></data>
+  <data name="ShortcutPlacement" xml:space="preserve"><value>ウィンドウの位置とサイズ（任意）</value></data>
+  <data name="ConfirmationCountLabel" xml:space="preserve"><value>対象件数</value></data>
+  <data name="ShortcutGlobal" xml:space="preserve"><value>Commander の呼び出しキー</value></data>
+  <data name="ShortcutGlobalHelp" xml:space="preserve"><value>ほかのアプリから Commander を呼び出し、もう一度押すと元のウィンドウに戻ります。</value></data>
+  <data name="ShortcutNone" xml:space="preserve"><value>未設定</value></data>
+  <data name="ShortcutFirst" xml:space="preserve"><value>「アプリを追加」で実行先と起動キーを登録できます。</value></data>
+  <data name="ShortcutRegister" xml:space="preserve"><value>アプリを登録</value></data>
+  <data name="ShortcutSaveKey" xml:space="preserve"><value>呼び出しキーを保存</value></data>
+  <data name="ShortcutBack" xml:space="preserve"><value>一覧に戻る  (Esc)</value></data>
+  <data name="ShortcutKeep" xml:space="preserve"><value>キャンセル  (Esc)</value></data>
+  <data name="ShortcutRemoveHelp" xml:space="preserve"><value>一覧からこの登録だけを削除します。アプリ本体は残ります。</value></data>
+  <data name="ShortcutDiscardTitle" xml:space="preserve"><value>変更を破棄しますか？</value></data>
+  <data name="ShortcutDiscardHelp" xml:space="preserve"><value>保存していない変更を破棄して、一覧に戻ります。</value></data>
+  <data name="ShortcutDiscard" xml:space="preserve"><value>変更を破棄</value></data>
+  <data name="ShortcutLimit" xml:space="preserve"><value>登録できるアプリは36件までです。</value></data>
+  <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>取得する前に実行先と起動キーを指定してください。</value></data>
+  <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 選択　Enter / クリックで編集　Tab で操作を移動</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>ここを選んでキーを押す（例 Ctrl+Shift+F8）</value></data>
+  <data name="LauncherReverseTab" xml:space="preserve"><value>Shift+Tab</value></data>
+  <data name="LauncherEditing" xml:space="preserve"><value>文字入力中</value></data>
+  <data name="LauncherFinish" xml:space="preserve"><value>入力を終了</value></data>
+  <data name="LauncherEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="LauncherInput" xml:space="preserve"><value>入力</value></data>
+  <data name="LauncherNext" xml:space="preserve"><value>次へ</value></data>
+  <data name="LauncherSwitch" xml:space="preserve"><value>切替</value></data>
+  <data name="LauncherActivate" xml:space="preserve"><value>決定</value></data>
+  <data name="LauncherMove" xml:space="preserve"><value>移動</value></data>
+  <data name="LauncherGroup" xml:space="preserve"><value>項目</value></data>
+  <data name="LauncherPlacement" xml:space="preserve"><value>位置とサイズ</value></data>
+  <data name="LauncherPath" xml:space="preserve"><value>実行先</value></data>
+  <data name="LauncherKey" xml:space="preserve"><value>起動キー</value></data>
+  <data name="LauncherGlobal" xml:space="preserve"><value>呼び出しキー</value></data>
+  <data name="LauncherReuse" xml:space="preserve"><value>起動済みなら再利用</value></data>
+  <data name="LauncherOnStart" xml:space="preserve"><value>新規起動時に配置</value></data>
+  <data name="LauncherOnReuse" xml:space="preserve"><value>起動済みでも配置</value></data>
+  <data name="LauncherCapture" xml:space="preserve"><value>配置を取得</value></data>
+  <data name="LauncherMonitor" xml:space="preserve"><value>モニター</value></data>
+  <data name="LauncherListHelp" xml:space="preserve"><value>行をクリックしても編集できます。</value></data>
+  <data name="LauncherBack" xml:space="preserve"><value>一覧に戻る</value></data>
+  <data name="LauncherRow" xml:space="preserve"><value>行選択</value></data>
+  <data name="LauncherDeleteFocus" xml:space="preserve"><value>削除に移動</value></data>
+  <data name="LauncherDiscardFocus" xml:space="preserve"><value>破棄に移動</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>隠し項目</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>キー案内</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>閉じる</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>開く</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>切り替えました。</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ 右のモニターに切り替えました。</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← 左のモニターに切り替えました。</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 上のモニターに切り替えました。</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 下のモニターに切り替えました。</value></data>
+  <data name="WindowLayoutUnconfirmed" xml:space="preserve"><value>配置を確認できません。領域を選び直してください</value></data>
+  <data name="WindowLayoutFinish" xml:space="preserve"><value>完了</value></data>
+  <data name="WindowAdjustmentHintWidth" xml:space="preserve"><value>幅を縮小 / 拡大</value></data>
+  <data name="WindowAdjustmentHintHeight" xml:space="preserve"><value>高さを縮小 / 拡大</value></data>
+  <data name="WindowAdjustmentPlannedNarrow" xml:space="preserve"><value>幅を縮小</value></data>
+  <data name="WindowAdjustmentPlannedWiden" xml:space="preserve"><value>幅を拡大</value></data>
+  <data name="WindowAdjustmentPlannedShorten" xml:space="preserve"><value>高さを縮小</value></data>
+  <data name="WindowAdjustmentPlannedHeighten" xml:space="preserve"><value>高さを拡大</value></data>
+  <data name="KeyLabelShiftH" xml:space="preserve"><value>Shift+H</value></data>
+  <data name="KeyLabelShiftL" xml:space="preserve"><value>Shift+L</value></data>
+  <data name="KeyLabelShiftK" xml:space="preserve"><value>Shift+K</value></data>
+  <data name="KeyLabelShiftJ" xml:space="preserve"><value>Shift+J</value></data>
+  <data name="KeyLabelShiftLeft" xml:space="preserve"><value>Shift+←</value></data>
+  <data name="KeyLabelShiftRight" xml:space="preserve"><value>Shift+→</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>配置を選択</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>次の配置</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ 矢印で領域を選択</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>配置して閉じる</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>左</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>右</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>中央</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>上</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>下</value></data>
 </root>
