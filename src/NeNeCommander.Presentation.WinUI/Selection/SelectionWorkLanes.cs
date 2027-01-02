@@ -43,6 +43,23 @@ internal sealed class SelectionWorkLanes
         _ = OfferQuery(open);
     }
 
+    internal void InvalidateSource()
+    {
+        Source = null;
+        _rank?.Invalidate();
+        InvalidatePreview();
+    }
+
+    internal bool ReplaceSource(SelectionPickerOpen open, SelectionRankingSource source)
+    {
+        if (!QueryAvailable || Source is not null)
+        {
+            return false;
+        }
+        Source = source;
+        return OfferQuery(open);
+    }
+
     internal bool OfferQuery(SelectionPickerOpen open)
     {
         if (Source is not SelectionRankingSource source || !ReferenceEquals(source.Source, open.Source) || _rank is null)

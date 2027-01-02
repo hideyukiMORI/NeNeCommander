@@ -602,8 +602,12 @@ The command-entry Search button opens a native source menu for visible items,
 descendant names, bookmarks, recent locations and commands. F10 reaches that existing button group;
 Tab and native activation reach Search. While its flyout is open, the existing
 ContextMenu input context retains native arrows/activation/Escape instead of pane
-commands. A source is chosen before opening the picker. Close it before choosing
-another source; there is no in-place source-switch owner. Bookmarks show categories,
+commands. Inside the picker, Shift+Tab from the query reaches the source
+button. Open its menu with Enter or Space, choose with arrows and Enter, or click
+a source. Escape dismisses the menu first. A choice keeps the query text and
+returns focus to it. A different source clears the old rows and preview.
+Changing to descendant names is explicit and starts one bounded capture.
+Bookmarks show categories,
 history preserves repeated visits, and unavailable commands explain their refusal.
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
@@ -614,7 +618,7 @@ Search menu → Search names in subfolders captures the active folder once.
 The source caption identifies the root and the fixed local NTFS requirement.
 A separate wrapping instruction explains name-only search, the ignored
 pane filter, unavailable preview and Enter's focus action. The query's
-automation help uses that same instruction for the lifetime of this picker.
+automation help uses that same instruction while that source is active.
 Typing changes the pending query without restarting the walk.
 The detail is the relative path. Enter rechecks root and target, then reveals
 the matching row in its containing folder through pane navigation, clearing the

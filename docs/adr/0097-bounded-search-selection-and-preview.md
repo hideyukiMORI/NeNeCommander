@@ -8,6 +8,21 @@ Issue: #536. Shared content-preview requirements: #533/#534; detail states: #538
 ADR-0096 is already allocated to the local directory-merge candidate for #560.
 The bounded connection trial below is accepted; historical proposal text does not authorize later expansion or final visual design.
 
+## Switching the active picker source — Issue #536, January 2, 2027
+
+This supersedes the December 8 close-before-switch rule. An explicit choice
+in the picker's native source menu replaces the exact open source and query
+under SelectionSession's lock. Keep the query text and the native input.
+Reject stale choices, composition, pending actions and shutdown. Selecting the
+current source leaves the capture and result selection intact.
+
+Discard the old rows and preview before exposing replacement results. Reuse
+the single ranking and preview lanes, with at most one active and one pending
+request per lane. A retiring descendant walk cannot publish into a later
+visit to the same source. Only an explicit choice starts a walk under ADR-0103.
+The existing candidate validation, Enter, Escape and shutdown paths remain
+authoritative. No new provider, preview read, content search or persisted state.
+
 ## Opt-in following preview — Issue #657, January 1, 2027
 
 The requested extension to the ordinary pane trial permits following only after

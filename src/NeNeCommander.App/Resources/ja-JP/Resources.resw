@@ -1124,6 +1124,7 @@
   <data name="SelectionSourceBookmarksFormat" xml:space="preserve"><value>検索元: 保存済みブックマーク {0:N0} 件。</value></data>
   <data name="SelectionSourceRecentFormat" xml:space="preserve"><value>検索元: 最近使った場所の訪問記録 {0:N0} 件。同じ場所への再訪を含みます。</value></data>
   <data name="IntentLabelOpenSelectionPicker" xml:space="preserve"><value>検索とプレビュー</value></data>
+  <data name="SelectionPickerSwitch" xml:space="preserve"><value>検索対象</value></data>
   <data name="SelectionPickerTitle" xml:space="preserve"><value>検索とプレビュー</value></data>
   <data name="SelectionPickerQuery" xml:space="preserve"><value>候補を絞り込み…</value></data>
   <data name="SelectionPickerResults" xml:space="preserve"><value>検索結果</value></data>
