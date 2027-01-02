@@ -145,14 +145,16 @@ internal sealed class WindowsDescendantWalk
         }
         FileObjectIdentity origin = _root.Baseline.ObjectIdentity;
         FileObjectIdentity identity = FileObjectIdentity.Create(origin.Value[..16] + id);
-        DescendantEntry entry = DescendantEntry.Create(_root.Path, child, origin, identity);
+        DescendantEntry entry = (page.Attributes & FileAttributes.Directory) == 0
+            ? DescendantEntry.CreateFile(_root.Path, child, origin, identity)
+            : DescendantEntry.Create(_root.Path, child, origin, identity);
         _entries.Add(entry);
         _units += entry.RelativePath.Length;
         if (_entries.Count >= _batchSize || _units >= 131072)
         {
             Flush();
         }
-        return (page.Attributes & FileAttributes.Directory) == 0
+        return entry.IsFile
             ? SelectionResultStatus.Complete : VisitChild(held, child, identity);
     }
 

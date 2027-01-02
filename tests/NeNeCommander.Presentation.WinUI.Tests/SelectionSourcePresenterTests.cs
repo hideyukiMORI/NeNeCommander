@@ -81,10 +81,10 @@ public sealed class SelectionSourcePresenterTests
 
     /// <summary>Enter reveals a descendant without opening it. The scope stays independent of a long folder caption.</summary>
     [TestMethod]
-    [DataRow("en-US", "parent folder", "preview", "pane filter")]
-    [DataRow("ja-JP", "親フォルダー", "プレビュー", "一覧フィルター")]
-    [DataRow("zh-Hans", "父文件夹", "预览", "面板筛选")]
-    public async Task ScopeWhenSearchingDescendantsDescribesRevealOnlyAsync(string locale, string parent, string preview, string filter)
+    [DataRow("en-US", "parent folder", "Preview the selected", "pane filter")]
+    [DataRow("ja-JP", "親フォルダー", "プレビューします", "一覧フィルター")]
+    [DataRow("zh-Hans", "父文件夹", "预览选中的", "面板筛选")]
+    public async Task ScopeWhenSearchingDescendantsDescribesPreviewAndRevealAsync(string locale, string parent, string preview, string filter)
     {
         PresentationResourceCatalog catalog = new(locale);
         using PanePointerTestContext fixture = new();
@@ -96,6 +96,7 @@ public sealed class SelectionSourcePresenterTests
         Assert.Contains("Enter", scope);
         Assert.Contains(parent, scope);
         Assert.Contains(preview, scope);
+        Assert.Contains("PNG", scope);
         Assert.Contains(filter, scope);
         Assert.DoesNotContain(path, scope);
         PanePresentation pane = PaneListingTestContext.Present(open.Source.Left);

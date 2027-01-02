@@ -612,12 +612,12 @@ history preserves repeated visits, and unavailable commands explain their refusa
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
 
-## Explicit descendant source (ADR-0103 and ADR-0115)
+## Explicit descendant source (ADR-0103, ADR-0115 and ADR-0116)
 
 Search menu → Search names in subfolders captures the active folder once.
 The source caption identifies the root and the fixed local NTFS requirement.
 A separate wrapping instruction explains name-only search, the ignored
-pane filter, unavailable preview and Enter's focus action. The query's
+pane filter, selected-file preview and Enter's focus action. The query's
 automation help uses that same instruction while that source is active.
 Matches appear while the walk runs. Type to rerank without waiting for
 completion. When the full prefix is no longer cached, the latest query
@@ -626,11 +626,13 @@ A manually chosen item remains selected while it survives reranking in
 that query. A skipped inaccessible subtree is indicated as incomplete.
 Enter is available on current results even during traversal and first
 cancels and drains the active walk.
-The detail is the relative path. Enter rechecks root and target, then reveals
-the matching row in its containing folder through pane navigation, clearing the
+The detail is the relative path. Selecting a supported file previews text
+or PNG while results arrive. Selecting a folder clears the preview. A
+refused preview leaves navigation available. Enter rechecks root and target,
+then reveals the matching row in its containing folder through pane navigation, clearing the
 name filter on successful reveal. A second identity check after reading the folder
 prevents a detected same-name replacement from taking focus. A refusal retains
-the prior pane, filter and history. No preview or launch is requested. Escape
+the prior pane, filter and history. Enter never launches the file. Escape
 retires the source. While Enter is pending, the picker reports preparation
 to reveal the item. Escape publishes cancellation through the existing
 interrupt before the delayed validation returns. A late positive answer

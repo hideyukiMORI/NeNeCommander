@@ -1,6 +1,6 @@
 namespace NeNeCommander.Application.Sessions;
 
-/// <summary>A descendant may reveal its parent, but cannot authorize pane preview or file launch.</summary>
+/// <summary>A descendant can reveal its parent. Files may request identity-bound preview, never launch.</summary>
 public sealed record DescendantSelectionCandidate : SelectionCandidate
 {
     internal DescendantSelectionCandidate(int ordinal, DescendantEntry entry) : base(ordinal)
@@ -8,7 +8,7 @@ public sealed record DescendantSelectionCandidate : SelectionCandidate
         Entry = entry;
     }
 
-    /// <summary>Gets the exact entry from the completed search.</summary>
+    /// <summary>Gets the exact entry from the ranked search window.</summary>
     public DescendantEntry Entry { get; }
     private protected override void RestrictDerivation() { }
 }

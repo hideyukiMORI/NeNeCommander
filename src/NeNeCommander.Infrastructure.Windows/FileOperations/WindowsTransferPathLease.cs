@@ -65,6 +65,20 @@ internal sealed class WindowsTransferPathLease : IDisposable
         }
     }
 
+    internal bool ContainsAncestor(WindowsLocalPath path, FileObjectIdentity identity)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        for (int index = 0; index < _entries.Count - 1; index++)
+        {
+            WindowsTransferHeldEntry directory = _entries[index];
+            if (string.Equals(directory.Path.CanonicalText, path.CanonicalText, StringComparison.Ordinal))
+            {
+                return directory.Baseline.ObjectIdentity == identity;
+            }
+        }
+        return false;
+    }
+
     internal void Revalidate()
     {
         RevalidateChain(() => _access.RequireOriginal(_entries[^1]));

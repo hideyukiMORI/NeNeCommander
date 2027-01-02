@@ -347,6 +347,13 @@ CommanderSelectionCommands.SwitchSelectionSource and the same capture path.
 It retains the query text, replaces both identities, and retires prior results
 and work. A fresh picker or a return to a source gets a fresh capture.
 SelectionSession accepts the snapshot only while that source retains input.
+[ADR-0116](adr/0116-descendant-preview.md) extends the shared selection
+preview to a current file from the descendant walk. Only the same observed
+entry in the same open query may retain its preview across ranked windows.
+ContentPreviewReadRequest carries the original entry. WindowsContentPreviewPort
+checks the captured root and file identities in the same held no-follow
+chain before reading bytes. A folder remains reveal-only. Enter still
+requires the exact current snapshot and independent reveal validation.
 DescendantReadCompletion preserves all causes from a single provider task
 during capture, both identity checks and the parent read. A cancellation
 cannot conceal an independent fault. The existing owners handle retirement.

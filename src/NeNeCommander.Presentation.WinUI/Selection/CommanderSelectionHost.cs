@@ -177,13 +177,30 @@ internal sealed class CommanderSelectionHost
         return _lanes.OfferQuery(next) && ReferenceEquals(State, next) ? next : null;
     }
 
-    internal bool SelectPreview(SelectionPickerOpen open, SelectionResults results, PaneSelectionCandidate candidate)
+    internal bool SelectPreview(SelectionPickerOpen open, SelectionResults results, SelectionCandidate candidate)
     {
         AssertContext();
-        if (_stop is not null || _pane.HasOwnedWork || !_commander.Selection.CanPreviewSelection(open, results, candidate) ||
+        if (_stop is not null || _pane.HasOwnedWork ||
             !ReferenceEquals(open.Source, _lanes.Source?.Source) || !_lanes.QueryAvailable)
         {
             return false;
+        }
+        if (!_commander.Selection.CanPreviewSelection(open, results, candidate))
+        {
+            if (candidate is DescendantSelectionCandidate && _commander.Selection.CanBeginSelection(open, results, candidate))
+            {
+                _lanes.InvalidatePreview();
+            }
+            return false;
+        }
+        return OfferPickerPreview(open, results, candidate);
+    }
+
+    private bool OfferPickerPreview(SelectionPickerOpen open, SelectionResults results, SelectionCandidate candidate)
+    {
+        if (_lanes.PreviewRequest is PickerPreviewRequest existing && existing.Retains(open, candidate))
+        {
+            return true;
         }
         PickerPreviewRequest request = new(open, results, candidate);
         return _lanes.OfferPreview(request) && IsContentCurrent(request);
