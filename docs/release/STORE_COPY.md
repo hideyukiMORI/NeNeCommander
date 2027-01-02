@@ -1,8 +1,8 @@
 # NeNe Commander — Microsoft Store listing
 
-## 1.1.0 update draft
+## 1.1.0 update
 
-Use the following text in What's new for the corresponding language.
+Submission 2 used the following text in What's new for each language.
 The initial submission below remains the record of 1.0.0.
 
 ### Japanese (ja-JP)
