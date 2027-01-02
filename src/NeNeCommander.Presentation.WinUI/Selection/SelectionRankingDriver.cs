@@ -45,10 +45,10 @@ internal sealed class SelectionRankingDriver
         SelectionRankingSource source = request.Source;
         if (open.Source.Kind == SelectionSourceKind.Descendants)
         {
-            if (_descendants is null)
+            while (_descendants is null || (_descendants.WindowQuery is not null && !ReferenceEquals(_descendants.WindowQuery, open.Query)))
             {
                 _capturing = open;
-                SelectionRankingSource? captured = await _commands.CaptureDescendantsAsync(open.Source, cancellationToken);
+                SelectionRankingSource? captured = await _commands.CaptureDescendantsAsync(open.Source, cancellationToken, _notify);
                 if (captured is null || _capturing is null || cancellationToken.IsCancellationRequested)
                 {
                     _capturing = null;

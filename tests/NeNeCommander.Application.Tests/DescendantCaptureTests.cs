@@ -262,7 +262,7 @@ public sealed class DescendantCaptureTests
         internal int Count { get; private set; }
         internal Action? Starting { get; set; }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             if (++Count != 1)
             {

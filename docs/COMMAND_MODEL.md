@@ -330,10 +330,19 @@ closed state before releasing its work, and the native view releases its source.
 The App composition supplies the existing WindowsContentPreviewPort and the explicit
 bounded text/PNG policy in ADR-0097. No second reader, decoder, executor or independent
 pane state is introduced. [ADR-0103](adr/0103-descendant-name-source.md) adds a separate explicit source
-within that same picker. SelectionRankingDriver coalesces edits during one
-descendant capture. SelectionSession admits the walk once for that source
-under its existing lock, before invoking the provider outside the lock.
-An edit cannot grant another start. An explicit picker source change uses
+within that same picker. [ADR-0115](adr/0115-stream-descendant-names.md)
+changes its publication contract. SelectionSession admits one producer at a
+time. The Windows walk yields batches off the UI thread. DescendantRanking
+uses SelectionRankingPipeline to retain the best 128 matches across batches,
+breaking rank ties by ordinal relative path. DescendantStream replaces only
+unread cumulative windows, never unranked observations. SelectionSession
+publishes only for the exact current query and source. Each window is
+independently actionable and immutable. A partial traversal cannot report
+zero matches as a completed search. An edit reuses up to 4,096 earlier
+names within 524,288 path units, with one follow-up walk for the latest
+query if the prefix was incomplete. Editing a completed ranked window
+starts a new walk. A small single-batch listing remains reusable.
+An explicit picker source change uses
 CommanderSelectionCommands.SwitchSelectionSource and the same capture path.
 It retains the query text, replaces both identities, and retires prior results
 and work. A fresh picker or a return to a source gets a fresh capture.

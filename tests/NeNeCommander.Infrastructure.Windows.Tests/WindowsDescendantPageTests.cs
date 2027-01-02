@@ -16,14 +16,14 @@ namespace NeNeCommander.Infrastructure.Windows.Tests;
 [TestClass]
 public sealed class WindowsDescendantPageTests
 {
-    /// <summary>Do not request another page after the native walk has seen a forbidden level.</summary>
+    /// <summary>Held traversal continues beyond the former fixed depth.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-025")]
-    public void CaptureWhenExtraDirectoryExistsStopsBeforeReadingItsContents()
+    public void CaptureWhenExtraDirectoryExistsVisitsItsContents()
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
-        _ = root.CreateDirectory(string.Join("\\", Enumerable.Repeat("a", DescendantListing.MaximumDepth + 1)));
+        _ = root.CreateDirectory(string.Join("\\", Enumerable.Repeat("a", 33)));
         using WindowsTransferPathLease lease = Open(root);
         int reads = 0;
         WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (handle, page, token) =>
@@ -34,9 +34,9 @@ public sealed class WindowsDescendantPageTests
 
         DescendantListing result = walk.Capture();
 
-        Assert.AreEqual(SelectionResultStatus.TraversalLimit, result.Status);
-        Assert.HasCount(0, result.Candidates);
-        Assert.AreEqual(DescendantListing.MaximumDepth + 1, reads);
+        Assert.AreEqual(SelectionResultStatus.Complete, result.Status);
+        Assert.HasCount(33, result.Candidates);
+        Assert.IsGreaterThan(33, reads);
     }
 
     /// <summary>Cancellation immediately after a page is returned must prevent all row processing.</summary>
@@ -150,27 +150,35 @@ public sealed class WindowsDescendantPageTests
         Assert.HasCount(scenario == "exact" ? 2 : 0, result.Candidates);
     }
 
-    /// <summary>Charge exactly the relative names and stop before reading beyond the retained unit budget.</summary>
+    /// <summary>Bound each batch while walking beyond the former total text budget.</summary>
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
-    public void CaptureWhenRelativeUnitsReachBudgetStopsAtFirstExcess(int extra)
+    public void CaptureWhenRelativeUnitsReachBudgetEmitsBoundedBatches(int extra)
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
         using WindowsTransferPathLease lease = Open(root);
         int count = 0;
+        int received = 0;
         int calls = 0;
         WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (_, page, _) =>
         {
             calls++;
             return FillBudgetPage(page, extra, ref count);
-        }, CancellationToken.None);
+        }, CancellationToken.None)
+        {
+            Publish = batch =>
+            {
+                Assert.IsLessThanOrEqualTo(512, batch.Candidates.Count);
+                received += batch.Candidates.Count;
+            }
+        };
 
         DescendantListing result = walk.Capture();
 
-        Assert.AreEqual(extra == 0 ? SelectionResultStatus.Complete : SelectionResultStatus.TraversalLimit, result.Status);
-        Assert.AreEqual(extra == 0 ? 257 : 256, calls);
-        Assert.HasCount(extra == 0 ? 8192 : 0, result.Candidates);
+        Assert.AreEqual(SelectionResultStatus.Complete, result.Status);
+        Assert.AreEqual(257, calls);
+        Assert.AreEqual(8192, received + result.Candidates.Count);
     }
 
     /// <summary>A pre-cancelled walk must never ask for a page.</summary>

@@ -342,12 +342,31 @@ public sealed class DescendantPickerTests
         internal int Checks { get; private set; }
         internal DescendantEntry? Checked { get; private set; }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             Count++;
             Token = cancellationToken;
             _root = root;
+            _publish = publish;
+            if (Count > 1)
+            {
+                OnReplay?.Invoke();
+            }
             return _pending.Task;
+        }
+
+        internal Action? OnReplay { get; set; }
+        private Action<DescendantListing>? _publish;
+
+        internal void Report(string[] names)
+        {
+            WindowsLocalPath root = Assert.IsInstanceOfType<WindowsLocalPath>(_root);
+            FileObjectIdentity origin = FileObjectIdentity.Create("root");
+            DescendantEntry[] entries = Array.ConvertAll(names, name => DescendantEntry.Create(root,
+                (WindowsLocalPath)DualPaneTestContext.ParsePath(@"C:\selection-left\one\" + name),
+                origin, FileObjectIdentity.Create(name)));
+            Assert.IsNotNull(_publish);
+            _publish(DescendantListing.Capture(root, entries));
         }
 
         internal void Fail(Exception first, Exception second)

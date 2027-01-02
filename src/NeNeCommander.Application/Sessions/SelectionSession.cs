@@ -4,6 +4,7 @@ using System.Threading;
 using NeNeCommander.Application.Commands;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
+using NeNeCommander.Application.Search;
 
 namespace NeNeCommander.Application.Sessions;
 
@@ -46,7 +47,23 @@ public sealed class SelectionSession
             source.Retains(context.Panes, context.Settings, context.Ownership);
     }
 
-    internal bool AcceptListing(SelectionSource source, DescendantListing listing, SelectionContext context)
+    internal bool PublishWindow(DescendantWindow window, SelectionContext context)
+    {
+        lock (_sync)
+        {
+            SelectionPickerOpen open = window.Open;
+            if (!_descendantCaptureStarted || !ReferenceEquals(open, _state) ||
+                open.Source.TraversalStatus is not null || !RetainsSource(open.Source, context))
+            {
+                return false;
+            }
+            open.Source.UpdateWindow(window);
+            _results = SelectionResults.Create(open.Query, window.Rows.Candidates, window.Rows.Status);
+            return true;
+        }
+    }
+
+    internal bool AcceptListing(SelectionSource source, DescendantListing listing, SelectionContext context, DescendantWindow? final = null)
     {
         lock (_sync)
         {
@@ -54,7 +71,8 @@ public sealed class SelectionSession
             {
                 return false;
             }
-            source.AcceptListing(listing);
+            source.AcceptListing(listing, final);
+            _results = null;
             return true;
         }
     }
@@ -245,6 +263,11 @@ public sealed class SelectionSession
             if (ReferenceEquals(_state, expected))
             {
                 _results = null;
+                if (expected.Source.Window is not null && expected.Source.TraversalStatus is not null)
+                {
+                    expected.Source.ResetWindow();
+                    _descendantCaptureStarted = false;
+                }
                 _state = expected.Source.Retains(context.Panes, context.Settings, context.Ownership)
                     ? SelectionPickerOpen.Create(expected.Source, text) : SelectionCancelling.Create(expected);
             }

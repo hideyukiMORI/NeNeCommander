@@ -21,6 +21,7 @@ internal sealed class SelectionPickerViewState
     internal SelectionPickerOpen? Open { get; private set; }
     internal SelectionResults? Results { get; private set; }
     internal IReadOnlyList<SelectionPickerRow> Rows { get; private set; } = Array.Empty<SelectionPickerRow>();
+    private SelectionQuery? _chosenQuery;
     internal SelectionPickerRow? Selected { get; private set; }
 
     internal void Observe(SelectionObservation observation)
@@ -40,7 +41,16 @@ internal sealed class SelectionPickerViewState
         Rows = open is not null && results is not null
             ? Array.AsReadOnly(results.Candidates.Select(row => new SelectionPickerRow(open, results, row, _projection)).ToArray())
             : Array.Empty<SelectionPickerRow>();
-        Selected = InitialSelection();
+        Selected = RetainedSelection(results) ?? InitialSelection();
+    }
+
+    private SelectionPickerRow? RetainedSelection(SelectionResults? results)
+    {
+        return Selected?.Candidate is not DescendantSelectionCandidate previous ||
+            !ReferenceEquals(_chosenQuery, results?.Query) ? null :
+            Rows.FirstOrDefault(row => row.Candidate is DescendantSelectionCandidate next &&
+            next.Entry.Path == previous.Entry.Path && next.Entry.Identity == previous.Entry.Identity &&
+            next.Entry.RootIdentity == previous.Entry.RootIdentity);
     }
 
     private SelectionPickerRow? InitialSelection()
@@ -58,6 +68,7 @@ internal sealed class SelectionPickerViewState
         {
             return false;
         }
+        _chosenQuery = row.Results.Query;
         Selected = row;
         return true;
     }
@@ -87,6 +98,7 @@ internal sealed class SelectionPickerViewState
                 break;
             }
         }
+        _chosenQuery = Results?.Query;
         Selected = Rows[Math.Clamp(index + step, 0, Rows.Count - 1)];
     }
 
