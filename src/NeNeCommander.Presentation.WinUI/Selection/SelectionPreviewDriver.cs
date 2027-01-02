@@ -25,7 +25,7 @@ internal sealed class SelectionPreviewDriver
     {
         SelectionWorkFaults faults = new();
         Task<ContentPreviewReadOutcome> reading = _port.ReadAsync(
-            ContentPreviewReadRequest.Create(request.Location, _policy), cancellationToken);
+            request.CreateRead(_policy), cancellationToken);
         await faults.ObserveAsync(() => reading);
         faults.ThrowIfAny();
         ContentPreviewReadOutcome content = await reading;

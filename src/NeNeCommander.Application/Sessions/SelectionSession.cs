@@ -384,7 +384,8 @@ public sealed class SelectionSession
         {
             return ReferenceEquals(_state, expected) && ReferenceEquals(_results, results) &&
             ReferenceEquals(results.Query, expected.Query) && results.Status == SelectionResultStatus.Complete &&
-            results.Contains(candidate) && candidate is PaneSelectionCandidate &&
+            results.Contains(candidate) &&
+            candidate is PaneSelectionCandidate or DescendantSelectionCandidate { Entry.IsFile: true } &&
             expected.Source.Retains(context.Panes, context.Settings, context.Ownership);
         }
     }

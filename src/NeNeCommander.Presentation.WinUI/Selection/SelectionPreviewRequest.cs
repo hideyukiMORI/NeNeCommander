@@ -1,3 +1,4 @@
+using NeNeCommander.Application.Preview;
 using NeNeCommander.Application.Sessions;
 using NeNeCommander.Domain.Paths;
 
@@ -11,5 +12,10 @@ internal abstract class SelectionPreviewRequest
     }
 
     internal abstract FileSystemPath Location { get; }
+    internal virtual ContentPreviewReadRequest CreateRead(ContentPreviewPolicy policy)
+    {
+        return ContentPreviewReadRequest.Create(Location, policy);
+    }
+
     internal abstract bool IsCurrent(CommanderSelectionCommands commands);
 }

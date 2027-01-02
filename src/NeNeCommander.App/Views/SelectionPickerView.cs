@@ -202,7 +202,6 @@ internal sealed class SelectionPickerView
         _rows.IsEnabled = observation.Scope is SelectionPickerOpen;
         _status.Render(SelectionQueryPresenter.Status(observation, _resources.GetString));
         RenderRows();
-        _preview.Render(observation.Preview);
         if (opening && _query.IsLoaded)
         {
             _ = _query.Focus(FocusState.Programmatic);
@@ -260,11 +259,12 @@ internal sealed class SelectionPickerView
         {
             _previewed = selected;
             _rows.ScrollIntoView(selected);
-            if (selected.Candidate is PaneSelectionCandidate candidate)
+            if (selected.Candidate is PaneSelectionCandidate or DescendantSelectionCandidate)
             {
-                _ = _composition.Host.SelectPreview(selected.Open, selected.Results, candidate);
+                _ = _composition.Host.SelectPreview(selected.Open, selected.Results, selected.Candidate);
             }
         }
+        _preview.Render(_composition.Host.Observe().Preview);
     }
 
     internal bool Forward(CommandPaletteKeyAction action)

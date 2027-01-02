@@ -362,9 +362,12 @@ public sealed class DescendantPickerTests
         {
             WindowsLocalPath root = Assert.IsInstanceOfType<WindowsLocalPath>(_root);
             FileObjectIdentity origin = FileObjectIdentity.Create("root");
-            DescendantEntry[] entries = Array.ConvertAll(names, name => DescendantEntry.Create(root,
-                (WindowsLocalPath)DualPaneTestContext.ParsePath(@"C:\selection-left\one\" + name),
-                origin, FileObjectIdentity.Create(name)));
+            DescendantEntry[] entries = Array.ConvertAll(names, name =>
+            {
+                WindowsLocalPath path = (WindowsLocalPath)DualPaneTestContext.ParsePath(@"C:\selection-left\one\" + name);
+                return name == "folder" ? DescendantEntry.Create(root, path, origin, FileObjectIdentity.Create(name))
+                    : DescendantEntry.CreateFile(root, path, origin, FileObjectIdentity.Create(name));
+            });
             Assert.IsNotNull(_publish);
             _publish(DescendantListing.Capture(root, entries));
         }

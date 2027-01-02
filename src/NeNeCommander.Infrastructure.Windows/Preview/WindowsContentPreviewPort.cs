@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using NeNeCommander.Application.FileOperations;
 using NeNeCommander.Application.Preview;
 using NeNeCommander.Domain.Paths;
+using NeNeCommander.Infrastructure.Windows.Directories;
 using NeNeCommander.Infrastructure.Windows.Drives;
 using NeNeCommander.Infrastructure.Windows.Execution;
 using NeNeCommander.Infrastructure.Windows.FileOperations;
@@ -49,7 +50,9 @@ public sealed class WindowsContentPreviewPort : IContentPreviewPort
             return ContentPreviewReadOutcome.Cancelled();
         }
 
-        PreviewIoOutcome<WindowsTransferPathLease> opened = WindowsPreviewFileBoundary.Observe(() => WindowsTransferPathLease.Open(path, FileAccess.Read, _drive));
+        WindowsDriveBoundary drive = request.Descendant is null ? _drive : WindowsDescendantAccess.FixedOnly(_drive);
+        PreviewIoOutcome<WindowsTransferPathLease> opened = WindowsPreviewFileBoundary.Observe(
+            () => WindowsTransferPathLease.Open(path, FileAccess.Read, drive));
         if (opened is PreviewIoRefused<WindowsTransferPathLease> refused)
         {
             return refused.Outcome;

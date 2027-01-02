@@ -1,4 +1,5 @@
 using System;
+using NeNeCommander.Application.Sessions;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Preview;
@@ -11,7 +12,19 @@ public sealed record ContentPreviewReadRequest
         Location = location;
         Policy = policy;
     }
-    /// <summary>Gets the validated path; it is not a historical object-identity guarantee.</summary>
+    /// <summary>Gets the exact search evidence required before reading a descendant. Ordinary pane reads have none.</summary>
+    public DescendantEntry? Descendant { get; private init; }
+
+    /// <summary>Derives the location from a single file observation without accepting an independent path.</summary>
+    public static ContentPreviewReadRequest ForDescendant(DescendantEntry entry, ContentPreviewPolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(policy);
+        return entry.IsFile ? new ContentPreviewReadRequest(entry.Path, policy) { Descendant = entry }
+            : throw new ArgumentException("A descendant file observation is required.", nameof(entry));
+    }
+
+    /// <summary>Gets the validated path for this read.</summary>
     public FileSystemPath Location { get; }
     /// <summary>Gets the exact immutable policy supplied for this read.</summary>
     public ContentPreviewPolicy Policy { get; }

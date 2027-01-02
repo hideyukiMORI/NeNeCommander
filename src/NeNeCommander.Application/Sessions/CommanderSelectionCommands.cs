@@ -238,7 +238,7 @@ public sealed class CommanderSelectionCommands
         _selection.CancelSelection(expected);
     }
 
-    /// <summary>Checks whether a pane candidate belongs to the exact current complete result and retained source.</summary>
+    /// <summary>Checks whether an eligible file or pane row belongs to the exact current result and retained source.</summary>
     public bool CanPreviewSelection(SelectionPickerOpen expected, SelectionResults results, SelectionCandidate candidate)
     {
         ArgumentNullException.ThrowIfNull(expected);

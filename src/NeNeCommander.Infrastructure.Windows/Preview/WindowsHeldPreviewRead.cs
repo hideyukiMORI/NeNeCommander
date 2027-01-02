@@ -23,6 +23,12 @@ internal sealed class WindowsHeldPreviewRead
 
     internal async Task<ContentPreviewReadOutcome> ReadAsync(CancellationToken cancellationToken)
     {
+        // Check the actual handle and its held chain before any bytes reach the reader.
+        if (_request.Descendant is { } entry &&
+            (_lease.Baseline.ObjectIdentity != entry.Identity || !_lease.ContainsAncestor(entry.Root, entry.RootIdentity)))
+        {
+            return ContentPreviewReadOutcome.Failed(FileOperationFailureKind.IdentityChanged);
+        }
         PreviewIoOutcome<WindowsLocalHandleFacts> observed = WindowsPreviewFileBoundary.Observe(() => WindowsFileIdentifier.ReadLocalFacts(_lease.Handle));
         if (observed is PreviewIoRefused<WindowsLocalHandleFacts> refused)
         {
