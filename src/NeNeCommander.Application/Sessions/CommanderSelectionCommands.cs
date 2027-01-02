@@ -37,8 +37,9 @@ public sealed class CommanderSelectionCommands
     /// <summary>Gets the current published selection result, or absence while work is pending or invalidated.</summary>
     public SelectionResults? CurrentSelectionResults => _selection.CurrentResults;
 
-    /// <summary>Loads a single bounded snapshot for the current descendant picker.</summary>
-    public async Task<SelectionRankingSource?> CaptureDescendantsAsync(SelectionSource source, CancellationToken cancellationToken)
+    /// <summary>Streams bounded ranked windows for the current descendant picker and returns its final source.</summary>
+    public async Task<SelectionRankingSource?> CaptureDescendantsAsync(SelectionSource source, CancellationToken cancellationToken,
+        Func<Task>? notify = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         if (cancellationToken.IsCancellationRequested ||
@@ -46,22 +47,49 @@ public sealed class CommanderSelectionCommands
         {
             return null;
         }
-        DescendantListing listing;
         try
         {
-            listing = state.Location is WindowsLocalPath { Parent: not null } root && _selection.Descendants is IDescendantSearchPort port
-                ? await DescendantReadCompletion.AwaitAsync(port.CaptureAsync(root, state.HiddenItemVisibility, cancellationToken))
-                : DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported);
+            return await CaptureCurrentAsync(source, state, notify, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             return null;
         }
+    }
+
+    private async Task<SelectionRankingSource?> CaptureCurrentAsync(SelectionSource source, PaneState state,
+        Func<Task>? notify, CancellationToken token)
+    {
+        if (state.Location is not WindowsLocalPath { Parent: not null } root || _selection.Descendants is not IDescendantSearchPort port)
+        {
+            return FinishCapture(source, DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported), null);
+        }
+        DescendantStream stream;
+        DescendantListing listing;
+        do
+        {
+            token.ThrowIfCancellationRequested();
+            stream = new DescendantStream(_selection, source, root);
+            listing = await stream.ReadAsync(port, state.HiddenItemVisibility, ReportAsync, token);
+        } while (stream.NeedsReplay && _selection.Current is SelectionPickerOpen current && ReferenceEquals(current.Source, source));
+
+        return token.IsCancellationRequested ? null : FinishCapture(source, listing, stream.Final);
+
+        Task ReportAsync(DescendantWindow window)
+        {
+            return _selection.PublishWindow(window, CaptureContext(_panes.Current)) && notify is not null
+                ? notify() : Task.CompletedTask;
+        }
+    }
+
+    private SelectionRankingSource? FinishCapture(SelectionSource source, DescendantListing listing, DescendantWindow? final)
+    {
+        PaneState state = ((PaneContentListed)(source.Side == PaneSide.Left ? source.Left : source.Right).Content).State;
         if (listing.Candidates.Count > 0 && ((DescendantSelectionCandidate)listing.Candidates[0]).Entry.Root != state.Location)
         {
             listing = DescendantListing.Refused(SelectionResultStatus.TraversalFailed);
         }
-        return !cancellationToken.IsCancellationRequested && _selection.AcceptListing(source, listing, CaptureContext(_panes.Current))
+        return _selection.AcceptListing(source, listing, CaptureContext(_panes.Current), final)
             ? SelectionRankingSource.Create(source, static row => ((DescendantSelectionCandidate)row).Entry.Name) : null;
     }
 

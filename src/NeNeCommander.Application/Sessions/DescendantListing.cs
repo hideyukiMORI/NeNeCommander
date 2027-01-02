@@ -5,7 +5,7 @@ using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Sessions;
 
-/// <summary>A complete immutable traversal or a refusal with no publishable entries.</summary>
+/// <summary>An immutable batch, ranked window or explicit refusal.</summary>
 public sealed class DescendantListing
 {
     private DescendantListing(SelectionResultStatus status, SelectionCandidates candidates)
@@ -28,6 +28,12 @@ public sealed class DescendantListing
             : new DescendantListing(status, SelectionCandidates.Capture([]));
     }
 
+    internal static DescendantListing Ranked(IEnumerable<DescendantEntry> entries)
+    {
+        IEnumerable<SelectionCandidate> rows = entries.Select((entry, index) => new DescendantSelectionCandidate(index, entry));
+        return new DescendantListing(SelectionResultStatus.Complete, SelectionCandidates.Capture(rows));
+    }
+
     /// <summary>Bounds and sorts one root's entries before assigning stable ordinals.</summary>
     public static DescendantListing Capture(WindowsLocalPath root, IReadOnlyList<DescendantEntry> entries)
     {
@@ -38,8 +44,7 @@ public sealed class DescendantListing
         int remaining = MaximumUnits;
         foreach (DescendantEntry entry in entries)
         {
-            if (paths.Count == MaximumCount || entry.RelativePath.Length > remaining ||
-                entry.RelativePath.AsSpan().Count('\\') >= MaximumDepth)
+            if (paths.Count == MaximumCount || entry.RelativePath.Length > remaining)
             {
                 return Refused(SelectionResultStatus.TraversalLimit);
             }
@@ -55,10 +60,9 @@ public sealed class DescendantListing
         return new DescendantListing(SelectionResultStatus.Complete, SelectionCandidates.Capture(rows));
     }
 
-    /// <summary>Maximum observations, including filtered entries.</summary>
+    /// <summary>Maximum candidates in one snapshot, independent of traversal size.</summary>
     public const int MaximumCount = 10000;
     /// <summary>Maximum retained relative path units.</summary>
     public const int MaximumUnits = 4194304;
-    /// <summary>Maximum number of child components.</summary>
-    public const int MaximumDepth = 32;
+
 }

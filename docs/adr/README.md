@@ -166,6 +166,8 @@ visible-items, source-entry and ordinary-pane connection trials.
 
 - [ADR-0114: Complete an address without navigating](0114-address-completion.md)
 
+- [ADR-0115: Stream ranked descendant names](0115-stream-descendant-names.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

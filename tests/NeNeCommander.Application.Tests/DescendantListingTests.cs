@@ -73,23 +73,23 @@ public sealed class DescendantListingTests
         Assert.HasCount(0, result.Candidates);
     }
 
-    /// <summary>A provider cannot publish more components than the native walk admits.</summary>
+    /// <summary>A valid path remains admissible beyond the former traversal depth.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-025")]
-    public void CaptureWhenProviderExceedsDepthRejectsEveryRow()
+    public void CaptureWhenProviderExceedsFormerDepthAdmitsBothRows()
     {
         WindowsLocalPath root = Parse(@"C:\scope");
         FileObjectIdentity origin = FileObjectIdentity.Create("root");
-        string path = root.CanonicalText + string.Concat(System.Linq.Enumerable.Repeat(@"\a", DescendantListing.MaximumDepth));
+        string path = root.CanonicalText + string.Concat(System.Linq.Enumerable.Repeat(@"\a", 32));
         DescendantEntry last = DescendantEntry.Create(root, Parse(path), origin, FileObjectIdentity.Create("last"));
         DescendantEntry extra = DescendantEntry.Create(root, Parse(path + @"\b"), origin, FileObjectIdentity.Create("extra"));
 
         Assert.AreEqual(SelectionResultStatus.Complete, DescendantListing.Capture(root, [last]).Status);
-        DescendantListing refused = DescendantListing.Capture(root, [last, extra]);
+        DescendantListing deeper = DescendantListing.Capture(root, [last, extra]);
 
-        Assert.AreEqual(SelectionResultStatus.TraversalLimit, refused.Status);
-        Assert.HasCount(0, refused.Candidates);
+        Assert.AreEqual(SelectionResultStatus.Complete, deeper.Status);
+        Assert.HasCount(2, deeper.Candidates);
     }
 
     /// <summary>Use ordinal relative paths, independent of enumeration order or culture, before assigning ordinals.</summary>

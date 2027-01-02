@@ -40,6 +40,11 @@ internal static class SelectionQueryPresenter
         return results.Status switch
         {
             _ when results.Status != SelectionResultStatus.Complete => localize(LimitKey(results.Status)),
+            _ when results.IsSearching => string.Format(CultureInfo.InvariantCulture,
+                localize("SelectionSearchingFormat"), results.Candidates.Count),
+            _ when results.IncompleteReason is SelectionResultStatus reason => localize(LimitKey(reason)),
+            _ when results.HasMoreMatches => string.Format(CultureInfo.InvariantCulture,
+                localize("SelectionBestMatchesFormat"), results.Candidates.Count),
             _ when results.Candidates.Count == 0 => localize("SelectionQueryEmpty"),
             _ => string.Format(CultureInfo.InvariantCulture, localize("SelectionQueryMatchesFormat"), results.Candidates.Count)
         };

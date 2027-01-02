@@ -7,6 +7,8 @@ Date: 2026-12-12
 Issue: #536. Extends the source decision in [ADR-0097](0097-bounded-search-selection-and-preview.md).
 Only this explicit selection source may initiate the bounded walk.
 
+[ADR-0115](0115-stream-descendant-names.md) supersedes the whole-tree budgets and publication policy.
+
 ## Context
 
 F3 captures visible rows. A pane filter, a partial listing or a collapsed

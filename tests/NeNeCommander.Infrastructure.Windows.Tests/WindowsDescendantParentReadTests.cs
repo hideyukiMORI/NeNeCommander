@@ -238,8 +238,10 @@ public sealed class WindowsDescendantParentReadTests
     private static async Task<DescendantEntry> CaptureAsync(TestOwnedTemporaryRoot root)
     {
         WindowsDescendantSearchPort port = new(new WindowsLocalIoExecutionBoundary());
-        DescendantListing capture = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, CancellationToken.None);
-        DescendantEntry entry = capture.Candidates.Cast<DescendantSelectionCandidate>()
+        List<SelectionCandidate> rows = [];
+        DescendantListing capture = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden,
+            batch => rows.AddRange(batch.Candidates), CancellationToken.None);
+        DescendantEntry entry = rows.Concat(capture.Candidates).Cast<DescendantSelectionCandidate>()
             .Single(candidate => candidate.Entry.RelativePath == @"parent\item.txt").Entry;
         Assert.IsTrue(await port.IsCurrentAsync(entry, CancellationToken.None));
         return entry;

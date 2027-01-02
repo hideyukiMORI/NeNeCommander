@@ -32,14 +32,15 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     }
 
     /// <inheritdoc/>
-    public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken cancellationToken)
+    public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(visibility);
-        return _execution.ExecuteAsync(() => Capture(root, visibility, cancellationToken));
+        ArgumentNullException.ThrowIfNull(publish);
+        return _execution.ExecuteAsync(() => Capture(root, visibility, publish, cancellationToken));
     }
 
-    private DescendantListing Capture(WindowsLocalPath root, HiddenItemVisibility visibility, CancellationToken token)
+    private DescendantListing Capture(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken token)
     {
         try
         {
@@ -49,7 +50,7 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
                 return DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported);
             }
             using WindowsTransferPathLease lease = WindowsTransferPathLease.Open(root, WindowsTransferLeaseAccess.Directory, _drive);
-            return new WindowsDescendantWalk(lease, visibility, token).Capture();
+            return new WindowsDescendantWalk(lease, visibility, publish, token).Capture();
         }
         catch (UnauthorizedAccessException)
         {
@@ -62,7 +63,7 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     }
 
     // Attribute queries carry HRESULTs. Relative opens preserve a native error as the cause.
-    private static SelectionResultStatus Refusal(IOException error)
+    internal static SelectionResultStatus Refusal(IOException error)
     {
         return error switch
         {

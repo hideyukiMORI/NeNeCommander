@@ -18,6 +18,12 @@ internal sealed record SelectionRankedCandidate
 
     internal static int Compare(SelectionRankedCandidate left, SelectionRankedCandidate right)
     {
+        int value = CompareRank(left, right);
+        return value != 0 ? value : left.Candidate.Ordinal.CompareTo(right.Candidate.Ordinal);
+    }
+
+    internal static int CompareRank(SelectionRankedCandidate left, SelectionRankedCandidate right)
+    {
         int value = left.Rank.Tier.SortOrder.CompareTo(right.Rank.Tier.SortOrder);
         if (value == 0)
         {
@@ -34,6 +40,6 @@ internal sealed record SelectionRankedCandidate
             value = left.Rank.Length.CompareTo(right.Rank.Length);
         }
 
-        return value != 0 ? value : left.Candidate.Ordinal.CompareTo(right.Candidate.Ordinal);
+        return value;
     }
 }

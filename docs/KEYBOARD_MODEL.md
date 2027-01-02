@@ -612,14 +612,20 @@ history preserves repeated visits, and unavailable commands explain their refusa
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
 
-## Explicit descendant source (ADR-0103)
+## Explicit descendant source (ADR-0103 and ADR-0115)
 
 Search menu → Search names in subfolders captures the active folder once.
 The source caption identifies the root and the fixed local NTFS requirement.
 A separate wrapping instruction explains name-only search, the ignored
 pane filter, unavailable preview and Enter's focus action. The query's
 automation help uses that same instruction while that source is active.
-Typing changes the pending query without restarting the walk.
+Matches appear while the walk runs. Type to rerank without waiting for
+completion. When the full prefix is no longer cached, the latest query
+gets a follow-up pass. The picker shows up to 128 best matches at once.
+A manually chosen item remains selected while it survives reranking in
+that query. A skipped inaccessible subtree is indicated as incomplete.
+Enter is available on current results even during traversal and first
+cancels and drains the active walk.
 The detail is the relative path. Enter rechecks root and target, then reveals
 the matching row in its containing folder through pane navigation, clearing the
 name filter on successful reveal. A second identity check after reading the folder

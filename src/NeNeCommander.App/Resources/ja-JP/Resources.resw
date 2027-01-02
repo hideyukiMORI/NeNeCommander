@@ -1113,6 +1113,8 @@
   <data name="SelectionQueryWaiting" xml:space="preserve"><value>検索中…</value></data>
   <data name="SelectionQueryWorkerFailed" xml:space="preserve"><value>検索に失敗しました。結果は表示されません。</value></data>
   <data name="SelectionQueryEmpty" xml:space="preserve"><value>この検索元に一致する項目はありません。</value></data>
+  <data name="SelectionSearchingFormat" xml:space="preserve"><value>検索中… 上位 {0} 件を表示しています。</value></data>
+  <data name="SelectionBestMatchesFormat" xml:space="preserve"><value>上位 {0} 件を表示しています。検索語を追加して絞り込めます。</value></data>
   <data name="SelectionQueryMatchesFormat" xml:space="preserve"><value>一致する項目: {0}</value></data>
   <data name="SelectionQueryWorkLimit" xml:space="preserve"><value>検索の処理量上限に達しました。結果は表示されません。</value></data>
   <data name="SelectionQuerySourceCountLimit" xml:space="preserve"><value>検索元の項目数が上限を超えています。結果は表示されません。</value></data>
@@ -1140,7 +1142,7 @@
   <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>配下の名前検索（固定ローカル NTFS のみ）: {0}</value></data>
   <data name="SelectionPickerDescendantScope" xml:space="preserve"><value>名前のみを検索します。一覧フィルターは適用されません。プレビューはありません。Enter で親フォルダーに移動し、項目にフォーカスします。</value></data>
   <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>固定ローカル NTFS のドライブ直下以外のフォルダーを選んでください。</value></data>
-  <data name="SelectionTraversalDenied" xml:space="preserve"><value>アクセスできない項目があるため検索を中止しました。</value></data>
+  <data name="SelectionTraversalDenied" xml:space="preserve"><value>アクセスできない場所があり、検索結果は一部のみです。</value></data>
   <data name="SelectionTraversalFailed" xml:space="preserve"><value>フォルダーの変更または読み取りエラーのため検索を中止しました。</value></data>
   <data name="SelectionTraversalLimit" xml:space="preserve"><value>探索上限に達しました。検索元を絞ってください。</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>

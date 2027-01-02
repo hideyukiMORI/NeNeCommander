@@ -4,6 +4,7 @@ using System.Linq;
 using NeNeCommander.Application.Commands;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Settings;
+using NeNeCommander.Application.Search;
 namespace NeNeCommander.Application.Sessions;
 /// <summary>Source capture with one immutable candidate snapshot; exact pane, settings and history identities qualify later use.</summary>
 public sealed class SelectionSource
@@ -42,15 +43,26 @@ public sealed class SelectionSource
     /// <summary>Gets the source kind used for candidate capture and revalidation.</summary>
     public SelectionSourceKind Kind { get; }
     /// <summary>Gets the owned source-order candidate references.</summary>
-    public SelectionCandidates Candidates => _listing?.Candidates ?? field;
+    public SelectionCandidates Candidates => _listing?.Candidates ?? Window?.Rows.Candidates ?? field;
     private volatile DescendantListing? _listing;
     internal SelectionResultStatus? TraversalStatus => _listing?.Status;
-    internal void AcceptListing(DescendantListing listing)
+    internal DescendantWindow? Window { get; private set; }
+    internal void UpdateWindow(DescendantWindow window)
+    {
+        Window = window;
+    }
+    internal void ResetWindow()
+    {
+        Window = null;
+        _listing = null;
+    }
+    internal void AcceptListing(DescendantListing listing, DescendantWindow? final = null)
     {
         if (Kind != SelectionSourceKind.Descendants || _listing is not null)
         {
             throw new InvalidOperationException("Only a pending descendant source accepts a listing.");
         }
+        Window = final;
         _listing = listing;
     }
     internal bool Retains(DualPaneSnapshot panes, UserSettings settings, InteractionOwnership ownership)

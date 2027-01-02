@@ -17,16 +17,21 @@ internal sealed class WindowsDescendantWalk
     private readonly HiddenItemVisibility _visibility;
     private readonly CancellationToken _token;
     private readonly Func<SafeFileHandle, byte[], CancellationToken, bool> _readPage;
-    // A suspended ancestor still owns its page. Only siblings at the same depth can reuse it.
-    private readonly byte[]?[] _pages = new byte[DescendantListing.MaximumDepth + 1][];
+    private readonly Stack<WindowsDescendantFrame> _stack = new();
+    private readonly HashSet<FileObjectIdentity> _ancestors = [];
+    private readonly Stack<byte[]> _reuse = new();
     private readonly List<DescendantEntry> _entries = [];
-    private readonly HashSet<FileObjectIdentity> _directories = [];
-    private int _remaining = DescendantListing.MaximumUnits;
-    private int _observations;
+    internal Action<DescendantListing> Publish { private get; init; } =
+        static _ => throw new InvalidOperationException("A batch receiver is required.");
+    private bool _denied;
+    private int _units;
+    private int _batchSize = 64;
 
-    internal WindowsDescendantWalk(WindowsTransferPathLease root, HiddenItemVisibility visibility, CancellationToken token)
+    internal WindowsDescendantWalk(WindowsTransferPathLease root, HiddenItemVisibility visibility,
+        Action<DescendantListing> publish, CancellationToken token)
         : this(root, visibility, WindowsFileIdentifier.ReadDirectoryPage, token)
     {
+        Publish = publish;
     }
 
     internal WindowsDescendantWalk(WindowsTransferPathLease root, HiddenItemVisibility visibility,
@@ -40,76 +45,88 @@ internal sealed class WindowsDescendantWalk
 
     internal DescendantListing Capture()
     {
-        SelectionResultStatus status = Visit(_root.ParentHandle, _root.Path, _root.Baseline.ObjectIdentity, 0);
-        _root.Revalidate();
-        _token.ThrowIfCancellationRequested();
-        return status == SelectionResultStatus.Complete
-            ? DescendantListing.Capture(_root.Path, _entries) : DescendantListing.Refused(status);
-    }
-
-    private SelectionResultStatus Visit(SafeFileHandle parent, WindowsLocalPath path,
-        FileObjectIdentity expected, int depth)
-    {
-        _token.ThrowIfCancellationRequested();
-        if (!_directories.Add(expected) || path.Parent is not WindowsLocalPath container)
+        try
         {
-            return SelectionResultStatus.TraversalFailed;
-        }
-        using WindowsTransferHeldEntry held = WindowsTransferHeldEntry.Take(path,
-            WindowsTransferEntryOpen.OpenFile(parent, container, path, FileAccess.Read));
-        held.RequireOriginalDirectory();
-        if (held.Baseline.ObjectIdentity != expected)
-        {
-            return SelectionResultStatus.TraversalFailed;
-        }
-        byte[] buffer = _pages[depth] ??= new byte[WindowsDirectoryPage.Capacity];
-        while (_readPage(held.Handle, buffer, _token))
-        {
-            SelectionResultStatus status = ReadPage(held, buffer, depth);
-            if (status != SelectionResultStatus.Complete)
+            SelectionResultStatus status = Descend(_root.ParentHandle, _root.Path, _root.Baseline.ObjectIdentity);
+            while (status == SelectionResultStatus.Complete && _stack.TryPeek(out WindowsDescendantFrame? frame))
             {
-                return status;
+                _token.ThrowIfCancellationRequested();
+                status = Advance(frame);
+            }
+            _root.Revalidate();
+            _token.ThrowIfCancellationRequested();
+            if (status == SelectionResultStatus.Complete && _denied)
+            {
+                if (_entries.Count > 0)
+                {
+                    Flush();
+                }
+                return DescendantListing.Refused(SelectionResultStatus.TraversalDenied);
+            }
+            return status == SelectionResultStatus.Complete
+                ? DescendantListing.Capture(_root.Path, _entries) : DescendantListing.Refused(status);
+        }
+        finally
+        {
+            while (_stack.TryPop(out WindowsDescendantFrame? frame))
+            {
+                frame.Directory.Dispose();
             }
         }
-        held.RequireOriginalDirectory();
-        return SelectionResultStatus.Complete;
     }
 
-    private SelectionResultStatus ReadPage(WindowsTransferHeldEntry held, byte[] buffer, int depth)
+    private SelectionResultStatus Advance(WindowsDescendantFrame frame)
     {
-        WindowsDirectoryPage page = new(buffer);
-        do
+        if (!frame.Page.HasMore && !_readPage(frame.Directory.Handle, frame.Buffer, _token))
         {
-            _token.ThrowIfCancellationRequested();
-            if (!page.TryRead())
+            frame.Directory.RequireOriginalDirectory();
+            _ = _ancestors.Remove(frame.Directory.Baseline.ObjectIdentity);
+            _ = _stack.Pop();
+            frame.Directory.Dispose();
+            if (_reuse.Count < 8)
+            {
+                _reuse.Push(frame.Buffer);
+            }
+            return SelectionResultStatus.Complete;
+        }
+        _token.ThrowIfCancellationRequested();
+        if (!frame.Page.TryRead())
+        {
+            return SelectionResultStatus.TraversalFailed;
+        }
+        string name = frame.Page.Name;
+        return name is "." or ".." || Excluded(frame.Page.Attributes)
+            ? SelectionResultStatus.Complete : ObserveChild(frame.Directory, frame.Page, name);
+    }
+
+    private SelectionResultStatus Descend(SafeFileHandle parent, WindowsLocalPath path, FileObjectIdentity expected)
+    {
+        _token.ThrowIfCancellationRequested();
+        if (!_ancestors.Add(expected) || path.Parent is not WindowsLocalPath container)
+        {
+            return SelectionResultStatus.TraversalFailed;
+        }
+        WindowsTransferHeldEntry? held = WindowsTransferHeldEntry.Take(path,
+            WindowsTransferEntryOpen.OpenFile(parent, container, path, FileAccess.Read));
+        try
+        {
+            held.RequireOriginalDirectory();
+            if (held.Baseline.ObjectIdentity != expected)
             {
                 return SelectionResultStatus.TraversalFailed;
             }
-            SelectionResultStatus status = Observe(held, page, page.Name, depth);
-            if (status != SelectionResultStatus.Complete)
-            {
-                return status;
-            }
-        } while (page.HasMore);
-        return SelectionResultStatus.Complete;
-    }
-
-    private SelectionResultStatus Observe(WindowsTransferHeldEntry held, WindowsDirectoryPage page, string name, int depth)
-    {
-        if (name is "." or "..")
-        {
+            byte[] buffer = _reuse.TryPop(out byte[]? page) ? page : new byte[WindowsDirectoryPage.Capacity];
+            _stack.Push(new WindowsDescendantFrame(held, buffer));
+            held = null;
             return SelectionResultStatus.Complete;
         }
-        if (++_observations > DescendantListing.MaximumCount)
+        finally
         {
-            return SelectionResultStatus.TraversalLimit;
+            held?.Dispose();
         }
-        FileAttributes attributes = page.Attributes;
-        return Excluded(attributes)
-            ? SelectionResultStatus.Complete : ObserveChild(held, page, name, depth);
     }
 
-    private SelectionResultStatus ObserveChild(WindowsTransferHeldEntry held, WindowsDirectoryPage page, string name, int depth)
+    private SelectionResultStatus ObserveChild(WindowsTransferHeldEntry held, WindowsDirectoryPage page, string name)
     {
         PathParseOutcome parsed = held.Path.Child(name);
         if (parsed is PathParseFailure failure && failure.Kind == PathParseFailureKind.TooLong)
@@ -121,33 +138,67 @@ internal sealed class WindowsDescendantWalk
         {
             return SelectionResultStatus.TraversalFailed;
         }
-        int units = child.CanonicalText.Length - _root.Path.CanonicalText.Length - 1;
-        if (units > _remaining || depth >= DescendantListing.MaximumDepth)
+        string id = page.Identifier;
+        if (id == "00000000000000000000000000000000")
         {
-            return SelectionResultStatus.TraversalLimit;
+            return SelectionResultStatus.TraversalFailed;
         }
-        _remaining -= units;
-        return Retain(held, child, page, depth);
+        FileObjectIdentity origin = _root.Baseline.ObjectIdentity;
+        FileObjectIdentity identity = FileObjectIdentity.Create(origin.Value[..16] + id);
+        DescendantEntry entry = DescendantEntry.Create(_root.Path, child, origin, identity);
+        _entries.Add(entry);
+        _units += entry.RelativePath.Length;
+        if (_entries.Count >= _batchSize || _units >= 131072)
+        {
+            Flush();
+        }
+        return (page.Attributes & FileAttributes.Directory) == 0
+            ? SelectionResultStatus.Complete : VisitChild(held, child, identity);
+    }
+
+    private SelectionResultStatus VisitChild(WindowsTransferHeldEntry parent, WindowsLocalPath path, FileObjectIdentity identity)
+    {
+        try
+        {
+            return Descend(parent.Handle, path, identity);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return SkipDenied(parent, identity);
+        }
+        catch (IOException failure) when (WindowsDescendantSearchPort.Refusal(failure) == SelectionResultStatus.TraversalDenied)
+        {
+            return SkipDenied(parent, identity);
+        }
+    }
+
+    private SelectionResultStatus SkipDenied(WindowsTransferHeldEntry parent, FileObjectIdentity identity)
+    {
+        _token.ThrowIfCancellationRequested();
+        parent.RequireOriginalDirectory();
+        _ = _ancestors.Remove(identity);
+        _denied = true;
+        return SelectionResultStatus.Complete;
+    }
+
+    private void Flush()
+    {
+        _token.ThrowIfCancellationRequested();
+        _root.Revalidate();
+        DescendantListing batch = DescendantListing.Capture(_root.Path, _entries);
+        if (batch.Status != SelectionResultStatus.Complete)
+        {
+            throw new IOException("Ambiguous descendant batch.");
+        }
+        Publish(batch);
+        _entries.Clear();
+        _units = 0;
+        _batchSize = 512;
     }
 
     private bool Excluded(FileAttributes attributes)
     {
         return (attributes & FileAttributes.ReparsePoint) != 0 ||
             (_visibility == HiddenItemVisibility.Hidden && (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0);
-    }
-
-    private SelectionResultStatus Retain(WindowsTransferHeldEntry held, WindowsLocalPath child, WindowsDirectoryPage page, int depth)
-    {
-        FileAttributes attributes = page.Attributes;
-        FileObjectIdentity origin = _root.Baseline.ObjectIdentity;
-        string id = page.Identifier;
-        if (id == "00000000000000000000000000000000")
-        {
-            return SelectionResultStatus.TraversalFailed;
-        }
-        FileObjectIdentity identity = FileObjectIdentity.Create(origin.Value[..16] + id);
-        _entries.Add(DescendantEntry.Create(_root.Path, child, origin, identity));
-        return (attributes & FileAttributes.Directory) == 0
-            ? SelectionResultStatus.Complete : Visit(held.Handle, child, identity, depth + 1);
     }
 }

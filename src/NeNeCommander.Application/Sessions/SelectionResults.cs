@@ -12,7 +12,18 @@ public sealed class SelectionResults
         Query = query;
         Candidates = candidates;
         Status = status;
+        IsSearching = query.Source.Window is not null && query.Source.TraversalStatus is null;
+        HasMoreMatches = query.Source.Window?.More == true;
+        IncompleteReason = query.Source.Window?.Status is SelectionResultStatus reason &&
+            reason != SelectionResultStatus.Complete ? reason : null;
     }
+
+    /// <summary>Gets whether more observations are pending for this ranked window.</summary>
+    public bool IsSearching { get; }
+    /// <summary>Gets whether the window omits lower-ranked matches.</summary>
+    public bool HasMoreMatches { get; }
+    /// <summary>Gets the reason why traversal ended early, even if some rows remain usable.</summary>
+    public SelectionResultStatus? IncompleteReason { get; }
 
     /// <summary>Gets the whole-query completion or explicit limit outcome.</summary>
     public SelectionResultStatus Status { get; }

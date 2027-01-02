@@ -56,13 +56,13 @@ public sealed class WindowsDescendantWalkTests
         Assert.IsTrue(handles.TrueForAll(handle => handle.IsClosed));
     }
 
-    /// <summary>Every excluded child consumes the observation budget before filtering.</summary>
+    /// <summary>Excluded observations no longer exhaust a whole-tree budget.</summary>
     [TestMethod]
     [TestCategory("Adversarial")]
     [TestProperty("ThreatId", "ADV-025")]
     [DataRow(10000)]
     [DataRow(10001)]
-    public void CaptureWhenExcludedChildrenReachLimitCountsAcrossPages(int count)
+    public void CaptureWhenExcludedChildrenCrossFormerLimitContinuesAcrossPages(int count)
     {
         using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
         using WindowsTransferPathLease lease = WindowsTransferPathLease.Open(root.Path, WindowsTransferLeaseAccess.Directory, new WindowsDriveBoundary());
@@ -73,8 +73,8 @@ public sealed class WindowsDescendantWalkTests
         DescendantListing result = walk.Capture();
 
         Assert.AreEqual(count, observed);
-        Assert.AreEqual(count == DescendantListing.MaximumCount ? SelectionResultStatus.Complete : SelectionResultStatus.TraversalLimit, result.Status);
-        Assert.HasCount(count == DescendantListing.MaximumCount ? 1 : 0, result.Candidates);
+        Assert.AreEqual(SelectionResultStatus.Complete, result.Status);
+        Assert.HasCount(1, result.Candidates);
     }
 
     /// <summary>Cancel after real child enumeration returns but before its first row can publish.</summary>
