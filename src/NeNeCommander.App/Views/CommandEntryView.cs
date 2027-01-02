@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Presentation.WinUI.Commands;
-using NeNeCommander.Presentation.WinUI.Selection;
 
 namespace NeNeCommander.App.Views;
 
@@ -60,25 +59,11 @@ internal sealed class CommandEntryView
     {
         if (button.Flyout is not MenuFlyout menu)
         {
-            menu = new MenuFlyout();
-            foreach (SelectionPickerOpening opening in SelectionPickerSourceMenu.Entries)
-            {
-                MenuFlyoutItem item = new() { Tag = opening };
-                item.Click += OnSourceClick;
-                menu.Items.Add(item);
-            }
+            menu = SelectionSourceMenuView.Create(OnSourceClick);
             button.Flyout = menu;
             _sourceMenu = menu;
         }
-        foreach (MenuFlyoutItem item in menu.Items.OfType<MenuFlyoutItem>())
-        {
-            if (item.Tag is SelectionPickerOpening opening)
-            {
-                string labelKey = SelectionPickerSourceMenu.LabelFor(opening.Source);
-                item.Text = _resources.GetString(labelKey);
-                AutomationProperties.SetAutomationId(item, labelKey);
-            }
-        }
+        SelectionSourceMenuView.Localize(menu, _resources);
     }
 
     private void OnSourceClick(object sender, RoutedEventArgs args)

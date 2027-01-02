@@ -215,13 +215,29 @@ public sealed class SelectionSession
             if (_state is SelectionClosed && context.Ownership == InteractionOwnership.ScopeOwnsInput &&
                 context.Panes.CanInteractWithPanes && context.Panes.Of(context.Panes.ActiveSide).Content is PaneContentListed)
             {
-                _results = null;
-                _descendantCaptureStarted = false;
-                _state = SelectionPickerOpen.Create(SelectionSource.Capture(context.Panes, context.Settings, kind), string.Empty);
+                _ = CapturePicker(kind, context, string.Empty);
             }
             return _state;
         }
     }
+    internal SelectionPickerOpen? SwitchPicker(SelectionPickerOpen expected, SelectionSourceKind kind, SelectionContext context)
+    {
+        lock (_sync)
+        {
+            return ReferenceEquals(_state, expected) && expected.Source.Kind != kind && RetainsSource(expected.Source, context)
+                ? CapturePicker(kind, context, expected.Query.Text) : null;
+        }
+    }
+
+    private SelectionPickerOpen CapturePicker(SelectionSourceKind kind, SelectionContext context, string text)
+    {
+        SelectionPickerOpen next = SelectionPickerOpen.Create(SelectionSource.Capture(context.Panes, context.Settings, kind), text);
+        _results = null;
+        _descendantCaptureStarted = false;
+        _state = next;
+        return next;
+    }
+
     internal SelectionState ChangeQuery(SelectionPickerOpen expected, string text, SelectionContext context)
     {
         lock (_sync)

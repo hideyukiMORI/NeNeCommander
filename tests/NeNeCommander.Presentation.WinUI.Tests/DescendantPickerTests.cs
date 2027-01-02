@@ -200,6 +200,7 @@ public sealed class DescendantPickerTests
         SelectionResults results = Assert.IsInstanceOfType<SelectionResults>(context.Host.Results);
         Assert.IsTrue(context.Dispatcher.Invoke(() => context.Host.Submit(open, results, results.Candidates[0], context)));
         await context.Dispatcher.UntilAsync(() => port.Checks == 1);
+        Assert.IsNull(SelectionSourceSwitchTests.Change(context, open, SelectionSourceKind.Bookmarks));
         SelectionObservation pending = context.Dispatcher.Invoke(context.Host.Observe);
         SelectionState? rendered = null;
         context.Publish = () =>
@@ -330,7 +331,7 @@ public sealed class DescendantPickerTests
             SelectionSourceKind.Descendants, static _ => static row => ((DescendantSelectionCandidate)row).Entry.Name)));
     }
 
-    private sealed class ControlledPort : IDescendantSearchPort
+    internal sealed class ControlledPort : IDescendantSearchPort
     {
         private readonly TaskCompletionSource<DescendantListing> _pending = new();
         private WindowsLocalPath? _root;

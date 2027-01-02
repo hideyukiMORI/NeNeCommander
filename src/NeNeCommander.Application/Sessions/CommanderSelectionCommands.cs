@@ -149,6 +149,14 @@ public sealed class CommanderSelectionCommands
         return _selection.OpenPicker(kind, CaptureContext(panes));
     }
 
+    /// <summary>Captures a different source for this exact open picker, retaining only the query text.</summary>
+    public SelectionPickerOpen? SwitchSelectionSource(SelectionPickerOpen expected, SelectionSourceKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(kind);
+        return _selection.SwitchPicker(expected, kind, CaptureContext(_panes.Current));
+    }
+
     /// <summary>Replaces the exact current query identity without recapturing its source; stale requests have no effect.</summary>
     public SelectionState ChangeSelectionQuery(SelectionPickerOpen expected, string text)
     {

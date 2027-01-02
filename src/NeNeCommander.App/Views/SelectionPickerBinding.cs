@@ -3,7 +3,7 @@ using NeNeCommander.Presentation.WinUI.Selection;
 
 namespace NeNeCommander.App.Views;
 
-// One native surface keeps its source identity for its entire lifetime.
+// The initial projection and shared actions for one native picker surface.
 internal sealed class SelectionPickerBinding
 {
     internal SelectionPickerBinding(SelectionPickerProjection projection, SelectionPickerActions actions, ContentControl overlay)

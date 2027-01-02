@@ -110,6 +110,38 @@ internal sealed class CommanderSelectionHost
         }
     }
 
+    internal SelectionPickerOpen? SwitchSource(SelectionPickerOpen expected, SelectionSourceKind kind,
+        Func<SelectionSource, Func<SelectionCandidate, string>> labels)
+    {
+        AssertContext();
+        Reconcile();
+        if (!WorkersAvailable || !_lanes.QueryAvailable || !ReferenceEquals(expected.Source, _lanes.Source?.Source) ||
+            _commander.Selection.SwitchSelectionSource(expected, kind) is not SelectionPickerOpen next)
+        {
+            return null;
+        }
+        try
+        {
+            // Bind the replacement before retiring a preview can synchronously repaint the picker.
+            SelectionRankingSource source = SelectionRankingSource.Create(next.Source, labels(next.Source));
+            if (ReferenceEquals(State, next))
+            {
+                _lanes.InvalidateSource();
+            }
+            if (_stop is null && ReferenceEquals(State, next) && _lanes.ReplaceSource(next, source))
+            {
+                return ReferenceEquals(State, next) ? next : null;
+            }
+            CancelSource(next);
+            return null;
+        }
+        catch
+        {
+            CancelSource(next);
+            throw;
+        }
+    }
+
     private void CancelSource(SelectionPickerOpen expected)
     {
         if (State is SelectionPickerOpen current && ReferenceEquals(current.Source, expected.Source))

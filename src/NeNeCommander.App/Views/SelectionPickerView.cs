@@ -12,7 +12,7 @@ using NeNeCommander.Presentation.WinUI.Selection;
 
 namespace NeNeCommander.App.Views;
 
-// Each native surface is source-owned. Rows additionally retain exact query/result ownership.
+// One native input survives source changes. Every projection and row has exact source ownership.
 internal sealed class SelectionPickerView
 {
     private readonly Grid _root;
@@ -20,7 +20,10 @@ internal sealed class SelectionPickerView
     private readonly ViewTextResources _resources;
     private readonly CommanderSelectionComposition _composition;
     private readonly SelectionPickerActions _actions;
-    private readonly SelectionPickerViewState _state;
+    private SelectionPickerViewState _state;
+    private readonly DropDownButton _switch;
+    private readonly MenuFlyout _menu;
+    private SelectionPickerOpen? _menuOwner;
     private readonly TextBox _query;
     private readonly ListView _rows;
     private readonly Grid _listRegion;
@@ -51,9 +54,12 @@ internal sealed class SelectionPickerView
         _wideThreshold = (double)Microsoft.UI.Xaml.Application.Current.Resources["DensityBookmarkManagerMaxWidth"];
         _cancel = (Button)root.FindName("SelectionPickerCancel");
         _source = (TextBlock)root.FindName("SelectionPickerSource");
-        TextBlock scope = (TextBlock)root.FindName("SelectionPickerScope");
-        scope.Text = binding.Projection.Scope;
-        AutomationProperties.SetHelpText(_query, scope.Text);
+        _switch = (DropDownButton)root.FindName("SelectionPickerSwitch");
+        _menu = SelectionSourceMenuView.Create(OnSourceClick);
+        SelectionSourceMenuView.Localize(_menu, _resources);
+        _menu.Opening += OnSourceOpening;
+        _switch.Flyout = _menu;
+        SetScope(binding.Projection);
         _status = new LiveStatusText((TextBlock)root.FindName("SelectionPickerStatus"));
         _path = (TextBlock)root.FindName("SelectionPickerPath");
         _preview = content.CreatePreview((ContentControl)root.FindName("SelectionPreviewContent"));
@@ -83,7 +89,45 @@ internal sealed class SelectionPickerView
 
     internal bool IsComposing { get; private set; }
     internal bool OwnsInput => _state.Owns(_composition.Host.State);
-    internal KeyboardContext KeyboardContext => _preview.ContainsFocus(FocusedElement) || ReferenceEquals(FocusedElement, _cancel) ? KeyboardContext.SelectionPreview : KeyboardContext.SelectionPicker;
+    internal KeyboardContext KeyboardContext => _menu.IsOpen ? KeyboardContext.ContextMenu :
+        _preview.ContainsFocus(FocusedElement) || ReferenceEquals(FocusedElement, _cancel) || ReferenceEquals(FocusedElement, _switch)
+            ? KeyboardContext.SelectionPreview : KeyboardContext.SelectionPicker;
+
+    private void SetScope(SelectionPickerProjection projection)
+    {
+        TextBlock scope = (TextBlock)_root.FindName("SelectionPickerScope");
+        scope.Text = projection.Scope;
+        AutomationProperties.SetHelpText(_query, scope.Text);
+    }
+
+    private void OnSourceOpening(object? sender, object args)
+    {
+        _menuOwner = OwnsInput && !IsComposing ? _state.Open : null;
+    }
+
+    private void OnSourceClick(object sender, RoutedEventArgs args)
+    {
+        SelectionPickerOpen? expected = _menuOwner;
+        _menuOwner = null;
+        if (expected is null || IsComposing || !ReferenceEquals(expected, _state.Open) ||
+            sender is not MenuFlyoutItem { IsEnabled: true, Tag: SelectionPickerOpening choice })
+        {
+            return;
+        }
+        _ = _composition.Host.SwitchSource(expected, choice.Source, source =>
+        {
+            SelectionPickerProjection projection = new(source, _resources.GetString);
+            _state = new SelectionPickerViewState(projection);
+            _previewed = null;
+            SetScope(projection);
+            return projection.SearchText;
+        });
+        _composition.Rendering.Render();
+        if (OwnsInput && _query.IsEnabled)
+        {
+            _ = _query.Focus(FocusState.Programmatic);
+        }
+    }
 
     private object? FocusedElement => _root.XamlRoot is XamlRoot root ? FocusManager.GetFocusedElement(root) : null;
 
@@ -153,6 +197,7 @@ internal sealed class SelectionPickerView
             PanePresentation pane = _state.Source.Side == PaneSide.Left ? panes.Left : panes.Right;
             _source.Text = SelectionSourcePresenter.Present(_state.Source, pane, _resources.GetString);
         }
+        _switch.IsEnabled = observation.Scope is SelectionPickerOpen;
         _query.IsEnabled = observation.Scope is SelectionPickerOpen;
         _rows.IsEnabled = observation.Scope is SelectionPickerOpen;
         _status.Render(SelectionQueryPresenter.Status(observation, _resources.GetString));
@@ -184,6 +229,9 @@ internal sealed class SelectionPickerView
         _root.SizeChanged -= OnSizeChanged;
         _listRegion.SizeChanged -= OnListSizeChanged;
         _root.Loaded -= OnLoaded;
+        _menuOwner = null;
+        _menu.Opening -= OnSourceOpening;
+        _menu.Hide();
         _visible = false;
         _root.Visibility = Visibility.Collapsed;
         IsComposing = false;

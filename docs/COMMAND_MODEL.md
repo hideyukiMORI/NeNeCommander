@@ -333,7 +333,10 @@ pane state is introduced. [ADR-0103](adr/0103-descendant-name-source.md) adds a 
 within that same picker. SelectionRankingDriver coalesces edits during one
 descendant capture. SelectionSession admits the walk once for that source
 under its existing lock, before invoking the provider outside the lock.
-An edit cannot grant another start. A fresh picker gets a fresh source.
+An edit cannot grant another start. An explicit picker source change uses
+CommanderSelectionCommands.SwitchSelectionSource and the same capture path.
+It retains the query text, replaces both identities, and retires prior results
+and work. A fresh picker or a return to a source gets a fresh capture.
 SelectionSession accepts the snapshot only while that source retains input.
 DescendantReadCompletion preserves all causes from a single provider task
 during capture, both identity checks and the parent read. A cancellation

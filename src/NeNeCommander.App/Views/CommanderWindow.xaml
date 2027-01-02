@@ -2451,8 +2451,8 @@
                                     <Grid ColumnSpacing="{StaticResource SpacingOperationDetailGap}" RowSpacing="{StaticResource SpacingPreviewRowGap}">
                                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock FontWeight="Bold" FontSize="{StaticResource TypographyDialogTitleSize}"
-                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerTitle" />
+                                        <DropDownButton x:Name="SelectionPickerSwitch" AutomationProperties.AutomationId="SelectionPickerSwitch"
+                                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="SelectionPickerSwitch" />
                                         <TextBlock Grid.Column="1" x:Name="SelectionPickerSource" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                             ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerSource}" Foreground="{StaticResource TextSecondaryBrush}" />
                                         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="SelectionPickerScope" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
