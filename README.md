@@ -3,7 +3,7 @@
 A keyboard-first, dual-pane file manager for **Windows 11 x64**. Keep the source folder
 and destination side by side, find a file by name, and preview it before you copy or move it.
 
-**[Get NeNe Commander free from Microsoft Store](https://apps.microsoft.com/detail/9NVCD1269MQR)** · [Version 1.0.0 source](https://github.com/hideyukiMORI/NeNeCommander/tree/v1.0.0) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/hideyukiMORI/NeNeCommander/issues)
+**[Get NeNe Commander free from Microsoft Store](https://apps.microsoft.com/detail/9NVCD1269MQR)** · [Version 1.1.0 source](https://github.com/hideyukiMORI/NeNeCommander/tree/c2b4ab53991fb288eae4128061415613f18d78ec) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/hideyukiMORI/NeNeCommander/issues)
 
 The interface is available in English, Japanese and Simplified Chinese. Use the Store
 to update a Store installation. The [older GitHub Preview](https://github.com/hideyukiMORI/NeNeCommander/releases/tag/v0.1.0-beta.6)
@@ -11,7 +11,9 @@ is a standalone ZIP with a different feature set. The GitHub source archives con
 
 ## First five minutes
 
-Open a source folder with `Ctrl+L`, switch panes with `Tab`, then open the destination.
+Press `Ctrl+L` and start typing a folder path. Use `Tab` to complete a suggestion and
+`Enter` to open the folder. Back in the list, press `Tab` to switch panes and open
+the destination.
 Return to the source, select a file and press `F5` to copy it to the other pane.
 If a name already exists, review the conflict before proceeding.
 
@@ -22,6 +24,8 @@ If a name already exists, review the conflict before proceeding.
 | `/` | Filter the loaded names in this folder |
 | `F3` | Search the visible list and preview the highlighted result |
 | `F4` | Preview the focused text file or PNG. Press `Esc` to return |
+| `Shift+F4` | Toggle a preview that follows the focused row as you move |
+| `Ctrl+Left` / `Ctrl+Right` | Resize the panes. Press `Ctrl+Home` to restore equal widths |
 | `Ctrl+A` / `*` | Select all visible entries / invert selection |
 | `F5` / `F6` | Copy / move to the other pane |
 | `F2` / `F7` / `F8` | Rename / create a folder / delete with confirmation |
@@ -37,8 +41,9 @@ does not read file contents or open the file.
 - Use `Ctrl+C` and `Ctrl+V` to copy in either direction. Keep the source application open
   until the copy finishes. If the clipboard is unavailable, check its contents before retrying.
 - `Ctrl+X` gives you one paste attempt in the same Commander session. After cancellation
-  or a partial move, check both folders before cutting again. External Cut and file drag
-  and drop are unavailable in 1.0.0.
+  or a partial move, check both folders before cutting again. External Cut is unsupported.
+- Drag local files to or from Explorer to copy them. Within one Commander window,
+  a drop can copy or move files. Check the action and destination before releasing the mouse.
 - Eligible local NTFS destinations support file overwrite and folder merge. Read the
   [file operation and recovery guide](docs/release/README.txt) before overwriting files.
 
@@ -48,7 +53,7 @@ Windows local paths support navigation, file operations and opening files with t
 associated applications. UNC shares and mapped network drives are read-only in Commander.
 WSL features require a registered distribution and support transfers between Windows
 and WSL and between distributions. See the [filesystem boundaries](docs/FILESYSTEM_BOUNDARIES.md)
-for provider-specific limits and the [project state](docs/PROJECT_STATE.md) for work since 1.0.0.
+for provider-specific limits and the [project state](docs/PROJECT_STATE.md) for release notes and remaining work.
 
 ## For contributors
 

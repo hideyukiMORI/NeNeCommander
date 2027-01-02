@@ -15,7 +15,21 @@ Do not append an entire session log here or treat an old pending entry as curren
 
 ## Current checkpoint
 
-**Version 1.0.0 is available on [Microsoft Store](https://apps.microsoft.com/detail/9NVCD1269MQR).**
+**Version 1.1.0 is available on [Microsoft Store](https://apps.microsoft.com/detail/9NVCD1269MQR).**
+
+[Submission 2 source](https://github.com/hideyukiMORI/NeNeCommander/tree/c2b4ab53991fb288eae4128061415613f18d78ec)
+is the main commit from [PR #676](https://github.com/hideyukiMORI/NeNeCommander/pull/676).
+On January 2, 2027, Partner Center showed Submission 2 as live with package
+1.1.0.0 x64. The [Japanese storefront](https://apps.microsoft.com/detail/9NVCD1269MQR?hl=ja-jp&gl=JP)
+offered a free download and five screenshots. The exact publication time is unknown.
+
+[Issue #675](https://github.com/hideyukiMORI/NeNeCommander/issues/675) tracks the
+installed update. At the first check after publication, the local Store installation
+still reported 1.0.0.0. Launch and settings retention after the Store update remain
+unverified. The combined trial and the settings migration test are recorded in PR #676.
+
+### First release
+
 The annotated [v1.0.0 tag](https://github.com/hideyukiMORI/NeNeCommander/tree/v1.0.0)
 points to `30eb85e84f3ec8f74ac42d3511a677ab1aadf052`, the source of the submitted
 Windows 11 x64 package 1.0.0.0. The package version, source tag and Store listing
@@ -33,18 +47,13 @@ describe the first release. Subsequent changes on main do not update Store insta
   returned HTTP 200 and advertised NeNe Commander as a free download. This records
   observation dates. Exact publication time and a fresh Store installation were not verified.
 
-### 1.1.0 update preparation
+## Product and release boundary for 1.1.0
 
-[Issue #675](https://github.com/hideyukiMORI/NeNeCommander/issues/675) tracks
-the 1.1.0 source and Store update. The maintainer confirmed the combined trial
-on January 2. The subsequent drag fix checks mounted volumes on hover and
-drop. See [the guide](release/README.txt) for new controls and the settings
-format change, and [the listing draft](release/STORE_COPY.md) for update notes.
-The previously submitted x64 package is 1.0.0.0. A local build or main
-integration alone does not establish submission, certification or availability.
-
-## Product and release boundary for 1.0.0
-
+- See the [Store update notes](release/STORE_COPY.md) for path completion, pane
+  sizing, window layouts and application shortcuts. Shift+F4 toggles a preview
+  that follows the focused row. Dragging local files within the same window
+  supports Copy and Move. Dragging between Commander and Explorer supports Copy
+  in either direction. The volume check runs on hover and drop.
 - [Keyboard model](KEYBOARD_MODEL.md) and [user guide](release/README.txt). F3 searches
   visible entries. F4 previews the focused entry on explicit request. The Search menu
   also finds descendant names on eligible fixed local NTFS drives and reveals the result
@@ -66,14 +75,9 @@ integration alone does not establish submission, certification or availability.
 - [#561](https://github.com/hideyukiMORI/NeNeCommander/issues/561) tracks the intermittent
   clipboard access failure. Preserve user-owned files, settings, trial processes and
   private evidence. Follow [test strategy](TEST_STRATEGY.md) for desktop isolation.
-- Work outside 1.0.0 includes [pane sizing](https://github.com/hideyukiMORI/NeNeCommander/issues/540),
-  [following preview](https://github.com/hideyukiMORI/NeNeCommander/issues/657),
-  [centering](https://github.com/hideyukiMORI/NeNeCommander/issues/654) and
-  [Snap layouts](https://github.com/hideyukiMORI/NeNeCommander/issues/655).
-  [Drag and drop](https://github.com/hideyukiMORI/NeNeCommander/issues/532),
-  [global activation](https://github.com/hideyukiMORI/NeNeCommander/issues/552) and
-  [the application launcher](https://github.com/hideyukiMORI/NeNeCommander/issues/656)
-  have their own scopes. Check the live Issues and PRs for integration status.
+- [External drag moves](https://github.com/hideyukiMORI/NeNeCommander/issues/532)
+  remain outside the release. The [search proposal](https://github.com/hideyukiMORI/NeNeCommander/issues/536)
+  tracks possible follow-up work.
 
 ## Historical evidence
 
