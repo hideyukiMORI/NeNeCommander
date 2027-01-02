@@ -61,6 +61,11 @@ public sealed class PaneListingPresenterTests
         PanePresentation marked = PaneListingPresenter.Present(selected, PaneFrame.Active, TestMetadataFormats.Utc);
         PanePresentation unmarked = PaneListingPresenter.Present(cleared, PaneFrame.Active, TestMetadataFormats.Utc);
 
+        Assert.AreEqual("a", marked.Rows[0].NameStem);
+        Assert.AreEqual(".txt", marked.Rows[0].NameSuffix);
+        Assert.IsTrue(marked.Rows[0].IsSelected);
+        Assert.IsTrue(marked.Rows[2].IsSelected);
+        Assert.IsFalse(unmarked.Rows[2].IsSelected);
         Assert.AreSame(PaneRowMark.Selected, marked.Rows[0].Mark);
         Assert.AreSame(PaneRowMark.Unmarked, marked.Rows[1].Mark);
         Assert.AreSame(PaneRowMark.FocusInActivePane, marked.Rows[2].Mark);

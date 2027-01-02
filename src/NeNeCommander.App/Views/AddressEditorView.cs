@@ -5,8 +5,6 @@ using Microsoft.UI.Xaml.Input;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Sessions;
-using NeNeCommander.Application.Settings;
-using NeNeCommander.Presentation.WinUI.Input;
 using NeNeCommander.Presentation.WinUI.Panes;
 
 namespace NeNeCommander.App.Views;
@@ -22,7 +20,16 @@ internal sealed class AddressEditorView
     private readonly TextBlock _status;
     private AddressEditorPresentation? _rendered;
 
-    internal AddressEditorView(Grid overlay, ViewTextResources resources, Action<UserIntent> forward, Action<PaneSide> focusFileList)
+    internal static AddressEditorView Create(Grid overlay, ViewTextResources resources, CommanderWindowDependencies dependencies,
+        (Action<UserIntent> Forward, Action<PaneSide> Focus) actions)
+    {
+        return new AddressEditorView(overlay, resources, actions.Forward, actions.Focus)
+        {
+            Completion = new AddressCompletionHost(overlay, resources, dependencies),
+        };
+    }
+
+    private AddressEditorView(Grid overlay, ViewTextResources resources, Action<UserIntent> forward, Action<PaneSide> focusFileList)
     {
         ArgumentNullException.ThrowIfNull(overlay);
         ArgumentNullException.ThrowIfNull(resources);
@@ -34,13 +41,13 @@ internal sealed class AddressEditorView
         _focusFileList = focusFileList;
         _input = Find<TextBox>("AddressEditorInput");
         _status = Find<TextBlock>("AddressEditorStatus");
-        Find<ItemsControl>("AddressEditorKeyHints").ItemsSource =
-            KeyHintPresenter.Present(KeyboardContext.AddressEntry, KeyHintVisibility.Shown);
         _input.TextCompositionStarted += OnCompositionStarted;
         _input.TextCompositionEnded += OnCompositionEnded;
         Find<Border>("AddressEditorModal").Tapped += OnSurfaceTapped;
         _overlay.Tapped += OnScrimTapped;
     }
+
+    internal required AddressCompletionHost Completion { get; init; }
 
     internal bool IsOpen => _rendered?.EditingSide is not null;
 
@@ -53,6 +60,7 @@ internal sealed class AddressEditorView
         {
             return;
         }
+        Completion.Close();
         _rendered = presentation;
         if (!IsOpen)
         {
@@ -76,21 +84,32 @@ internal sealed class AddressEditorView
         {
             _input.SelectAll();
         }
+        Completion.Open(presentation);
     }
 
     internal UserIntent Qualify(UserIntent intent)
     {
         return _rendered is AddressEditorPresentation { EditingSide: not null } presentation
             ? intent == UserIntent.Confirm
-                ? UserIntent.SubmitAddress(presentation.SourceState, _input.Text)
+                ? UserIntent.SubmitAddress(presentation.SourceState, Completion.Submission)
                 : intent == UserIntent.Escape ? UserIntent.CancelAddress(presentation.SourceState) : intent
             : intent;
     }
 
-    internal void FocusAndSelectAll()
+    internal bool Refocus(UserIntent intent)
     {
+        if (IsOpen && intent == UserIntent.Confirm && Completion.ConsumeConfirmation())
+        {
+            return true;
+        }
+        if (intent != UserIntent.FocusAddress || !IsOpen)
+        {
+            return false;
+        }
         _ = _input.Focus(FocusState.Programmatic);
         _input.SelectAll();
+        Completion.Resume();
+        return true;
     }
 
     private void OnCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args)
@@ -98,6 +117,7 @@ internal sealed class AddressEditorView
         _ = sender;
         _ = args;
         IsComposing = true;
+        Completion.Suspend();
     }
 
     private void OnCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args)
@@ -105,6 +125,7 @@ internal sealed class AddressEditorView
         _ = sender;
         _ = args;
         IsComposing = false;
+        Completion.Resume();
     }
 
     private void OnScrimTapped(object sender, TappedRoutedEventArgs args)

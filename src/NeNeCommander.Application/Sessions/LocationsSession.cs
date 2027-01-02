@@ -71,13 +71,7 @@ public sealed class LocationsSession
             }
             _state = new LocationsLoading(panes.ActiveSide);
         }
-        Task<DriveCatalogOutcome> drives = _drives.ListAsync(cancellationToken);
-        Task<WslDistributionCatalogOutcome> wslRoots = _wslRoots.DiscoverAsync(cancellationToken);
-        await Task.WhenAll(drives, wslRoots).ConfigureAwait(false);
-        LocationsState settled = Settle(
-            panes.ActiveSide,
-            await drives.ConfigureAwait(false),
-            await wslRoots.ConfigureAwait(false));
+        LocationsState settled = await DiscoverAsync(panes.ActiveSide, _drives, _wslRoots, cancellationToken).ConfigureAwait(false);
         lock (_sync)
         {
             _state = settled;
@@ -133,6 +127,15 @@ public sealed class LocationsSession
         return ownership == InteractionOwnership.ScopeOwnsInput
             ? new LocationTargetAccepted(open.ActiveSide, selection.Item.Location)
             : LocationsValidation.NothingToRoute;
+    }
+
+    internal static async Task<LocationsState> DiscoverAsync(PaneSide side, IDriveCatalog catalog,
+        IWslDistributionCatalog distributions, CancellationToken token)
+    {
+        Task<DriveCatalogOutcome> drives = catalog.ListAsync(token);
+        Task<WslDistributionCatalogOutcome> wslRoots = distributions.DiscoverAsync(token);
+        await Task.WhenAll(drives, wslRoots).ConfigureAwait(false);
+        return Settle(side, await drives.ConfigureAwait(false), await wslRoots.ConfigureAwait(false));
     }
 
     private static LocationsState Settle(

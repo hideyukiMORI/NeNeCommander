@@ -39,7 +39,7 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" IsTabStop="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="{StaticResource SpacingOperationBarGap}">
-                        <TextBlock x:Name="ConflictTitle" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictModalTitle.Text" FontSize="{StaticResource TypographyBodySize}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ConflictTitle" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictModalTitle.Text" FontWeight="SemiBold" FontSize="{StaticResource TypographyDialogTitleSize}" TextWrapping="Wrap" />
                         <TextBlock x:Name="ConflictSource" AutomationProperties.AutomationId="ConflictSource" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
                         <TextBlock x:Name="ConflictExistingTarget" AutomationProperties.AutomationId="ConflictExistingTarget" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
                         <TextBlock x:Name="ConflictOverwriteUnavailable" AutomationProperties.AutomationId="ConflictOverwriteUnavailable" TextWrapping="Wrap" />
@@ -82,23 +82,28 @@
                             <Button x:Name="ConflictMerge" AutomationProperties.AutomationId="ConflictMerge" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictMerge.Content" HorizontalAlignment="Right" />
                         </StackPanel>
                         <TextBlock x:Name="ConflictKeepBothCandidate" AutomationProperties.AutomationId="ConflictKeepBothCandidate" FontFamily="{StaticResource TypographyMonospaceFamily}" TextWrapping="Wrap" />
+
+
+
+                    </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="1" Spacing="{StaticResource SpacingKeyHintGap}" Margin="{StaticResource SpacingOperationBar}">
                         <CheckBox x:Name="ConflictApplyToAll" AutomationProperties.AutomationId="ConflictApplyToAll" IsChecked="False" HorizontalContentAlignment="Stretch">
                             <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConflictApplyToAll.Content" TextWrapping="Wrap" />
                         </CheckBox>
+                        <views:KeyHintWrapPanel HorizontalAlignment="Stretch">
+                                <Button x:Name="ConflictSkip" AutomationProperties.AutomationId="ConflictSkip" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictSkip.Content" />
+                                <Button x:Name="ConflictKeepBoth" AutomationProperties.AutomationId="ConflictKeepBoth" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictKeepBoth.Content" />
+                                <Button x:Name="ConflictCancel" AutomationProperties.AutomationId="ConflictCancel" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictCancel.Content" />
+                        </views:KeyHintWrapPanel>
                     </StackPanel>
-                    </ScrollViewer>
-                    <views:KeyHintWrapPanel Grid.Row="1" HorizontalAlignment="Stretch" Margin="{StaticResource SpacingOperationBar}">
-                            <Button x:Name="ConflictSkip" AutomationProperties.AutomationId="ConflictSkip" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictSkip.Content" />
-                            <Button x:Name="ConflictKeepBoth" AutomationProperties.AutomationId="ConflictKeepBoth" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictKeepBoth.Content" />
-                            <Button x:Name="ConflictCancel" AutomationProperties.AutomationId="ConflictCancel" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="ConflictCancel.Content" />
-                    </views:KeyHintWrapPanel>
                 </Grid>
             </DataTemplate>
             <Style x:Key="CommandEntryButtonStyle" TargetType="Button">
                 <Setter Property="MinWidth" Value="{StaticResource DensityNone}" />
                 <Setter Property="MinHeight" Value="{StaticResource DensityNone}" />
                 <Setter Property="Height" Value="{StaticResource DensityRowHeight}" />
-                <Setter Property="Width" Value="{StaticResource DensityRowHeight}" />
+                <Setter Property="Width" Value="{StaticResource DensityCaptionBarHeight}" />
                 <Setter Property="Padding" Value="{StaticResource SpacingNone}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="UseSystemFocusVisuals" Value="True" />
@@ -161,7 +166,7 @@
                     TextWrapping="NoWrap"
                     VerticalAlignment="Center" />
             </Grid>
-            <StackPanel x:Name="CommandEntryButtons" Grid.Column="1" Orientation="Horizontal" TabFocusNavigation="Cycle">
+            <StackPanel x:Name="CommandEntryButtons" Grid.Column="1" Spacing="{StaticResource SpacingPaneNavigationGap}" Orientation="Horizontal" TabFocusNavigation="Cycle">
                 <Button x:Name="CommandEntryBookmarks" AutomationProperties.AutomationId="CommandEntryBookmarks" Style="{StaticResource CommandEntryButtonStyle}">
                     <PathIcon AutomationProperties.AccessibilityView="Raw"
                         Height="{StaticResource DensityKindIconSize}" Width="{StaticResource DensityKindIconSize}"
@@ -254,10 +259,10 @@
                             MinHeight="{StaticResource DensityPanePreviewMinHeight}">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                            <TextBlock x:Name="PanePreviewHeading" Foreground="{StaticResource FocusRingBrush}" FontWeight="Bold" TextWrapping="Wrap" views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                 views:LocalizedText.TextKey="PanePreviewTitle" />
                             <TextBlock Grid.Row="1" x:Name="PanePreviewPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                ToolTipService.ToolTip="{Binding Text, ElementName=PanePreviewPath}" Foreground="{StaticResource TextSecondaryBrush}"
+                                Foreground="{StaticResource TextSecondaryBrush}"
                                 AutomationProperties.AutomationId="PanePreviewPath" />
                             <ContentControl Grid.Row="2" Grid.ColumnSpan="2" x:Name="PanePreviewContent" IsTabStop="False"
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
@@ -347,42 +352,50 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10*" />
+                        <ColumnDefinition Width="6*" MaxWidth="{StaticResource DensityRowSizeWidth}" />
+                        <ColumnDefinition Width="8*" MaxWidth="{StaticResource DensityRowModifiedWidth}" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Rectangle
                         Fill="{Binding Mark.MarkerBrushResourceKey, Converter={StaticResource SemanticResourceConverter}}"
                         Width="{StaticResource DensityRowMarkerWidth}" />
-                    <Path
-                        Grid.Column="1"
-                        Data="M1.5,4 L6,4 L7.5,5.5 L14.5,5.5 L14.5,13 L1.5,13 Z"
-                        Height="{StaticResource DensityKindIconSize}"
-                        Stroke="{StaticResource FocusRingBrush}"
-                        StrokeLineJoin="Round"
-                        StrokeThickness="{StaticResource DensityIconStrokeThickness}"
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind Kind.IsDirectory}"
-                        Width="{StaticResource DensityKindIconSize}" />
-                    <Path
-                        Grid.Column="1"
-                        Data="M3.5,1.5 L9.5,1.5 L12.5,4.5 L12.5,14.5 L3.5,14.5 Z M9.5,1.5 L9.5,4.5 L12.5,4.5"
-                        Height="{StaticResource DensityKindIconSize}"
-                        Stroke="{StaticResource TextSecondaryBrush}"
-                        StrokeLineJoin="Round"
-                        StrokeThickness="{StaticResource DensityIconStrokeThickness}"
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind Kind.IsFile}"
-                        Width="{StaticResource DensityKindIconSize}" />
-                    <TextBlock
-                        Grid.Column="2"
-                        FontSize="{StaticResource TypographyBodySize}"
-                        Foreground="{Binding Visibility.NameBrushResourceKey, Converter={StaticResource SemanticResourceConverter}}"
-                        Text="{x:Bind Entry.Name}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap"
-                        VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpacingPaneNavigationGap}">
+                        <Path Visibility="{x:Bind IsSelected}" Data="M1,8 L6,13 L15,3"
+                            Width="{StaticResource DensityKindIconSize}" Height="{StaticResource DensityKindIconSize}"
+                            VerticalAlignment="Center" Stroke="{StaticResource SelectionMarkBrush}" StrokeThickness="{StaticResource DensityRowMarkerWidth}" />
+                        <Path
+                            Data="M1.5,4 L6,4 L7.5,5.5 L14.5,5.5 L14.5,13 L1.5,13 Z"
+                            Height="{StaticResource DensityKindIconSize}"
+                            Stroke="{StaticResource FocusRingBrush}"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="{StaticResource DensityIconStrokeThickness}"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind Kind.IsDirectory}"
+                            Width="{StaticResource DensityKindIconSize}" />
+                        <Path
+                            Data="M3.5,1.5 L9.5,1.5 L12.5,4.5 L12.5,14.5 L3.5,14.5 Z M9.5,1.5 L9.5,4.5 L12.5,4.5"
+                            Height="{StaticResource DensityKindIconSize}"
+                            Stroke="{StaticResource TextSecondaryBrush}"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="{StaticResource DensityIconStrokeThickness}"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind Kind.IsFile}"
+                            Width="{StaticResource DensityKindIconSize}" />
+                    </StackPanel>
+                    <Grid Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind Entry.Name}" ToolTipService.ToolTip="{x:Bind Entry.Name}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Bind NameStem}" FontSize="{StaticResource TypographyBodySize}"
+                            Foreground="{Binding Visibility.NameBrushResourceKey, Converter={StaticResource SemanticResourceConverter}}"
+                            TextTrimming="CharacterEllipsis" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind NameSuffix}" FontSize="{StaticResource TypographyBodySize}"
+                            Foreground="{Binding Visibility.NameBrushResourceKey, Converter={StaticResource SemanticResourceConverter}}"
+                            MaxWidth="{StaticResource DensityRowSizeWidth}" TextTrimming="CharacterEllipsis" AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
                     <TextBlock
                         Grid.Column="3"
                         AutomationProperties.Name="{x:Bind SizeText}"
@@ -393,7 +406,7 @@
                         TextAlignment="Right"
                         TextWrapping="NoWrap"
                         VerticalAlignment="Center"
-                        Width="{StaticResource DensityRowSizeWidth}" />
+                        ToolTipService.ToolTip="{x:Bind SizeText}" TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         Grid.Column="4"
                         AutomationProperties.Name="{x:Bind ModifiedText}"
@@ -402,9 +415,9 @@
                         Foreground="{StaticResource TextSecondaryBrush}"
                         Text="{x:Bind ModifiedText}"
                         TextAlignment="Right"
-                        TextWrapping="NoWrap"
+                        TextWrapping="WrapWholeWords" MaxLines="1"
                         VerticalAlignment="Center"
-                        Width="{StaticResource DensityRowModifiedWidth}" />
+                        ToolTipService.ToolTip="{x:Bind ModifiedText}" />
                     <TextBlock
                         Grid.Column="5"
                         FontFamily="{StaticResource TypographyMonospaceFamily}"
@@ -437,7 +450,7 @@
                         AutomationProperties.AutomationId="{Binding AutomationId}"
                         FontFamily="{StaticResource TypographyMonospaceFamily}"
                         FontSize="{StaticResource TypographyMonospaceSize}"
-                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="{Binding IntentLabelResourceKey}"
                         TextLineBounds="Tight"
                         VerticalAlignment="Center" />
@@ -628,7 +641,7 @@
                     AutomationProperties.AutomationId="{x:Bind AutomationId}"
                     Checked="OnSettingsLanguageChecked"
                     views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="{Binding NameResourceKey}"
-                    GroupName="SettingsInterfaceLanguages"
+                    MinWidth="{StaticResource DensityNone}" GroupName="SettingsInterfaceLanguages"
                     IsChecked="{x:Bind IsSelected, Mode=OneTime}" />
             </DataTemplate>
             <DataTemplate
@@ -800,7 +813,7 @@
                         FontFamily="{StaticResource TypographyMonospaceFamily}"
                         FontSize="{StaticResource TypographyMonospaceSize}"
                         Foreground="{StaticResource TextSecondaryBrush}"
-                        Text="{x:Bind PathText}"
+                        views:PathCaption.FullPath="{Binding PathText}"
                         TextTrimming="CharacterEllipsis"
                         TextWrapping="NoWrap"
                         VerticalAlignment="Center" />
@@ -835,12 +848,28 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPaneGap}">
+        <Grid RowSpacing="{StaticResource SpacingPaneGap}">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition x:Name="PanePreviewRow" Height="0" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
+
+            <views:PaneDivider x:Name="Divider" Grid.Column="1" Width="{StaticResource DensityPaneDividerWidth}"
+                IsTabStop="False" AllowFocusOnInteraction="False" ManipulationMode="None"
+                AutomationProperties.AutomationId="PaneDivider"
+                views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                views:LocalizedText.NameKey="PaneDividerName" views:LocalizedText.HelpTextKey="PaneDividerHelp">
+                <views:PaneDivider.Template>
+                    <ControlTemplate TargetType="views:PaneDivider">
+                        <Grid Background="{StaticResource SurfaceWindowBrush}">
+                            <Border Width="{StaticResource DensityPaneDividerLine}" HorizontalAlignment="Center"
+                                Background="{StaticResource BorderSubtleBrush}" />
+                        </Grid>
+                    </ControlTemplate>
+                </views:PaneDivider.Template>
+            </views:PaneDivider>
 
             <Border
                 x:Name="LeftPaneBorder"
@@ -939,26 +968,27 @@
                                         views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                         views:LocalizedText.TextKey="PaneFilterOpenLabel" />
                                 </Button>
-                                <TextBlock
-                                    x:Name="LeftStatus"
-                                    Grid.Column="4"
-                                    AutomationProperties.AutomationId="LeftStatus"
-                                    FontFamily="{StaticResource TypographyMonospaceFamily}"
-                                    FontSize="{StaticResource TypographyMonospaceSize}"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    VerticalAlignment="Center" />
+
+
+
+
+
+
+
+
                             </Grid>
                         </Grid>
                     </Border>
-                    <ListView
-                        x:Name="LeftFileList"
-                        Grid.Row="1"
-                        AutomationProperties.AutomationId="LeftFileList"
-                        IsTabStop="True"
-                        ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
-                        ItemTemplate="{StaticResource PaneRowTemplate}"
-                        Padding="{StaticResource SpacingPaneList}"
-                        SelectionMode="Single" />
+                    <Grid x:Name="LeftRowsViewport" Grid.Row="1" Margin="{StaticResource SpacingPaneList}">
+                        <ListView
+                            x:Name="LeftFileList"
+                            AutomationProperties.AutomationId="LeftFileList"
+                            IsTabStop="True"
+                            ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
+                            ItemTemplate="{StaticResource PaneRowTemplate}"
+                            Padding="{StaticResource SpacingNone}"
+                            SelectionMode="Single" />
+                    </Grid>
                     <StackPanel x:Name="LeftFilterBar" Grid.Row="2" Visibility="Collapsed"
                         AutomationProperties.AutomationId="LeftFilterBar"
                         Margin="{StaticResource SpacingPaneHeader}" Spacing="{StaticResource SpacingKeyHintGap}">
@@ -993,22 +1023,29 @@
                             Foreground="{StaticResource TextSecondaryBrush}"
                             FontSize="{StaticResource TypographyMonospaceSize}" />
                     </StackPanel>
-                    <TextBlock
-                        x:Name="LeftCounts"
-                        Grid.Row="3"
-                        AutomationProperties.AutomationId="LeftPaneCounts"
-                        FontFamily="{StaticResource TypographyMonospaceFamily}"
-                        FontSize="{StaticResource TypographyMonospaceSize}"
-                        Foreground="{StaticResource TextSecondaryBrush}"
-                        Margin="{StaticResource SpacingPaneHeader}"
-                        TextWrapping="Wrap" />
+                    <views:KeyHintWrapPanel Grid.Row="3" Margin="{StaticResource SpacingPaneSummary}">
+                        <TextBlock x:Name="LeftCounts" AutomationProperties.AutomationId="LeftPaneCounts"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                            Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="LeftStatus" AutomationProperties.AutomationId="LeftStatus"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                            Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </views:KeyHintWrapPanel>
+
+
+
+
+
+
+
+
                 </Grid>
             </Border>
 
             <Border
                 x:Name="RightPaneBorder"
                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="RightPaneRegion.AutomationProperties.Name"
-                Grid.Column="1"
+                Grid.Column="2"
                 AutomationProperties.AutomationId="RightPaneBorder"
                 Background="{StaticResource SurfacePaneBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -1105,26 +1142,27 @@
                                         views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                         views:LocalizedText.TextKey="PaneFilterOpenLabel" />
                                 </Button>
-                                <TextBlock
-                                    x:Name="RightStatus"
-                                    Grid.Column="4"
-                                    AutomationProperties.AutomationId="RightStatus"
-                                    FontFamily="{StaticResource TypographyMonospaceFamily}"
-                                    FontSize="{StaticResource TypographyMonospaceSize}"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    VerticalAlignment="Center" />
+
+
+
+
+
+
+
+
                             </Grid>
                         </Grid>
                     </Border>
-                    <ListView
-                        x:Name="RightFileList"
-                        Grid.Row="1"
-                        AutomationProperties.AutomationId="RightFileList"
-                        IsTabStop="True"
-                        ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
-                        ItemTemplate="{StaticResource PaneRowTemplate}"
-                        Padding="{StaticResource SpacingPaneList}"
-                        SelectionMode="Single" />
+                    <Grid x:Name="RightRowsViewport" Grid.Row="1" Margin="{StaticResource SpacingPaneList}">
+                        <ListView
+                            x:Name="RightFileList"
+                            AutomationProperties.AutomationId="RightFileList"
+                            IsTabStop="True"
+                            ItemContainerStyle="{StaticResource PaneRowContainerStyle}"
+                            ItemTemplate="{StaticResource PaneRowTemplate}"
+                            Padding="{StaticResource SpacingNone}"
+                            SelectionMode="Single" />
+                    </Grid>
                     <StackPanel x:Name="RightFilterBar" Grid.Row="2" Visibility="Collapsed"
                         AutomationProperties.AutomationId="RightFilterBar"
                         Margin="{StaticResource SpacingPaneHeader}" Spacing="{StaticResource SpacingKeyHintGap}">
@@ -1159,18 +1197,25 @@
                             Foreground="{StaticResource TextSecondaryBrush}"
                             FontSize="{StaticResource TypographyMonospaceSize}" />
                     </StackPanel>
-                    <TextBlock
-                        x:Name="RightCounts"
-                        Grid.Row="3"
-                        AutomationProperties.AutomationId="RightPaneCounts"
-                        FontFamily="{StaticResource TypographyMonospaceFamily}"
-                        FontSize="{StaticResource TypographyMonospaceSize}"
-                        Foreground="{StaticResource TextSecondaryBrush}"
-                        Margin="{StaticResource SpacingPaneHeader}"
-                        TextWrapping="Wrap" />
+                    <views:KeyHintWrapPanel Grid.Row="3" Margin="{StaticResource SpacingPaneSummary}">
+                        <TextBlock x:Name="RightCounts" AutomationProperties.AutomationId="RightPaneCounts"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                            Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="RightStatus" AutomationProperties.AutomationId="RightStatus"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}" FontSize="{StaticResource TypographyMonospaceSize}"
+                            Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </views:KeyHintWrapPanel>
+
+
+
+
+
+
+
+
                 </Grid>
             </Border>
-            <ContentControl x:Name="PanePreviewDock" Grid.Row="1" Grid.ColumnSpan="2" Visibility="Collapsed"
+            <ContentControl x:Name="PanePreviewDock" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
                 IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </Grid>
 
@@ -1187,8 +1232,8 @@
             BorderThickness="{StaticResource BorderActivePaneThickness}"
             CornerRadius="{StaticResource RadiusPane}"
             HorizontalAlignment="Stretch"
-            Padding="{StaticResource SpacingOperationBar}"
-            VerticalAlignment="Stretch"
+            Padding="{StaticResource SpacingDialogInset}"
+            VerticalAlignment="Center"
             Visibility="Collapsed" />
 
         <Border
@@ -1214,6 +1259,7 @@
             Padding="{StaticResource SpacingWindowOuter}"
             Visibility="Collapsed"
             Canvas.ZIndex="10">
+            <Border Background="{ThemeResource SmokeFillColorDefaultBrush}" IsHitTestVisible="False" />
             <Border
                 AutomationProperties.AutomationId="SettingsModal"
                 Background="{StaticResource SurfacePaneBrush}"
@@ -1221,7 +1267,7 @@
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
                 MaxWidth="{StaticResource DensitySettingsModalMaxWidth}"
-                Padding="{StaticResource SpacingWindowOuter}"
+                Padding="{StaticResource SpacingDialogInset}"
                 TabFocusNavigation="Cycle"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center">
@@ -1229,12 +1275,13 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsTabStop="False">
-                        <StackPanel Spacing="{StaticResource SpacingOperationBarGap}">
+                        <StackPanel Padding="{StaticResource SpacingScrollInset}" Spacing="{StaticResource SpacingKeyHintGap}">
                             <TextBlock
                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SettingsTitle.Text"
-                                FontSize="{StaticResource TypographyBodySize}"
+                                FontSize="{StaticResource TypographyDialogTitleSize}"
                                 FontWeight="Bold" />
                             <TextBlock
                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SettingsAutoSaveExplanation.Text"
@@ -1271,10 +1318,16 @@
                                 Foreground="{StaticResource TextSecondaryBrush}"
                                 TextWrapping="Wrap" />
                             <ItemsControl
-                                x:Name="SettingsLanguageOptions"
+                                x:Name="SettingsLanguageOptions" TabFocusNavigation="Once"
                                 AutomationProperties.AutomationId="SettingsLanguageOptions"
                                 AutomationProperties.HelpText="{Binding ElementName=SettingsLanguageExplanation, Path=Text}"
-                                ItemTemplate="{StaticResource SettingsLanguageOptionTemplate}" />
+                                ItemTemplate="{StaticResource SettingsLanguageOptionTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <views:KeyHintWrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
                             <TextBlock
                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SettingsColorSchemeLabel.Text"
                                 FontWeight="Bold" />
@@ -1293,18 +1346,31 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="SettingsGuide" Foreground="{StaticResource TextKeyHintBrush}"
+                            TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SettingsDestination" Grid.Column="1" Foreground="{StaticResource FocusRingBrush}"
+                            MaxWidth="{StaticResource DensityPaneMinimumWidth}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Grid.Row="2" ColumnSpacing="{StaticResource SpacingOperationBarGap}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <TextBlock
                             x:Name="SettingsSaveStatus"
                             AutomationProperties.AutomationId="SettingsSaveStatus"
-                            Foreground="{StaticResource TextSecondaryBrush}"
+                            AutomationProperties.LiveSetting="Polite" Foreground="{StaticResource TextSecondaryBrush}"
                             TextWrapping="Wrap"
                             VerticalAlignment="Center" />
+                        <Button Grid.Column="1" x:Name="SettingsApplications" AutomationProperties.AutomationId="SettingsApplications"
+                            views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                            views:LocalizedText.ContentKey="ShortcutEditor" HorizontalAlignment="Stretch" />
                         <Button
-                            Grid.Column="1"
+                            Grid.Column="2"
                             x:Name="SettingsClose"
                             views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.ContentKey="SettingsClose.Content"
                             AutomationProperties.AutomationId="SettingsClose"
-                            Click="OnSettingsClose"
                             HorizontalAlignment="Right" />
                     </Grid>
                 </Grid>
@@ -1328,7 +1394,7 @@
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
                 MaxWidth="{StaticResource DensitySettingsModalMaxWidth}"
-                Padding="{StaticResource SpacingWindowOuter}"
+                Padding="{StaticResource SpacingDialogInset}"
                 TabFocusNavigation="Cycle"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center">
@@ -1340,7 +1406,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="ThemePickerTitle" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ThemePickerTitle.Text" FontWeight="Bold" />
+                    <TextBlock x:Name="ThemePickerTitle" views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ThemePickerTitle.Text" FontSize="{StaticResource TypographyDialogTitleSize}" FontWeight="Bold" />
                     <TextBox
                         x:Name="SettingsSchemeSearch"
                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.PlaceholderKey="SettingsSchemeSearch.PlaceholderText"
@@ -1423,7 +1489,7 @@
                 CornerRadius="{StaticResource RadiusPane}"
                 MaxHeight="{StaticResource DensityBookmarkManagerMaxHeight}"
                 MaxWidth="{StaticResource DensityBookmarkManagerMaxWidth}"
-                TabFocusNavigation="Cycle">
+                Padding="{StaticResource SpacingWindowOuter}" TabFocusNavigation="Cycle">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -1726,7 +1792,15 @@
             <StackPanel
                 x:Name="OperationContent"
                 AutomationProperties.LabeledBy="{Binding ElementName=OperationStatus}"
-                Spacing="{StaticResource SpacingOperationBarGap}">
+                Spacing="{StaticResource SpacingKeyHintGap}">
+                <TextBlock
+                    x:Name="ApplicationNotice"
+                    AutomationProperties.AutomationId="ApplicationNotice"
+                    AutomationProperties.LiveSetting="Polite"
+                    FontSize="{StaticResource TypographyBodySize}"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
                 <views:KeyHintWrapPanel x:Name="OperationInformation" Visibility="Collapsed">
                     <Grid
                         x:Name="OperationStatusGroup"
@@ -1758,7 +1832,7 @@
                             x:Name="OperationStatus"
                             Grid.Column="1"
                             AutomationProperties.AutomationId="OperationStatus" AutomationProperties.LiveSetting="Polite"
-                            FontSize="{StaticResource TypographyBodySize}"
+                            FontWeight="SemiBold" FontSize="{StaticResource TypographyBodySize}"
                             Foreground="{StaticResource TextPrimaryBrush}"
                             TextWrapping="Wrap"
                             VerticalAlignment="Center" />
@@ -1795,14 +1869,16 @@
                     </ItemsControl>
                     <StackPanel
                         x:Name="OperationCounts"
-                        Orientation="Horizontal"
+                        Spacing="{StaticResource SpacingKeyHintGap}" Orientation="Horizontal"
                         VerticalAlignment="Center"
                         Visibility="Collapsed">
+                        <TextBlock x:Name="ConfirmationCountLabel" FontWeight="Bold" Visibility="Collapsed" VerticalAlignment="Center"
+                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="ConfirmationCountLabel" />
                         <TextBlock
                             x:Name="OperationDetailCount"
-                            AutomationProperties.AutomationId="OperationDetail"
+                            AutomationProperties.AutomationId="OperationDetail" FontWeight="Bold" VerticalAlignment="Center"
                             FontFamily="{StaticResource TypographyMonospaceFamily}"
-                            FontSize="{StaticResource TypographyMonospaceSize}"
+                            FontSize="{StaticResource TypographyDialogTitleSize}"
                             Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBlock
                             x:Name="OperationProgressSeparator"
@@ -1853,12 +1929,12 @@
                     x:Name="OperationKeyHints"
                     views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="OperationKeyHintsRegion.AutomationProperties.Name"
                     AutomationProperties.AutomationId="OperationKeyHints"
-                    HorizontalAlignment="Right"
+                    HorizontalAlignment="Stretch"
                     ItemTemplate="{StaticResource KeyHintTemplate}"
                     VerticalAlignment="Center">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <views:KeyHintWrapPanel />
+                            <views:KeyHintWrapPanel Compact="True" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -1882,42 +1958,65 @@
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
                 HorizontalAlignment="Stretch"
-                Padding="{StaticResource SpacingWindowOuter}"
+                MaxWidth="{StaticResource DensityBookmarkManagerMaxWidth}"
+                Padding="{StaticResource SpacingDialogInset}"
                 TabFocusNavigation="Cycle"
                 VerticalAlignment="Center">
-                <StackPanel Spacing="{StaticResource SpacingOperationBarGap}">
+                <Grid RowSpacing="{StaticResource SpacingOperationBarGap}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <TextBlock
                         x:Name="AddressEditorTitle"
                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="AddressEditorTitle.Text"
-                        FontSize="{StaticResource TypographyBodySize}"
+                        FontSize="{StaticResource TypographyDialogTitleSize}"
                         FontWeight="Bold" />
-                    <TextBox
-                        x:Name="AddressEditorInput"
-                        views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="AddressEditorInput.AutomationProperties.Name"
-                        AutomationProperties.AutomationId="AddressEditorInput"
-                        FontFamily="{StaticResource TypographyMonospaceFamily}"
-                        FontSize="{StaticResource TypographyMonospaceSize}"
-                        IsSpellCheckEnabled="False"
-                        IsTextPredictionEnabled="False" />
-                    <TextBlock
+                    <Grid Grid.Row="1">
+                        <TextBox
+                            x:Name="AddressEditorInput"
+                            views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="AddressEditorInput.AutomationProperties.Name"
+                            AutomationProperties.AutomationId="AddressEditorInput"
+                            FontFamily="{StaticResource TypographyMonospaceFamily}"
+                            FontSize="{StaticResource TypographyMonospaceSize}"
+                            IsSpellCheckEnabled="False"
+                            IsTextPredictionEnabled="False" />
+                        <Canvas IsHitTestVisible="False">
+                            <TextBlock x:Name="AddressGhost" AutomationProperties.AccessibilityView="Raw"
+                                FontFamily="{StaticResource TypographyMonospaceFamily}"
+                                FontSize="{StaticResource TypographyMonospaceSize}"
+                                Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </Canvas>
+                    </Grid>
+                    <TextBlock Grid.Row="2" x:Name="AddressSummary" AutomationProperties.LiveSetting="Polite"
+                        Foreground="{StaticResource TextKeyHintBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="2"
                         x:Name="AddressEditorStatus"
                         AutomationProperties.AutomationId="AddressEditorStatus"
                         AutomationProperties.LiveSetting="Polite"
                         Foreground="{StaticResource TextSecondaryBrush}"
                         TextWrapping="Wrap"
                         Visibility="Collapsed" />
-                    <ItemsControl
+                    <ScrollViewer Grid.Row="3" x:Name="AddressResults" IsTabStop="False"
+                        Height="{StaticResource DensityAddressResultsHeight}"
+                        VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                        <StackPanel x:Name="AddressCandidates" Spacing="{StaticResource SpacingPaneGap}" />
+                    </ScrollViewer>
+                    <ItemsControl Grid.Row="4"
                         x:Name="AddressEditorKeyHints"
                         AutomationProperties.AutomationId="AddressEditorKeyHints"
                         IsTabStop="False"
                         ItemTemplate="{StaticResource KeyHintTemplate}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingOperationDetailGap}" />
+                                <views:KeyHintWrapPanel />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                </StackPanel>
+                </Grid>
             </Border>
         </Grid>
 
@@ -1938,7 +2037,7 @@
                 HorizontalAlignment="Stretch"
                 Margin="{StaticResource SpacingCommandPaletteOuter}"
                 MaxWidth="{StaticResource DensityCommandPaletteMaxWidth}"
-                Padding="{StaticResource SpacingWindowOuter}"
+                Padding="{StaticResource SpacingDialogInset}"
                 VerticalAlignment="Top">
                 <Grid RowSpacing="{StaticResource SpacingOperationBarGap}">
                     <Grid.RowDefinitions>
@@ -2035,7 +2134,7 @@
                 HorizontalAlignment="Stretch"
                 Margin="{StaticResource SpacingLocationsOuter}"
                 MaxWidth="{StaticResource DensityLocationsMaxWidth}"
-                Padding="{StaticResource SpacingWindowOuter}"
+                Padding="{StaticResource SpacingDialogInset}"
                 VerticalAlignment="Top">
                 <Grid RowSpacing="{StaticResource SpacingOperationBarGap}">
                     <Grid.RowDefinitions>
@@ -2046,7 +2145,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="LocationsTitle.Text" FontSize="{StaticResource TypographyBodySize}" FontWeight="Bold" />
+                    <TextBlock views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="LocationsTitle.Text" FontSize="{StaticResource TypographyDialogTitleSize}" FontWeight="Bold" />
                     <TextBlock
                         x:Name="LocationsStatus"
                         Grid.Row="1"
@@ -2107,7 +2206,7 @@
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
                 HorizontalAlignment="Center"
-                Padding="{StaticResource SpacingWindowOuter}"
+                Padding="{StaticResource SpacingDialogInset}"
                 VerticalAlignment="Center">
                 <Grid RowSpacing="{StaticResource SpacingOperationBarGap}">
                     <Grid.RowDefinitions>
@@ -2119,7 +2218,7 @@
                         x:Name="KeyboardHelpTitle"
                         views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="KeyboardHelpTitle.Text"
                         AutomationProperties.AccessibilityView="Raw"
-                        FontSize="{StaticResource TypographyBodySize}"
+                        FontSize="{StaticResource TypographyDialogTitleSize}"
                         FontWeight="Bold"
                         Foreground="{StaticResource TextPrimaryBrush}"
                         Margin="{StaticResource SpacingWindowOuter}" />
@@ -2212,17 +2311,18 @@
             Visibility="Collapsed">
             <Border
                 x:Name="WindowAdjustmentSurface"
+                MaxWidth="{StaticResource DensitySettingsModalMaxWidth}"
                 AutomationProperties.AutomationId="WindowAdjustmentSurface"
                 Background="{StaticResource SurfacePaneBrush}"
                 BorderBrush="{StaticResource FocusRingBrush}"
                 BorderThickness="{StaticResource BorderOperationBarThickness}"
                 CornerRadius="{StaticResource RadiusPane}"
-                HorizontalAlignment="Center"
+                HorizontalAlignment="Stretch"
                 Margin="{StaticResource SpacingWindowOuter}"
                 Padding="{StaticResource SpacingOperationBar}"
                 VerticalAlignment="Top">
                 <Grid
-                    Padding="{StaticResource SpacingWindowOuter}"
+                    Padding="{StaticResource SpacingDialogInset}"
                     RowSpacing="{StaticResource SpacingOperationBarGap}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
@@ -2264,7 +2364,7 @@
                                         x:Name="WindowAdjustmentTitle"
                                         Grid.Column="1"
                                         AutomationProperties.AccessibilityView="Raw"
-                                        FontSize="{StaticResource TypographyBodySize}"
+                                        FontSize="{StaticResource TypographyDialogTitleSize}"
                                         FontWeight="Bold"
                                         Foreground="{StaticResource TextPrimaryBrush}"
                                         TextWrapping="Wrap"
@@ -2277,6 +2377,16 @@
                                     FontSize="{StaticResource TypographyMonospaceSize}"
                                     Foreground="{StaticResource TextSecondaryBrush}"
                                     TextWrapping="Wrap" />
+                                <TextBlock x:Name="WindowLayoutGuide" Foreground="{StaticResource FocusRingBrush}"
+                                    TextWrapping="Wrap" />
+                                <Grid x:Name="WindowLayouts" ColumnSpacing="{StaticResource SpacingOperationDetailGap}"
+                                    RowSpacing="{StaticResource SpacingKeyHintGap}" />
+                                <TextBlock
+                                    views:LocalizedText.Resources="{StaticResource ViewTextResources}"
+                                    views:LocalizedText.TextKey="WindowAdjustmentSnapLayouts"
+                                    FontSize="{StaticResource TypographyBodySize}"
+                                    Foreground="{StaticResource TextKeyHintBrush}"
+                                    TextWrapping="Wrap" />
                                 <ItemsControl
                                     x:Name="WindowAdjustmentKeyHints"
                                     AutomationProperties.AccessibilityView="Raw"
@@ -2284,7 +2394,7 @@
                                     ItemTemplate="{StaticResource WindowAdjustmentKeyHintTemplate}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <StackPanel Spacing="{StaticResource SpacingKeyHintGap}" />
+                                            <views:KeyHintWrapPanel />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
@@ -2313,7 +2423,7 @@
                             ItemTemplate="{StaticResource WindowAdjustmentKeyHintTemplate}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Spacing="{StaticResource SpacingKeyHintGap}" />
+                                    <views:KeyHintWrapPanel />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
@@ -2329,7 +2439,7 @@
                     <Grid x:Name="SelectionPickerRoot" Background="{ThemeResource SmokeFillColorDefaultBrush}">
                         <Border Background="{StaticResource SurfacePaneBrush}" BorderBrush="{StaticResource FocusRingBrush}"
                             BorderThickness="{StaticResource BorderOperationBarThickness}" CornerRadius="{StaticResource RadiusPane}"
-                            Padding="{StaticResource SpacingWindowOuter}" TabFocusNavigation="Cycle">
+                            Padding="{StaticResource SpacingDialogInset}" TabFocusNavigation="Cycle">
                             <ScrollViewer x:Name="SelectionPickerScroll" IsTabStop="False" VerticalScrollBarVisibility="Auto"
                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerTitle">
                                 <Grid RowSpacing="{StaticResource SpacingPreviewRowGap}" MinHeight="{StaticResource DensitySelectionPickerMinHeight}"
@@ -2341,7 +2451,7 @@
                                     <Grid ColumnSpacing="{StaticResource SpacingOperationDetailGap}" RowSpacing="{StaticResource SpacingPreviewRowGap}">
                                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <TextBlock FontWeight="Bold" FontSize="{StaticResource TypographyBodySize}"
+                                        <TextBlock FontWeight="Bold" FontSize="{StaticResource TypographyDialogTitleSize}"
                                             views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.TextKey="SelectionPickerTitle" />
                                         <TextBlock Grid.Column="1" x:Name="SelectionPickerSource" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                             ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerSource}" Foreground="{StaticResource TextSecondaryBrush}" />
@@ -2350,22 +2460,27 @@
                                     <TextBox Grid.Row="1" x:Name="SelectionPickerQuery" AutomationProperties.AutomationId="SelectionPickerQuery"
                                         views:LocalizedText.Resources="{StaticResource ViewTextResources}"
                                         views:LocalizedText.NameKey="SelectionPickerQuery" views:LocalizedText.PlaceholderKey="SelectionPickerQuery" />
-                                    <Grid Grid.Row="2" ColumnSpacing="{StaticResource SpacingPaneGap}" RowSpacing="{StaticResource SpacingPreviewRowGap}">
+                                    <Grid Grid.Row="2" ColumnSpacing="{StaticResource SpacingOperationBarGap}" RowSpacing="{StaticResource SpacingPreviewRowGap}">
                                         <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="2*" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                         <Grid x:Name="SelectionPickerListRegion" Grid.ColumnSpan="2">
                                             <ListView x:Name="SelectionPickerRows" SelectionMode="Single" IsItemClickEnabled="True"
                                                 AutomationProperties.AutomationId="SelectionPickerRows"
                                                 views:LocalizedText.Resources="{StaticResource ViewTextResources}" views:LocalizedText.NameKey="SelectionPickerResults">
+                                        <ListView.ItemContainerStyle>
+                                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                                <Setter Property="Height" Value="{StaticResource DensityPickerRowHeight}" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
                                                 <ListView.ItemTemplate>
                                                     <DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Path}" /></DataTemplate>
                                                 </ListView.ItemTemplate>
                                             </ListView>
                                         </Grid>
-                                        <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" RowSpacing="{StaticResource SpacingPreviewRowGap}">
+                                        <Grid x:Name="SelectionPickerPreviewRegion" Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource SurfaceFieldBrush}" Padding="{StaticResource SpacingWindowOuter}" RowSpacing="{StaticResource SpacingPreviewRowGap}">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                                             <TextBlock x:Name="SelectionPickerPath" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                                ToolTipService.ToolTip="{Binding Text, ElementName=SelectionPickerPath}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                Foreground="{StaticResource TextSecondaryBrush}" />
                                             <ContentControl Grid.Row="1" x:Name="SelectionPreviewContent" IsTabStop="False"
                                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                         </Grid>

@@ -49,6 +49,51 @@ public abstract record WindowAdjustmentKeyAction
 
     /// <summary>Gets the view-only action that reads the next page of mode help.</summary>
     public static WindowAdjustmentKeyAction NextHelpPage { get; } = new NextHelpPageCase();
+    /// <summary>Gets the action that centers the window.</summary>
+    public static WindowAdjustmentKeyAction Center { get; } = new CenterCase();
+
+    internal static WindowAdjustmentKeyAction NextLayout { get; } = new NextLayoutCase();
+    internal static WindowAdjustmentKeyAction ApplyLayout { get; } = new ApplyLayoutCase();
+
+    internal abstract record LayoutInput : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction? WindowAction => null;
+    }
+
+    internal sealed record ChooseLayout : LayoutInput
+    {
+        internal ChooseLayout(int index)
+        {
+            Index = index;
+        }
+
+        internal int Index { get; }
+    }
+
+    private sealed record NextLayoutCase : LayoutInput
+    {
+    }
+
+    private sealed record ApplyLayoutCase : LayoutInput
+    {
+    }
+
+    /// <summary>Gets the reduce width action.</summary>
+    public static WindowAdjustmentKeyAction Narrow { get; } = new NarrowCase();
+
+    /// <summary>Gets the increase width action.</summary>
+    public static WindowAdjustmentKeyAction Widen { get; } = new WidenCase();
+
+    /// <summary>Gets the reduce height action.</summary>
+    public static WindowAdjustmentKeyAction Shorten { get; } = new ShortenCase();
+
+    /// <summary>Gets the increase height action.</summary>
+    public static WindowAdjustmentKeyAction Heighten { get; } = new HeightenCase();
+
     private WindowAdjustmentKeyAction()
     {
     }
@@ -58,6 +103,42 @@ public abstract record WindowAdjustmentKeyAction
     /// leaving or paging the view, neither of which requests window geometry.
     /// </summary>
     public abstract WindowAdjustmentAction? WindowAction { get; }
+
+    private sealed record NarrowCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Narrow;
+    }
+
+    private sealed record WidenCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Widen;
+    }
+
+    private sealed record ShortenCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Shorten;
+    }
+
+    private sealed record HeightenCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Heighten;
+    }
 
     private sealed record MoveLeftAction : WindowAdjustmentKeyAction
     {
@@ -173,5 +254,14 @@ public abstract record WindowAdjustmentKeyAction
         }
 
         public override WindowAdjustmentAction? WindowAction => null;
+    }
+
+    private sealed record CenterCase : WindowAdjustmentKeyAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+
+        public override WindowAdjustmentAction WindowAction => WindowAdjustmentAction.Center;
     }
 }

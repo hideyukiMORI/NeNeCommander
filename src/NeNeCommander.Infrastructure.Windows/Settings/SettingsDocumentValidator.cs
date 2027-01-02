@@ -23,7 +23,8 @@ public static class SettingsDocumentValidator
     private const int SortSchemaVersion = 3;
     private const int KeyHintSchemaVersion = 4;
     private const int LanguageSchemaVersion = 5;
-    private const int SupportedSchemaVersion = 6;
+    private const int PlacementSchemaVersion = 6;
+    private const int SupportedSchemaVersion = 7;
     private const string SchemaVersionName = "schemaVersion";
     private const string HiddenItemsName = "showHiddenItems";
     private const string ColorSchemeName = "colorScheme";
@@ -129,7 +130,7 @@ public static class SettingsDocumentValidator
         return versionElement.ValueKind != JsonValueKind.Number
             ? SettingsReadFailureKind.Malformed
             : !versionElement.TryGetInt32(out version) ||
-                version is not LegacySchemaVersion and not BookmarkSchemaVersion and not SortSchemaVersion and not KeyHintSchemaVersion and not LanguageSchemaVersion and not SupportedSchemaVersion
+                version is not LegacySchemaVersion and not BookmarkSchemaVersion and not SortSchemaVersion and not KeyHintSchemaVersion and not LanguageSchemaVersion and not PlacementSchemaVersion and not SupportedSchemaVersion
                 ? SettingsReadFailureKind.UnknownVersion
                 : null;
     }
@@ -179,7 +180,8 @@ public static class SettingsDocumentValidator
             SortSchemaVersion => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders"],
             KeyHintSchemaVersion => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders", "showKeyHints"],
             LanguageSchemaVersion => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders", "showKeyHints", "uiLanguage"],
-            _ => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders", "showKeyHints", "uiLanguage", "windowPlacement"],
+            PlacementSchemaVersion => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders", "showKeyHints", "uiLanguage", "windowPlacement"],
+            _ => [SchemaVersionName, HiddenItemsName, ColorSchemeName, CategoriesName, BookmarksName, "paneSortOrders", "showKeyHints", "uiLanguage", "windowPlacement", "foregroundKey", "applications"],
         };
     }
 
@@ -358,9 +360,10 @@ public static class SettingsDocumentValidator
     {
         SettingsReadFailureKind? failure = SettingsDisplayCodec.Read(root, out DisplayPreferences? display);
         SettingsReadFailureKind? placementFailure = SettingsWindowPlacementCodec.Read(root, out SavedWindowPlacement? placement);
-        return failure is not null || display is null || placementFailure is not null
+        ShortcutCatalog? shortcuts = ShortcutSettingsCodec.Read(root);
+        return failure is not null || display is null || placementFailure is not null || shortcuts is null
             ? SettingsReadOutcome.Rejected(failure ?? placementFailure ?? SettingsReadFailureKind.Malformed)
-            : SettingsReadOutcome.Read(UserSettings.Create(display, catalog, preferences, placement));
+            : SettingsReadOutcome.Read(UserSettings.Create(display, catalog, preferences, placement).WithShortcuts(shortcuts));
     }
 
     internal static SettingsReadFailureKind? ValidateExactProperties(

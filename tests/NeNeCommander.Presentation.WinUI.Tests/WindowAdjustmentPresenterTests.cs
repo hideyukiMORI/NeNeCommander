@@ -25,7 +25,7 @@ public sealed class WindowAdjustmentPresenterTests
     {
         IReadOnlyList<WindowAdjustmentKeyHint> hints = WindowAdjustmentKeyHintPresenter.Present();
 
-        Assert.HasCount(9, hints);
+        Assert.HasCount(12, hints);
         AssertHint(hints[0], "WindowAdjustmentHintMove", "KeyLabelH", "KeyLabelJ", "KeyLabelK", "KeyLabelL");
         AssertHint(hints[1], "WindowAdjustmentHintPreviousDisplay", "KeyLabelP", "KeyLabelCtrlLeft");
         AssertHint(hints[2], "WindowAdjustmentHintNextDisplay", "KeyLabelN", "KeyLabelCtrlRight");
@@ -33,8 +33,11 @@ public sealed class WindowAdjustmentPresenterTests
         AssertHint(hints[4], "WindowAdjustmentHintShrink", "KeyLabelMinus");
         AssertHint(hints[5], "WindowAdjustmentHintMaximize", "KeyLabelM");
         AssertHint(hints[6], "WindowAdjustmentHintRestore", "KeyLabelR");
-        AssertHint(hints[7], "WindowAdjustmentHintLeave", "KeyLabelEscape");
-        AssertHint(hints[8], "WindowAdjustmentHintScrollHelp", "KeyLabelPageUp", "KeyLabelPageDown");
+        AssertHint(hints[7], "WindowAdjustmentHintCenter", "KeyLabelC");
+        AssertHint(hints[8], "WindowAdjustmentHintLeave", "KeyLabelEscape");
+        AssertHint(hints[9], "WindowAdjustmentHintScrollHelp", "KeyLabelPageUp", "KeyLabelPageDown");
+        AssertHint(hints[10], "WindowAdjustmentHintWidth", "KeyLabelShiftH", "KeyLabelShiftL");
+        AssertHint(hints[11], "WindowAdjustmentHintHeight", "KeyLabelShiftK", "KeyLabelShiftJ");
         Assert.IsFalse(hints.SelectMany(hint => hint.KeyLabelResourceKeys).Any(label =>
             label is "KeyLabelLeft" or "KeyLabelDown" or "KeyLabelUp" or "KeyLabelRight" or "KeyLabelCtrlW"));
     }
@@ -50,7 +53,7 @@ public sealed class WindowAdjustmentPresenterTests
         ];
 
         Assert.HasCount(grouped.Length, hints.SelectMany(hint => hint.KeyLabelResourceKeys));
-        Assert.HasCount(9, grouped.Select(binding => binding.HintGroup).Distinct());
+        Assert.HasCount(12, grouped.Select(binding => binding.HintGroup).Distinct());
     }
 
     /// <summary>Proves each hint group names its own label resource.</summary>
@@ -86,8 +89,13 @@ public sealed class WindowAdjustmentPresenterTests
     [DataRow("MoveDown", "WindowAdjustmentPlannedMoveDown")]
     [DataRow("MoveUp", "WindowAdjustmentPlannedMoveUp")]
     [DataRow("MoveRight", "WindowAdjustmentPlannedMoveRight")]
+    [DataRow("Narrow", "WindowAdjustmentPlannedNarrow")]
+    [DataRow("Widen", "WindowAdjustmentPlannedWiden")]
+    [DataRow("Shorten", "WindowAdjustmentPlannedShorten")]
+    [DataRow("Heighten", "WindowAdjustmentPlannedHeighten")]
     [DataRow("Enlarge", "WindowAdjustmentPlannedEnlarge")]
     [DataRow("Shrink", "WindowAdjustmentPlannedShrink")]
+    [DataRow("Center", "WindowAdjustmentPlannedCenter")]
     [DataRow("Maximize", "WindowAdjustmentPlannedMaximize")]
     [DataRow("Restore", "WindowAdjustmentPlannedRestore")]
     public void PresentWhenActionWasPlannedShowsItsLabelInThePrimaryTone(string actionName, string label)
@@ -110,6 +118,9 @@ public sealed class WindowAdjustmentPresenterTests
     {
         (WindowAdjustmentAction Action, WindowPlacement Placement, string Label)[] cases =
         [
+            (WindowAdjustmentAction.Center,
+                Placement(WindowBounds.Create(0, 0, 1921, 600), WindowPresenterState.Restored),
+                "WindowAdjustmentRefusedCenter"),
             (WindowAdjustmentAction.MoveUp,
                 Placement(WindowBounds.Create(100, 0, 800, 600), WindowPresenterState.Restored),
                 "WindowAdjustmentRefusedCaption"),
@@ -146,7 +157,7 @@ public sealed class WindowAdjustmentPresenterTests
             Assert.AreEqual("StatusWarningBrush", presentation.OutcomeBrushResourceKey);
             Assert.IsTrue(labels.Add(presentation.OutcomeResourceKey));
         }
-        Assert.HasCount(8, labels);
+        Assert.HasCount(9, labels);
     }
 
     /// <summary>Proves the presenter and its values reject every absent or blank part.</summary>

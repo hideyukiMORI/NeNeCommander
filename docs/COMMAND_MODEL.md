@@ -147,6 +147,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 |---|---|
 | filesystem path parsing | `FileSystemPath.Parse` |
 | filesystem mutations | `FileOperationGateway` |
+| file drag between panes, folders or Windows apps | [ADR-0111](adr/0111-file-drag-lifetime.md). CommanderSession.Drag captures a private source. PaneDrop checks the visible destination and enters the same operation session and gateway as F5/F6. External storage items can only request Copy. An external consumer owns its destination and no drop result triggers deletion. |
 | file-list clipboard publication, acquisition and advisory | CommanderSession.Clipboard rechecks ownership and delegates to the existing pane session. One application clipboard port uses the Windows OLE adapter under [ADR-0104](adr/0104-file-clipboard-lifetime.md). Under [ADR-0107](adr/0107-session-local-cut.md), Explorer supports Copy in both directions. Cut stays in the originating session. Paste uses the active destination and submits the validated copy or move only through `FileOperationGateway`. A cut indication or callback never authorizes removal. After admitted work drains, PaneOperationSession publishes a shared close task before cancelling a suspended paste, so even a synchronous release callback joins the original close. |
 | Windows-side file-operation provider routing | `ProviderFileOperationPort` |
 | current drive type and admission to local storage operations | `WindowsDriveBoundary`, queried inside existing Windows I/O workers and reused at effect revalidations (ADR-0072) |
@@ -165,6 +166,7 @@ All non-text keyboard shortcuts are mapped by one `KeyboardIntentMapper`. Pages,
 | qualified pane pointer mapping and accepted-gesture receipts | `PanePointerMapper`, dispatched through the existing CommanderSession/DualPaneSession/PaneSession route (ADR-0090) |
 | view-model notifications and commands | CommunityToolkit.Mvvm source generators |
 | expected operation results | canonical closed `OperationOutcome` model |
+| foreground toggle and registered applications | [ADR-0112](adr/0112-foreground-toggle.md) binds a host-owned Windows registration. [ADR-0113](adr/0113-registered-application.md) routes file-list shortcuts to an exact local executable via WindowsRegisteredApps and the existing WindowsShellFileLauncher. ShortcutSelection uses the settings editor and ordered queue. Documents with registrations use version 7. Empty catalogs retain the version 6 format. |
 | settings persistence and atomic complete-document write | `ISettingsStore` boundary coordinated by `SettingsSession` |
 | immediate interface language | `InterfaceLanguageSelection` through the existing settings modal/queue; the window-owned `ViewTextResources` applies the current choice to its sole explicit MRT context and existing localized controls, retaining the original System qualifier (ADR-0086, ADR-0088) |
 | settings modal ownership and intent routing | `CommanderSession` over `DualPaneSession` and `SettingsSession` |

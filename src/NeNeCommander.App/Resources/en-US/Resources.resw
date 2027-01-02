@@ -79,15 +79,15 @@
   <data name="OperationStatusDirectoryCreated" xml:space="preserve"><value>Directory created</value></data>
   <data name="OperationStatusCreateDirectoryCancelled" xml:space="preserve"><value>Directory creation cancelled</value></data>
   <data name="OperationStatusCreateDirectoryRejected" xml:space="preserve"><value>Directory creation was rejected before any change</value></data>
-  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>Directory name is not valid</value></data>
+  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>Invalid folder name. Press F7 to try again.</value></data>
   <data name="OperationStatusRenaming" xml:space="preserve"><value>Renaming…</value></data>
   <data name="OperationStatusRenameAwaitingName" xml:space="preserve"><value>Enter a new name for the focused item</value></data>
   <data name="OperationStatusRenamed" xml:space="preserve"><value>Rename completed</value></data>
   <data name="OperationStatusRenameCancelled" xml:space="preserve"><value>Rename cancelled</value></data>
   <data name="OperationStatusRenameRejected" xml:space="preserve"><value>Rename was rejected before any change</value></data>
-  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>New name is not valid</value></data>
+  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>Invalid name. Press F2 to try again.</value></data>
   <data name="OperationStatusDeleting" xml:space="preserve"><value>Deleting…</value></data>
-  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>Permanently delete the selected items from this Windows location (no recycle bin)? Enter to confirm, Escape to cancel. Item count:</value></data>
+  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>Permanent deletion · No recycle bin. Enter to delete permanently, Esc to cancel.</value></data>
   <data name="OperationStatusDeleteSucceeded" xml:space="preserve"><value>Deletion completed</value></data>
   <data name="OperationStatusDeleteCancelled" xml:space="preserve"><value>Deletion cancelled</value></data>
   <data name="OperationStatusDeletePartiallyCompleted" xml:space="preserve"><value>Deletion stopped after partial completion</value></data>
@@ -183,11 +183,11 @@
   <data name="IntentLabelConfirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="KeyLabelComma" xml:space="preserve"><value>,</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
-  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>Changes are saved automatically. Close or Escape does not undo them.</value></data>
+  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>This page saves automatically. Closing it keeps your changes.</value></data>
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>Show hidden items at startup</value></data>
-  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>This changes the next startup default. Current panes keep their own visibility.</value></data>
+  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>Applies on next launch. Current panes stay as they are.</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>Color scheme</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>Close  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>Saved</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>Saving…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>Not saved</value></data>
@@ -290,13 +290,17 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>Cannot center the window at its current size in this work area.</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>Window adjustment</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>Click a zone to place the window   ·   Win+Z for Windows layouts</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>Move</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>Enlarge</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>Shrink</value></data>
   <data name="WindowAdjustmentHintMaximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="WindowAdjustmentHintRestore" xml:space="preserve"><value>Restore</value></data>
-  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>Done</value></data>
+  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>Close</value></data>
   <data name="WindowAdjustmentOutcomeIdle" xml:space="preserve"><value>Ready</value></data>
   <data name="WindowAdjustmentPlannedMoveLeft" xml:space="preserve"><value>Move left</value></data>
   <data name="WindowAdjustmentPlannedMoveDown" xml:space="preserve"><value>Move down</value></data>
@@ -308,7 +312,7 @@
   <data name="WindowAdjustmentPlannedRestore" xml:space="preserve"><value>Restore</value></data>
   <data name="WindowAdjustmentRefusedCaption" xml:space="preserve"><value>Not moved: the title bar would leave the desktop</value></data>
   <data name="WindowAdjustmentRefusedMaximumSize" xml:space="preserve"><value>Not enlarged: already as large as the work area</value></data>
-  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>Not shrunk: already at the minimum size</value></data>
+  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>The requested size is below the window minimum.</value></data>
   <data name="WindowAdjustmentRefusedMaximized" xml:space="preserve"><value>Not applied: the window is maximized</value></data>
   <data name="WindowAdjustmentRefusedMinimized" xml:space="preserve"><value>Not applied: the window is minimized</value></data>
   <data name="WindowAdjustmentRefusedRestored" xml:space="preserve"><value>Not restored: the window is already restored</value></data>
@@ -402,9 +406,25 @@
   <data name="BookmarkHintToCategories" xml:space="preserve"><value>Categories</value></data>
   <data name="BookmarkStatusSavedSelection" xml:space="preserve"><value>Bookmark updated. Search cleared and updated bookmark selected.</value></data>
   <data name="BookmarkHelpCloseOrCancel" xml:space="preserve"><value>Close / cancel draft</value></data>
-  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>Settings:</value></data>
+  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>Saved list</value></data>
   <data name="SettingsShowKeyHints.Content" xml:space="preserve"><value>Show key hints in the footer</value></data>
   <data name="SettingsKeyHintExplanation.Text" xml:space="preserve"><value>When off, F1 help and Enter/Esc hints for confirmation or name entry remain visible.</value></data>
+  <data name="AddressPrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="AddressNext" xml:space="preserve"><value>Next</value></data>
+  <data name="AddressClick" xml:space="preserve"><value>Click to complete</value></data>
+  <data name="AddressComplete" xml:space="preserve"><value>Complete</value></data>
+  <data name="AddressFolders" xml:space="preserve"><value>Folders</value></data>
+  <data name="AddressEmpty" xml:space="preserve"><value>No matches · Type an absolute path</value></data>
+  <data name="AddressLoading" xml:space="preserve"><value>Looking up folders…</value></data>
+  <data name="AddressGo" xml:space="preserve"><value>Go</value></data>
+  <data name="AddressGoDraft" xml:space="preserve"><value>Go to path</value></data>
+  <data name="AddressGoPicked" xml:space="preserve"><value>Go to selection</value></data>
+  <data name="WslStartStopped" xml:space="preserve"><value>This WSL distribution is stopped. Start it to access the folder?</value></data>
+  <data name="WslStartUnknown" xml:space="preserve"><value>The WSL status is unavailable. Continuing may start this distribution.</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>You will return to path entry. Until you close it, this distribution can start again on access without another prompt.</value></data>
+  <data name="WslStartApprove" xml:space="preserve"><value>Allow startup</value></data>
+  <data name="WslStartDeferred" xml:space="preserve"><value>WSL was not opened · Enter to try again</value></data>
+  <data name="AddressUnavailable" xml:space="preserve"><value>Folder unavailable · You can still type a path</value></data>
   <data name="AddressEditorTitle.Text" xml:space="preserve"><value>Go to location</value></data>
   <data name="AddressEditorInput.AutomationProperties.Name" xml:space="preserve"><value>Absolute location</value></data>
   <data name="KeyLabelCtrlE" xml:space="preserve"><value>Ctrl+E</value></data>
@@ -418,7 +438,7 @@
     <value>Interface language</value>
   </data>
   <data name="SettingsLanguageExplanation.Text" xml:space="preserve">
-    <value>Changes the interface immediately. Your Windows regional formats and keyboard layout stay the same.</value>
+    <value>Applies immediately. Regional formats and keyboard layout stay the same.</value>
   </data>
   <data name="SettingsLanguageSystem" xml:space="preserve">
     <value>Follow system language</value>
@@ -841,10 +861,16 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>Move divider left</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>Move divider right</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>Equal pane widths</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>Pane divider</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>Drag left or right to resize the panes. Double-click for equal widths.</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
-  <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>Previous display</value></data>
-  <data name="WindowAdjustmentHintNextDisplay" xml:space="preserve"><value>Next display</value></data>
+  <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>Prev screen</value></data>
+  <data name="WindowAdjustmentHintNextDisplay" xml:space="preserve"><value>Next screen</value></data>
   <data name="WindowAdjustmentPlannedPreviousDisplay" xml:space="preserve"><value>Move to previous display</value></data>
   <data name="WindowAdjustmentPlannedNextDisplay" xml:space="preserve"><value>Move to next display</value></data>
   <data name="WindowAdjustmentMovedPreviousDisplay" xml:space="preserve"><value>Moved to previous display.</value></data>
@@ -902,9 +928,9 @@
   </data>
   <data name="KeyLabelApps" xml:space="preserve"><value>Menu</value></data>
   <data name="KeyLabelShiftF10" xml:space="preserve"><value>Shift+F10</value></data>
-  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>Focused item: {0}</value></data>
+  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>Open or view · {0}</value></data>
   <data name="CommandMenuSelectionFormat" xml:space="preserve"><value>Selected items: {0}</value></data>
-  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>Focused item (no selection): {0}</value></data>
+  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>File actions (focused row) · {0}</value></data>
   <data name="CommandMenuNewFormat" xml:space="preserve"><value>New in: {0}</value></data>
   <data name="CommandMenuFolderFormat" xml:space="preserve"><value>Current folder: {0}</value></data>
   <data name="OpenFolderInRightPaneFormat" xml:space="preserve"><value>Open this folder in the right pane ({0})</value></data>
@@ -1120,6 +1146,140 @@ Creation could not be confirmed. Attempted path: {1}</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>Commands</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>Preview focused item</value></data>
-  <data name="PanePreviewTitle" xml:space="preserve"><value>Read-only focused-item preview</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>Toggle live preview</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>Live preview · Shift+F4 to toggle</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>Preview (read-only)</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>Close preview</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>App launcher</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>System-wide hotkey</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>Registered apps</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ Add app</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>Path to .exe, .lnk or Store app folder</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>Launch shortcut (in the Commander file list)</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>Reuse an open window if available</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>Apply placement on launch</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>Apply placement when reusing</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>Monitor (work area coordinates, DIP)</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>Capture the foreground window in 3 seconds</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>Switch to the app. Seconds remaining</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>Placement captured. Save to confirm.</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>Could not verify the target window. Placement is unchanged.</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>No apps registered yet.</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>Confirm removal</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>Drop one .exe or .lnk here</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>Choose a Store app</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>No supported Store apps found.</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>Drop one local .exe or .lnk without arguments. For Store apps use the picker.</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>Choose a local .exe, a shortcut without arguments, or a supported Store app.</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>Use Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with a letter, digit or F1–F11.</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>Selected the existing registration. Save any edits.</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>This app is already registered. Edit it from the list.</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>Review the target and suggested shortcut.</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>Saved. Use the shortcut in the file list.</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>Registration removed.</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>Remove registration…</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Save changes</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>Back to settings  (Esc)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>Placement requires a monitor, X, Y, width and height.</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>That shortcut is already assigned. Press another combination.</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>Hotkey unavailable. Choose a different chord.</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>Could not save. Previous registrations remain active.</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>Could not check or launch the application.</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>The application window was not found.</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>Could not focus the requested window.</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>The saved placement could not be applied.</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F9)</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>Press Ctrl+Shift, Ctrl+Alt or Ctrl+Alt+Shift with a letter, number or F1–F11.</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>Shortcut recorded. Save to apply it.</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>Shortcut cleared.</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>Commander hotkey saved.</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>There is no previous window to return to.</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>Opening the registered app…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>Wait for the previous request to finish.</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>Could not activate the Store app. Check that its path matches the installed version.</value></data>
+  <data name="ShortcutManualSave" xml:space="preserve"><value>Choose Save to apply changes in this window.</value></data>
+  <data name="ShortcutNewApp" xml:space="preserve"><value>Add an app</value></data>
+  <data name="ShortcutEditApp" xml:space="preserve"><value>Edit app</value></data>
+  <data name="ShortcutPlacement" xml:space="preserve"><value>Window position and size (optional)</value></data>
+  <data name="ConfirmationCountLabel" xml:space="preserve"><value>Items</value></data>
+  <data name="ShortcutGlobal" xml:space="preserve"><value>Commander hotkey</value></data>
+  <data name="ShortcutGlobalHelp" xml:space="preserve"><value>Bring Commander to the front from any app. Press again to return to the previous window.</value></data>
+  <data name="ShortcutNone" xml:space="preserve"><value>Not set</value></data>
+  <data name="ShortcutFirst" xml:space="preserve"><value>Choose Add app to set a target and a shortcut.</value></data>
+  <data name="ShortcutRegister" xml:space="preserve"><value>Register app</value></data>
+  <data name="ShortcutSaveKey" xml:space="preserve"><value>Save hotkey</value></data>
+  <data name="ShortcutBack" xml:space="preserve"><value>Back to list  (Esc)</value></data>
+  <data name="ShortcutKeep" xml:space="preserve"><value>Cancel  (Esc)</value></data>
+  <data name="ShortcutRemoveHelp" xml:space="preserve"><value>Only this registration will be removed. The app will stay installed.</value></data>
+  <data name="ShortcutDiscardTitle" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="ShortcutDiscardHelp" xml:space="preserve"><value>Return to the list without saving your changes.</value></data>
+  <data name="ShortcutDiscard" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="ShortcutLimit" xml:space="preserve"><value>You can register up to 36 apps.</value></data>
+  <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>Set a target and shortcut before capturing a window.</value></data>
+  <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ Select    Enter or click to edit    Tab for actions</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>Select and press keys (e.g. Ctrl+Shift+F8)</value></data>
+  <data name="LauncherReverseTab" xml:space="preserve"><value>Shift+Tab</value></data>
+  <data name="LauncherEditing" xml:space="preserve"><value>Editing</value></data>
+  <data name="LauncherFinish" xml:space="preserve"><value>Finish editing</value></data>
+  <data name="LauncherEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="LauncherInput" xml:space="preserve"><value>Type</value></data>
+  <data name="LauncherNext" xml:space="preserve"><value>Next</value></data>
+  <data name="LauncherSwitch" xml:space="preserve"><value>Toggle</value></data>
+  <data name="LauncherActivate" xml:space="preserve"><value>Select</value></data>
+  <data name="LauncherMove" xml:space="preserve"><value>Move</value></data>
+  <data name="LauncherGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="LauncherPlacement" xml:space="preserve"><value>Placement</value></data>
+  <data name="LauncherPath" xml:space="preserve"><value>Target</value></data>
+  <data name="LauncherKey" xml:space="preserve"><value>Launch key</value></data>
+  <data name="LauncherGlobal" xml:space="preserve"><value>Hotkey</value></data>
+  <data name="LauncherReuse" xml:space="preserve"><value>Reuse window</value></data>
+  <data name="LauncherOnStart" xml:space="preserve"><value>On launch</value></data>
+  <data name="LauncherOnReuse" xml:space="preserve"><value>On reuse</value></data>
+  <data name="LauncherCapture" xml:space="preserve"><value>Capture</value></data>
+  <data name="LauncherMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="LauncherListHelp" xml:space="preserve"><value>Click a row to edit it.</value></data>
+  <data name="LauncherBack" xml:space="preserve"><value>Back to list</value></data>
+  <data name="LauncherRow" xml:space="preserve"><value>Row</value></data>
+  <data name="LauncherDeleteFocus" xml:space="preserve"><value>Focus Remove</value></data>
+  <data name="LauncherDiscardFocus" xml:space="preserve"><value>Focus Discard</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>Hidden items</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>Key hints</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>Close</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>Open</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>Switched to the app.</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ Switched to the display on the right.</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← Switched to the display on the left.</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ Switched to the display above.</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ Switched to the display below.</value></data>
+  <data name="WindowLayoutUnconfirmed" xml:space="preserve"><value>Placement unconfirmed. Select a zone again.</value></data>
+  <data name="WindowLayoutFinish" xml:space="preserve"><value>Done</value></data>
+  <data name="WindowAdjustmentHintWidth" xml:space="preserve"><value>Width − / +</value></data>
+  <data name="WindowAdjustmentHintHeight" xml:space="preserve"><value>Height − / +</value></data>
+  <data name="WindowAdjustmentPlannedNarrow" xml:space="preserve"><value>Narrower</value></data>
+  <data name="WindowAdjustmentPlannedWiden" xml:space="preserve"><value>Wider</value></data>
+  <data name="WindowAdjustmentPlannedShorten" xml:space="preserve"><value>Shorter</value></data>
+  <data name="WindowAdjustmentPlannedHeighten" xml:space="preserve"><value>Taller</value></data>
+  <data name="KeyLabelShiftH" xml:space="preserve"><value>Shift+H</value></data>
+  <data name="KeyLabelShiftL" xml:space="preserve"><value>Shift+L</value></data>
+  <data name="KeyLabelShiftK" xml:space="preserve"><value>Shift+K</value></data>
+  <data name="KeyLabelShiftJ" xml:space="preserve"><value>Shift+J</value></data>
+  <data name="KeyLabelShiftLeft" xml:space="preserve"><value>Shift+←</value></data>
+  <data name="KeyLabelShiftRight" xml:space="preserve"><value>Shift+→</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>Choose layout</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>Next layout</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ arrows to select</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>Apply and close</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>Right</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>Center</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>Top</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>Bottom</value></data>
 </root>

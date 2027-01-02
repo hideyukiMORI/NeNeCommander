@@ -60,7 +60,7 @@ internal sealed class ConflictModalView
         _modal.Visibility = Visibility.Visible;
         if (IsCurrent(active, content))
         {
-            _ = Find<Button>(content, "ConflictCancel").Focus(FocusState.Programmatic);
+            _ = Find<Button>(content, "ConflictCancel").Focus(FocusState.Keyboard);
             if (IsCurrent(active, content))
             {
                 _ready = active;

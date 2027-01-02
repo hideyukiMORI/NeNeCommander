@@ -53,6 +53,7 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
     private readonly AsyncWorkOwner _startupWork;
     private AppWindowCloseAdapter? _closeAdapter;
     private CommanderWindow? _window;
+    private ApplicationShortcutHost? _applications;
 
     /// <summary>Initializes lifecycle owners; explicit XAML initialization waits for the startup settings.</summary>
     public CommanderApplication()
@@ -156,17 +157,23 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
             CreatePaneSession(directoryReader, fileLauncher, PaneSessionConfiguration.Create(
                 capacity, DirectoryListing.EntryBoundaryLimit, settings.Display.HiddenItemVisibility, settings.PaneSortOrders.Right)),
             _gateway);
-        TransientScopeOwners scopes = new(new PaneScopeOwners(new AddressEditorSession(), new LocationsSession(new WindowsDriveCatalog(ioExecutionBoundary), new WslDistributionCatalog()), new PaneFilterSession()), new SelectionSession(new WindowsDescendantSearchPort(ioExecutionBoundary)), new WindowAdjustmentSession(), new KeyboardHelpSession());
+        WslDistributionCatalog distributions = new();
+        AddressEditorSession address = new(directoryReader, WindowsDriveCatalog.ForAddress(ioExecutionBoundary), distributions, WslDistributionCatalog.Running());
+        LocationsSession locations = new(new WindowsDriveCatalog(ioExecutionBoundary), distributions);
+        TransientScopeOwners scopes = new(new PaneScopeOwners(address, locations, new PaneFilterSession()), new SelectionSession(new WindowsDescendantSearchPort(ioExecutionBoundary)), new WindowAdjustmentSession(), new KeyboardHelpSession());
         CommanderSession session = new(panes, settingsSession, scopes, new CommanderBookmarkCommands(panes, settingsSession));
         CommanderWindowDependencies dependencies = CommanderWindowDependencies.Create(
             keyboardIntentMapper,
             CommanderWindowServices.Create(session, new WindowsContentPreviewPort(), ContentPreviewDefaults.Create()),
             ReportDefect, TimeZoneInfo.Local);
-        return new CommanderWindow(
+        CommanderWindow window = new(
             dependencies,
             ParseInitialLocation(InitialLeftLocationText),
             ParseInitialLocation(InitialRightLocationText),
             () => _clipboard ??= new WindowsFileClipboardPort());
+        _applications = new ApplicationShortcutHost(window, session, fileLauncher, ReportDefect);
+        window.KeyboardRoute.Applications = _applications;
+        return window;
     }
 
     private void OnColorSchemeChanged(object? _, ColorSchemeChangedEventArgs args)
@@ -216,7 +223,9 @@ public sealed partial class CommanderApplication : Microsoft.UI.Xaml.Application
             if (_window is not null)
             {
                 _window.ColorSchemeChanged -= OnColorSchemeChanged;
-                window = await _window.StopAsync().ConfigureAwait(true);
+                WorkDrainState shortcuts = _applications is null ? WorkDrainState.NoObservedTaskDefect :
+                    await _applications.StopAsync().ConfigureAwait(true);
+                window = WorkDrainState.Combine(shortcuts, await _window.StopAsync().ConfigureAwait(true));
             }
         }
         finally

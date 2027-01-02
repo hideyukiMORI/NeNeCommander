@@ -130,6 +130,8 @@ public sealed class WindowAdjustmentKeyboardTests
     [TestMethod]
     public void TranslateCharacterDataWhenModeCharacterArrivesReturnsItsKey()
     {
+        AssertCharacter('c', KeyboardKey.C);
+        AssertCharacter('C', KeyboardKey.Other);
         AssertCharacter('m', KeyboardKey.M);
         AssertCharacter('w', KeyboardKey.W);
         AssertCharacter('+', KeyboardKey.Plus);
@@ -219,7 +221,7 @@ public sealed class WindowAdjustmentKeyboardTests
         }
     }
 
-    /// <summary>Proves movement and help paging repeat while maximize, restore, transfer and leave do not.</summary>
+    /// <summary>Proves movement and help paging repeat while center, maximize, restore, transfer and leave do not.</summary>
     [TestMethod]
     public void MapWhenModeKeyRepeatsAcceptsMovementAndHelpPaging()
     {
@@ -230,6 +232,10 @@ public sealed class WindowAdjustmentKeyboardTests
             WindowAdjustmentKeyAction.MoveDown,
             WindowAdjustmentKeyAction.MoveUp,
             WindowAdjustmentKeyAction.MoveRight,
+            WindowAdjustmentKeyAction.Narrow,
+            WindowAdjustmentKeyAction.Widen,
+            WindowAdjustmentKeyAction.Shorten,
+            WindowAdjustmentKeyAction.Heighten,
             WindowAdjustmentKeyAction.Enlarge,
             WindowAdjustmentKeyAction.Shrink,
             WindowAdjustmentKeyAction.PreviousHelpPage,
@@ -287,7 +293,7 @@ public sealed class WindowAdjustmentKeyboardTests
     public void MapWhenUndeclaredKeystrokeArrivesInTheModeConsumesIt()
     {
         KeyboardIntentMapper mapper = CreateMapper();
-        IReadOnlyList<KeyboardKey> keys = AllKeys();
+        IReadOnlyList<KeyboardKey> keys = [.. AllKeys(), KeyboardKey.C, KeyboardKey.X, KeyboardKey.V];
         int consumed = 0;
 
         foreach (KeyboardKey key in keys.Where(key => key != KeyboardKey.Other))
@@ -307,13 +313,13 @@ public sealed class WindowAdjustmentKeyboardTests
             }
         }
 
-        Assert.HasCount(54, keys);
-        Assert.AreEqual((53 * 5) - 20, consumed);
+        Assert.HasCount(57, keys);
+        Assert.AreEqual(((keys.Count - 1) * AllModifiers().Length) - KeyboardIntentMapper.WindowAdjustmentBindings.Count, consumed);
         _ = Assert.IsInstanceOfType<KeyboardConsumed>(
             mapper.Map(Input(KeyboardKey.F8, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
-        _ = Assert.IsInstanceOfType<KeyboardConsumed>(
+        _ = Assert.IsInstanceOfType<MappedWindowAdjustmentAction>(
             mapper.Map(Input(KeyboardKey.Enter, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
-        _ = Assert.IsInstanceOfType<KeyboardConsumed>(
+        _ = Assert.IsInstanceOfType<MappedWindowAdjustmentAction>(
             mapper.Map(Input(KeyboardKey.Tab, KeyboardModifier.None, KeyboardContext.WindowAdjustment)));
         _ = Assert.IsInstanceOfType<KeyboardConsumed>(
             mapper.Map(Input(KeyboardKey.H, KeyboardModifier.Control, KeyboardContext.WindowAdjustment)));
@@ -342,8 +348,9 @@ public sealed class WindowAdjustmentKeyboardTests
         Assert.AreEqual("KeyLabelH", bindings[0].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelLeft", bindings[1].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelPlus", bindings[12].KeyLabelResourceKey);
-        Assert.AreEqual("KeyLabelEscape", bindings[16].KeyLabelResourceKey);
-        Assert.AreEqual("KeyLabelCtrlW", bindings[17].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelC", bindings[16].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelEscape", bindings[17].KeyLabelResourceKey);
+        Assert.AreEqual("KeyLabelCtrlW", bindings[18].KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelUnmapped", controlH.KeyLabelResourceKey);
         Assert.AreEqual("KeyLabelUnmapped", altW.KeyLabelResourceKey);
     }
@@ -361,12 +368,17 @@ public sealed class WindowAdjustmentKeyboardTests
             (WindowAdjustmentKeyAction.MoveDown, WindowAdjustmentAction.MoveDown),
             (WindowAdjustmentKeyAction.MoveUp, WindowAdjustmentAction.MoveUp),
             (WindowAdjustmentKeyAction.MoveRight, WindowAdjustmentAction.MoveRight),
+            (WindowAdjustmentKeyAction.Narrow, WindowAdjustmentAction.Narrow),
+            (WindowAdjustmentKeyAction.Widen, WindowAdjustmentAction.Widen),
+            (WindowAdjustmentKeyAction.Shorten, WindowAdjustmentAction.Shorten),
+            (WindowAdjustmentKeyAction.Heighten, WindowAdjustmentAction.Heighten),
             (WindowAdjustmentKeyAction.Enlarge, WindowAdjustmentAction.Enlarge),
             (WindowAdjustmentKeyAction.Shrink, WindowAdjustmentAction.Shrink),
             (WindowAdjustmentKeyAction.Maximize, WindowAdjustmentAction.Maximize),
             (WindowAdjustmentKeyAction.Restore, WindowAdjustmentAction.Restore),
             (WindowAdjustmentKeyAction.PreviousDisplay, WindowAdjustmentAction.PreviousDisplay),
             (WindowAdjustmentKeyAction.NextDisplay, WindowAdjustmentAction.NextDisplay),
+            (WindowAdjustmentKeyAction.Center, WindowAdjustmentAction.Center),
             (WindowAdjustmentKeyAction.Leave, null),
             (WindowAdjustmentKeyAction.PreviousHelpPage, null),
             (WindowAdjustmentKeyAction.NextHelpPage, null),
@@ -378,7 +390,7 @@ public sealed class WindowAdjustmentKeyboardTests
         }
         CollectionAssert.AreEquivalent(AllKeyActions(), expected.Select(pair => pair.Key).ToArray());
         Assert.HasCount(
-            10,
+            15,
             AllKeyActions().Select(action => action.WindowAction).OfType<WindowAdjustmentAction>().Distinct());
     }
 

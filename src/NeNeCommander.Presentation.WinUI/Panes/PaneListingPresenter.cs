@@ -107,7 +107,7 @@ public static class PaneListingPresenter
         List<PaneRow> rows = [];
         foreach (DirectoryEntry entry in listed.State.VisibleEntries)
         {
-            rows.Add(new PaneRow(entry, ResolveMark(entry, listed, selection, frame), format));
+            rows.Add(new PaneRow(entry, ResolveMark(entry, listed, selection, frame), format, selection));
         }
         PaneRows ownedRows = new(rows, format);
         return new PanePresentation(
@@ -146,10 +146,10 @@ public static class PaneListingPresenter
                 row.Index,
                 row.Current,
                 Mark: ResolveMark(row.Current.Entry, listed, selection, frame)))
-            .Where(row => row.Current.Mark != row.Mark);
+            .Where(row => row.Current.Mark != row.Mark || row.Current.IsSelected != selection.Contains(row.Current.Entry.Path));
         foreach ((int index, PaneRow current, PaneRowMark mark) in changedRows)
         {
-            rows.Replace(index, current.WithMark(mark));
+            rows.Replace(index, current.WithMark(mark, selection));
         }
 
         return new PanePresentation(

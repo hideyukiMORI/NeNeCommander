@@ -14,6 +14,9 @@ namespace NeNeCommander.App.Views;
 /// </summary>
 public sealed partial class KeyHintWrapPanel : Panel
 {
+    /// <summary>Uses the closer group spacing for the main footer.</summary>
+    public bool Compact { get; set; }
+
     private const string HintGapResourceKey = "SpacingOperationDetailGap";
     private const string LineGapResourceKey = "SpacingKeyHintGap";
 
@@ -46,7 +49,7 @@ public sealed partial class KeyHintWrapPanel : Panel
 
     private List<Rect> Place(double availableWidth)
     {
-        double hintGap = SpacingOf(HintGapResourceKey);
+        double hintGap = SpacingOf(Compact ? "SpacingOperationBarGap" : HintGapResourceKey);
         double lineGap = SpacingOf(LineGapResourceKey);
         List<Rect> places = [];
         double left = 0d;

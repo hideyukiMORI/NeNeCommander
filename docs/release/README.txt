@@ -1,4 +1,4 @@
-NeNe Commander 1.0.0 — Windows 11 x64
+NeNe Commander 1.1.0 — Windows 11 x64
 
 This guide covers the standalone ZIP. If you installed NeNe Commander
 from Microsoft Store, use the Store to update it.
@@ -21,10 +21,24 @@ Use
   and entry. Some operations require explicit permanent-deletion confirmation.
 - Escape cancels or abandons the current interaction where supported.
 - Ctrl+P opens the command palette. Ctrl+G opens drives and WSL roots.
-- Ctrl+L opens a dialog where you can edit the active folder path.
+- Ctrl+L edits the active folder path. Clear the field to see drives and
+  WSL distributions. Use the arrows to select a suggestion and Tab to fill it.
+  Enter on a WSL root fills the path. If prompted, allow startup to keep
+  editing. The permission lasts for this edit and distribution only.
+  Press Enter to navigate when the path is ready. Ctrl+G goes there directly.
 - Ctrl+B opens bookmarks. Tab changes region, j/k or arrows move, / searches,
   a/e/d add/edit/delete, Ctrl+Enter saves, and Escape cancels or closes.
-- Ctrl+, opens settings. Ctrl+W adjusts the window.
+- Drag the divider or use Ctrl+Left/Right in the list to resize panes.
+  Double-click the divider or press Ctrl+Home to restore equal widths.
+- Ctrl+W opens window adjustment. Press c to center the window, or use
+  Shift with the arrows to adjust width or height. Select a layout with
+  1–9, choose a zone with the arrows and press Enter to apply it.
+  Hover over Maximize or use Win+Z for Windows Snap layouts.
+- Ctrl+, opens settings. In App launcher, register a trusted local app and
+  a shortcut to launch or reuse it from the file list. Review the path
+  after app updates. You can set placement separately for launch and reuse.
+  The optional system-wide hotkey switches to Commander while it is running.
+  Press it again to return to the previous window if still available.
 - Settings can switch Japanese, English or Simplified Chinese immediately.
 - The current-theme button or Ctrl+P :colorscheme opens 129 searchable themes.
   Moving through the list previews a theme. Enter or a click accepts it.
@@ -56,10 +70,20 @@ Finding and previewing files
 Press F3 to search the items in the current list. Use the arrow keys to
 select a result. Press Escape to close the picker. From the ordinary list,
 press F4 to preview supported text files and PNG images.
+Press Shift+F4 to follow the focused row while keeping the list active.
+Press Shift+F4 again to stop following.
 To look beyond the current list, choose Search names in subfolders in
 a supported folder on a fixed local NTFS drive. Press Enter on a result
 to open its parent folder and select the item. This search uses names only.
 It does not open the file or display a preview.
+
+Dragging local files
+Check the action and destination shown before releasing the mouse.
+Within the same window, drag to the other pane or onto a folder.
+The default action is Move on the same volume and Copy across volumes.
+Hold Ctrl to copy or Shift to request a move. If the action cannot be
+verified, use F5 or F6 instead. With another instance, File Explorer
+or the desktop, only copying is supported. Check the destination afterward.
 
 Copying and cutting files
 In the active file list, use Ctrl+C and Ctrl+V to copy files between
@@ -102,12 +126,13 @@ guarantee a final settings save.
 
 Settings and updates
 Settings are saved in %LOCALAPPDATA%\NeNeCommander\settings.json, separately from
-this folder. Current writes use schema version 6. Valid older versions 1 through 5
-are read without a startup rewrite. An accepted settings change or changed window
-placement at normal close saves version 6. This includes the display language and
-window placement as well as themes, bookmarks, sort order and other preferences.
-Beta.3 and older binaries reject version 6, show their settings warning and use
-defaults without overwriting the rejected document. No downgrade is provided.
+this folder. Valid settings from version 1.0.0 carry over. Older formats are
+read without rewriting the file at startup. Saving an app registration or a
+system-wide hotkey writes settings format 7. Version 1.0.0 cannot read it.
+If you plan to switch back, first close all copies and back up settings.json
+before registering any shortcuts. Removing all registrations and clearing the
+hotkey in 1.1.0 saves format 6 again. Keep the backup until you verify your
+bookmarks, language, theme, pane sorting and window position.
 Extracted copies run by the same Windows account share this settings file.
 To update, close the app and extract the new ZIP into a new folder. There is no
 automatic updater. Deleting an extracted application folder leaves settings intact.

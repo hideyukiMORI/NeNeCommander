@@ -79,15 +79,15 @@
   <data name="OperationStatusDirectoryCreated" xml:space="preserve"><value>文件夹已创建</value></data>
   <data name="OperationStatusCreateDirectoryCancelled" xml:space="preserve"><value>创建文件夹已取消</value></data>
   <data name="OperationStatusCreateDirectoryRejected" xml:space="preserve"><value>创建文件夹被拒绝，未作任何更改</value></data>
-  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>文件夹名称无效</value></data>
+  <data name="OperationStatusCreateDirectoryRequestRejected" xml:space="preserve"><value>文件夹名无效。按 F7 重新输入。</value></data>
   <data name="OperationStatusRenaming" xml:space="preserve"><value>正在重命名…</value></data>
   <data name="OperationStatusRenameAwaitingName" xml:space="preserve"><value>请输入焦点所在项目的新名称</value></data>
   <data name="OperationStatusRenamed" xml:space="preserve"><value>重命名完成</value></data>
   <data name="OperationStatusRenameCancelled" xml:space="preserve"><value>重命名已取消</value></data>
   <data name="OperationStatusRenameRejected" xml:space="preserve"><value>重命名被拒绝，未作任何更改</value></data>
-  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>新名称无效</value></data>
+  <data name="OperationStatusRenameRequestRejected" xml:space="preserve"><value>名称无效。按 F2 重新输入。</value></data>
   <data name="OperationStatusDeleting" xml:space="preserve"><value>正在删除…</value></data>
-  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>要从此 Windows 位置永久删除所选项目吗（不放入回收站）？按 Enter 确认，按 Esc 取消。项目数量：</value></data>
+  <data name="OperationStatusDeleteAwaitingConfirmation" xml:space="preserve"><value>永久删除，不经过回收站。Enter 永久删除，Esc 取消。</value></data>
   <data name="OperationStatusDeleteSucceeded" xml:space="preserve"><value>删除完成</value></data>
   <data name="OperationStatusDeleteCancelled" xml:space="preserve"><value>删除已取消</value></data>
   <data name="OperationStatusDeletePartiallyCompleted" xml:space="preserve"><value>删除已停止，部分操作已完成</value></data>
@@ -183,11 +183,11 @@
   <data name="IntentLabelConfirm" xml:space="preserve"><value>确认</value></data>
   <data name="KeyLabelComma" xml:space="preserve"><value>,</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>设置</value></data>
-  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>更改会自动保存。关闭或按 Esc 不会撤销更改。</value></data>
+  <data name="SettingsAutoSaveExplanation.Text" xml:space="preserve"><value>本页自动保存。关闭后保留更改。</value></data>
   <data name="SettingsShowHiddenAtLaunch.Content" xml:space="preserve"><value>启动时显示隐藏项目</value></data>
-  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>此设置改变下次启动时的默认值。当前窗格保留各自的显示设置。</value></data>
+  <data name="SettingsHiddenCurrentPaneExplanation.Text" xml:space="preserve"><value>下次启动时生效。当前视图保持不变。</value></data>
   <data name="SettingsColorSchemeLabel.Text" xml:space="preserve"><value>配色方案</value></data>
-  <data name="SettingsClose.Content" xml:space="preserve"><value>关闭</value></data>
+  <data name="SettingsClose.Content" xml:space="preserve"><value>关闭  (Esc)</value></data>
   <data name="SettingsSaveStatusSucceeded" xml:space="preserve"><value>已保存</value></data>
   <data name="SettingsSaveStatusPending" xml:space="preserve"><value>正在保存…</value></data>
   <data name="SettingsSaveStatusFailed" xml:space="preserve"><value>未保存</value></data>
@@ -290,13 +290,17 @@
   <data name="KeyLabelPlus" xml:space="preserve"><value>+</value></data>
   <data name="KeyLabelMinus" xml:space="preserve"><value>-</value></data>
   <data name="KeyLabelCtrlW" xml:space="preserve"><value>Ctrl+W</value></data>
+  <data name="WindowAdjustmentHintCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="WindowAdjustmentPlannedCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="WindowAdjustmentRefusedCenter" xml:space="preserve"><value>当前窗口尺寸超出工作区，无法居中。</value></data>
   <data name="WindowAdjustmentTitle" xml:space="preserve"><value>调整窗口</value></data>
+  <data name="WindowAdjustmentSnapLayouts" xml:space="preserve"><value>单击区域放置窗口   ·   Win+Z 打开系统布局</value></data>
   <data name="WindowAdjustmentHintMove" xml:space="preserve"><value>移动</value></data>
   <data name="WindowAdjustmentHintEnlarge" xml:space="preserve"><value>放大</value></data>
   <data name="WindowAdjustmentHintShrink" xml:space="preserve"><value>缩小</value></data>
   <data name="WindowAdjustmentHintMaximize" xml:space="preserve"><value>最大化</value></data>
   <data name="WindowAdjustmentHintRestore" xml:space="preserve"><value>还原</value></data>
-  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>完成</value></data>
+  <data name="WindowAdjustmentHintLeave" xml:space="preserve"><value>关闭</value></data>
   <data name="WindowAdjustmentOutcomeIdle" xml:space="preserve"><value>就绪</value></data>
   <data name="WindowAdjustmentPlannedMoveLeft" xml:space="preserve"><value>向左移动</value></data>
   <data name="WindowAdjustmentPlannedMoveDown" xml:space="preserve"><value>向下移动</value></data>
@@ -308,7 +312,7 @@
   <data name="WindowAdjustmentPlannedRestore" xml:space="preserve"><value>还原</value></data>
   <data name="WindowAdjustmentRefusedCaption" xml:space="preserve"><value>未移动：标题栏将超出桌面</value></data>
   <data name="WindowAdjustmentRefusedMaximumSize" xml:space="preserve"><value>未放大：已达到工作区大小</value></data>
-  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>未缩小：已达到最小尺寸</value></data>
+  <data name="WindowAdjustmentRefusedMinimumSize" xml:space="preserve"><value>所选尺寸小于窗口的最小尺寸，无法调整</value></data>
   <data name="WindowAdjustmentRefusedMaximized" xml:space="preserve"><value>未应用：窗口已最大化</value></data>
   <data name="WindowAdjustmentRefusedMinimized" xml:space="preserve"><value>未应用：窗口已最小化</value></data>
   <data name="WindowAdjustmentRefusedRestored" xml:space="preserve"><value>未还原：窗口已处于普通状态</value></data>
@@ -402,9 +406,25 @@
   <data name="BookmarkHintToCategories" xml:space="preserve"><value>分类</value></data>
   <data name="BookmarkStatusSavedSelection" xml:space="preserve"><value>书签已更新。搜索已清空，并已选中更新后的书签。</value></data>
   <data name="BookmarkHelpCloseOrCancel" xml:space="preserve"><value>关闭／取消草稿</value></data>
-  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>设置：</value></data>
+  <data name="BookmarkPersistenceLabel.Text" xml:space="preserve"><value>列表保存状态</value></data>
   <data name="SettingsShowKeyHints.Content" xml:space="preserve"><value>在底部显示快捷键提示</value></data>
   <data name="SettingsKeyHintExplanation.Text" xml:space="preserve"><value>关闭后，F1 帮助以及确认或输入名称时的 Enter/Esc 提示仍然可见。</value></data>
+  <data name="AddressPrevious" xml:space="preserve"><value>上一项</value></data>
+  <data name="AddressNext" xml:space="preserve"><value>下一项</value></data>
+  <data name="AddressClick" xml:space="preserve"><value>单击补全</value></data>
+  <data name="AddressComplete" xml:space="preserve"><value>补全</value></data>
+  <data name="AddressFolders" xml:space="preserve"><value>文件夹候选</value></data>
+  <data name="AddressEmpty" xml:space="preserve"><value>没有匹配项 · 可直接输入绝对路径</value></data>
+  <data name="AddressLoading" xml:space="preserve"><value>正在查找文件夹…</value></data>
+  <data name="AddressGo" xml:space="preserve"><value>转到</value></data>
+  <data name="AddressGoDraft" xml:space="preserve"><value>转到输入路径</value></data>
+  <data name="AddressGoPicked" xml:space="preserve"><value>转到所选路径</value></data>
+  <data name="WslStartStopped" xml:space="preserve"><value>此 WSL 发行版已停止。是否启动以访问文件夹？</value></data>
+  <data name="WslStartUnknown" xml:space="preserve"><value>无法确认 WSL 状态。继续操作可能会启动此发行版。</value></data>
+  <data name="WslStartScope" xml:space="preserve"><value>允许后将返回路径输入界面。关闭该界面前，若此发行版再次停止，下次访问时将自动启动，无需再次确认。</value></data>
+  <data name="WslStartApprove" xml:space="preserve"><value>允许启动</value></data>
+  <data name="WslStartDeferred" xml:space="preserve"><value>未打开 WSL · 按 Enter 重试</value></data>
+  <data name="AddressUnavailable" xml:space="preserve"><value>无法读取文件夹 · 可直接输入路径</value></data>
   <data name="AddressEditorTitle.Text" xml:space="preserve"><value>转到位置</value></data>
   <data name="AddressEditorInput.AutomationProperties.Name" xml:space="preserve"><value>绝对路径</value></data>
   <data name="PaneCountsUnavailable" xml:space="preserve"><value>计数不可用</value></data>
@@ -416,7 +436,7 @@
     <value>界面语言</value>
   </data>
   <data name="SettingsLanguageExplanation.Text" xml:space="preserve">
-    <value>选择后立即切换界面语言。Windows区域格式和键盘布局保持不变。</value>
+    <value>立即生效。区域格式和键盘布局保持不变。</value>
   </data>
   <data name="SettingsLanguageSystem" xml:space="preserve">
     <value>跟随系统语言</value>
@@ -839,6 +859,12 @@
   <data name="BookmarkSaveShortcutFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="KeyLabelP" xml:space="preserve"><value>p</value></data>
   <data name="KeyLabelN" xml:space="preserve"><value>n</value></data>
+  <data name="IntentLabelMoveDividerLeft" xml:space="preserve"><value>向左移动分隔条</value></data>
+  <data name="IntentLabelMoveDividerRight" xml:space="preserve"><value>向右移动分隔条</value></data>
+  <data name="IntentLabelEqualizePanes" xml:space="preserve"><value>等分窗格</value></data>
+  <data name="PaneDividerName" xml:space="preserve"><value>窗格分隔条</value></data>
+  <data name="PaneDividerHelp" xml:space="preserve"><value>左右拖动可调整窗格宽度。双击可恢复等宽。</value></data>
+  <data name="KeyLabelCtrlHome" xml:space="preserve"><value>Ctrl+Home</value></data>
   <data name="KeyLabelCtrlLeft" xml:space="preserve"><value>Ctrl+←</value></data>
   <data name="KeyLabelCtrlRight" xml:space="preserve"><value>Ctrl+→</value></data>
   <data name="WindowAdjustmentHintPreviousDisplay" xml:space="preserve"><value>上一个显示器</value></data>
@@ -900,9 +926,9 @@
   </data>
   <data name="KeyLabelApps" xml:space="preserve"><value>菜单</value></data>
   <data name="KeyLabelShiftF10" xml:space="preserve"><value>Shift+F10</value></data>
-  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>焦点项目：{0}</value></data>
+  <data name="CommandMenuFocusFormat" xml:space="preserve"><value>打开或查看 · {0}</value></data>
   <data name="CommandMenuSelectionFormat" xml:space="preserve"><value>已选项目：{0} 项</value></data>
-  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>焦点项目（未选择）：{0}</value></data>
+  <data name="CommandMenuFocusFallbackFormat" xml:space="preserve"><value>文件操作（光标所在行） · {0}</value></data>
   <data name="CommandMenuNewFormat" xml:space="preserve"><value>新建于：{0}</value></data>
   <data name="CommandMenuFolderFormat" xml:space="preserve"><value>当前文件夹：{0}</value></data>
   <data name="KeyLabelCtrlE" xml:space="preserve"><value>Ctrl+E</value></data>
@@ -1120,6 +1146,140 @@
   <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="IntentLabelOpenPanePreview" xml:space="preserve"><value>预览当前项目</value></data>
-  <data name="PanePreviewTitle" xml:space="preserve"><value>当前项目的只读预览</value></data>
+  <data name="KeyLabelShiftF4" xml:space="preserve"><value>Shift+F4</value></data>
+  <data name="IntentLabelToggleFollowingPreview" xml:space="preserve"><value>切换跟随预览</value></data>
+  <data name="FollowingPreviewTitle" xml:space="preserve"><value>实时预览 · Shift+F4 切换</value></data>
+  <data name="PanePreviewTitle" xml:space="preserve"><value>预览（只读）</value></data>
   <data name="PanePreviewClose" xml:space="preserve"><value>关闭预览</value></data>
+  <data name="ShortcutEditor" xml:space="preserve"><value>应用启动器</value></data>
+  <data name="ShortcutToggle" xml:space="preserve"><value>全局热键</value></data>
+  <data name="ShortcutList" xml:space="preserve"><value>已注册的应用</value></data>
+  <data name="ShortcutAdd" xml:space="preserve"><value>＋ 添加应用</value></data>
+  <data name="ShortcutPath" xml:space="preserve"><value>路径（.exe、.lnk 或商店应用文件夹）</value></data>
+  <data name="ShortcutKey" xml:space="preserve"><value>启动快捷键（在 Commander 文件列表中使用）</value></data>
+  <data name="ShortcutReuse" xml:space="preserve"><value>优先使用已打开的窗口</value></data>
+  <data name="ShortcutNewPlacement" xml:space="preserve"><value>启动时应用位置</value></data>
+  <data name="ShortcutReusePlacement" xml:space="preserve"><value>复用时应用位置</value></data>
+  <data name="ShortcutMonitor" xml:space="preserve"><value>显示器（工作区坐标，DIP）</value></data>
+  <data name="ShortcutCapture" xml:space="preserve"><value>3 秒后获取前台窗口的位置和大小</value></data>
+  <data name="ShortcutWidth" xml:space="preserve"><value>宽度</value></data>
+  <data name="ShortcutHeight" xml:space="preserve"><value>高度</value></data>
+  <data name="ShortcutSwitch" xml:space="preserve"><value>请切换至目标应用。剩余秒数</value></data>
+  <data name="ShortcutCaptured" xml:space="preserve"><value>已获取位置和大小。请保存确认。</value></data>
+  <data name="ShortcutWrongApp" xml:space="preserve"><value>无法确认目标窗口。位置未更改。</value></data>
+  <data name="ShortcutEmpty" xml:space="preserve"><value>尚未注册应用。</value></data>
+  <data name="ShortcutConfirm" xml:space="preserve"><value>确认移除此项</value></data>
+  <data name="ShortcutDrop" xml:space="preserve"><value>将一个 .exe 或 .lnk 拖放到此处</value></data>
+  <data name="ShortcutStore" xml:space="preserve"><value>选择商店应用</value></data>
+  <data name="ShortcutNoStore" xml:space="preserve"><value>找不到支持的商店应用。</value></data>
+  <data name="ShortcutBadDrop" xml:space="preserve"><value>请拖放一个本地 .exe 或不带参数的 .lnk。商店应用请从列表选择。</value></data>
+  <data name="ShortcutBadPath" xml:space="preserve"><value>请选择本地 .exe、不带参数的快捷方式或支持的商店应用。</value></data>
+  <data name="ShortcutBadKey" xml:space="preserve"><value>请按 Ctrl+Shift、Ctrl+Alt 或 Ctrl+Alt+Shift 加字母、数字或 F1–F11。</value></data>
+  <data name="ShortcutExists" xml:space="preserve"><value>已选择现有注册项。请保存更改。</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>此应用已注册。请返回列表进行编辑。</value></data>
+  <data name="ShortcutReview" xml:space="preserve"><value>请确认目标和建议的快捷键。</value></data>
+  <data name="ShortcutSaved" xml:space="preserve"><value>已保存。可在文件列表中按快捷键调用应用。</value></data>
+  <data name="ShortcutRemoved" xml:space="preserve"><value>已移除注册项。</value></data>
+  <data name="ShortcutRemove" xml:space="preserve"><value>移除注册…</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>保存更改</value></data>
+  <data name="ShortcutCancel" xml:space="preserve"><value>返回设置  (Esc)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>请填写显示器、X、Y、宽度和高度。</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>该快捷键已被占用。请按其他组合键。</value></data>
+  <data name="ShortcutUnavailable" xml:space="preserve"><value>热键不可用。请选择其他组合。</value></data>
+  <data name="ShortcutWriteFailed" xml:space="preserve"><value>无法保存。保留原有注册。</value></data>
+  <data name="AppCallFailed" xml:space="preserve"><value>无法检查或启动应用。</value></data>
+  <data name="AppWindowMissing" xml:space="preserve"><value>未找到应用窗口。</value></data>
+  <data name="AppFocusDenied" xml:space="preserve"><value>无法聚焦目标窗口。</value></data>
+  <data name="AppPlacementFailed" xml:space="preserve"><value>无法应用保存的位置。</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>选中后按组合键（如 Ctrl+Shift+F9）</value></data>
+  <data name="ShortcutListening" xml:space="preserve"><value>按 Ctrl+Shift、Ctrl+Alt 或 Ctrl+Alt+Shift 加字母、数字或 F1–F11。</value></data>
+  <data name="ShortcutRecorded" xml:space="preserve"><value>快捷键已录入。保存后生效。</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>清除</value></data>
+  <data name="ShortcutCleared" xml:space="preserve"><value>已清除快捷键。</value></data>
+  <data name="ShortcutToggleSaved" xml:space="preserve"><value>已保存 Commander 全局热键。</value></data>
+  <data name="AppReturnMissing" xml:space="preserve"><value>没有可返回的窗口。</value></data>
+  <data name="AppStarting" xml:space="preserve"><value>正在打开已注册的应用…</value></data>
+  <data name="AppBusy" xml:space="preserve"><value>请等待上一次调用完成。</value></data>
+  <data name="AppPackageFailed" xml:space="preserve"><value>无法启动商店应用。请检查注册路径是否与已安装的版本一致。</value></data>
+  <data name="ShortcutManualSave" xml:space="preserve"><value>单击“保存”应用本页更改。</value></data>
+  <data name="ShortcutNewApp" xml:space="preserve"><value>添加应用</value></data>
+  <data name="ShortcutEditApp" xml:space="preserve"><value>编辑应用</value></data>
+  <data name="ShortcutPlacement" xml:space="preserve"><value>窗口位置和大小（可选）</value></data>
+  <data name="ConfirmationCountLabel" xml:space="preserve"><value>项目数</value></data>
+  <data name="ShortcutGlobal" xml:space="preserve"><value>Commander 全局热键</value></data>
+  <data name="ShortcutGlobalHelp" xml:space="preserve"><value>在任意应用中按下可切换到 Commander，再按一次返回之前的窗口。</value></data>
+  <data name="ShortcutNone" xml:space="preserve"><value>未设置</value></data>
+  <data name="ShortcutFirst" xml:space="preserve"><value>选择“添加应用”即可设置目标和启动快捷键。</value></data>
+  <data name="ShortcutRegister" xml:space="preserve"><value>注册应用</value></data>
+  <data name="ShortcutSaveKey" xml:space="preserve"><value>保存热键</value></data>
+  <data name="ShortcutBack" xml:space="preserve"><value>返回列表  (Esc)</value></data>
+  <data name="ShortcutKeep" xml:space="preserve"><value>取消  (Esc)</value></data>
+  <data name="ShortcutRemoveHelp" xml:space="preserve"><value>仅移除此项注册，不会卸载应用。</value></data>
+  <data name="ShortcutDiscardTitle" xml:space="preserve"><value>要放弃更改吗？</value></data>
+  <data name="ShortcutDiscardHelp" xml:space="preserve"><value>放弃未保存的更改并返回列表。</value></data>
+  <data name="ShortcutDiscard" xml:space="preserve"><value>放弃更改</value></data>
+  <data name="ShortcutLimit" xml:space="preserve"><value>最多可注册 36 个应用。</value></data>
+  <data name="ShortcutCaptureNeedsTarget" xml:space="preserve"><value>获取窗口位置前请指定目标和启动快捷键。</value></data>
+  <data name="ShortcutNavigation" xml:space="preserve"><value>↑ ↓ 选择　Enter 或单击编辑　Tab 切换操作</value></data>
+  <data name="ShortcutTogglePress" xml:space="preserve"><value>选中后按组合键（如 Ctrl+Shift+F8）</value></data>
+  <data name="LauncherReverseTab" xml:space="preserve"><value>Shift+Tab</value></data>
+  <data name="LauncherEditing" xml:space="preserve"><value>正在输入</value></data>
+  <data name="LauncherFinish" xml:space="preserve"><value>结束输入</value></data>
+  <data name="LauncherEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="LauncherInput" xml:space="preserve"><value>输入</value></data>
+  <data name="LauncherNext" xml:space="preserve"><value>下一项</value></data>
+  <data name="LauncherSwitch" xml:space="preserve"><value>切换</value></data>
+  <data name="LauncherActivate" xml:space="preserve"><value>确认</value></data>
+  <data name="LauncherMove" xml:space="preserve"><value>移动</value></data>
+  <data name="LauncherGroup" xml:space="preserve"><value>分组</value></data>
+  <data name="LauncherPlacement" xml:space="preserve"><value>位置和大小</value></data>
+  <data name="LauncherPath" xml:space="preserve"><value>目标</value></data>
+  <data name="LauncherKey" xml:space="preserve"><value>启动键</value></data>
+  <data name="LauncherGlobal" xml:space="preserve"><value>全局热键</value></data>
+  <data name="LauncherReuse" xml:space="preserve"><value>复用窗口</value></data>
+  <data name="LauncherOnStart" xml:space="preserve"><value>启动时定位</value></data>
+  <data name="LauncherOnReuse" xml:space="preserve"><value>复用时定位</value></data>
+  <data name="LauncherCapture" xml:space="preserve"><value>获取位置</value></data>
+  <data name="LauncherMonitor" xml:space="preserve"><value>显示器</value></data>
+  <data name="LauncherListHelp" xml:space="preserve"><value>也可以单击一行进行编辑。</value></data>
+  <data name="LauncherBack" xml:space="preserve"><value>返回列表</value></data>
+  <data name="LauncherRow" xml:space="preserve"><value>选行</value></data>
+  <data name="LauncherDeleteFocus" xml:space="preserve"><value>移到移除按钮</value></data>
+  <data name="LauncherDiscardFocus" xml:space="preserve"><value>移到放弃按钮</value></data>
+  <data name="SettingsHiddenShort" xml:space="preserve"><value>隐藏项</value></data>
+  <data name="SettingsHintsShort" xml:space="preserve"><value>按键提示</value></data>
+  <data name="SettingsCloseShort" xml:space="preserve"><value>关闭</value></data>
+  <data name="SettingsOpenShort" xml:space="preserve"><value>打开</value></data>
+  <data name="AppActivated" xml:space="preserve"><value>已切换到应用。</value></data>
+  <data name="AppActivatedRight" xml:space="preserve"><value>→ 已切换到右侧显示器。</value></data>
+  <data name="AppActivatedLeft" xml:space="preserve"><value>← 已切换到左侧显示器。</value></data>
+  <data name="AppActivatedAbove" xml:space="preserve"><value>↑ 已切换到上方显示器。</value></data>
+  <data name="AppActivatedBelow" xml:space="preserve"><value>↓ 已切换到下方显示器。</value></data>
+  <data name="WindowLayoutUnconfirmed" xml:space="preserve"><value>无法确认位置，请重新选择区域</value></data>
+  <data name="WindowLayoutFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="WindowAdjustmentHintWidth" xml:space="preserve"><value>减小 / 增大宽度</value></data>
+  <data name="WindowAdjustmentHintHeight" xml:space="preserve"><value>减小 / 增大高度</value></data>
+  <data name="WindowAdjustmentPlannedNarrow" xml:space="preserve"><value>减小宽度</value></data>
+  <data name="WindowAdjustmentPlannedWiden" xml:space="preserve"><value>增大宽度</value></data>
+  <data name="WindowAdjustmentPlannedShorten" xml:space="preserve"><value>减小高度</value></data>
+  <data name="WindowAdjustmentPlannedHeighten" xml:space="preserve"><value>增大高度</value></data>
+  <data name="KeyLabelShiftH" xml:space="preserve"><value>Shift+H</value></data>
+  <data name="KeyLabelShiftL" xml:space="preserve"><value>Shift+L</value></data>
+  <data name="KeyLabelShiftK" xml:space="preserve"><value>Shift+K</value></data>
+  <data name="KeyLabelShiftJ" xml:space="preserve"><value>Shift+J</value></data>
+  <data name="KeyLabelShiftLeft" xml:space="preserve"><value>Shift+←</value></data>
+  <data name="KeyLabelShiftRight" xml:space="preserve"><value>Shift+→</value></data>
+  <data name="WindowLayoutChoose" xml:space="preserve"><value>选择布局</value></data>
+  <data name="WindowLayoutNext" xml:space="preserve"><value>下一个布局</value></data>
+  <data name="WindowLayoutPick" xml:space="preserve"><value>/ 方向键选择区域</value></data>
+  <data name="WindowLayoutApply" xml:space="preserve"><value>应用并关闭</value></data>
+  <data name="WindowZoneLeft" xml:space="preserve"><value>左</value></data>
+  <data name="WindowZoneRight" xml:space="preserve"><value>右</value></data>
+  <data name="WindowZoneMiddle" xml:space="preserve"><value>中间</value></data>
+  <data name="WindowZoneTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="WindowZoneTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="WindowZoneBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="WindowZoneBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="WindowZoneTop" xml:space="preserve"><value>上</value></data>
+  <data name="WindowZoneBottom" xml:space="preserve"><value>下</value></data>
 </root>

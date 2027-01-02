@@ -23,6 +23,7 @@ namespace NeNeCommander.App.Views;
 internal sealed class WindowAdjustmentView
 {
     private readonly Grid _overlay;
+    private readonly WindowLayoutGallery _layouts;
     private readonly ViewTextResources _resources;
     private readonly WindowAdjustmentRoute _route;
     private readonly Action<PaneSide> _focusFileList;
@@ -53,6 +54,7 @@ internal sealed class WindowAdjustmentView
         _title = Find<TextBlock>("WindowAdjustmentTitle");
         _outcome = Find<TextBlock>("WindowAdjustmentOutcome");
         _scroll = Find<ScrollViewer>("WindowAdjustmentBody");
+        _layouts = new WindowLayoutGallery(resources, Find<Grid>("WindowLayouts"), Find<TextBlock>("WindowLayoutGuide"), Place);
         BindHints();
         _scroll.LayoutUpdated += OnScrollLayoutUpdated;
         Find<Border>("WindowAdjustmentSurface").Tapped += OnSurfaceTapped;
@@ -90,15 +92,40 @@ internal sealed class WindowAdjustmentView
             ScrollPage(expected, action);
             return;
         }
+        if (HandleLayout(expected, action))
+        {
+            return;
+        }
+        _layouts.Clear();
         if (action.WindowAction is WindowAdjustmentAction windowAction)
         {
             _route.Adjust(expected, windowAction);
         }
-        else if (action == WindowAdjustmentKeyAction.Leave)
+        else if (action == WindowAdjustmentKeyAction.Leave || action == WindowAdjustmentKeyAction.ApplyLayout)
         {
             _route.Leave(expected);
         }
         Render();
+    }
+
+    private bool HandleLayout(WindowAdjustmentOpen expected, WindowAdjustmentKeyAction action)
+    {
+        bool handled = _layouts.Handle(action);
+        if (handled && action != WindowAdjustmentKeyAction.ApplyLayout && CanRenderOpen(expected))
+        {
+            _outcome.Visibility = Visibility.Collapsed;
+            AutomationProperties.SetHelpText(_sink, string.Empty);
+        }
+        return handled;
+    }
+
+    private void Place(WindowLayoutZone zone)
+    {
+        if (_rendered is WindowAdjustmentOpen expected && CanRenderOpen(expected))
+        {
+            _route.Adjust(expected, WindowAdjustmentAction.Place(zone));
+            Render();
+        }
     }
 
     /// <summary>Stops forwarding and rendering before close capture can reenter this view.</summary>
@@ -159,6 +186,7 @@ internal sealed class WindowAdjustmentView
         {
             return;
         }
+        _outcome.Visibility = open.Outcome == WindowAdjustmentOutcome.None ? Visibility.Collapsed : Visibility.Visible;
         _outcome.Text = outcome;
         if (!CanRenderOpen(open))
         {
@@ -195,6 +223,7 @@ internal sealed class WindowAdjustmentView
             return;
         }
         _rendered = null;
+        _layouts.Clear();
         _pendingScrollReset = null;
         _resetIssuedFor = null;
         if (state is WindowAdjustmentClosed { FileListFocusSide: PaneSide side })

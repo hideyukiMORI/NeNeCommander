@@ -33,6 +33,19 @@ public sealed class DualPaneTransferPresenterTests
 
         Assert.AreSame(OperationStatus.MoveRequestRejected, rejected.OperationStatus);
         Assert.AreSame(OperationBarTone.Failure, rejected.Tone);
+
+        OperationWarning warning = new();
+        Assert.IsTrue(warning.Observe(snapshot.Operation));
+        Assert.IsFalse(warning.Observe(snapshot.Operation));
+        Assert.IsTrue(warning.Active);
+        warning.Expire();
+        Assert.IsFalse(warning.Observe(snapshot.Operation));
+        Assert.IsTrue(warning.Hidden);
+        DualPaneSnapshot retry = await panes.HandleAsync(UserIntent.Move, RecordingDualPaneObserver.Create(), CancellationToken.None);
+        Assert.IsTrue(warning.Observe(retry.Operation));
+        Assert.IsFalse(warning.Hidden);
+        Assert.IsFalse(warning.Observe(OperationActivity.Idle));
+        Assert.IsFalse(warning.Active);
     }
 
     /// <summary>Proves each gateway completion and the running state map to one operation status.</summary>

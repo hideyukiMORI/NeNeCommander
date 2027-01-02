@@ -3,10 +3,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using NeNeCommander.Application.Bookmarks;
 using NeNeCommander.Application.Commands;
+using NeNeCommander.Application.Directories;
 using NeNeCommander.Application.Input;
 using NeNeCommander.Application.Panes;
 using NeNeCommander.Application.Settings;
 using NeNeCommander.Application.Windowing;
+using NeNeCommander.Application.Wsl;
 using NeNeCommander.Domain.Paths;
 
 namespace NeNeCommander.Application.Sessions;
@@ -36,11 +38,8 @@ public sealed class CommanderSession
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(scopes);
         ArgumentNullException.ThrowIfNull(bookmarks);
-        if (!bookmarks.MatchesOwners(panes, settings))
-        {
+        _bookmarks = bookmarks.MatchesOwners(panes, settings) ? bookmarks :
             throw new ArgumentException("Bookmark coordination must share the commander owners.", nameof(bookmarks));
-        }
-        _bookmarks = bookmarks;
         Clipboard = new CommanderClipboardCommands(panes, AnotherScopeOwnsInput);
         _panes = panes;
         _settings = settings;
@@ -48,11 +47,23 @@ public sealed class CommanderSession
         Selection = new CommanderSelectionCommands(this, panes, settings, scopes);
     }
 
+    /// <summary>Lists roots for an empty draft without changing the Locations picker.</summary>
+    public Func<AddressEditorState, CancellationToken, Task<LocationsState>> AddressRoots => _scopes.AddressEditor.RootsAsync;
+
+    /// <summary>Lists running WSL names without touching a distribution's files.</summary>
+    public IWslDistributionCatalog? RunningDistributions => _scopes.AddressEditor.Running;
+
+    /// <summary>Observes one local or WSL parent only while the captured editor is current.</summary>
+    public Func<AddressEditorState, FileSystemPath, CancellationToken, Task<DirectoryListing?>> AddressObservation => _scopes.AddressEditor.ObserveAsync;
+
     /// <summary>Gets the current complete application-session snapshot.</summary>
     public CommanderSnapshot Current => new(_panes.Current, _settings.Current, _scopes.Capture());
 
     /// <summary>Gets the file clipboard commands bound to this session and its pane owner.</summary>
     public CommanderClipboardCommands Clipboard { get; }
+
+    /// <summary>Gets the window-local file gesture owner.</summary>
+    public CommanderDragCommands Drag => field ??= new CommanderDragCommands(_panes, AnotherScopeOwnsInput);
 
     /// <summary>Reads one pane location unless another interaction owns modal input.</summary>
     public async Task<CommanderSnapshot> NavigateAsync(
@@ -110,7 +121,7 @@ public sealed class CommanderSession
         SettingsEditorState editor = _settings.Current.Editor;
         if (editor == SettingsEditorState.Open || editor is ColorSchemePickerOpen)
         {
-            _ = _settings.HandleEditorIntentAsync(intent, observer, CancellationToken.None);
+            await _settings.SubmitEditorAsync(intent, observer).ConfigureAwait(false);
             return Current;
         }
         return editor == SettingsEditorState.Bookmarks
@@ -168,15 +179,9 @@ public sealed class CommanderSession
         {
             return Current;
         }
-        if (intent == UserIntent.FocusAddress)
+        if (AddressEditorSession.RequestedSide(intent, _panes.Current.ActiveSide) is PaneSide side)
         {
-            return await BeginAddressEditAsync(_panes.Current.ActiveSide, observer, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        if (intent is AddressFocusSubmission focusedAddress)
-        {
-            return await BeginAddressEditAsync(focusedAddress.Side, observer, cancellationToken)
-                .ConfigureAwait(false);
+            return await BeginAddressEditAsync(side, observer, cancellationToken).ConfigureAwait(false);
         }
         if (intent == UserIntent.OpenLocations)
         {

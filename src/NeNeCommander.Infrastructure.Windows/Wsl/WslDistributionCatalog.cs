@@ -23,6 +23,12 @@ public sealed class WslDistributionCatalog : IWslDistributionCatalog
     {
     }
 
+    /// <summary>Lists only running distributions using the same bounded, fixed invocation.</summary>
+    public static WslDistributionCatalog Running()
+    {
+        return new WslDistributionCatalog(WslDistributionProcess.Running());
+    }
+
     internal WslDistributionCatalog(IWslDistributionProcess process)
     {
         ArgumentNullException.ThrowIfNull(process);

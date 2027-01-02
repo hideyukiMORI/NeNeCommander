@@ -183,6 +183,15 @@ Live publication,
 acquisition, native callbacks,
 shutdown and Explorer interoperability still require isolated proof.
 
+Under [ADR-0111](adr/0111-file-drag-lifetime.md), PaneDropTests covers
+ADV-004/005 for stale source or destination, changed identity, mixed
+providers, cycles and replay. The Windows drag adapter measures a complete
+local storage-item batch using the existing file-drop bounds. Windows may
+materialize the native list before the application checks it. The public
+Copy offer does not grant a Move. Only an active private gesture with
+unchanged source evidence can reach the gateway as Move. Never infer
+deletion authority from the reported result of a native drag.
+
 ADV-016 covers the bounded in-memory DROPFILES import in #561.
 WindowsFileDropTests checks malformed headers, truncation, whole-list refusal,
 provider-aware duplicates and the exact size/count/path boundaries. The input
@@ -389,6 +398,18 @@ Critical and high findings stop development of unrelated release work until cont
 
 - Status: **active**
 - Enforcement: repository conformance and negative proof.
+
+Registered application settings are untrusted. The catalog admits only
+absolute, drive-qualified .exe paths and rejects malformed or duplicate
+bindings as a group. Shortcuts never execute on load. Launch uses a single
+explicit process request without a shell, arguments or elevation. Paths do
+not pin binaries. A changed executable may be launched by a subsequent key
+press. Verify the window's process and path before applying a saved rectangle.
+Skip positioning on ambiguity, inaccessible processes or a missing monitor.
+Foreground changes are requests subject to Windows policy. Native message
+delivery and handle reuse can race identity checks. ShortcutDocumentTests,
+ShortcutSettingsTests and ApplicationKeyTests cover input, persistence and
+routing. Real foreground behavior requires a separate desktop trial.
 
 Native Windows imports live only in Infrastructure.Windows and use source-generated marshalling. `AllowUnsafeBlocks` is enabled only for that project because the interop generator requires it; handwritten `unsafe` code and enabling unsafe blocks in any other project are prohibited. Interop failures are normalized at the provider boundary and never weaken identity, containment, or collision revalidation. Each identity form keeps exactly one owner: the ADR-0049 `9P` file-system literal and both WSL handle-facts entry points exist only in `WindowsFileIdentifier`, only `WindowsWslFileSystem` reaches the 9P-guarded reader, and no other production file reaches the unguarded reader.
 

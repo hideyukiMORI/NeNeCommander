@@ -55,7 +55,40 @@ internal sealed class SettingsKeyboardView
         return false;
     }
 
-    private static void Activate(Control? item)
+    // Native Tab treats the language choices as one stop. Vim and arrow keys reach every option.
+    internal void Describe(SettingsHints hints, TextBlock guide, TextBlock destination, ViewTextResources resources)
+    {
+        Control[] items = Items();
+        int current = IndexOfFocused(items);
+        if (current < 0)
+        {
+            return;
+        }
+        Control active = items[current];
+        int index = Array.FindIndex(_groups, item => item == active || (active is RadioButton && item is ItemsControl));
+        if (index < 0)
+        {
+            return;
+        }
+        string Caption(int offset)
+        {
+            Control control = _groups[(index + offset + _groups.Length) % _groups.Length];
+            return control.Name switch
+            {
+                "SettingsClose" => resources.GetString("SettingsCloseShort"),
+                "SettingsShowHiddenAtLaunch" => resources.GetString("SettingsHiddenShort"),
+                "SettingsShowKeyHints" => resources.GetString("SettingsHintsShort"),
+                "SettingsLanguageOptions" => resources.GetString("SettingsLanguageLabel.Text"),
+                "SettingsChooseScheme" => resources.GetString("SettingsColorSchemeLabel.Text"),
+                _ => (control as Button)?.Content as string ?? string.Empty,
+            };
+        }
+        guide.Text = hints.Guide(active);
+        string targets = hints.DescribeTab(destination, Caption(1), Caption(-1));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(destination, targets);
+    }
+
+    internal static void Activate(Control? item)
     {
         if (item is RadioButton scheme)
         {
@@ -66,7 +99,7 @@ internal sealed class SettingsKeyboardView
             check.IsChecked = check.IsChecked is not true;
         }
         else if (item is ButtonBase button &&
-            Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(button) is
+            Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(button) is
                 Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider invoke)
         {
             invoke.Invoke();

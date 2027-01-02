@@ -25,6 +25,9 @@ internal sealed class SettingsEditorView
     private readonly TextBlock _warningText;
     private readonly Button _close;
     private readonly SettingsKeyboardView _keyboard;
+    private readonly SettingsHints _hints;
+    private readonly TextBlock _guide;
+    private readonly TextBlock _destination;
     private readonly Button _schemeButton;
     private readonly TextBlock _schemeName;
     private InterfaceLanguage? _selectedLanguage;
@@ -43,6 +46,10 @@ internal sealed class SettingsEditorView
         _forward = forward;
         _restoreFileListFocus = restoreFileListFocus;
         _overlay = Find<Grid>("SettingsOverlay");
+        _hints = new SettingsHints(resources.GetString);
+        _guide = Find<TextBlock>("SettingsGuide");
+        _destination = Find<TextBlock>("SettingsDestination");
+        _overlay.GotFocus += (_, _) => RefreshHints();
         _showHidden = Find<CheckBox>("SettingsShowHiddenAtLaunch");
         _showKeyHints = Find<CheckBox>("SettingsShowKeyHints");
         _languages = Find<ItemsControl>("SettingsLanguageOptions");
@@ -54,8 +61,9 @@ internal sealed class SettingsEditorView
         _schemeName = Find<TextBlock>("SettingsSelectedSchemeText");
         _schemeButton.Click += OnChooseScheme;
         _keyboard = new SettingsKeyboardView(
-            [_showHidden, _showKeyHints, _languages, _schemeButton, _close],
+            [_showHidden, _showKeyHints, _languages, _schemeButton, Find<Button>("SettingsApplications"), _close],
             () => root.XamlRoot);
+        _close.Click += (_, _) => _forward(UserIntent.Escape);
         _close.Loaded += OnCloseLoaded;
         _overlay.PreviewKeyDown += OnOverlayKeyDown;
         _overlay.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnOverlayPointerPressed), true);
@@ -99,14 +107,29 @@ internal sealed class SettingsEditorView
             FocusOpenedEditor();
         }
         _returningFromPicker = presentation.IsSchemePickerOpen;
+        RefreshHints();
         _rendering = false;
+    }
+
+    private void RefreshHints()
+    {
+        if (IsOpen)
+        {
+            _ = _overlay.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (IsOpen && _overlay.IsLoaded)
+                {
+                    _keyboard.Describe(_hints, _guide, _destination, _resources);
+                }
+            });
+        }
     }
 
     private void FocusOpenedEditor()
     {
         if (_returningFromPicker)
         {
-            _ = _schemeButton.Focus(FocusState.Programmatic);
+            _ = _schemeButton.Focus(FocusState.Keyboard);
         }
         else
         {
@@ -125,7 +148,7 @@ internal sealed class SettingsEditorView
         if (_initialFocusPending && IsOpen && _close.IsLoaded)
         {
             _initialFocusPending = false;
-            _ = _close.Focus(FocusState.Programmatic);
+            _ = _close.Focus(FocusState.Keyboard);
         }
     }
 

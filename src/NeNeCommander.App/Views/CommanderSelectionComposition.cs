@@ -29,5 +29,6 @@ internal sealed class CommanderSelectionComposition
     private void Reconcile()
     {
         Host.Reconcile();
+        Host.RefreshFollowingPreview();
     }
 }

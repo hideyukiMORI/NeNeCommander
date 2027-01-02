@@ -22,6 +22,16 @@ public sealed record UserSettings
         WindowPlacement = windowPlacement;
     }
 
+    /// <summary>Gets the explicit system toggle and file-list shortcuts.</summary>
+    public ShortcutCatalog Shortcuts { get; private init; } = ShortcutCatalog.Empty;
+
+    /// <summary>Replaces all shortcuts with a complete validated catalog.</summary>
+    public UserSettings WithShortcuts(ShortcutCatalog shortcuts)
+    {
+        ArgumentNullException.ThrowIfNull(shortcuts);
+        return this with { Shortcuts = shortcuts };
+    }
+
     /// <summary>Gets the settings used when no valid persisted document exists.</summary>
     public static UserSettings Default { get; } =
         new(

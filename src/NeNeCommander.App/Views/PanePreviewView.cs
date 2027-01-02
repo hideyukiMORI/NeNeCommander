@@ -6,7 +6,7 @@ using NeNeCommander.Presentation.WinUI.Input;
 
 namespace NeNeCommander.App.Views;
 
-// A dock is bound to one receipt; closing its native view does not complete owned I/O.
+// Only a fixed dock moves focus on load. Both docks render the current authorized content.
 internal sealed class PanePreviewView
 {
     private readonly Grid _root;
@@ -14,6 +14,7 @@ internal sealed class PanePreviewView
     private readonly PanePreviewBinding _binding;
     private readonly SelectionPreviewView _preview;
     private readonly Button _close;
+    private readonly TextBlock _path;
 
     internal PanePreviewView(Grid root, CommanderSelectionComposition composition,
         SelectionViewContent content, PanePreviewBinding binding)
@@ -24,7 +25,12 @@ internal sealed class PanePreviewView
         _preview = content.CreatePreview((ContentControl)root.FindName("PanePreviewContent"));
         _preview.ConstrainImageToViewport((ScrollViewer)root.FindName("PanePreviewScroll"));
         _close = (Button)root.FindName("PanePreviewClose");
-        ((TextBlock)root.FindName("PanePreviewPath")).Text = binding.Receipt.Entry.Path.CanonicalText;
+        _path = (TextBlock)root.FindName("PanePreviewPath");
+        if (binding.Receipt is null)
+        {
+            LocalizedText.SetTextKey((TextBlock)root.FindName("PanePreviewHeading"), "FollowingPreviewTitle");
+            LocalizedText.SetNameKey((ScrollViewer)root.FindName("PanePreviewScroll"), "FollowingPreviewTitle");
+        }
         _close.Click += OnClose;
         _root.Loaded += OnLoaded;
         binding.Dock.Content = root;
@@ -32,15 +38,16 @@ internal sealed class PanePreviewView
         binding.Row.Height = new GridLength(1, GridUnitType.Star);
     }
 
-    private bool IsCurrent => ReferenceEquals(_composition.Host.CurrentPanePreview, _binding.Receipt) &&
-        ReferenceEquals(_binding.Dock.Content, _root);
+    private bool IsCurrent => ReferenceEquals(_binding.Dock.Content, _root) &&
+        (_binding.Receipt is null ? _composition.Host.FollowingPreview :
+            ReferenceEquals(_composition.Host.CurrentPanePreview, _binding.Receipt));
     internal KeyboardContext? Context => IsCurrent && ContainsFocus ? KeyboardContext.SelectionPreview : null;
     private object? FocusedElement => _root.XamlRoot is XamlRoot root ? FocusManager.GetFocusedElement(root) : null;
     private bool ContainsFocus => ReferenceEquals(FocusedElement, _close) || _preview.ContainsFocus(FocusedElement);
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (IsCurrent)
+        if (IsCurrent && _binding.Receipt is not null)
         {
             _ = _close.Focus(FocusState.Programmatic);
         }
@@ -58,18 +65,30 @@ internal sealed class PanePreviewView
             }
             return null;
         }
+        PathCaption.SetFullPath(_path, _composition.Host.CurrentPanePreview?.Entry.Path.CanonicalText);
         _preview.Render(_composition.Host.Observe().Preview);
         return this;
     }
 
     internal bool Dismiss()
     {
-        if (!IsCurrent || !_composition.Host.DismissPanePreview(_binding.Receipt))
+        if (!IsCurrent)
         {
             return false;
         }
+        if (_binding.Receipt is PanePreviewReceipt receipt)
+        {
+            if (!_composition.Host.DismissPanePreview(receipt))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            _composition.Host.ToggleFollowingPreview();
+        }
         Retire();
-        _binding.Focus(_binding.Receipt.Side);
+        _binding.Focus(_binding.Receipt?.Side ?? _composition.Host.ActiveSide);
         _composition.Rendering.Render();
         return true;
     }

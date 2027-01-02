@@ -42,8 +42,75 @@ public abstract record WindowAdjustmentAction
     /// <summary>Gets whether this action requires fresh transfer-only display facts.</summary>
     public bool ChangesDisplay => this == PreviousDisplay || this == NextDisplay;
 
+    /// <summary>Gets the action that centers the window in its work area without resizing it.</summary>
+    public static WindowAdjustmentAction Center { get; } = new CenterCase();
+
+    /// <summary>Gets the requested region for an explicit layout selection.</summary>
+    public WindowLayoutZone? Zone => (this as LayoutCase)?.Region;
+
+    /// <summary>Requests placement in one of the built-in regions.</summary>
+    public static WindowAdjustmentAction Place(WindowLayoutZone zone)
+    {
+        System.ArgumentNullException.ThrowIfNull(zone);
+        return new LayoutCase(zone);
+    }
+
+    private sealed record LayoutCase : WindowAdjustmentAction
+    {
+        internal LayoutCase(WindowLayoutZone region)
+        {
+            Region = region;
+        }
+
+        internal WindowLayoutZone Region { get; }
+
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    /// <summary>Gets the reduce width action.</summary>
+    public static WindowAdjustmentAction Narrow { get; } = new NarrowCase();
+
+    /// <summary>Gets the increase width action.</summary>
+    public static WindowAdjustmentAction Widen { get; } = new WidenCase();
+
+    /// <summary>Gets the reduce height action.</summary>
+    public static WindowAdjustmentAction Shorten { get; } = new ShortenCase();
+
+    /// <summary>Gets the increase height action.</summary>
+    public static WindowAdjustmentAction Heighten { get; } = new HeightenCase();
+
     private WindowAdjustmentAction()
     {
+    }
+
+    private sealed record NarrowCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record WidenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record ShortenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record HeightenCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
     }
 
     private sealed record MoveLeftAction : WindowAdjustmentAction
@@ -103,6 +170,13 @@ public abstract record WindowAdjustmentAction
     }
 
     private sealed record NextDisplayCase : WindowAdjustmentAction
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    private sealed record CenterCase : WindowAdjustmentAction
     {
         private protected override void RestrictDerivation()
         {

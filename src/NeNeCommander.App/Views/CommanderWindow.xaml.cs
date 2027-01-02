@@ -45,6 +45,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private readonly CommandPaletteView _paletteView;
     private readonly CommandMenuView _contextView;
     private readonly OperationBarView _operationView;
+    private readonly PanePointerBindings _pointer;
     private readonly CommanderPaneView _leftPaneView;
     private readonly CommanderPaneView _rightPaneView;
     private readonly EntryMetadataFormat _metadataFormat;
@@ -56,7 +57,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
     private bool _stopping;
     private readonly CommanderSelectionView _selectionView;
 
-    private CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible);
+    internal CommanderKeyboardRoute KeyboardRoute => field ??= new CommanderKeyboardRoute(_keyboardIntentMapper, _bookmarkView, new CommanderKeyboardCallbacks(GetKeyboardContext, () => IsTextComposing, ForwardOutcome, () => _stopping), () => ConflictModal.Visibility == Visibility.Visible || BookmarkOverlay.Visibility == Visibility.Visible) { Wsl = _addressView.Completion.Wsl };
 
     /// <summary>Initializes the shell with the sole keyboard mapping and pane coordination mechanisms.</summary>
     /// <param name="dependencies">Complete host dependencies supplied by the composition root.</param>
@@ -91,17 +92,17 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _captionBarView = CreateCaptionBar(dependencies.DefectObserver);
         _commandEntryView = CreateCommandEntry();
         _paletteView = new CommandPaletteView(CommandPaletteOverlay, _resources, ForwardIntent, FocusFileList);
-        _addressView = new AddressEditorView(AddressEditorOverlay, _resources, ForwardIntent, FocusFileList);
+        _addressView = AddressEditorView.Create(AddressEditorOverlay, _resources, dependencies, (ForwardIntent, FocusFileList));
         _filterView = new PaneFilterView(InputSurface, _resources, ForwardIntent, ReturnFilterFocus);
         _operationView = new OperationBarView(WindowFrame, _resources, ForwardIntent);
         _clipboardInput = CreateClipboardInput(getClipboard);
         _contextView = new CommandMenuView(InputSurface, _resources, ForwardIntent, ReturnPointerFocus);
-        PanePointerBindings pointer = new(_pointerMapper, ForwardIntent, _contextView.Request);
-        _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, pointer);
-        _rightPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Right, pointer);
+        _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
+        _pointer = new PanePointerBindings(_pointerMapper, ForwardIntent, _contextView.Request, CreateDragHost(dependencies.DefectObserver));
+        _leftPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Left, _pointer);
+        _rightPaneView = new CommanderPaneView(InputSurface, _resources, PaneSide.Right, _pointer);
         _renderedScheme = dependencies.Services.Session.Current.Settings.Settings.Display.ColorScheme;
         _placementAdapter.Initialize(_session.Current.Settings.Settings.WindowPlacement);
-        _selection = new CommanderSelectionComposition(dependencies, () => _stopping, RenderSessionFrame);
         _selectionView = new CommanderSelectionView(InputSurface, _resources, _selection,
             new CommanderSelectionViewActions(this, FocusFileList, ForwardIntent));
     }
@@ -365,6 +366,7 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             MappedCommandPaletteAction paletteAction => _selectionView.OwnsPickerInput ? _selectionView.Forward(paletteAction.Action)
                 : _themePicker.IsOpen ? _themePicker.Forward(paletteAction.Action) : _paletteView.Forward(paletteAction.Action),
+            MappedAddressAction address => _addressView.Completion.Forward(address),
             MappedBookmarkManagerAction bookmarkAction => _bookmarkView.Forward(bookmarkAction.Action),
             MappedFileClipboardAction clipboard => _clipboardInput.TryStart(clipboard, _selection.Pane, RenderAfterAsync),
             MappedKeyboardIntent mapped => ForwardMappedIntent(mapped.Intent),
@@ -388,7 +390,10 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
             _filterView.Forward(intent);
             return true;
         }
-        ForwardIntent(LocationsPresenter.Qualify(intent, _locationsView.Rendered));
+        if (!Divider.Forward(intent))
+        {
+            ForwardIntent(LocationsPresenter.Qualify(intent, _locationsView.Rendered));
+        }
         return true;
     }
 
@@ -405,6 +410,12 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         }
     }
 
+    private PaneDragHost CreateDragHost(Action<Exception> defectObserver)
+    {
+        return new PaneDragHost(_session.Drag, _selection.Host.Ordinary,
+            (intent, token) => RenderIntentAsync(intent, null, token), defectObserver);
+    }
+
     private void ForwardIntent(UserIntent intent)
     {
         if (intent is not PaneInteraction)
@@ -415,18 +426,14 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         {
             return;
         }
-        if (_selectionView.Forward(intent))
+        if (_selectionView.Forward(intent) || _addressView.Refocus(intent))
         {
-            return;
-        }
-        if (intent == UserIntent.FocusAddress && _addressView.IsOpen)
-        {
-            _addressView.FocusAndSelectAll();
             return;
         }
         UserIntent forwarded = CreateForwardedIntent(intent);
         PaneFilterEditSubmission? leavingFilter = _filterView.CaptureExternalExit(forwarded);
-        if (!_selection.Host.Ordinary(forwarded, cancellationToken => RenderIntentAsync(forwarded, leavingFilter, cancellationToken)))
+        if (!_selection.Host.Ordinary(forwarded, token => _addressView.Completion.Wsl.NavigateAsync(
+            forwarded, () => RenderIntentAsync(forwarded, leavingFilter, token), token)))
         {
             _pointerMapper.Reset();
             _selection.Rendering.Render();
@@ -452,26 +459,18 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         CommandPaletteView.BindTitleToolTip(sender);
     }
 
-    private void OnSettingsClose(object _, RoutedEventArgs args)
-    {
-        ForwardIntent(UserIntent.Escape);
-    }
-
     private void OnSettingsShowHiddenChanged(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.ShowHiddenChanged(sender);
     }
 
     private void OnSettingsShowKeyHintsChanged(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.ShowKeyHintsChanged(sender);
     }
 
     private void OnSettingsLanguageChecked(object sender, RoutedEventArgs args)
     {
-        _ = args;
         _settingsView.LanguageChecked(sender);
     }
 
@@ -487,7 +486,8 @@ public sealed partial class CommanderWindow : Window, ICommanderProgressObserver
         _selectionView.Retire();
         InputSurface.IsHitTestVisible = false;
         SavedWindowPlacement? placement = _placementAdapter.FinishTracking();
-        return _selection.Host.StopAsync(() => _session.StopAsync(placement, this));
+        return _addressView.Completion.StopAsync(() =>
+            _pointer.Drag.StopAsync(() => _selection.Host.StopAsync(() => _session.StopAsync(placement, this))));
     }
 
     private KeyboardContext GetKeyboardContext()

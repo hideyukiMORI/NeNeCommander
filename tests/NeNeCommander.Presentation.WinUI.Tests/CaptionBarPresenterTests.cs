@@ -9,6 +9,30 @@ namespace NeNeCommander.Presentation.WinUI.Tests;
 [TestClass]
 public sealed class CaptionBarPresenterTests
 {
+    /// <summary>Only the middle button below the resize strip answers the maximize hit at each scale.</summary>
+    [TestMethod]
+    [DataRow(4, 32)]
+    [DataRow(5, 40)]
+    [DataRow(6, 48)]
+    [DataRow(8, 64)]
+    public void MaximizeRegionWhenResizingKeepsTheTopEdgeAndSideButtonsFree(int edge, int height)
+    {
+        WindowBounds button = WindowBounds.Create(900, 0, 50, height);
+        Assert.AreEqual(WindowBounds.Create(900, edge, 50, height - edge),
+            CaptionBarPresenter.MaximizeRegion(button, edge));
+        Assert.AreEqual(button, CaptionBarPresenter.MaximizeRegion(button, 0));
+        Assert.IsNull(CaptionBarPresenter.MaximizeRegion(button, height));
+        Assert.IsNull(CaptionBarPresenter.MaximizeRegion(button, height + 1));
+    }
+
+    /// <summary>A button inset below the resize strip keeps its measured origin.</summary>
+    [TestMethod]
+    public void MaximizeRegionWhenButtonIsInsetPreservesItsEntireArea()
+    {
+        WindowBounds button = WindowBounds.Create(352, 7, 55, 36);
+        Assert.AreEqual(button, CaptionBarPresenter.MaximizeRegion(button, 5));
+    }
+
     /// <summary>Proves the middle button restores only while the presenter reports maximized.</summary>
     [TestMethod]
     public void PresentWhenMaximizedShowsRestoreAndOtherwiseMaximize()

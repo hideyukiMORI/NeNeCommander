@@ -12,6 +12,7 @@ namespace NeNeCommander.Infrastructure.Windows.Wsl;
 internal sealed class WslDistributionProcess : IWslDistributionProcess
 {
     private readonly Func<ProcessStartInfo, Process?> _start;
+    private readonly Func<ProcessStartInfo> _invocation;
 
     internal WslDistributionProcess()
         : this(static startInfo => Process.Start(startInfo))
@@ -19,7 +20,13 @@ internal sealed class WslDistributionProcess : IWslDistributionProcess
     }
 
     internal WslDistributionProcess(Func<ProcessStartInfo, Process?> start)
+        : this(start, CreateStartInfo)
     {
+    }
+
+    private WslDistributionProcess(Func<ProcessStartInfo, Process?> start, Func<ProcessStartInfo> invocation)
+    {
+        _invocation = invocation;
         ArgumentNullException.ThrowIfNull(start);
         _start = start;
     }
@@ -27,10 +34,22 @@ internal sealed class WslDistributionProcess : IWslDistributionProcess
     public async Task<WslDistributionProcessResult> ListAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        using Process? process = _start(CreateStartInfo());
+        using Process? process = _start(_invocation());
         return process is null
             ? throw new Win32Exception("The WSL distribution process did not start.")
             : await CompleteAsync(process, cancellationToken);
+    }
+
+    internal static WslDistributionProcess Running()
+    {
+        return new WslDistributionProcess(static info => Process.Start(info), CreateRunningStartInfo);
+    }
+
+    internal static ProcessStartInfo CreateRunningStartInfo()
+    {
+        ProcessStartInfo info = CreateStartInfo();
+        info.ArgumentList.Add("--running");
+        return info;
     }
 
     internal static ProcessStartInfo CreateStartInfo()

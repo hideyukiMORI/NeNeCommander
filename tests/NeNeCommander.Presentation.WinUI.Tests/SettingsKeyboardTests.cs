@@ -19,6 +19,10 @@ public sealed class SettingsKeyboardTests
     {
         KeyboardIntentMapper mapper = CreateMapper();
 
+        Assert.AreSame(UserIntent.MoveNext, Mapped(mapper, KeyboardKey.L));
+        Assert.AreSame(UserIntent.MoveNext, Mapped(mapper, KeyboardKey.Right));
+        Assert.AreSame(UserIntent.MovePrevious, Mapped(mapper, KeyboardKey.H));
+        Assert.AreSame(UserIntent.MovePrevious, Mapped(mapper, KeyboardKey.Left));
         Assert.AreSame(UserIntent.MoveNext, Mapped(mapper, KeyboardKey.J));
         Assert.AreSame(UserIntent.MoveNext, Mapped(mapper, KeyboardKey.Down));
         Assert.AreSame(UserIntent.MovePrevious, Mapped(mapper, KeyboardKey.K));

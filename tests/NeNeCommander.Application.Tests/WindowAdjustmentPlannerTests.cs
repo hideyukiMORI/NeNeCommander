@@ -13,6 +13,31 @@ public sealed class WindowAdjustmentPlannerTests
 {
     private static readonly WindowBounds Desktop = WindowBounds.Create(0, 0, 1920, 1040);
 
+    /// <summary>Centering uses the current work area and leaves any spare pixel on the right and bottom.</summary>
+    [TestMethod]
+    public void PlanWhenCenteringOnAnOffsetDisplayPreservesPhysicalSize()
+    {
+        WindowBounds area = WindowBounds.Create(-1900, -100, 1861, 1039);
+        WindowPlacement placement = Restored(WindowBounds.Create(-1100, 50, 800, 600), 1.5, area, Desktop, area);
+
+        AssertMovedTo(placement, WindowAdjustmentAction.Center, -1370, 119);
+        AssertMovedTo(Restored(area, 1.25, area), WindowAdjustmentAction.Center, area.Left, area.Top);
+    }
+
+    /// <summary>Rejects oversized windows and invalid desktop edges instead of resizing or wrapping.</summary>
+    [TestMethod]
+    [DataRow(0, 0, 801, 600)]
+    [DataRow(0, 0, 800, 601)]
+    [DataRow(int.MaxValue - 799, 0, 400, 300)]
+    [DataRow(0, int.MaxValue - 599, 400, 300)]
+    public void PlanWhenCenterCannotFitRefuses(int left, int top, int width, int height)
+    {
+        WindowBounds area = WindowBounds.Create(left, top, 800, 600);
+        WindowPlacement placement = Restored(WindowBounds.Create(0, 0, width, height), 1, area);
+
+        AssertRefused(placement, WindowAdjustmentAction.Center, WindowAdjustmentRefusal.CenterDoesNotFit);
+    }
+
     /// <summary>Proves one step is 32 device-independent pixels at every supported display scale.</summary>
     [TestMethod]
     [DataRow(1.0, 32)]
@@ -397,19 +422,7 @@ public sealed class WindowAdjustmentPlannerTests
 
     internal static WindowAdjustmentAction[] AllActions()
     {
-        return
-        [
-            WindowAdjustmentAction.MoveLeft,
-            WindowAdjustmentAction.MoveDown,
-            WindowAdjustmentAction.MoveUp,
-            WindowAdjustmentAction.MoveRight,
-            WindowAdjustmentAction.Enlarge,
-            WindowAdjustmentAction.Shrink,
-            WindowAdjustmentAction.Maximize,
-            WindowAdjustmentAction.Restore,
-            WindowAdjustmentAction.PreviousDisplay,
-            WindowAdjustmentAction.NextDisplay,
-        ];
+        return [.. GeometryActions(), WindowAdjustmentAction.Maximize, WindowAdjustmentAction.Restore];
     }
 
     private static WindowAdjustmentAction[] GeometryActions()
@@ -420,7 +433,12 @@ public sealed class WindowAdjustmentPlannerTests
             WindowAdjustmentAction.MoveDown,
             WindowAdjustmentAction.MoveUp,
             WindowAdjustmentAction.MoveRight,
+            WindowAdjustmentAction.Center,
             WindowAdjustmentAction.Enlarge,
+            WindowAdjustmentAction.Narrow,
+            WindowAdjustmentAction.Widen,
+            WindowAdjustmentAction.Shorten,
+            WindowAdjustmentAction.Heighten,
             WindowAdjustmentAction.Shrink,
             WindowAdjustmentAction.PreviousDisplay,
             WindowAdjustmentAction.NextDisplay,
@@ -432,7 +450,7 @@ public sealed class WindowAdjustmentPlannerTests
         return WindowAdjustmentPlanner.Plan(InState(state), action, WindowTransferInput.NotRequested);
     }
 
-    private static WindowPlacement Constrained(int width, int height, int minimumWidth, int minimumHeight)
+    internal static WindowPlacement Constrained(int width, int height, int minimumWidth, int minimumHeight)
     {
         return WindowPlacement.Create(
             WindowBounds.Create(100, 100, width, height),
@@ -454,7 +472,7 @@ public sealed class WindowAdjustmentPlannerTests
             plan.Bounds);
     }
 
-    private static void AssertResizedTo(
+    internal static void AssertResizedTo(
         WindowPlacement placement,
         WindowAdjustmentAction action,
         int width,
@@ -467,7 +485,7 @@ public sealed class WindowAdjustmentPlannerTests
             plan.Bounds);
     }
 
-    private static void AssertRefused(
+    internal static void AssertRefused(
         WindowPlacement placement,
         WindowAdjustmentAction action,
         WindowAdjustmentRefusal expected)

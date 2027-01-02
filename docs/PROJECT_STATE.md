@@ -2,7 +2,7 @@
 
 Status: normative
 
-Updated: 2027-01-01, Issue #662. This is the current checkpoint and navigation map.
+Updated: 2027-01-02, Issue #675. This is the current checkpoint and navigation map.
 Historical work, failed attempts and original results remain in the linked task
 records and the [complete prior state archive](PROJECT_STATE_HISTORY_2026-12-07.md).
 Do not append an entire session log here or treat an old pending entry as current.
@@ -33,7 +33,17 @@ describe the first release. Subsequent changes on main do not update Store insta
   returned HTTP 200 and advertised NeNe Commander as a free download. This records
   observation dates. Exact publication time and a fresh Store installation were not verified.
 
-## Product and release boundary
+### 1.1.0 update preparation
+
+[Issue #675](https://github.com/hideyukiMORI/NeNeCommander/issues/675) tracks
+the 1.1.0 source and Store update. The maintainer confirmed the combined trial
+on January 2. The subsequent drag fix checks mounted volumes on hover and
+drop. See [the guide](release/README.txt) for new controls and the settings
+format change, and [the listing draft](release/STORE_COPY.md) for update notes.
+The previously submitted x64 package is 1.0.0.0. A local build or main
+integration alone does not establish submission, certification or availability.
+
+## Product and release boundary for 1.0.0
 
 - [Keyboard model](KEYBOARD_MODEL.md) and [user guide](release/README.txt). F3 searches
   visible entries. F4 previews the focused entry on explicit request. The Search menu

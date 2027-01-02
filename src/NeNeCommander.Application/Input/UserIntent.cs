@@ -70,6 +70,16 @@ public abstract record UserIntent
     /// <summary>Gets the host admission request to preview the exact ordinary focused entry.</summary>
     public static UserIntent OpenPanePreview { get; } = new OpenPanePreviewIntent();
 
+    /// <summary>Toggles a read-only preview that follows the active file list for this window.</summary>
+    public static UserIntent ToggleFollowingPreview { get; } = new ToggleFollowingPreviewIntent();
+
+    private sealed record ToggleFollowingPreviewIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
     private sealed record OpenPanePreviewIntent : UserIntent
     {
         private protected override void RestrictDerivation()
@@ -189,6 +199,36 @@ public abstract record UserIntent
 
     /// <summary>Gets the intent to focus the address input.</summary>
     public static UserIntent FocusAddress { get; } = new FocusAddressIntent();
+
+    /// <summary>Gets the layout intent that shifts the divider to the left.</summary>
+    public static UserIntent MoveDividerLeft { get; } = new MoveDividerLeftIntent();
+
+    private sealed record MoveDividerLeftIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    /// <summary>Gets the layout intent that shifts the divider to the right.</summary>
+    public static UserIntent MoveDividerRight { get; } = new MoveDividerRightIntent();
+
+    private sealed record MoveDividerRightIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
+
+    /// <summary>Gets the layout intent that restores equal pane widths.</summary>
+    public static UserIntent EqualizePanes { get; } = new EqualizePanesIntent();
+
+    private sealed record EqualizePanesIntent : UserIntent
+    {
+        private protected override void RestrictDerivation()
+        {
+        }
+    }
 
     /// <summary>Gets the intent to refresh the active pane.</summary>
     public static UserIntent Refresh { get; } = new RefreshIntent();

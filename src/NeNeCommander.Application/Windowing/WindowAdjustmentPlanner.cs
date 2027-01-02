@@ -39,7 +39,7 @@ public static class WindowAdjustmentPlanner
     /// <summary>
     /// Returns the refusal the presenter state imposes on one action, or absence when the state
     /// admits it. <c>m</c> and <c>r</c> are idempotent commands, so each is refused exactly in the
-    /// state it would not change; every geometry action is refused in both non-normal states.
+    /// state it would not change; only an explicit layout may restore a maximized window before placing it.
     /// </summary>
     private static WindowAdjustmentRefusal? BlockingRefusal(
         WindowPresenterState state,
@@ -56,7 +56,9 @@ public static class WindowAdjustmentPlanner
         WindowPresenterState state,
         WindowAdjustmentAction action)
     {
-        return action == WindowAdjustmentAction.Maximize
+        return action.Zone is not null && state == WindowPresenterState.Maximized
+            ? null
+            : action == WindowAdjustmentAction.Maximize
             ? MaximizeRefusal(state)
             : action == WindowAdjustmentAction.Restore
                 ? RestoreRefusal(state)
@@ -104,12 +106,41 @@ public static class WindowAdjustmentPlanner
         WindowPlacement placement,
         WindowAdjustmentAction action)
     {
+        if (action == WindowAdjustmentAction.Center)
+        {
+            return PlanCenter(placement);
+        }
         int step = StepOf(placement.SizeConstraint);
-        return action == WindowAdjustmentAction.Enlarge
-            ? PlanEnlarge(placement, step)
+        return ChangesWidth(action) || action == WindowAdjustmentAction.Shorten || action == WindowAdjustmentAction.Heighten
+            ? PlanAxis(placement, action, step)
+            : PlanRemainingGeometry(placement, action, step);
+    }
+
+    private static WindowAdjustmentPlan PlanRemainingGeometry(WindowPlacement placement, WindowAdjustmentAction action, int step)
+    {
+        return action.Zone is WindowLayoutZone zone
+            ? zone.Plan(placement, step)
+            : action == WindowAdjustmentAction.Enlarge
+                ? PlanEnlarge(placement, step)
             : action == WindowAdjustmentAction.Shrink
                 ? PlanShrink(placement, step)
                 : PlanMove(placement, action, step);
+    }
+
+    private static WindowAdjustmentPlan PlanCenter(WindowPlacement placement)
+    {
+        WindowBounds area = placement.WorkAreas.Current;
+        WindowBounds bounds = placement.Bounds;
+        int horizontal = area.Width - bounds.Width;
+        int vertical = area.Height - bounds.Height;
+        return horizontal < 0 || vertical < 0 ||
+            (long)area.Left + area.Width > int.MaxValue || (long)area.Top + area.Height > int.MaxValue
+            ? new WindowRefusedPlan(WindowAdjustmentRefusal.CenterDoesNotFit)
+            : new WindowMovePlan(WindowBounds.Create(
+                area.Left + (horizontal / 2),
+                area.Top + (vertical / 2),
+                bounds.Width,
+                bounds.Height));
     }
 
     /// <summary>
@@ -187,6 +218,40 @@ public static class WindowAdjustmentPlanner
         return false;
     }
 
+    private static bool ChangesWidth(WindowAdjustmentAction action)
+    {
+        return action == WindowAdjustmentAction.Narrow || action == WindowAdjustmentAction.Widen;
+    }
+
+    private static WindowAdjustmentPlan PlanAxis(WindowPlacement placement, WindowAdjustmentAction action, int step)
+    {
+        bool horizontal = ChangesWidth(action);
+        bool grow = action == WindowAdjustmentAction.Widen || action == WindowAdjustmentAction.Heighten;
+        WindowBounds bounds = placement.Bounds;
+        WindowBounds area = placement.WorkAreas.Current;
+        WindowSizeConstraint limit = placement.SizeConstraint;
+        int length = horizontal ? bounds.Width : bounds.Height;
+        int maximum = horizontal ? area.Width : area.Height;
+        int minimum = EffectiveMinimum(horizontal ? limit.PreferredMinimumWidth : limit.PreferredMinimumHeight, step);
+        if (grow && length >= maximum)
+        {
+            return new WindowRefusedPlan(WindowAdjustmentRefusal.AtMaximumSize);
+        }
+        if (!grow && length <= minimum)
+        {
+            return new WindowRefusedPlan(WindowAdjustmentRefusal.AtMinimumSize);
+        }
+        int target = grow ? (int)Math.Min(maximum, (long)length + step) : Math.Max(minimum, length - step);
+        return new WindowResizePlan(ResizeAxis(bounds, action, target));
+    }
+
+    private static WindowBounds ResizeAxis(WindowBounds bounds, WindowAdjustmentAction action, int target)
+    {
+        return ChangesWidth(action)
+            ? WindowBounds.Create(bounds.Left, bounds.Top, target, bounds.Height)
+            : WindowBounds.Create(bounds.Left, bounds.Top, bounds.Width, target);
+    }
+
     /// <summary>
     /// Enlarges by one step in both dimensions with the top-left corner fixed, so the caption never
     /// moves and no boundary check is needed.
@@ -224,7 +289,7 @@ public static class WindowAdjustmentPlanner
     /// Returns the floor of one dimension: the declared preferred minimum when the presenter
     /// declares one, otherwise one step, so that no dimension can reach zero.
     /// </summary>
-    private static int EffectiveMinimum(int preferredMinimum, int step)
+    internal static int EffectiveMinimum(int preferredMinimum, int step)
     {
         return preferredMinimum > 0 ? preferredMinimum : step;
     }
