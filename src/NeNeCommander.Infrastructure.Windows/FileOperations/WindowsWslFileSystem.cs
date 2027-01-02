@@ -81,6 +81,15 @@ internal sealed class WindowsWslFileSystem : IWslFileSystem
         return _resolvePath(path);
     }
 
+    internal static (FileObjectIdentity Identity, FileAttributes Attributes) ObserveSearchEntry(WslPath path)
+    {
+        WslHandleFacts facts = WindowsFileIdentifier.ReadWslFacts(WslWin32PathText.Resolve(path));
+        FileAttributes attributes = (FileAttributes)facts.Attributes;
+        return facts.ReparseTag != 0 || attributes.HasFlag(FileAttributes.ReparsePoint)
+            ? throw new IOException("Refusing a WSL link.")
+            : (FileObjectIdentity.Create(WindowsFileIdentifier.ComposeWslObjectToken(path.DistributionName, facts)), attributes);
+    }
+
     public VerifiedEntrySnapshot CaptureVerificationEntry(WslPath path)
     {
         WslHandleFacts facts = _readFacts(_resolvePath(path));

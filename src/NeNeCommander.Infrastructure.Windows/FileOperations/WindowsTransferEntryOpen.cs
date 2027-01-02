@@ -31,6 +31,14 @@ internal static partial class WindowsTransferEntryOpen
             : throw new ArgumentException("A transfer root must be a drive root.", nameof(path));
     }
 
+    internal static SafeFileHandle OpenListing(WindowsTransferPathLease directory)
+    {
+        WindowsLocalPath path = directory.Path;
+        return path.Parent is null
+            ? OpenNative(IntPtr.Zero, @"\??\" + path.CanonicalText, new OpenParameters(ReadAttributesAndSynchronize | 1, FileOpen, 0, IntPtr.Zero))
+            : OpenFile(directory.ParentHandle, directory.ParentPath, path, FileAccess.Read);
+    }
+
     internal static SafeFileHandle OpenEntryAttributes(SafeFileHandle parent, WindowsLocalPath parentPath, WindowsLocalPath path)
     {
         return OpenRelative(parent, ChildName(parentPath, path), ReadAttributesAndSynchronize);

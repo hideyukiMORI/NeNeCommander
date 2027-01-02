@@ -1139,12 +1139,16 @@
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>可见项目</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>书签</value></data>
   <data name="SelectionMenuDescendants" xml:space="preserve"><value>搜索子文件夹中的名称</value></data>
-  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>搜索范围（仅限本地固定 NTFS 驱动器）：{0}</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>搜索子文件夹中的名称（本地固定 NTFS 和 WSL）: {0}</value></data>
   <data name="SelectionPickerDescendantScope" xml:space="preserve"><value>仅搜索名称，不应用面板筛选。预览选中的文本文件或 PNG。按 Enter 转到父文件夹并选中该项。</value></data>
-  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>请选择固定本地 NTFS 驱动器根目录下的文件夹。</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>请选择本地固定 NTFS 文件夹或正在运行的 WSL 发行版。</value></data>
   <data name="SelectionTraversalDenied" xml:space="preserve"><value>部分位置无法访问。搜索结果不完整。</value></data>
   <data name="SelectionTraversalFailed" xml:space="preserve"><value>文件夹已更改或读取失败，搜索已停止。</value></data>
-  <data name="SelectionTraversalLimit" xml:space="preserve"><value>已达到搜索上限。请选择较小的文件夹。</value></data>
+  <data name="SelectionRootQuery" xml:space="preserve"><value>从驱动器或发行版根目录搜索时，请输入名称。</value></data>
+  <data name="SelectionTraversalSkipped" xml:space="preserve"><value>已跳过过长的路径或无法读取的项目。结果不完整。</value></data>
+  <data name="SelectionTraversalOffline" xml:space="preserve"><value>无法确认 WSL 正在运行。请用 Ctrl+G 打开发行版后重试。</value></data>
+  <data name="SelectionPickerWslScope" xml:space="preserve"><value>搜索 WSL 中的名称。不使用窗格筛选器或预览。按 Enter 转到父文件夹。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>路径过长或单批数据超出处理范围。</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近位置</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>命令</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>

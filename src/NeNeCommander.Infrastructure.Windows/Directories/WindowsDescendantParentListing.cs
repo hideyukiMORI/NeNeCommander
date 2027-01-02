@@ -37,7 +37,7 @@ internal static class WindowsDescendantParentListing
         CancellationToken token)
     {
         using WindowsTransferHeldEntry held = WindowsTransferHeldEntry.Take(directory.Path,
-            WindowsTransferEntryOpen.OpenFile(directory.ParentHandle, directory.ParentPath, directory.Path, FileAccess.Read));
+            WindowsTransferEntryOpen.OpenListing(directory));
         held.RequireOriginalDirectory();
         if (held.Baseline.ObjectIdentity != directory.Baseline.ObjectIdentity)
         {

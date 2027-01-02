@@ -15,11 +15,11 @@ internal sealed class DescendantStream
         new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest });
     private readonly SelectionSession _session;
     private readonly SelectionSource _source;
-    private readonly WindowsLocalPath _root;
+    private readonly FileSystemPath _root;
     private readonly DescendantRanking _ranking;
     private DescendantWindow? _sent;
 
-    internal DescendantStream(SelectionSession session, SelectionSource source, WindowsLocalPath root)
+    internal DescendantStream(SelectionSession session, SelectionSource source, FileSystemPath root)
     {
         _session = session;
         _source = source;

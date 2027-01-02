@@ -66,6 +66,11 @@ internal sealed class SelectionWorkLanes
         {
             return false;
         }
+        if (open.AwaitingRootQuery)
+        {
+            _rank.Invalidate();
+            return true;
+        }
         if (_ranking.UpdateCapture(open))
         {
             return true;

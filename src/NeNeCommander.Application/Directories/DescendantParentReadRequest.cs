@@ -8,7 +8,7 @@ public sealed record DescendantParentReadRequest : DirectoryReadRequest
 {
     private protected override void RestrictDerivation() { }
 
-    internal DescendantParentReadRequest(WindowsLocalPath parent, int entryBoundary, DescendantEntry entry)
+    internal DescendantParentReadRequest(FileSystemPath parent, int entryBoundary, DescendantEntry entry)
         : base(parent, entryBoundary)
     {
         Entry = entry;

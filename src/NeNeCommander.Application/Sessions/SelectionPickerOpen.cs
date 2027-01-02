@@ -1,3 +1,5 @@
+using NeNeCommander.Application.Panes;
+
 namespace NeNeCommander.Application.Sessions;
 
 /// <summary>An open picker with one captured source and one exact query identity.</summary>
@@ -14,6 +16,11 @@ public sealed record SelectionPickerOpen : SelectionState
 
     /// <summary>Gets the exact query identity required for result publication.</summary>
     public SelectionQuery Query { get; }
+
+    /// <summary>Searching an entire drive or distribution requires an explicit nonblank query.</summary>
+    public bool AwaitingRootQuery => Source.Kind == SelectionSourceKind.Descendants &&
+        string.IsNullOrWhiteSpace(Query.Text) &&
+        ((PaneContentListed)(Source.Side == PaneSide.Left ? Source.Left : Source.Right).Content).State.Location.Parent is null;
 
     internal static SelectionPickerOpen Create(SelectionSource source, string text)
     {

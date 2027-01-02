@@ -16,6 +16,7 @@ public sealed class SelectionSource
     {
         Left = panes.Left; Right = panes.Right; Side = panes.ActiveSide; Kind = kind; _settings = settings;
         PaneState state = ((PaneContentListed)panes.Of(Side).Content).State;
+        IsWsl = state.Location is NeNeCommander.Domain.Paths.WslPath;
         _history = state.NavigationHistory;
         _commands = kind == SelectionSourceKind.Commands ? CommandCatalog.Capture(panes, CommandSurface.Palette) : Array.Empty<CommandCandidate>();
         IEnumerable<SelectionCandidate> rows = kind switch
@@ -40,6 +41,8 @@ public sealed class SelectionSource
     public PaneSnapshot Right { get; }
     /// <summary>Gets the active pane at capture; a later side switch invalidates the source.</summary>
     public PaneSide Side { get; }
+    /// <summary>Gets whether the captured pane belongs to WSL.</summary>
+    public bool IsWsl { get; }
     /// <summary>Gets the source kind used for candidate capture and revalidation.</summary>
     public SelectionSourceKind Kind { get; }
     /// <summary>Gets the owned source-order candidate references.</summary>

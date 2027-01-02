@@ -258,11 +258,11 @@ public sealed class DescendantCaptureTests
     private sealed class PendingPort : IDescendantSearchPort
     {
         private readonly TaskCompletionSource<DescendantListing> _first = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private WindowsLocalPath? _root;
+        private FileSystemPath? _root;
         internal int Count { get; private set; }
         internal Action? Starting { get; set; }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             if (++Count != 1)
             {

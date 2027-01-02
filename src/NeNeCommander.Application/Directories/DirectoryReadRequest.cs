@@ -44,7 +44,7 @@ public abstract record DirectoryReadRequest
     public static DirectoryReadRequestCreation Create(DescendantEntry entry, int entryBoundary)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return IsValidEntryBoundary(entryBoundary) && entry.Path.Parent is WindowsLocalPath parent
+        return IsValidEntryBoundary(entryBoundary) && entry.Path.Parent is FileSystemPath parent
             ? new DirectoryReadRequestAccepted(new DescendantParentReadRequest(parent, entryBoundary, entry))
             : new DirectoryReadRequestRejected();
     }

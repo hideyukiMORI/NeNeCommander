@@ -4,6 +4,8 @@ Status: accepted by hide on 2027-01-02 for the search direction below
 
 Date: 2027-01-02
 
+[ADR-0117](0117-drive-and-wsl-search.md) extends root and provider admission and child failure handling.
+
 ## Context
 
 [Issue #536](https://github.com/hideyukiMORI/NeNeCommander/issues/536).

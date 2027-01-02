@@ -13,7 +13,7 @@ using NeNeCommander.Infrastructure.Windows.FileOperations;
 
 namespace NeNeCommander.Infrastructure.Windows.Directories;
 
-/// <summary>Walks held fixed NTFS directories without following links or opening file content.</summary>
+/// <summary>Walks fixed NTFS and running WSL directories without following links or opening file content.</summary>
 public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
 {
     private readonly WindowsLocalIoExecutionBoundary _execution;
@@ -32,12 +32,17 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     }
 
     /// <inheritdoc/>
-    public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
+    public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(visibility);
         ArgumentNullException.ThrowIfNull(publish);
-        return _execution.ExecuteAsync(() => Capture(root, visibility, publish, cancellationToken));
+        return root switch
+        {
+            WindowsLocalPath local => _execution.ExecuteAsync(() => Capture(local, visibility, publish, cancellationToken)),
+            WslPath wsl => WslDescendantSearch.CaptureAsync(wsl, visibility, publish, (cancellationToken, _execution)),
+            _ => Task.FromResult(DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported))
+        };
     }
 
     private DescendantListing Capture(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken token)
@@ -45,7 +50,7 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
         try
         {
             token.ThrowIfCancellationRequested();
-            if (root.Parent is null || _drive.ReadType(root) != DriveType.Fixed)
+            if (_drive.ReadType(root) != DriveType.Fixed)
             {
                 return DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported);
             }
@@ -81,7 +86,9 @@ public sealed class WindowsDescendantSearchPort : IDescendantSearchPort
     public Task<bool> IsCurrentAsync(DescendantEntry entry, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return _execution.ExecuteAsync(() => IsCurrent(entry, cancellationToken));
+        return entry.Root is WslPath
+            ? WslDescendantSearch.IsCurrentAsync(entry, _execution, cancellationToken)
+            : _execution.ExecuteAsync(() => IsCurrent(entry, cancellationToken));
     }
 
     private bool IsCurrent(DescendantEntry entry, CancellationToken token)

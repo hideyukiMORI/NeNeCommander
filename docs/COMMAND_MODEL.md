@@ -342,6 +342,10 @@ zero matches as a completed search. An edit reuses up to 4,096 earlier
 names within 524,288 path units, with one follow-up walk for the latest
 query if the prefix was incomplete. Editing a completed ranked window
 starts a new walk. A small single-batch listing remains reusable.
+[ADR-0117](adr/0117-drive-and-wsl-search.md) admits fixed drive roots and
+running WSL. SelectionPickerOpen.AwaitingRootQuery keeps a blank drive
+or distribution root idle and retires active work on clearing. Both
+providers publish through the existing port. Only NTFS permits preview.
 An explicit picker source change uses
 CommanderSelectionCommands.SwitchSelectionSource and the same capture path.
 It retains the query text, replaces both identities, and retires prior results
@@ -361,8 +365,9 @@ CommanderSelectionCommands rechecks identity before CommanderSession
 consumes the exact pending candidate. The reveal uses PaneSession navigation
 with preferred focus. DirectoryReadRequest carries a DescendantParentReadRequest
 only for this action. Its location comes from the selected entry, and a
-different navigation target fails before any I/O. The Windows adapter
-must keep the parent open while listing it. The admitted action binds
+different navigation target fails before any I/O. The local NTFS adapter
+must keep the parent open while listing it. WSL validates an observed
+9P chain before listing through the same WSL reader. The admitted action binds
 the same entry and provider for
 a second identity check after the parent read, before the listing can be committed.
 PaneRead owns the read and check together, including cancellation and abandonment.

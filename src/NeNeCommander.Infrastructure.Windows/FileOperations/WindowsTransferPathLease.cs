@@ -65,7 +65,7 @@ internal sealed class WindowsTransferPathLease : IDisposable
         }
     }
 
-    internal bool ContainsAncestor(WindowsLocalPath path, FileObjectIdentity identity)
+    internal bool ContainsAncestor(FileSystemPath path, FileObjectIdentity identity)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         for (int index = 0; index < _entries.Count - 1; index++)

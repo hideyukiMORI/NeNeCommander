@@ -20,17 +20,18 @@ internal static class WindowsDescendantAccess
         Func<WindowsTransferPathLease, T> observe, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (drive.ReadType(entry.Root) != DriveType.Fixed || entry.Path.Parent is not WindowsLocalPath parent)
+        if (entry.Root is not WindowsLocalPath origin || entry.Path is not WindowsLocalPath path ||
+            drive.ReadType(origin) != DriveType.Fixed || path.Parent is not WindowsLocalPath parent)
         {
             throw new IOException("The descendant is outside the admitted drive.");
         }
 
-        using WindowsTransferPathLease root = WindowsTransferPathLease.Open(entry.Root, WindowsTransferLeaseAccess.Directory, drive);
+        using WindowsTransferPathLease root = WindowsTransferPathLease.Open(origin, WindowsTransferLeaseAccess.Directory, drive);
         token.ThrowIfCancellationRequested();
         using WindowsTransferPathLease directory = WindowsTransferPathLease.Open(parent, WindowsTransferLeaseAccess.Directory, drive);
         token.ThrowIfCancellationRequested();
-        using WindowsTransferHeldEntry target = WindowsTransferHeldEntry.Take(entry.Path,
-            WindowsTransferEntryOpen.OpenEntryAttributes(directory.Handle, parent, entry.Path));
+        using WindowsTransferHeldEntry target = WindowsTransferHeldEntry.Take(path,
+            WindowsTransferEntryOpen.OpenEntryAttributes(directory.Handle, parent, path));
         if (root.Baseline.ObjectIdentity != entry.RootIdentity || target.Baseline.ObjectIdentity != entry.Identity)
         {
             throw new IOException("The selected descendant or its root changed.");

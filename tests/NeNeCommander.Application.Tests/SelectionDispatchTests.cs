@@ -149,7 +149,7 @@ public sealed class SelectionDispatchTests
 
         internal int Checks { get; private set; }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             WindowsLocalPath path = Assert.IsInstanceOfType<WindowsLocalPath>(PaneSessionTestContext.ParsePath(@"C:\left\sub\b.txt"));
             _entry = DescendantEntry.Create(root, path, FileObjectIdentity.Create("root"), _identity);
