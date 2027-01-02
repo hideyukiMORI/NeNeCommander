@@ -334,7 +334,7 @@ public sealed class DescendantPickerTests
     internal sealed class ControlledPort : IDescendantSearchPort
     {
         private readonly TaskCompletionSource<DescendantListing> _pending = new();
-        private WindowsLocalPath? _root;
+        private FileSystemPath? _root;
         internal int Count { get; private set; }
         internal CancellationToken Token { get; private set; }
         internal FileObjectIdentity? ObservedIdentity { get; set; }
@@ -342,7 +342,7 @@ public sealed class DescendantPickerTests
         internal int Checks { get; private set; }
         internal DescendantEntry? Checked { get; private set; }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             Count++;
             Token = cancellationToken;
@@ -370,6 +370,15 @@ public sealed class DescendantPickerTests
             });
             Assert.IsNotNull(_publish);
             _publish(DescendantListing.Capture(root, entries));
+        }
+
+        internal DescendantEntry PublishNested()
+        {
+            FileSystemPath root = Assert.IsInstanceOfType<FileSystemPath>(_root);
+            FileSystemPath child = DualPaneTestContext.ParsePath(root.CanonicalText + @"home\item.txt");
+            DescendantEntry row = DescendantEntry.CreateFile(root, child, FileObjectIdentity.Create("root"), FileObjectIdentity.Create("item"));
+            Assert.IsInstanceOfType<Action<DescendantListing>>(_publish)(DescendantListing.Capture(root, [row]));
+            return row;
         }
 
         internal void Fail(Exception first, Exception second)

@@ -13,6 +13,7 @@ internal static class SelectionQueryPresenter
         ArgumentNullException.ThrowIfNull(localize);
         return observation.Scope switch
         {
+            SelectionPickerOpen { AwaitingRootQuery: true } => localize("SelectionRootQuery"),
             PendingSelectionAction pending when pending.Source.Kind == SelectionSourceKind.Descendants =>
                 localize("SelectionActionPreparingReveal"),
             PendingSelectionAction => localize("SelectionActionWaiting"),
@@ -57,6 +58,8 @@ internal static class SelectionQueryPresenter
             _ when status == SelectionResultStatus.TraversalUnsupported => "SelectionTraversalUnsupported",
             _ when status == SelectionResultStatus.TraversalDenied => "SelectionTraversalDenied",
             _ when status == SelectionResultStatus.TraversalFailed => "SelectionTraversalFailed",
+            _ when status == SelectionResultStatus.TraversalSkipped => "SelectionTraversalSkipped",
+            _ when status == SelectionResultStatus.TraversalOffline => "SelectionTraversalOffline",
             _ when status == SelectionResultStatus.TraversalLimit => "SelectionTraversalLimit",
             _ when status == SelectionResultStatus.WorkLimitReached => "SelectionQueryWorkLimit",
             _ when status == SelectionResultStatus.SourceCountLimit => "SelectionQuerySourceCountLimit",

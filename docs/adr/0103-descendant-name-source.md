@@ -11,6 +11,8 @@ Only this explicit selection source may initiate the bounded walk.
 
 [ADR-0116](0116-descendant-preview.md) admits identity-bound file previews for the selected result.
 
+[ADR-0117](0117-drive-and-wsl-search.md) extends root and provider admission and child failure handling.
+
 ## Context
 
 F3 captures visible rows. A pane filter, a partial listing or a collapsed

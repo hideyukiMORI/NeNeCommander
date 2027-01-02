@@ -40,6 +40,14 @@ public abstract record SelectionResultStatus
     public static SelectionResultStatus TraversalLimit { get; } = new TraversalLimitCase();
     private sealed record TraversalLimitCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
 
+    /// <summary>Some entries or subtrees were skipped.</summary>
+    public static SelectionResultStatus TraversalSkipped { get; } = new TraversalSkippedCase();
+    private sealed record TraversalSkippedCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+
+    /// <summary>The chosen distribution is stopped or its running state is unknown.</summary>
+    public static SelectionResultStatus TraversalOffline { get; } = new TraversalOfflineCase();
+    private sealed record TraversalOfflineCase : SelectionResultStatus { private protected override void RestrictDerivation() { } }
+
     private sealed record CompleteCase : SelectionResultStatus
     {
         private protected override void RestrictDerivation()

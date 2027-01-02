@@ -127,27 +127,58 @@ public sealed class WindowsDescendantPageTests
         int room = 32767 - root.Path.CanonicalText.Length - 1;
         string name = scenario == "invalid" ? "bad:name" : new string('あ', scenario == "over" ? room + 1 : room);
         int reads = 0;
+        int published = 0;
+        string[] names = ["first", name, "after"];
         WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (_, page, _) =>
         {
-            if (++reads > 2)
+            if (++reads > 3)
             {
                 return false;
             }
-            WriteRow(page, 0, reads == 1 ? "first" : name, reads);
+            WriteRow(page, 0, names[reads - 1], reads);
             return true;
-        }, CancellationToken.None);
+        }, CancellationToken.None)
+        {
+            Publish = batch => published += batch.Candidates.Count
+        };
 
         DescendantListing result = walk.Capture();
 
         SelectionResultStatus expected = scenario switch
         {
             "exact" => SelectionResultStatus.Complete,
-            "over" => SelectionResultStatus.TraversalLimit,
+            "over" => SelectionResultStatus.TraversalSkipped,
             _ => SelectionResultStatus.TraversalFailed
         };
         Assert.AreEqual(expected, result.Status);
-        Assert.AreEqual(scenario == "exact" ? 3 : 2, reads);
-        Assert.HasCount(scenario == "exact" ? 2 : 0, result.Candidates);
+        Assert.AreEqual(scenario == "invalid" ? 2 : 4, reads);
+        Assert.AreEqual(scenario == "over" ? 2 : 0, published);
+        Assert.HasCount(scenario == "exact" ? 3 : 0, result.Candidates);
+    }
+
+    /// <summary>A native path length failure below the admitted root must not hide siblings.</summary>
+    [TestMethod]
+    [TestCategory("Adversarial")]
+    [TestProperty("ThreatId", "ADV-025")]
+    public void CaptureWhenChildPageIsTooLongSkipsOnlyThatDirectory()
+    {
+        using TestOwnedTemporaryRoot root = TestOwnedTemporaryRoot.Create();
+        _ = root.CreateDirectory("child");
+        _ = root.CreateFile("other");
+        using WindowsTransferPathLease lease = Open(root);
+        Microsoft.Win32.SafeHandles.SafeFileHandle? first = null;
+        int published = 0;
+        WindowsDescendantWalk walk = new(lease, HiddenItemVisibility.Hidden, (handle, page, token) =>
+        {
+            first ??= handle;
+            return first == handle ? WindowsFileIdentifier.ReadDirectoryPage(handle, page, token)
+                : throw new System.IO.PathTooLongException();
+        }, CancellationToken.None)
+        {
+            Publish = batch => published += batch.Candidates.Count
+        };
+        Assert.AreEqual(SelectionResultStatus.TraversalSkipped, walk.Capture().Status);
+        Assert.AreEqual(2, published);
     }
 
     /// <summary>Bound each batch while walking beyond the former total text budget.</summary>

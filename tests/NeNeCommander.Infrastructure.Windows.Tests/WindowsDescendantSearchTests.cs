@@ -281,7 +281,7 @@ public sealed class WindowsDescendantSearchTests
         CollectionAssert.Contains(names, "z.txt");
     }
 
-    /// <summary>Drive roots, network drives and cancellation cannot start a walk.</summary>
+    /// <summary>Network drive roots, network folders and cancellation cannot start a walk.</summary>
     [TestMethod]
     public async Task CaptureAsyncWhenProviderNotAdmittedStopsBeforeOpenAsync()
     {
@@ -293,12 +293,12 @@ public sealed class WindowsDescendantSearchTests
 
         DescendantListing rejected = await port.CaptureAsync(volume, HiddenItemVisibility.Hidden, static _ => Assert.Fail("Unexpected batch."), CancellationToken.None);
         Assert.AreEqual(SelectionResultStatus.TraversalUnsupported, rejected.Status);
-        Assert.AreEqual(0, probes);
+        Assert.AreEqual(1, probes);
         DescendantListing mapped = await port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, static _ => Assert.Fail("Unexpected batch."), CancellationToken.None);
         Assert.AreEqual(SelectionResultStatus.TraversalUnsupported, mapped.Status);
-        Assert.AreEqual(1, probes);
+        Assert.AreEqual(2, probes);
         _ = await Assert.ThrowsAsync<OperationCanceledException>(() => port.CaptureAsync(root.Path, HiddenItemVisibility.Hidden, static _ => Assert.Fail("Unexpected batch."), new CancellationToken(true)));
-        Assert.AreEqual(1, probes);
+        Assert.AreEqual(2, probes);
     }
 
     /// <summary>A level beyond the former depth cutoff remains searchable.</summary>

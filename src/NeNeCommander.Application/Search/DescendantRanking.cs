@@ -12,7 +12,7 @@ namespace NeNeCommander.Application.Search;
 internal sealed class DescendantRanking
 {
     private const int Visible = 128;
-    private readonly WindowsLocalPath _root;
+    private readonly FileSystemPath _root;
     private readonly List<DescendantListing> _history = [];
     private readonly SortedSet<SelectionRankedCandidate> _best = new(
         Comparer<SelectionRankedCandidate>.Create(Compare));
@@ -23,7 +23,7 @@ internal sealed class DescendantRanking
     private long _matchCount;
     private SelectionResultStatus _status = SelectionResultStatus.Complete;
 
-    internal DescendantRanking(WindowsLocalPath root)
+    internal DescendantRanking(FileSystemPath root)
     {
         _root = root;
     }

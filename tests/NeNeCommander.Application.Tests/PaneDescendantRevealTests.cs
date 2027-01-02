@@ -318,7 +318,7 @@ public sealed class PaneDescendantRevealTests
             return Completion.Task;
         }
 
-        public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
+        public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken)
         {
             throw new InvalidOperationException("Navigation must not recapture the source.");
         }

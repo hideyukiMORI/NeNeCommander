@@ -1139,12 +1139,16 @@
   <data name="SelectionMenuVisibleItems" xml:space="preserve"><value>表示中の項目</value></data>
   <data name="SelectionMenuBookmarks" xml:space="preserve"><value>ブックマーク</value></data>
   <data name="SelectionMenuDescendants" xml:space="preserve"><value>配下の名前を検索</value></data>
-  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>配下の名前検索（固定ローカル NTFS のみ）: {0}</value></data>
+  <data name="SelectionSourceDescendantsFormat" xml:space="preserve"><value>配下の名前検索（固定ローカル NTFS・WSL）: {0}</value></data>
   <data name="SelectionPickerDescendantScope" xml:space="preserve"><value>名前のみを検索します。一覧フィルターは適用されません。選択したテキスト・PNGをプレビューします。Enter で親フォルダーに移動します。</value></data>
-  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>固定ローカル NTFS のドライブ直下以外のフォルダーを選んでください。</value></data>
+  <data name="SelectionTraversalUnsupported" xml:space="preserve"><value>固定ローカル NTFS または起動中の WSL のフォルダーを選んでください。</value></data>
   <data name="SelectionTraversalDenied" xml:space="preserve"><value>アクセスできない場所があり、検索結果は一部のみです。</value></data>
   <data name="SelectionTraversalFailed" xml:space="preserve"><value>フォルダーの変更または読み取りエラーのため検索を中止しました。</value></data>
-  <data name="SelectionTraversalLimit" xml:space="preserve"><value>探索上限に達しました。検索元を絞ってください。</value></data>
+  <data name="SelectionRootQuery" xml:space="preserve"><value>検索する名前を入力してください。ドライブや WSL のルートでは空欄の間は探索しません。</value></data>
+  <data name="SelectionTraversalSkipped" xml:space="preserve"><value>長すぎるパスや読み取れない項目をスキップしました。検索結果は一部のみです。</value></data>
+  <data name="SelectionTraversalOffline" xml:space="preserve"><value>WSL の起動を確認できません。Ctrl+G で対象を開いてから再検索してください。</value></data>
+  <data name="SelectionPickerWslScope" xml:space="preserve"><value>WSL 内の名前を検索します。一覧フィルターとプレビューは無効です。Enter で親フォルダーに移動します。</value></data>
+  <data name="SelectionTraversalLimit" xml:space="preserve"><value>パスの長さまたは一度に受け取ったデータ量が処理範囲を超えました。</value></data>
   <data name="SelectionMenuRecentLocations" xml:space="preserve"><value>最近の場所</value></data>
   <data name="SelectionMenuCommands" xml:space="preserve"><value>コマンド</value></data>
   <data name="SelectionBookmarkNameFormat" xml:space="preserve"><value>{0} — {1}</value></data>

@@ -612,10 +612,14 @@ history preserves repeated visits, and unavailable commands explain their refusa
 Non-file sources perform no content-preview read. All accepted actions use the
 existing post-drain source validation and navigation/command dispatch.
 
-## Explicit descendant source (ADR-0103, ADR-0115 and ADR-0116)
+## Explicit descendant source (ADR-0103, ADR-0115, ADR-0116 and ADR-0117)
 
 Search menu → Search names in subfolders captures the active folder once.
-The source caption identifies the root and the fixed local NTFS requirement.
+The source caption identifies the root. Search supports fixed local NTFS
+and running WSL distributions. At a drive or distribution root type a name
+to begin. Clearing the query there stops the walk. Use Ctrl+G to open a
+stopped distribution first. A distribution-wide search skips /mnt and the
+virtual trees /proc, /sys, /dev and /run. WSL offers reveal without preview.
 A separate wrapping instruction explains name-only search, the ignored
 pane filter, selected-file preview and Enter's focus action. The query's
 automation help uses that same instruction while that source is active.
@@ -623,7 +627,7 @@ Matches appear while the walk runs. Type to rerank without waiting for
 completion. When the full prefix is no longer cached, the latest query
 gets a follow-up pass. The picker shows up to 128 best matches at once.
 A manually chosen item remains selected while it survives reranking in
-that query. A skipped inaccessible subtree is indicated as incomplete.
+that query. Skipped long paths or inaccessible subtrees are indicated as incomplete.
 Enter is available on current results even during traversal and first
 cancels and drains the active walk.
 The detail is the relative path. Selecting a supported file previews text

@@ -170,6 +170,8 @@ visible-items, source-entry and ordinary-pane connection trials.
 
 - [ADR-0116: Bind descendant previews to the observed root and file](0116-descendant-preview.md)
 
+- [ADR-0117: Search from fixed drive roots and running WSL folders](0117-drive-and-wsl-search.md)
+
 ## Superseded decisions
 
 - [ADR-0025: Run the full gate at merge readiness](0025-merge-time-full-gate.md)

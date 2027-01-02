@@ -40,13 +40,26 @@ internal sealed class WslDirectoryReader : IDirectoryReadPort
     {
         ArgumentNullException.ThrowIfNull(request);
         return request.Location is WslPath location
-            ? _executionBoundary.ExecuteAsync(
-                () => new WindowsDirectoryReadOperation(
-                    () => _enumerator.Enumerate(WslWin32PathText.Resolve(location)),
-                    ClassifyVisibility,
-                    () => null)
-                    .Read(request, cancellationToken))
+            ? _executionBoundary.ExecuteAsync(() => Read(request, location, cancellationToken))
             : Task.FromResult(DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable));
+    }
+
+    private DirectoryReadOutcome Read(DirectoryReadRequest request, WslPath location, CancellationToken token)
+    {
+        try
+        {
+            WindowsDirectoryReadOperation operation = new(
+                () => _enumerator.Enumerate(WslWin32PathText.Resolve(location)),
+                ClassifyVisibility,
+                () => null);
+            return request is DescendantParentReadRequest parent && !WslDescendantSearch.Matches(parent.Entry, token)
+                ? DirectoryReadOutcome.Failed(FileOperationFailureKind.ProviderUnavailable)
+                : operation.Read(request, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return DirectoryReadOutcome.Cancelled();
+        }
     }
 
     private static EntryVisibility ClassifyVisibility(WindowsDirectoryEntrySnapshot snapshot)

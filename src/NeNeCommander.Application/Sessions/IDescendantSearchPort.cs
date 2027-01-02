@@ -10,7 +10,7 @@ namespace NeNeCommander.Application.Sessions;
 public interface IDescendantSearchPort
 {
     /// <summary>Emits disjoint batches in order and returns the final tail or traversal refusal. The callback finishes before return.</summary>
-    public Task<DescendantListing> CaptureAsync(WindowsLocalPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken);
+    public Task<DescendantListing> CaptureAsync(FileSystemPath root, HiddenItemVisibility visibility, Action<DescendantListing> publish, CancellationToken cancellationToken);
 
     /// <summary>Checks the captured root and target under the same no-follow policy.</summary>
     public Task<bool> IsCurrentAsync(DescendantEntry entry, CancellationToken cancellationToken);

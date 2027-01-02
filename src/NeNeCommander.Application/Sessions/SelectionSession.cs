@@ -32,7 +32,7 @@ public sealed class SelectionSession
     {
         lock (_sync)
         {
-            if (_descendantCaptureStarted || source.Kind != SelectionSourceKind.Descendants || !RetainsSource(source, context))
+            if (_descendantCaptureStarted || _state is SelectionPickerOpen { AwaitingRootQuery: true } || source.Kind != SelectionSourceKind.Descendants || !RetainsSource(source, context))
             {
                 return null;
             }
@@ -263,13 +263,14 @@ public sealed class SelectionSession
             if (ReferenceEquals(_state, expected))
             {
                 _results = null;
-                if (expected.Source.Window is not null && expected.Source.TraversalStatus is not null)
+                SelectionPickerOpen next = SelectionPickerOpen.Create(expected.Source, text);
+                if (next.AwaitingRootQuery || (expected.Source.Window is not null && expected.Source.TraversalStatus is not null))
                 {
                     expected.Source.ResetWindow();
                     _descendantCaptureStarted = false;
                 }
                 _state = expected.Source.Retains(context.Panes, context.Settings, context.Ownership)
-                    ? SelectionPickerOpen.Create(expected.Source, text) : SelectionCancelling.Create(expected);
+                    ? next : SelectionCancelling.Create(expected);
             }
             return _state;
         }
@@ -385,7 +386,7 @@ public sealed class SelectionSession
             return ReferenceEquals(_state, expected) && ReferenceEquals(_results, results) &&
             ReferenceEquals(results.Query, expected.Query) && results.Status == SelectionResultStatus.Complete &&
             results.Contains(candidate) &&
-            candidate is PaneSelectionCandidate or DescendantSelectionCandidate { Entry.IsFile: true } &&
+            candidate is PaneSelectionCandidate or DescendantSelectionCandidate { Entry.SupportsPreview: true } &&
             expected.Source.Retains(context.Panes, context.Settings, context.Ownership);
         }
     }

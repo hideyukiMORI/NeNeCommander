@@ -35,7 +35,7 @@ public sealed class DescendantListing
     }
 
     /// <summary>Bounds and sorts one root's entries before assigning stable ordinals.</summary>
-    public static DescendantListing Capture(WindowsLocalPath root, IReadOnlyList<DescendantEntry> entries)
+    public static DescendantListing Capture(FileSystemPath root, IReadOnlyList<DescendantEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(entries);

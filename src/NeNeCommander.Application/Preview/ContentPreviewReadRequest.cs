@@ -20,7 +20,7 @@ public sealed record ContentPreviewReadRequest
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(policy);
-        return entry.IsFile ? new ContentPreviewReadRequest(entry.Path, policy) { Descendant = entry }
+        return entry.SupportsPreview ? new ContentPreviewReadRequest(entry.Path, policy) { Descendant = entry }
             : throw new ArgumentException("A descendant file observation is required.", nameof(entry));
     }
 

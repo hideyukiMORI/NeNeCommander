@@ -60,7 +60,8 @@ public sealed class CommanderSelectionCommands
     private async Task<SelectionRankingSource?> CaptureCurrentAsync(SelectionSource source, PaneState state,
         Func<Task>? notify, CancellationToken token)
     {
-        if (state.Location is not WindowsLocalPath { Parent: not null } root || _selection.Descendants is not IDescendantSearchPort port)
+        FileSystemPath root = state.Location;
+        if (root is not (WindowsLocalPath or WslPath) || _selection.Descendants is not IDescendantSearchPort port)
         {
             return FinishCapture(source, DescendantListing.Refused(SelectionResultStatus.TraversalUnsupported), null);
         }
